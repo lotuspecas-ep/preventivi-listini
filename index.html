@@ -1416,7 +1416,7 @@
           <div class="spesebank hide" id="blkSpeseInc">
             <label class="switch"><input type="checkbox" id="incOn" data-k="pay.incasso.on"> Spese di incasso a carico del cliente</label>
             <div class="sbrow" id="incRow">
-              <label class="bf"><span>Importo per scadenza</span><span class="amtwrap"><input class="in amt" data-k="pay.incasso.amt" inputmode="decimal" placeholder="3,00"><i class="eur">&euro;</i></span></label>
+              <label class="bf"><span>Importo per scadenza</span><span class="amtwrap"><input class="in amt" data-k="pay.incasso.amt" inputmode="decimal" placeholder="0,00"><i class="eur">&euro;</i></span></label>
               <p class="sbcalc" id="incCalc"></p>
             </div>
             <label class="switch" style="margin-top:10px"><input type="checkbox" id="insOn" data-k="pay.insoluto.on"> Spese di insoluto a carico del cliente</label>
@@ -1908,7 +1908,7 @@ function blankPayload(){
       plan:'unico', unicoDate:'', start:'', fm:false, n:'3', every:'30', rate:[],
       custom:[], method:'bonifico',
       /* spese bancarie riaddebitate: entrano nel totale solo se attivate */
-      incasso:{on:false,amt:'3,00'}, insoluto:{on:false,amt:'15,00'},
+      incasso:{on:false,amt:''}, insoluto:{on:false,amt:'15,00'},
       bank:{banca:LP_BANK.banca,iban:LP_BANK.iban,bic:LP_BANK.bic},
       riba:{intest:'',banca:'',iban:'',bic:''},
       sdd:{intest:'',cf:'',iban:'',bic:'',consent:false} },
@@ -2341,8 +2341,22 @@ function applyValues(){
 function renderStructure(){ renderLines(); renderCustom(); renderAllegati(); applyValues(); refresh(); }
 
 /* ---- ricalcolo e rendering ---- */
+/* L'importo segue il metodo di incasso finché l'operatore non lo scrive
+   di suo pugno: da quel momento resta quello, anche cambiando canale. */
+function incassoDefault(){
+  if(isLocked()) return;
+  var pay=P.pay; if(!pay||!pay.incasso) return;
+  var def=INCASSO_DEF[pay.method]||'';
+  var el=document.querySelector('[data-k="pay.incasso.amt"]');
+  if(el) el.placeholder = def || '0,00';
+  if(!def || PAY_TOCCATO['pay.incasso.amt']) return;
+  if(pay.incasso.amt===def) return;
+  pay.incasso.amt=def;
+  if(el && document.activeElement!==el) el.value=def;
+}
 function refresh(){
   collect();
+  incassoDefault();
   var c=computeAll(P); LAST.c=c;
   var pay=P.pay, nol=pay.mode==='noleggio';
   c.lines.forEach(function(l){ var td=document.querySelector('[data-tot="'+l.k+'.'+l.i+'"]');
@@ -2488,6 +2502,7 @@ function onDocInput(e){
   if(t.id==='antAmt'){ $('antManual').value='1'; }
   if(t.id==='antPct'){ $('antManual').value=''; }
   var dk0=t.getAttribute('data-k');
+  if(dk0==='pay.incasso.amt') PAY_TOCCATO[dk0]=true;
   if(dk0==='cli.ragione'||dk0==='cli.piva'){ CLI_LAST=''; }
   if(t.getAttribute('data-k')==='pay.mode'){ collect(); applyModeDefaults(); return; }
   if((t.getAttribute('data-k')||'').indexOf('pay.nol')===0){ collect(); P.pay.rate=[]; }
@@ -2517,7 +2532,7 @@ function onDocChange(e){
   }
   var dk=t.getAttribute&&t.getAttribute('data-k');
   /* una scelta fatta a mano non va mai sovrascritta dalle condizioni abituali */
-  if(dk==='pay.method'||dk==='pay.ant.on'||dk==='pay.n'||dk==='pay.every') PAY_TOCCATO[dk]=true;
+  if(dk==='pay.method'||dk==='pay.ant.on'||dk==='pay.n'||dk==='pay.every'||dk==='pay.incasso.amt') PAY_TOCCATO[dk]=true;
   if(dk==='cli.ragione'||dk==='cli.piva'){ collect(); cliAutofill(); }
   if(t.type==='radio'||t.type==='checkbox'||t.tagName==='SELECT'||t.type==='date') onDocInput(e);
   if(t.classList.contains('amt') && !t.hasAttribute('data-rate')){
@@ -4001,6 +4016,9 @@ function openAllegato(i){
   window.open(allUrl(a.path),'_blank','noopener');
 }
 var ALL_MAX=5*1024*1024;
+/* Costo tipico della commissione bancaria, diverso per canale: l'SDD
+   costa più della Ri.Ba. È solo il valore di partenza, sempre modificabile. */
+var INCASSO_DEF={riba:'3,50', sdd:'7,00'};
 var FIRM_MAX=3*1024*1024;      /* copia firmata: oltre questo si rifiuta */
 var FIRM_AVVISO=1024*1024;     /* oltre questo si consiglia di comprimere */
 function allMsg(kind,title,body){
@@ -4062,7 +4080,7 @@ async function delAllegato(i){
 }
 
 /* ================= VERSIONE E STATO DEL SISTEMA ================= */
-var APP_VERSION='v3.2.0';
+var APP_VERSION='v3.2.1';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
