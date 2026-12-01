@@ -1,0 +1,158 @@
+// Supabase Edge Function "lp-accessi" · Copia Commissioni v4.2
+// Utenti e accessi: invito di nuovi utenti (team o partner), cambio di tipologia e ruolo,
+// nuova password temporanea, sospensione e riattivazione. Nessuna email automatica:
+// l'app prepara l'invito (email con il link, password su un altro canale, es. WhatsApp).
+// Al primo accesso l'app chiede di cambiare la password.
+//
+// Permessi: decide il database (patch 2l), con l'identità di chi chiama.
+//   - amministratore del team: tutti gli utenti, team compreso
+//   - titolare di un partner: i colleghi della propria azienda; se Premium anche la rete
+// Ogni azione resta nelle attività dell'utente (utenti_eventi).
+//
+// Pubblicazione: Supabase → Edge Functions → lp-accessi → incolla e Deploy
+// (o Deploy a new function → Via Editor, nome "lp-accessi"). "Verify JWT" attivo.
+import { createClient } from 'npm:@supabase/supabase-js@2';
+
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+const json = (b: unknown, status = 200) =>
+  new Response(JSON.stringify(b), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+
+// password leggibile: niente caratteri ambigui (0/O, 1/l/I)
+function passwordTemporanea(): string {
+  const a = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+  const r = crypto.getRandomValues(new Uint32Array(12));
+  let s = '';
+  for (let i = 0; i < 12; i++) s += a[r[i] % a.length];
+  return s.slice(0, 4) + '-' + s.slice(4, 8) + '-' + s.slice(8, 12);
+}
+const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+const txt = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n);
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  if (req.method !== 'POST') return json({ error: 'METODO' }, 405);
+  try {
+    const url = Deno.env.get('SUPABASE_URL')!;
+    const anon = Deno.env.get('SUPABASE_ANON_KEY')!;
+    const srv = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const authz = req.headers.get('Authorization') || '';
+    const asUser = createClient(url, anon, { global: { headers: { Authorization: authz } }, auth: { persistSession: false } });
+    const admin = createClient(url, srv, { auth: { persistSession: false } });
+
+    const { data: me } = await asUser.auth.getUser();
+    if (!me?.user) return json({ error: 'NON_AUTENTICATO' }, 401);
+    const chi = (me.user.email || '').toLowerCase();
+
+    const b = await req.json().catch(() => ({}));
+    let azione = String(b.azione || '');
+    let userId: string | null = b.user_id ? String(b.user_id) : null;
+    const email = String(b.email || '').trim().toLowerCase();
+
+    const puo = async (fn: string, args: Record<string, unknown>) => {
+      const { data, error } = await asUser.rpc(fn, args);
+      return !error && data === true;
+    };
+    const evento = (uid: string, az: string, dettaglio: Record<string, unknown> = {}) =>
+      admin.from('utenti_eventi').insert({ user_id: uid, azione: az, da: chi, dettaglio });
+
+    // compatibilità v4.1: azioni dalla scheda partner per email
+    if (!userId && email && ['reset', 'sospendi', 'riattiva', 'crea'].includes(azione)) {
+      const { data: link } = await admin.from('partner_utenti').select('email,partner_id,user_id').eq('email', email).maybeSingle();
+      if (!link || (b.partner_id && link.partner_id !== b.partner_id)) return json({ error: 'EMAIL_NON_ABILITATA' }, 400);
+      if (azione === 'crea') {
+        if (link.user_id) return json({ error: 'ACCOUNT_ESISTENTE' }, 409);
+        azione = 'invita'; b.tipo = 'partner'; b.ruolo = b.ruolo || 'titolare'; b.partner_id = link.partner_id;
+      } else {
+        if (!link.user_id) return json({ error: 'ACCOUNT_ASSENTE' }, 404);
+        userId = link.user_id;
+      }
+    }
+
+    // ---- INVITO ----------------------------------------------------------
+    if (azione === 'invita') {
+      const tipo = b.tipo === 'team' ? 'team' : 'partner';
+      const ruolo = String(b.ruolo || (tipo === 'team' ? 'commerciale' : 'operatore'));
+      const partner = tipo === 'partner' ? String(b.partner_id || '') : null;
+      if (!EMAIL.test(email)) return json({ error: 'EMAIL_NON_VALIDA' }, 400);
+      if (!(await puo('puo_assegnare', { p_tipo: tipo, p_ruolo: ruolo, p_partner: partner }))) return json({ error: 'NON_AUTORIZZATO' }, 403);
+      if (partner) {
+        const { data: altro } = await admin.from('partner_utenti').select('partner_id,user_id').eq('email', email).maybeSingle();
+        if (altro && altro.partner_id !== partner) return json({ error: 'EMAIL_ALTRO_PARTNER' }, 409);
+        if (altro?.user_id) return json({ error: 'ACCOUNT_ESISTENTE' }, 409);
+      }
+      const nome = txt(b.nome, 80), cognome = txt(b.cognome, 80), telefono = txt(b.telefono, 40);
+      const lingua = ['it', 'en', 'tr'].includes(b.lingua) ? b.lingua : 'it';
+      const pw = passwordTemporanea();
+      const r = await admin.auth.admin.createUser({
+        email, password: pw, email_confirm: true,
+        user_metadata: { cambio_password: true, nome, cognome },
+        app_metadata: { role: tipo === 'team' ? 'team' : 'partner' },
+      });
+      if (r.error || !r.data.user) {
+        const m = r.error?.message || '';
+        return json({ error: /already|registered|exists/i.test(m) ? 'ACCOUNT_ESISTENTE' : (m || 'CREAZIONE') }, 409);
+      }
+      const uid = r.data.user.id;
+      await admin.from('utenti_profilo').upsert({ user_id: uid, email, tipo, ruolo, nome, cognome, telefono, lingua, created_email: chi, updated_email: chi });
+      if (partner) await admin.from('partner_utenti').upsert({ email, partner_id: partner, user_id: uid, created_email: chi });
+      await evento(uid, 'account_creato', { tipo, ruolo, partner });
+      return json({ ok: true, user_id: uid, email, password: pw });
+    }
+
+    if (!userId) return json({ error: 'UTENTE' }, 400);
+    if (!(await puo('puo_gestire_utente', { p_user: userId }))) return json({ error: 'NON_AUTORIZZATO' }, 403);
+    const g = await admin.auth.admin.getUserById(userId);
+    if (g.error || !g.data.user) return json({ error: 'ACCOUNT_ASSENTE' }, 404);
+    const u = g.data.user;
+    const uEmail = (u.email || '').toLowerCase();
+
+    // ---- TIPOLOGIA E RUOLO -------------------------------------------------
+    if (azione === 'modifica') {
+      const tipo = b.tipo === 'team' ? 'team' : 'partner';
+      const ruolo = String(b.ruolo || '');
+      const partner = tipo === 'partner' ? String(b.partner_id || '') : null;
+      if (!(await puo('puo_assegnare', { p_tipo: tipo, p_ruolo: ruolo, p_partner: partner }))) return json({ error: 'NON_AUTORIZZATO' }, 403);
+      if (partner) {
+        const { data: altro } = await admin.from('partner_utenti').select('partner_id,user_id').eq('email', uEmail).maybeSingle();
+        if (altro && altro.user_id && altro.user_id !== userId) return json({ error: 'EMAIL_ALTRO_PARTNER' }, 409);
+      }
+      const { data: prima } = await admin.from('utenti_profilo').select('tipo,ruolo').eq('user_id', userId).maybeSingle();
+      const { data: pl } = await admin.from('partner_utenti').select('partner_id').eq('user_id', userId).maybeSingle();
+      // il profilo cambia per primo: il database toglie subito i permessi, anche prima del nuovo token
+      await admin.from('utenti_profilo').upsert({ user_id: userId, email: uEmail, tipo, ruolo, updated_email: chi, updated_at: new Date().toISOString() });
+      await admin.from('partner_utenti').delete().eq('user_id', userId);
+      if (partner) await admin.from('partner_utenti').upsert({ email: uEmail, partner_id: partner, user_id: userId, created_email: chi });
+      const r = await admin.auth.admin.updateUserById(userId, { app_metadata: { ...(u.app_metadata || {}), role: tipo === 'team' ? 'team' : 'partner' } });
+      if (r.error) return json({ error: r.error.message }, 400);
+      await evento(userId, 'permessi_modificati', { prima: { ...(prima || {}), partner: pl?.partner_id || null }, dopo: { tipo, ruolo, partner } });
+      return json({ ok: true });
+    }
+
+    if (azione === 'reset') {
+      const pw = passwordTemporanea();
+      const r = await admin.auth.admin.updateUserById(userId, {
+        password: pw, user_metadata: { ...(u.user_metadata || {}), cambio_password: true },
+      });
+      if (r.error) return json({ error: r.error.message }, 400);
+      await evento(userId, 'password_reimpostata');
+      return json({ ok: true, email: uEmail, password: pw });
+    }
+
+    if (azione === 'sospendi' || azione === 'riattiva') {
+      const sosp = azione === 'sospendi';
+      await admin.from('utenti_profilo').update({ sospeso: sosp, updated_email: chi, updated_at: new Date().toISOString() }).eq('user_id', userId);
+      const r = await admin.auth.admin.updateUserById(userId, { ban_duration: sosp ? '876000h' : 'none' });
+      if (r.error) return json({ error: r.error.message }, 400);
+      await evento(userId, sosp ? 'sospeso' : 'riattivato');
+      return json({ ok: true, email: uEmail, sospeso: sosp });
+    }
+
+    return json({ error: 'AZIONE' }, 400);
+  } catch (e) {
+    return json({ error: String((e as Error)?.message || e) }, 500);
+  }
+});
