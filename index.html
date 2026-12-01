@@ -11,16 +11,6 @@
 <meta name="theme-color" content="#0E5F5D">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
   :root{
     --teal:#158A88; --teal-deep:#0E5F5D; --tint:#EAF5F4; --tint2:#F4FAF9;
@@ -965,6 +955,176 @@
   .cpmeta{font-size:11px;color:var(--muted)}
   .lnk.del{color:var(--danger)}
   .mfoot .lnk.del{margin-right:auto}
+
+  /* =================== v4.0 =================== */
+  /* rate: data scritta a mano */
+  .sched input.mand8{border-left:3px solid var(--teal);background:var(--tint2)}
+  /* righe raggruppate per categoria */
+  tr.catrow td{background:var(--tint);color:var(--teal-deep);font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border-bottom:1px solid var(--line)}
+  /* sconti */
+  table:not(.sc-on) .sc-col{display:none}
+  th.sc-col,td.sc-col{min-width:108px}
+  .scin{display:inline-flex;align-items:center;gap:2px;width:100%}
+  .scin input{min-width:46px;flex:1}
+  .scin select.scT{width:auto;min-width:44px;flex:0 0 auto;padding-left:4px;padding-right:2px}
+  .scin.big{max-width:220px}
+  s.lordo{display:block;font-size:11px;color:var(--muted);font-weight:400}
+  .scswitch{margin-left:auto}
+  .scblock{margin:14px 0 0;padding:12px 14px;border:1px dashed var(--teal);border-radius:10px;background:var(--tint2)}
+  .scblock .sbh{font-size:13px;margin-bottom:8px}.scblock .sbh small{color:var(--muted);font-weight:400}
+  .scblock .sbrow2{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.scblock .note{margin:0;flex:1;min-width:200px}
+  #doc.docLocked .scblock{display:none}
+  .totbox .l.save{background:linear-gradient(90deg,#1f7a48,#2e9a5f);color:#fff;font-weight:800;font-size:15px;padding:12px 14px;align-items:center}
+  .totbox .l.save small{display:block;font-weight:500;font-size:11px;opacity:.9}
+  .totbox .l.save span:last-child{text-align:right;font-size:18px}
+  .totbox .l.disc span:last-child{color:#1f7a48;font-weight:700}
+  .totbox .l s{color:var(--muted);font-weight:400}
+  /* scelta dal listino per gruppi */
+  .pktabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;-webkit-overflow-scrolling:touch}
+  .pktab{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:20px;padding:8px 12px;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer;min-height:38px}
+  .pktab small{margin-left:6px;color:var(--muted);font-weight:500}
+  .pktab.on{background:var(--teal-deep);border-color:var(--teal-deep);color:#fff}.pktab.on small{color:#cfe9e7}
+  .pktab:disabled{opacity:.45;cursor:default}
+  .pksub{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--teal);margin:12px 2px 4px}
+  .pkrow{position:relative;padding-right:48px !important}
+  .pkadd{position:absolute;right:10px;top:50%;transform:translateY(-50%);min-width:28px;height:28px;border-radius:14px;background:var(--tint);color:var(--teal-deep);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px;padding:0 6px}
+  .pkrow.added .pkadd{background:#1f7a48;color:#fff}
+  .pkfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:10px;margin-top:8px;font-size:12.5px;color:var(--muted)}
+  /* listino: sottogruppi */
+  tr.lsub td{background:var(--tint2);color:var(--teal-deep);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:6px 10px}
+  .grpedit input{font-size:11px;color:var(--teal-deep);margin-bottom:3px}
+  /* modulo di incasso */
+  .modblock{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .modopts{margin-top:10px}.modopts .note{margin:8px 0}
+  .modacts{display:flex;gap:16px;flex-wrap:wrap}
+  .modpage{background:#fff;max-width:794px;margin:22px auto 0;padding:24px 32px;box-shadow:0 1px 3px rgba(0,0,0,.12);border-radius:4px;font-size:11.5px;color:#111;line-height:1.35}
+  .modpage .mtop{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:2px solid #111;padding-bottom:8px}
+  .modpage .mtt{font-size:17px;font-weight:800}.modpage .mtt small{display:block;font-size:11px;font-weight:500;color:#444}
+  .modpage .mtc{font-weight:800;font-size:12px;text-align:right}
+  .modpage .mref{margin:8px 0 3px;border:1px solid #111;padding:6px 10px;display:flex;flex-direction:column}
+  .modpage .mref b{font-size:14px;letter-spacing:.02em}.modpage .mref span{font-size:9.5px;color:#444}
+  .modpage .mint,.modpage .mdir,.modpage .mnota{font-size:9.5px;font-style:italic;margin:4px 0;color:#222}
+  .modpage .mdir{font-style:normal;border:1px solid #bbb;padding:7px 9px;background:#fafafa}
+  .modpage .msec{margin:7px 0 3px;background:#111;color:#fff;font-weight:700;font-size:11px;padding:4px 8px}
+  .modpage .msec i{font-weight:400;opacity:.85}
+  .modpage .mgrid2{display:flex;flex-wrap:wrap;gap:4px 10px}
+  .modpage .mfld{box-sizing:border-box}
+  .modpage .mv{border-bottom:1px solid #111;min-height:16px;padding:2px 2px 1px;font-weight:600;font-size:12px;word-break:break-word}
+  .modpage .ml{font-size:9px;font-style:italic;color:#444;padding-top:1px}
+  .modpage .mono .mv{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.03em}
+  .modpage .w100{flex:1 1 100%}.modpage .w70{flex:1 1 calc(70% - 10px)}.modpage .w50{flex:1 1 calc(50% - 10px)}
+  .modpage .w40{flex:1 1 calc(40% - 10px)}.modpage .w30{flex:1 1 calc(30% - 10px)}
+  .modpage .mtipo{display:flex;gap:22px;margin:7px 0 3px;font-size:12px;align-items:center}
+  .modpage .mfirma{display:flex;gap:10px;align-items:flex-end;margin-top:8px}
+  .modpage .mfirma .sigslot{border:1px solid #111;border-radius:0;min-height:80px;padding:5px}
+  .modpage .mfirma .sigslot .lab{font-size:9.5px;font-style:italic;color:#444}
+  .modpage .mfirma .sigimg{max-height:64px}
+  .modpage .mret{margin-top:7px;border:1px solid #111;padding:6px 9px;font-size:10.5px}
+  .modpage .mris{margin-top:6px;border:1px dashed #888;padding:6px 9px;min-height:34px;font-size:10.5px}
+  .modpage table{border-collapse:collapse;width:100%;margin:4px 0;font-size:11px}
+  .modpage table th,.modpage table td{border:1px solid #111;padding:3px 6px;text-align:left}
+  .modpage table th{background:#eee;font-size:9.5px}
+  .modpage table .num{text-align:right}.modpage table tr.tot td{font-weight:700}
+  .modpage .mibant td{font-weight:700;text-align:center}
+  .modpage .mfoot2{margin-top:12px;font-size:8.5px;color:#666;text-align:right}
+  .modpage.exporting .sigempty,.modpage.exporting .sigwait,.modpage.exporting .sigacts,.modpage.exporting .redo{display:none !important}
+  @media print{ .modpage{box-shadow:none;margin:0;padding:0;max-width:none;page-break-before:always;break-before:page}
+    .modpage .sigempty,.modpage .sigwait,.modpage .sigacts{display:none !important} }
+  /* anagrafica: email e telefoni multipli */
+  .multi .multirow{display:flex;gap:6px;margin-bottom:6px}.multi .multirow input{flex:1;min-width:0}
+  .addmulti{align-self:flex-start;font-size:12.5px}
+  /* documenti aggiuntivi */
+  .extrasec{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)}
+  .extrasec .sublab small{font-weight:400;color:var(--muted)}
+  .lnkbtn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--teal);color:var(--teal-deep);border-radius:9px;font-weight:600;font-size:13px;cursor:pointer;background:#fff}
+  @media print{ #extraAdd{display:none} }
+  #doc.exporting #extraAdd{display:none}
+  /* condividi e invia */
+  .shtabs{display:flex;gap:4px;padding:0 16px;border-bottom:1px solid var(--line);overflow-x:auto;background:#fff}
+  .shtab{flex:0 0 auto;border:0;background:transparent;font:inherit;font-size:13px;font-weight:600;color:var(--muted);padding:12px 12px 10px;border-bottom:3px solid transparent;cursor:pointer;min-height:44px}
+  .shtab.on{color:var(--teal-deep);border-bottom-color:var(--teal-deep)}
+  .shpane{display:flex;flex-direction:column;gap:12px}
+  .shpane.hide{display:none}
+  .emlab{font-size:12px;font-weight:600;color:var(--muted)}
+  .emto{display:flex;flex-direction:column;gap:6px;margin:6px 0 8px}
+  .emchk{display:flex;align-items:center;gap:8px;font-size:13.5px;min-height:34px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;word-break:break-all}
+  .emchk input{width:18px;height:18px;flex:0 0 auto}
+  textarea.box{resize:vertical;font:inherit;font-size:13px;line-height:1.45;width:100%}
+  .embtns{display:flex;gap:8px;flex-wrap:wrap}
+  .embtns .tb{display:flex;flex-direction:column;align-items:center;line-height:1.2;padding-top:8px;padding-bottom:8px}
+  .embtns .tb small{font-size:10.5px;font-weight:500;opacity:.8}
+  .evlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+  .evlist li{display:flex;gap:12px;padding:8px 4px;border-bottom:1px solid var(--line);font-size:12.5px}
+  .evlist .evt{flex:0 0 132px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .evlist .evb{flex:1}.evlist .evb small{display:block;color:var(--muted)}
+  .evlist li.link_aperto .evb b,.evlist li.firma .evb b{color:#1f7a48}
+  .evlist li.pin_errato .evb b{color:var(--danger)}
+  .evlist li.loc{opacity:.75}
+  /* lista documenti: ordinamento */
+  .lsort{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+  .lsort select{min-height:40px;max-width:230px}
+  /* ===== smartphone: lettura e firma in verticale ===== */
+  @media (max-width:640px){
+    .evlist li{flex-direction:column;gap:2px}.evlist .evt{flex:none}
+    .embtns .tb{flex:1 1 100%}
+    .lsort{width:100%}.lsort select{flex:1;max-width:none}
+    .modpage{padding:18px 14px;margin:14px 0 0;font-size:11px}
+    .modpage .mtop{flex-direction:column;align-items:flex-start}
+    .modpage .w70,.modpage .w50,.modpage .w40,.modpage .w30{flex-basis:100%}
+    .modpage .mfirma{flex-direction:column;align-items:stretch}
+    .modpage .mtipo{flex-wrap:wrap;gap:8px 18px}
+    .scswitch{margin-left:0}
+    /* righe dell'offerta come schede, senza scorrimento orizzontale */
+    #tblSw,#tblHw{min-width:0 !important;width:100%}
+    #tblSw thead,#tblHw thead{display:none}
+    #tblSw tbody,#tblHw tbody{display:block}
+    #tblSw tr.lrow2,#tblHw tr.lrow2{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 8px;padding:10px 4px;border-bottom:1px solid var(--line)}
+    #tblSw tr.lrow2 td,#tblHw tr.lrow2 td{display:block;border:0;padding:0;min-width:0}
+    tr.lrow2 td.c-nome{grid-column:1 / -1;order:-2}
+    tr.lrow2 td.c-cod{grid-column:1 / -1;order:-1}
+    tr.lrow2 td.c-tot{grid-column:1 / -1;text-align:right;font-size:15px;font-weight:800}
+    tr.lrow2 td.act{position:absolute;right:6px;top:6px}
+    tr.lrow2{position:relative}
+    tr.lrow2 td[data-lab]::before{content:attr(data-lab);display:block;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+    tr.lrow2 td.c-nome .in{font-weight:700;font-size:14.5px;padding-right:34px}
+    #doc.hidePrices tr.lrow2 td.price-col{display:none !important}
+    tr.catrow{display:block}tr.catrow td{display:block}
+    .totbox .l{padding:8px 10px}
+    .totbox .l.save span:last-child{font-size:16px}
+    /* cliente che firma: niente distrazioni, pulsanti grandi */
+    body.share-mode .toolbar .tbright{display:flex;gap:8px;width:100%}
+    body.share-mode .sigslot .sigbtn{width:100%;min-height:52px;font-size:15px}
+    body.share-mode .stbanner{padding:10px 14px}
+    body.share-mode .page{margin:8px}
+    .sigslot{min-height:0}
+    .modpage .mfirma .sigslot{min-height:110px}
+  }
+  @media (max-width:560px){
+    #signModal .mcard{display:flex;flex-direction:column}
+    #signModal .mbody{flex:1}
+    #signModal .mgrid{gap:8px}
+    #signModal .mfoot{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+    #signModal .mfoot .tb{min-height:50px}
+    .mconsent{font-size:13px}
+    .mconsent input{width:22px;height:22px}
+  }
+
+  /* v4.0 · rifiniture smartphone e documento bloccato */
+  #doc.docLocked td.sc-empty .scin{visibility:hidden}
+  #doc.docLocked select{-webkit-appearance:none;appearance:none;background-image:none}
+  body.share-mode .tbsep{display:none}
+  @media (max-width:640px){
+    #doc.docLocked tr.lrow2 td.sc-empty{display:none}
+  }
+  @media (max-width:560px){
+    #signModal .mgrid{grid-template-columns:1fr 1fr}
+    #signModal .mgrid .mf:nth-child(1){grid-column:1 / -1}
+    #signModal .mgrid .mf:nth-child(4){order:3}
+    #signModal .mgrid .mf:nth-child(3){order:4;grid-column:1 / -1}
+    #signModal .mf span{font-size:12px}
+    #signModal .pad{height:30vh;min-height:170px}
+    #signModal .mhead{padding-top:12px;padding-bottom:12px}
+  }
 </style>
 </head>
 <body class="locked">
@@ -1049,7 +1209,7 @@
     <div class="hubsplit hide" id="tileListino">
       <button class="bigtile" type="button" onclick="openListino()">
         <span class="bi" aria-hidden="true">€</span>
-        <span class="bt"><b>Listino prezzi ufficiale</b><small>Consulta e aggiorna prezzi, livelli partner e condizioni · condividi con un link</small></span>
+        <span class="bt"><b>Listino prezzi</b><small>Consulta e aggiorna prezzi, livelli partner e condizioni · condividi con un link</small></span>
         <span class="bg">Apri &rarr;</span>
       </button>
     </div>
@@ -1081,6 +1241,10 @@
         <button class="ftab" id="ftAltri" data-f="altri" type="button" onclick="setFilter('altri')">Condivisi con me <span id="fc_altri">0</span></button>
       </div>
       <input id="listSearch" class="lin listsearch" type="search" placeholder="Cerca cliente, numero o mittente" oninput="renderList()">
+      <label class="lsort"><span>Ordina per</span><select id="listSort" class="lin" onchange="setSort(this.value)">
+        <option value="mod">Ultima modifica</option><option value="data_desc">Data documento · recenti</option><option value="data_asc">Data documento · meno recenti</option>
+        <option value="stato">Stato (bozze, da firmare, firmati)</option><option value="cliente">Cliente A–Z</option><option value="numero">Numero</option><option value="importo">Importo · più alto</option>
+      </select></label>
     </div>
     <div class="tblwrap lcard2">
       <table class="listtbl2">
@@ -1096,7 +1260,7 @@
   <div class="login" style="position:static;min-height:100vh">
     <div class="lcard">
       <img class="llogo" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBxIREhASEBIVExUVFRUXGRYYEg8YGBYVFRUWFxUVFRYYHSggGBolGxUVJTEhJSkrOi4uFx8zODMtNygtLisBCgoKDg0OGxAQGy0lICUvLS8tLS0tLS0tLS0tLS0vLS8tLS0tLS0tLS0tMC0tLS0tLS8tLS0tLS0tLS0tLS0tLf/AABEIAOEA4QMBEQACEQEDEQH/xAAbAAEAAgMBAQAAAAAAAAAAAAAABgcDBAUCAf/EAEgQAAIBAgEHBwkFBQUJAAAAAAABAgMRBAUGEiExQVEHUmFxgZGhEyIjMnKSscHRQlNissIUM0Oi0jRjc4KTFhckRLPD4eLw/8QAGgEBAAMBAQEAAAAAAAAAAAAAAAMEBQIBBv/EADMRAQACAQIDBQUIAwEBAAAAAAABAgMEERIhMQUyQVFhEyJxgbEUFUJSkaHB0SPh8PEz/9oADAMBAAIRAxEAPwC8QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAY61aMFeclFcW0l3s9iJno8mYjnLk4jOzBQ24iD9nSn+RMkjDefBXtq8Mfi/n6NOWfWC3Tm+qnP5nX2e7j7fh8/2fYZ84N/amuunL5D7Pc+34fP9m1RztwUtldL2o1I+LRzOG8eDuNZhn8To4bKNGp+7q05+zOL+DOJraOsJq5aW7sxLaOXYAAAAAAAAAAAAAAAAAAAAAAA1cpZQpYeDqVpqEVx2t8Ira30I6rWbTtDjJkrjjitKvct5/wBWo3HDLyUec0nN9myPj1lummiO8ys2vvblTlH7olisTOq9KrOU3xlJt+OwsxER0UbWm072ndhDl7iz03ZEeD3FgZEjwdHB5XxFL93WmujSbXc7o4tSs9YS0z5Kd20u/gc+K8bKrCNRcVeMvC68CG2nrPRbp2heO9G/7JJk/OzDVbJydJ8J6l7y1d5DbBaF3HrcV+s7fF3ISTSaaae9bCFbid30AAAAAAAAAAAAAAAAAAaWV8pU8NSnVqPVHYt8pPZFdLOqUm07Qjy5a46zaynst5Yq4uo6lV+zFerBcF83vNKlIpG0MDNmtltxW/8AG1kPNjEYu0oR0YfeTuo/5d8uzvOb5a06u8OlyZecdPNNMm8n2HhZ1pTrPr0I90dfiVram09OTRx9n44707/skGFyHhafqYekunQi33vWQzktPWVquDHXpWG9GmlsSXUkcbpNofXFcA92a9bAUZ+vShLrhB/FHsWmOkuJx0nrEOZic08HP+EovjCUo+CdvAkjNePFBbR4beH6ORiswYfwq0o9E4qXirWJY1M+MK1+zo/Db9XGxeaOKp61BVFxhK/g7MkjPSVW+izV8N/g49SlKD0ZxcXwaafcyXffoqzE1naW5k/KVWg70puPRti+uL1HNqRbq7x5r4+7KWZLzyi7RxEdH8cbtdsdq7Lle+n/ACtHF2hE8skfOEow9eNSKlCSlF7000V5iY5S0a2raN6zuyHjoAAAAAAAAAAAADxXrRhGU5tRjFXbbsklvbPYjflDyZiI3lBcr8oiTccLT0vxzul1qC197XUWqab80s3L2j4Y4+coflfLlfFW8vPSUXdRSiopvgl8yxTHWnRn5c98velKMys0FUUcRiY3i9cKb+0t059HBbyDNm292q7pNHFo479PCFiRVtS1JFNrPoAAAAAAAADDicNCotGpCM1wkk/iexMx0c2pW0bWjdH8oZm0Z3dGTpPh60e5613k1dRaOvNSydn0t3eSMZRyHXoa5wvHnx1x7d67SxXJW3RnZdNkx9Y5ebBgMdUoy0qUnF+D61sZ1asWjmjx5bY53rKZ5HzohUtGtanPj9l9v2e3vKt8Mxzhq4NdW/K/Kf2SEgXwAAAAAAAAAAAVlyh5fdWo8NTfo6b8+32qnB9Efjfgi9p8e0cUsfXZ5tb2cdI+v+kOLDPdrNHIv7XiIxkvRw86fsp6o9r1dVyPLk4K7rGlw+1ybT0jquOKtqWpGa+gfQAAAAAAAAAAAAAcDK+a9KreVK1OfQvNfWt3WiamaY6qOfQ0vzryn9kNxmCqUZaFSOi/BrinvRaraLRvDJyY7Y54bQ6uRM4J0bRnedPhvj7L4dHwI8mKLc46rGn1lsfKecJthcVCrFTpyUk//rNbmVJiYnaWzTJW8cVZZjx2AAAAAAAAaGXcf+z4etW3wi2umT1RXvNHdK8VohFmyezxzbyUjKTbbbu27t8W9rNN84+AW3mHkvyGFhJrz6vpJcbNeYuyNu1sz89+K/wbuixcGKJ8Z5pGQrYAAAAAAAAAAAAAABq5QwEK8HCorrc98XxT3HVbTWd4R5cVcleGyBZUyZPDz0Za0/VlbVJfJ9BdpeLQws+C2K20/q+ZOx1SjLSpu3FbpLg0LVi0bS5xZrYrb1TjJGVoYiPm6pL1oPaulcV0lO9JrLcwaiuaOXXydA4TgAAAAAAIdynYrRw9Omv4lRX6oJv46JZ00e9uz+0bbY4jzlWRdY7dyJgvL4ijS3Tmk/ZWuX8qZze3DWZSYqcd4r5rwStsMt9I+gAAAAAAAAAAAAAAAAGHF4WFWDhNXT8OlcGe1tMTvDjJjrevDZAcq5Olh56MtaeuMuK+pdpeLRuwc+CcVtp+TXo1ZQkp03oyjsfyfFHUxExtKKl7UtxV6pxkLLEcRHmzXrR+a6PgU8mOay3dNqYzR6uoRrIAAAAAFc8qdX0mGhwhOXvNL9Jc0scplk9pT71Y+KDlpmpbyaYbSxUpv+HTb7ZNRXhpFfUztTZe7Prvl38oWiUW0AAAHmpKybe5N9weTO0bq7niJNtuUtbv6z3l/aHzc5LTz3eXN8X3s92c8UrBwFLRp048IxXbbWUbTvMvo8VeGkR6MOUMqUqPrvW/spXf/jtPa0m3Rxm1GPF3pc5500uZP+T6knsJ81b7xx+U/t/by86ofdz74j2E+bz7xp+WXl51w+7l70R7CfN595V/LL3h86aUpJTjKCe+6aXWJwT4OqdoUmdrRs7yZA0H0AAA0sr5PVem4Pbti+Evod0vwzug1GGMtOH9EAlBxbUlZptNcGtqLr5+YmJ2l8pVpUpxnB2a1r5p9AmImNpdUvNLcVeqf5HylHEU1JamtUo8H9Clek1nZvafPGWu8fNvHCcAAAAFX8p0v+LguFGPjOoXtN3Pmxe0J/yx8P7REsKKwOSqjqxU+Lpx7tNv8yKmqnpDU7Nr3p+CfFRqAAABpZZq6NCq/wALXvavmd443tCDU24cVp9ECLr55mwdLTqU486UV3tHlp2jd3jrxXiPVYNaooxlJ7IpvuVyjEbzs+jtbhrM+SvK9aU5SnJ3cndl6I2jaHzd7ze02nrLGeuXlyAxykejxKYFjZGTVChfb5OPwRRv3pfRaeJjFXfyhunCYAAAIhnZg9GpGotk1r9pfVW7mWsNt42Y+vxcN4vHj9UdrbUTs9uZHx7oVFNbNklxj9Ti9OKNk2DNOK/FHzWFSqKSUou6aTT6GUpjZ9DW0WjeHs8egAABVvKZ/a4/4MPzVC/pu582L2h/9vlH8omTqKyeS1egrv8Avf0R+pT1Xej4Nfs3uW+P8QmpVaIAAAcXO2to0EudNLsV5fJE2GPeUe0LbYtvOUN0i0xXTzbhpYin0Xl3J28WiPLO1VrRV3zR6JRnBV0cPV6Uo+80vhcr4o3tDV1duHDZBXIuMBkwWHlWqRpxaTlfW721Jv5HlpisbpMWOcl4rDoY3NypThOpKcLRTerSu+haiOuaJnZZyaG9KzaZjk4EpE6k8wTk4xW2TSXW3YdOb2I3nZa0IpJJbErdxmvpojaNnoPQAAA5Oc9DSw8nvg1Jdjs/BslxTtZU1tOLDPpzQGUrtlxhPcQJbmhjrqVGT9Xzo9T2rv8AiVs9fxNbs/LvE45+SSFdpAAABWPKhC2JpPjRS7pz+pe03dljdox/kifRDywoLK5Lf7PX/wAb/twKWq70fBr9m9y3x/iE0KzRAAACI584jzqMOClLvaS+DLOnjrLK7StzrVFvKllmJLmPDSqVZ82KXvO/6SvqJ5RDR7Or7829HRzyrWp0486d+yK+rRxgjnun7RttSI85Q5yLTHdvM2GliG+bCT7W0vg2Q5591e7Prvl38odzPGto4aS50ox8dL4RIcEb3XtdbbDMeeyvZSLrDdDNulp4qguEtL3U5fJHGWdqSsaWvFmrH/clmlB9AAAAADWynG9GsuNOf5WdU70I80b47R6SrKBffNssQOhkev5OtSl+JJ9UtT+Jxkjeswm09+DLWVglF9EAAAFd8qlLz8LLjGou5xfzZc0s8pZPaUc6z8UFLTNWPyWS9DiF/eJ98F9CnqusNbs3uW+P8JuVWkAAAFcZ54rSxU1zIxj4aT/MXsEbUYeutvmn0cPypKpp5mDS9DUnzqluyKXzbKmon3tmx2dXbHM+ctPPev6WnDmwv2yf/qjrBHKZV+0bb3ivlH1RqUiwz0qzCp/v5+xH4t/IraiekNTs2ven4PnKBiLKhDi5S7kkvixp46y97StyrVC3ItMpI8wKWliJy5lN98mkvBMg1E+7sv8AZ9d8kz5QsAptkAAAAGrlWejRrPhTn+VnVO9CLNO2O0+kqziX3zjLEDeyVR06tKK3yXcnd+CZxedqzKXDXiyVj1WGUX0YAAAQrlSo3oUJ82pb3ov+lFnSz70wzu0Y9yJ9VbF1kJ9yVVNeLj/hP/qJ/Iq6qOktPs2edo+H8rAKbVAAACm8r4zylevPnVJtdWk7eFjTpXasQ+bzW4slp9Wp5Q6RplmrnRCnHD4VUpOTno6WlG15zbvbov4FXLhmZm27T0uqisVxxH/TLVzoxGlia3Q1H3Uk/G53ijakKustxZrOPKRKrO5kHOVYWnKHknNuTlfTS3JWtZ8CHJi4533XdNq4w14dt3Ozgyy8VUU9HQSiopXvvbbvZcfA7x4+CNkOozzmtxbbOTKRIgTrk4o+jr1OdNR9yN/1lTUzziGt2dX3bW9UwKzSAAAABxs7cRoYaa3zaiu13fgmS4Y3uqa2/Dhn15IFEuMJliBKcz8FrlWa/DH9T+XeV89vwtPs/FznJPwhKCs1QAAAjuf2H08FW4wcJ90lfwbJsE7XhU1td8MqjNBhJlyX1bYitHnUr+7Nf1FfVR7sNDs6f8kx6LMKLYAAGvlGs6dKrNbYwnL3Yt/I9rG8xDm9uGsyotTNV8zD75QDv5iU9PG0r7IKc32RaXjJEWedqStaKu+aPTeXzF4jTnOfOlKXe2z2I2jZXvbitM+bXlI9cscpHoxykBjlM9Fr5n4J0cJSjJWlK82uGk7pPptYz81t7y39JjmmKIl2iJZAAAABBs8coeUqqnF+bT2+29vdqXeW8Fdo382Nr8vFfhjpH1cKJMoN7JuDlWnGEd+18FvZza0VjeUuLFOS8VhYmGoRpxjCKsoqyKMzvO8voaUilYrHgyHjoAAANXKmG8rRrU+fTnH3otHVZ2tEuMleOk184UX1mo+ad7MbFeTxtG+yelB/5k7fzJEWeN6StaO3Dmj15LgM5vAAD5KKaaaunqa4pgV5lLk6npN4arHQeyM9JOPRpJO5crqo/FDJydnTv7k8vVqrk7xX3lH3qn9J19pr5S4+7snnDpZLzcqZPp4uvVnCTdGUY6OlqcuN0t+icWyxkmKx5paae2npe8z4Ik5Fllu5krNt4mOlSxFJ22xtPSj1q3iQ3y8PWFzFpPaxvW0N7/YGr99D3ZnP2mPJL923/NAuT6pvxEf9OX1H2mPJ7922/N+zqZGzIpUZKdWbrSTuloqME9zau79r7CO+omY2jknw6ClJ3tO/0Ssrr4AAAAOfl3KSw9KU/tPVFcZPZ2Lb2HeOnFbZBqM0YqTbx8FbaTbbbu3rb4t7WX3z8zvzllowcmlFXbdkltbe48kiJmdoWBkHJSw8Neuctcn8IroRSyX4pb2l08Yq8+s9XUI1kAAAAACk85cJ5HFYiG5VG11T85eEjTxzvSJfO6inBltHq0KFZwlGcfWjJSXXF3XijuY35IomYneF64LExq06dSPqzjGS6pK5lWjadn0tLRasWjxZjx0AAAACOZ+4jRwrjz5wj3PS/ST6eN7qWvtth285VnKReYjsZmQcsZQs2raTdm1qUW7PovYizcqSs6OJnNGy1zPb4AAAAAAD5KSSbbslrb4IEzsrfOLK37TVuvUjdQXRvl1v4WL2OnDDA1Wf2t+XSOjnRJFdOc2ch+SSq1V6RrUuYn+oqZcnFyjo2NHpfZ+/br9EhIF8AAAAAABWnKfgtGvSrLZUhov2oP6SXul3TW3rMMftGm14t5x9EMLLPWVyaZV06MsPJ+dSd49NOT+Ur96KWpptPF5tjs/LvXgnw+iaFZoAAAAAgvKZif7PT9ub8Ev1FvTR1ll9pW7tUDlItstLuTOjpYitPmU7ds5L5RZW1M+7ENDs6u+SZ8o+qyCk2AAAAAAAELzxy7e+HpPV/Ekt/wCBfPu4lrDj/FLK12p3/wAdfn/SKwRZZicZs5veTtVrLz9sY8zpf4vgU8uXflDY0mk4Pfv1+n+0mIGgAAAAAAAARrlBwHlcJOSWuk1UXUtUv5W32E+nttf4qeux8WKZ8uapi+w29kTKcsNWp1oa9F61zov1o93ikc3pFq7JMOWcd4tC6sHioVYQqU3eM0mn0P5mZMTE7S+ipaLVi0dJZjx0AAAERzrzWrYusqkKkIxUFFKWnfU5NvUunwLGLNWldtlDU6S+a/FEx0cb/d3X+/p+7Ml+1V8lf7uv+aEnzQzdeCjVUpqcqjjrUWklFOy19Ll3kGbLx7Lul03sYned90gIVoAAAAACKZ15yqnpUaD9JslJfY6F+L4dZYxYt/eln6vV8PuU6/T/AGhNGm5NRinKTdklrbZbmdmRETM7Qn2bebao2qVrSqbltUOrjLp7inly8XKOjZ0ujjH71+v0SMgXgAAAAAAAAB4rUlOMoyV1JNNcU1Zo9idubyYiY2lRmUcG6FWpSlthJx60tj7VZ9pqVtxRu+bvSaWms+DXPXCVZkZzfs0vI1n6Gb2/dye/2Xv4beJBnxcUbx1XdHqvZTw26T+y04yTSa1p7yg230AAAAAAAAAAAfJO2t6kgIVnLnfe9LCy6JVV4qn/AFd3EtYsHjZl6nW/hx/r/X9ovk3AVMRPQpRcnve5LjJ7ixa0VjeWfjxWyW2rCxsg5Ap4ZX9eo1rm14RW5fEpZMs3+Db0+lrijfrPm7BEsgAAAAAAAAAAArjlOyZo1KeIitU1oS9uKvF9sb+6XdNfeOFkdoYtrRePHkhBZZwBKc1M754W1KrepR3c6n7PGPR3cCDLgi/OOq7ptZOL3bc4+izcDjadaCqUpqcXvXwfB9DKNqzWdpbNL1vG9Z3hsHjoAAAAAAAA5WWc4KGFXpJ3luhGzk+zd1skpitfogzanHi708/JX2Xc5q2KvF+jp8xPb7b+18C5jxVp8WPn1d8vLpHl/bazfzVq4i053p0uLXnSX4U93S/E5yZoryjq70+jtk5zyhYWT8BToQUKUVFeLfFveyna02neWxjx1xxw1htHKQAAAAAAAAAAAADn5eyYsTQqUX9pea+Elri+87x34bbos2KMlJqpOrTcJSjJWlFtNcGnZrvNOJ3fOzExO0vIeCA38l5Tq4eWnRm4Pet0uiUXqZzakWjaUmPLfHO9ZTrJGf8ACVo4mDg+fC7i+uO1eJVvpp/C0sXaFZ5ZI2SrBZTo1lelVhPoUlftW1Fe1LV6wvUy0v3Z3bZykAAGLEYmFNXqTjBcZSil4nsRM9HNrRXnMo7lLPnCUrqEnWlwgtXbN6u65NXT3nryVcmuxV6c/giGVc9cVXuoNUYvdD1rdM3r7rFmuCtfVn5dblvyjlHp/bn5JyRXxUn5KDlr1zeqKe+8ntfezu9606oMWG+Wfdj5rAyDmdSoWnVtVqdK8yL/AAx39b8CnkzzblHJrYNFTHztzn9kmIF0AAAAAAAAAAAAAAAAV1ykZC0ZLFU15srKpbdLZGfU9j6bcS5psm8cMsnX4Np9pHzQYtM0QGRAe0BkieDepZTxEV5lerHqqTt3XsczSs9YSVzZK9LT+r1LODHL/mKj936Hnssfk7+1ZvzS1a+XMXL1sRW/1JrwTR1GOkeEObZ8s9bT+rRalN3elJvfrbZ10RTznm7+S8y8XWs3BUovfUbTt0RV332IbZ6V9VrHost+e20eqY5JzEw9KzrN1pdOqHurb2tle+otPTk0MWgx1525/RKadNRSjFKKWxJJJLoSK+67EREbQ9B6AAAAAAAAAAAAAAAAAGPEUY1IyhNKUZJpp7GntR7EzE7w8tWLRtKpM682p4Obkk5UZPzZ82/2J8H07zQxZYvHqwtTppwzv4OAiVVZEB7QGSJ4PaA6OAyTXrfuqU5Lja0fedkcWvWvWUtMOS/dhJcnZjzdnXqKK5sNb956l4kFtRHhC7j7OtPfn9EpybkShQ/d01pc565d72dhXtktbqv4tPjx92HROE4AAAAAAAAAAAAAAAAAAAAAB5qU1JOMkpJ6mmk01waY6PJiJjaUbxuYuDqNuMZUm+ZPV7srpdhPXUXhUvoMNunL4OdLk6p/ZrzXXGD+Fjv7VPkhns2vhaXqnyeU/tV5vqjBfUfap8iOza+Npb2HzFwkfW8pP2p2/KkcTqLykr2fijrvP/ejr4PImGpfu6ME+Ojd+87sjnJaesrFNPjp3aw6BwmAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/9k=" alt="Lotus Pecas">
-      <div class="ltitle">Documento da firmare</div>
+      <div class="ltitle">Documento riservato</div>
       <div class="lsub">Lotus Pecas Italia ti ha inviato una Copia Commissioni.</div>
       <p class="lnote" style="font-size:12.5px">Inserisci il PIN di 6 cifre che ti è stato comunicato separatamente (telefono, WhatsApp o SMS).</p>
       <input id="pinIn" class="lin pinin" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000000" aria-label="PIN">
@@ -1165,7 +1329,7 @@
   </div>
   <div class="tbgroup tbright">
     <button class="tb ghost" type="button" id="btnSave" onclick="saveDraft()">Salva bozza</button>
-    <button class="tb ghost hide" type="button" id="btnMembers" onclick="openMembers()">Condividi con operatori</button>
+    <button class="tb ghost hide" type="button" id="btnMembers" onclick="openMembers()">Operatori</button>
     <button class="tb ghost hide" type="button" id="btnUpload" onclick="openUpload()">Carica copia firmata</button>
     <button class="tb ghost hide" type="button" id="btnCopy" onclick="openSignedCopy()">Apri copia firmata</button>
     <button class="tb warn hide" type="button" id="btnEdit" onclick="editEmitted()">Modifica</button>
@@ -1173,7 +1337,7 @@
     <span class="tbsep"></span>
     <button class="tb ghost" type="button" onclick="exportPDF()">PDF</button>
     <button class="tb ghost" type="button" onclick="printDoc()">Stampa</button>
-    <button class="tb primary hide" type="button" id="btnShare" onclick="openShare(false)">Invia al cliente</button>
+    <button class="tb primary hide" type="button" id="btnShare" onclick="openShare(false)">Condividi e invia</button>
     <button class="tb primary" type="button" id="btnEmit" onclick="emitDoc()">Firma per emettere</button>
   </div>
   <div class="tb-note ownonly"><span>Utente <b id="whoami">—</b></span> · <button class="lnkw" type="button" onclick="newDoc()">Nuovo documento</button> · <button class="lnkw" type="button" onclick="logout()">Esci</button> · File: <span id="fnamePreview">—</span></div>
@@ -1243,6 +1407,7 @@
       <label class="switch"><input type="checkbox" data-k="view.hidePrices" id="hidePricesChk"> Nascondi i prezzi delle singole righe</label>
       <span class="vbnote">Il cliente vede descrizioni, quantità e totali; i prezzi unitari restano nel calcolo ma non vengono mostrati né stampati.</span>
       <span class="vbstate" id="pvPrezzi">Prezzi di riga visibili</span>
+      <label class="switch scswitch"><input type="checkbox" data-k="sc.on" id="scOnChk"> Sconti in offerta</label>
     </div>
 
     <div class="sec">
@@ -1250,7 +1415,7 @@
       <div class="tblwrap"><table id="tblSw">
         <thead><tr>
           <th style="width:32%">Nome software / servizio</th><th style="width:16%">Tipo licenza</th><th class="num" style="width:14%">Durata (mesi)</th>
-          <th class="num" style="width:9%">Q.tà</th><th class="num price-col" style="width:13%">Prezzo unit.</th><th class="num price-col" style="width:14%">Totale (IVA esc.)</th><th class="act"></th>
+          <th class="num" style="width:9%">Q.tà</th><th class="num price-col" style="width:13%">Prezzo unit.</th><th class="num sc-col price-col" style="width:12%">Sconto</th><th class="num price-col" style="width:14%">Totale (IVA esc.)</th><th class="act"></th>
         </tr></thead><tbody></tbody>
       </table></div>
       <div class="addrow"><button class="add fromlist" type="button" onclick="openPicker('sw')">&#9776; Scegli dal listino</button><button class="add" type="button" onclick="addLine('sw')">+ Aggiungi riga software</button></div>
@@ -1261,10 +1426,18 @@
       <div class="tblwrap"><table id="tblHw">
         <thead><tr>
           <th style="width:24%">Codice / modello</th><th style="width:38%">Descrizione tecnica</th>
-          <th class="num" style="width:9%">Q.tà</th><th class="num price-col" style="width:14%">Prezzo unit.</th><th class="num price-col" style="width:15%">Totale (IVA esc.)</th><th class="act"></th>
+          <th class="num" style="width:9%">Q.tà</th><th class="num price-col" style="width:14%">Prezzo unit.</th><th class="num sc-col price-col" style="width:12%">Sconto</th><th class="num price-col" style="width:15%">Totale (IVA esc.)</th><th class="act"></th>
         </tr></thead><tbody></tbody>
       </table></div>
       <div class="addrow"><button class="add fromlist" type="button" onclick="openPicker('hw')">&#9776; Scegli dal listino</button><button class="add" type="button" onclick="addLine('hw')">+ Aggiungi riga hardware</button></div>
+    </div>
+
+    <div class="scblock hide" id="scBlock">
+      <div class="sbh"><b>Sconto aggiuntivo</b> <small>sul totale di prodotti e servizi · facoltativo</small></div>
+      <div class="sbrow2">
+        <span class="scin big"><input class="in amt" data-k="sc.glob" inputmode="decimal" placeholder="0"><select class="in scT" data-k="sc.globT" aria-label="Tipo di sconto"><option value="%">%</option><option value="€">€</option></select></span>
+        <p class="note" id="scNote">Gli sconti di riga si scrivono nella colonna Sconto (in % o in € sul totale di riga). Il cliente vede il prezzo di listino barrato e quanto risparmia.</p>
+      </div>
     </div>
 
     <!-- PAYMENT -->
@@ -1344,7 +1517,7 @@
             <div class="fgrid" id="rateCfg">
               <label class="ff"><span>Numero di rate</span><input class="box" id="rateN" data-k="pay.n" inputmode="numeric"></label>
               <label class="ff"><span>Cadenza</span><select class="box" id="rateEvery" data-k="pay.every">
-                <option value="30">ogni 30 giorni</option><option value="60">ogni 60 giorni</option><option value="90">ogni 90 giorni</option></select></label>
+                <option value="30">mensile (30 gg)</option><option value="60">bimestrale (60 gg)</option><option value="90">trimestrale (90 gg)</option></select></label>
             </div>
             <p class="note" id="rateAuto"></p>
             <div class="tblwrap"><table class="sched" id="rateTbl">
@@ -1353,8 +1526,9 @@
               <tfoot><tr><td colspan="2">Totale rate</td><td class="num" id="rateSumNet">—</td><td class="num" id="rateSum">—</td></tr></tfoot>
             </table></div>
             <div class="balance"><span id="rateBal" class="bv ok">—</span>
-              <button class="lnk" type="button" onclick="resetRate()">Ripristina rate uguali</button></div>
-            <div class="note">Modificando l'importo di una rata, la differenza si ripartisce sulle rate successive. Modificando una scadenza, le successive si spostano di conseguenza.</div>
+              <button class="lnk" type="button" onclick="resetRate()">Ripristina rate uguali</button>
+              <button class="lnk" type="button" onclick="resetRateDates()">Ripristina date automatiche</button></div>
+            <div class="note">Le scadenze cadono una per mese di calendario, nello stesso giorno della data di partenza (31/01 → 28/02 → 31/03). Ogni data si può scrivere a mano: le rate successive non toccate ripartono da quella. Modificando l'importo di una rata, la differenza si ripartisce sulle successive.</div>
           </div>
 
           <div id="planCustom" class="hide">
@@ -1411,6 +1585,18 @@
               <label class="bf"><span>Tipo addebito</span><input class="in" value="Ricorrente" disabled></label>
             </div>
             <div class="mandato" id="sddMandato"><span class="mtesto">Con la firma di accettazione il cliente sottoscrive il mandato SEPA e autorizza gli addebiti ricorrenti alle scadenze del piano. Il rimborso segue le regole dello schema scelto.</span><span class="mstato" id="sddStato"></span></div>
+          </div>
+
+          <div class="modblock hide" id="blkMod">
+            <label class="switch"><input type="checkbox" data-k="pay.mod.on" id="modOn"> <span id="modLab">Genera il mandato SEPA da far firmare al cliente</span></label>
+            <div class="modopts" id="modOpts">
+              <div class="bankgrid sddonly" id="modSddOpts">
+                <label class="bf"><span>Schema</span><select class="in" data-k="pay.mod.schema"><option value="core">SEPA Core</option><option value="b2b">SEPA B2B · solo tra imprese</option></select></label>
+                <label class="bf"><span>Tipo di pagamento</span><select class="in" data-k="pay.mod.tipo"><option value="ricorrente">Ricorrente</option><option value="singolo">Singolo addebito</option></select></label>
+              </div>
+              <p class="note" id="modNote"></p>
+              <div class="modacts"><button class="lnk" type="button" onclick="scrollToMod()">Vedi il modulo</button><button class="lnk" type="button" onclick="exportModulo()">Scarica solo il modulo (PDF)</button></div>
+            </div>
           </div>
 
           <div class="spesebank hide" id="blkSpeseInc">
@@ -1471,19 +1657,24 @@
     </div>
 
     <div class="sec" id="allSec">
-      <div class="h"><span class="num">4</span> Allegati contrattuali</div>
-      <p class="phelp" id="allHelp">Contratti e documenti che formano parte integrante di questa Copia Commissioni (contratto di noleggio hardware, VNE, mandati, condizioni specifiche). Allegali prima di emettere: dopo l'emissione l'elenco è bloccato e sigillato nell'impronta del documento.</p>
+      <div class="h"><span class="num">4</span> Allegati</div>
+      <p class="phelp" id="allHelp">File che formano parte integrante di questa Copia Commissioni (contratti, condizioni specifiche, preventivi, foto, schede tecniche). Allegali prima di emettere: dopo l'emissione l'elenco è bloccato e sigillato nell'impronta. Più tardi potrai aggiungere documenti in "Documenti aggiuntivi".</p>
       <ul class="alist" id="allList"></ul>
       <div id="allAdd">
         <label class="dropzone" id="allDrop" for="allFile">
           <span class="dzi" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
           </span>
-          <span class="dzt"><b>Allega un contratto in PDF</b><small>Trascina il file qui oppure clicca per sceglierlo · massimo 5 MB</small></span>
+          <span class="dzt"><b>Allega file</b><small>Trascina qui uno o più file oppure clicca per sceglierli · PDF, immagini, Word, Excel, email · massimo 10 MB ciascuno</small></span>
           <span class="dzb">Scegli file</span>
         </label>
-        <input type="file" id="allFile" accept="application/pdf,.pdf" class="srfile" onchange="addAllegato(this)">
+        <input type="file" id="allFile" accept="application/pdf,.pdf" multiple class="srfile" onchange="addAllegato(this)">
         <div class="dzmsg" id="allMsg"></div>
+      </div>
+      <div id="extraSec" class="extrasec hide">
+        <div class="sublab">Documenti aggiuntivi <small>si allegano in ogni momento, anche a documento emesso o firmato · non fanno parte del contenuto sigillato</small></div>
+        <ul class="alist" id="extraList"></ul>
+        <div id="extraAdd"><label class="lnkbtn" for="extraFile">+ Aggiungi documenti</label><input type="file" id="extraFile" multiple class="srfile" onchange="addExtra(this)"></div>
       </div>
     </div>
 
@@ -1534,6 +1725,7 @@
   </div>
   <div class="footer">Lotus Pecas Italia Srl · Viale Sabotino 19/2, 20135 Milano · P.IVA IT14273320961 · info@lotuspecas.it<span class="fver" id="appVerDoc"></span></div>
 </div>
+<div id="modDoc" class="modpage hide" aria-label="Modulo di incasso da firmare"></div>
 </div>
 </div>
 
@@ -1552,7 +1744,7 @@
         <label class="mf"><span>Nome e cognome *</span><input id="sfNome" class="min" autocomplete="name"></label>
         <label class="mf"><span>Ruolo / qualifica</span><input id="sfRuolo" class="min" placeholder="es. Legale rappresentante"></label>
         <label class="mf"><span>Luogo *</span><input id="sfLuogo" class="min" placeholder="es. Milano"></label>
-        <label class="mf"><span>N° documento (opz.)</span><input id="sfDoc" class="min"></label>
+        <label class="mf"><span id="sfDocLab">N° documento (opz.)</span><input id="sfDoc" class="min"></label>
       </div>
       <div class="padwrap">
         <div class="padlab">Traccia la firma qui</div>
@@ -1585,38 +1777,70 @@
 
 <div class="modal hide" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shTitle">
   <div class="mbackdrop" onclick="closeShare()"></div>
-  <div class="mcard">
-    <div class="mhead"><span id="shTitle">Invia al cliente per la firma</span><button class="mx" type="button" onclick="closeShare()" aria-label="Chiudi">&times;</button></div>
+  <div class="mcard wide">
+    <div class="mhead"><span id="shTitle">Condividi e invia</span><button class="mx" type="button" onclick="closeShare()" aria-label="Chiudi">&times;</button></div>
+    <div class="shtabs" role="tablist">
+      <button class="shtab on" type="button" data-t="cliente" onclick="shTab('cliente')">Link al cliente</button>
+      <button class="shtab" type="button" data-t="email" onclick="shTab('email')">Email</button>
+      <button class="shtab" type="button" data-t="operatori" onclick="shTab('operatori')">Operatori</button>
+      <button class="shtab" type="button" data-t="storico" onclick="shTab('storico')">Storico</button>
+    </div>
     <div class="mbody">
       <div id="shEmitted" class="hide emitok"><b>Firma registrata.</b> Il contenuto è bloccato e sigillato con impronta SHA-256.</div>
-      <div class="choice">
-        <div class="chcard">
-          <div class="cht">Firma online del cliente</div>
-          <p class="note">Il cliente riceve il link via email e il PIN da te su un altro canale (telefono, WhatsApp, SMS). Senza entrambi non apre il documento.</p>
-        </div>
-        <div class="chcard">
-          <div class="cht">Solo PDF</div>
-          <p class="note">Scarica il documento e fallo firmare a mano o con firma digitale. Poi usa "Carica copia firmata".</p>
+
+      <div class="shpane" data-t="cliente">
+        <p class="note"><b id="shCosa"></b> Il cliente riceve il link via email e il PIN da te su un altro canale (telefono, WhatsApp, SMS): senza entrambi non apre il documento. Ogni apertura viene registrata nello storico.</p>
+        <div class="chcard hide" id="shPdfOnly">
+          <div class="cht">Firma su carta o con firma digitale</div>
+          <p class="note">Scarica il PDF, fallo firmare e poi usa "Carica copia firmata".</p>
           <button class="tb ghost dark" type="button" onclick="shareDownload()">Scarica PDF</button>
         </div>
-      </div>
-      <p class="note" id="shState"></p>
-      <button class="tb solid" type="button" onclick="generateShare()">Genera link e PIN per il cliente</button>
-      <div id="shResult" class="hide sharebox">
-        <label class="ff"><span>Link per il cliente</span><input class="box mono" id="shUrl" readonly></label>
-        <div class="pinbox">
-          <span class="pl">PIN da comunicare a voce, WhatsApp o SMS</span>
-          <b class="mono" id="shPin">— — —</b>
-          <small>Visibile solo adesso · link valido fino al <b id="shExp">—</b></small>
-        </div>
-        <div class="btnrow">
-          <button class="tb ghost dark" type="button" onclick="copyShareLink()">Copia link</button>
-          <button class="tb ghost dark" type="button" onclick="copySharePin()">Copia PIN</button>
-          <button class="tb solid" type="button" onclick="mailShare()">Invia email al cliente</button>
-        </div>
-        <p class="note">L'email non contiene il PIN: mandali sempre su due canali diversi.</p>
-      </div>
+        <p class="note" id="shState"></p>
+        <button class="tb solid" type="button" id="shGen" onclick="generateShare()">Genera link e PIN per il cliente</button>
+        <div id="shResult" class="hide sharebox">
+          <label class="ff"><span>Link per il cliente</span><input class="box mono" id="shUrl" readonly></label>
+          <div class="pinbox">
+            <span class="pl">PIN da comunicare a voce, WhatsApp o SMS</span>
+            <b class="mono" id="shPin">— — —</b>
+            <small>Visibile solo adesso · link valido fino al <b id="shExp">—</b></small>
           </div>
+          <div class="btnrow">
+            <button class="tb ghost dark" type="button" onclick="copyShareLink()">Copia link</button>
+            <button class="tb ghost dark" type="button" onclick="copySharePin()">Copia PIN</button>
+            <button class="tb solid" type="button" onclick="shTab('email')">Invia per email</button>
+          </div>
+          <p class="note">L'email non contiene il PIN: mandali sempre su due canali diversi.</p>
+        </div>
+      </div>
+
+      <div class="shpane hide" data-t="email">
+        <div class="ff"><span class="emlab">Destinatari</span><div id="emTo" class="emto"></div>
+          <input class="box" id="emAltri" type="email" placeholder="Altri indirizzi, separati da virgola" autocomplete="off"></div>
+        <label class="ff"><span>Oggetto</span><input class="box" id="emSub"></label>
+        <label class="ff"><span>Testo</span><textarea class="box" id="emBody" rows="8"></textarea></label>
+        <p class="note hide" id="emLinkNote">Nessun link nel testo: per farlo aprire online, genera prima il link nella scheda "Link al cliente".</p>
+        <div class="embtns">
+          <button class="tb solid" type="button" onclick="emailEml()">Email con PDF allegato<small>Outlook · Thunderbird</small></button>
+          <button class="tb ghost dark" type="button" onclick="emailMailto()">Apri nel programma di posta<small>PDF da allegare a mano</small></button>
+          <button class="tb ghost dark hide" type="button" id="emShareBtn" onclick="emailShare()">Condividi…<small>WhatsApp, Mail, altre app</small></button>
+        </div>
+        <div class="merr" id="emErr"></div>
+        <p class="note">Ogni invio preparato resta nello storico con data, ora, destinatari e operatore. L'invio vero avviene dal tuo programma di posta: per la prova di consegna usa la PEC.</p>
+      </div>
+
+      <div class="shpane hide" data-t="operatori">
+        <p class="mintro">Gli operatori invitati possono aprire e consultare il documento, senza modificarlo.</p>
+        <div class="mbrow"><input id="mbEmail" class="min" type="email" list="opList" placeholder="email@operatore.it" autocomplete="off"><button class="tb solid" type="button" onclick="addMember()">Aggiungi</button></div>
+        <datalist id="opList"></datalist>
+        <div class="merr" id="mbErr"></div>
+        <ul class="mblist" id="mbList"></ul>
+      </div>
+
+      <div class="shpane hide" data-t="storico">
+        <p class="note">Invii, link, aperture del cliente e firme di questo documento. Le voci registrate dal server non si possono modificare né cancellare.</p>
+        <ul class="evlist" id="shLog"></ul>
+      </div>
+    </div>
     <div class="mfoot"><button class="lnk hide" id="shRevoke" type="button" onclick="revokeShare()">Disattiva il link</button><button class="tb ghost dark" type="button" onclick="closeShare()">Chiudi</button></div>
   </div>
 </div>
@@ -1646,21 +1870,6 @@
   </div>
 </div>
 
-<div class="modal hide" id="membersModal" role="dialog" aria-modal="true" aria-labelledby="mbTitle">
-  <div class="mbackdrop" onclick="closeMembers()"></div>
-  <div class="mcard">
-    <div class="mhead"><span id="mbTitle">Condividi con altri operatori</span><button class="mx" type="button" onclick="closeMembers()" aria-label="Chiudi">&times;</button></div>
-    <div class="mbody">
-      <p class="mintro">Gli operatori invitati possono aprire e consultare il documento, senza modificarlo.</p>
-      <div class="mbrow"><input id="mbEmail" class="min" type="email" list="opList" placeholder="email@operatore.it" autocomplete="off"><button class="tb solid" type="button" onclick="addMember()">Aggiungi</button></div>
-      <datalist id="opList"></datalist>
-      <div class="merr" id="mbErr"></div>
-      <ul class="mblist" id="mbList"></ul>
-    </div>
-    <div class="mfoot"><button class="tb ghost dark" type="button" onclick="closeMembers()">Fatto</button></div>
-  </div>
-</div>
-
 <div class="modal hide" id="doneModal" role="dialog" aria-modal="true" aria-labelledby="dnTitle">
   <div class="mbackdrop"></div>
   <div class="mcard">
@@ -1684,8 +1893,9 @@
   <div class="mcard wide">
     <div class="mhead"><span id="pkTitle">Scegli dal listino</span><button class="mx" type="button" onclick="closePicker()" aria-label="Chiudi">&times;</button></div>
     <div class="mbody">
+      <div class="pktabs" id="pkTabs"></div>
       <div class="pkbar">
-        <input id="pkQ" class="min" type="search" placeholder="Cerca prodotto, modulo, servizio" oninput="pickerSearch(this.value)">
+        <input id="pkQ" class="min" type="search" placeholder="Cerca in tutto il listino" oninput="pickerSearch(this.value)">
         <label class="ff"><span>Prezzo da applicare</span>
           <select class="box" onchange="pickerLevel(this.value)">
             <option value="cliente">Cliente finale</option><option value="standard">Partner Standard</option>
@@ -1693,6 +1903,7 @@
           </select></label>
       </div>
       <div id="pkList" class="pklist"></div>
+      <div class="pkfoot"><span id="pkCount"></span><button class="tb primary" type="button" onclick="closePicker()">Fatto</button></div>
     </div>
   </div>
 </div>
@@ -1760,6 +1971,22 @@
   </div>
 </div>
 
+<div class="modal hide" id="cliMissModal" role="dialog" aria-modal="true" aria-labelledby="cmTitle">
+  <div class="mbackdrop" onclick="closeCliMiss(true)"></div>
+  <div class="mcard">
+    <div class="mhead"><span id="cmTitle">Completa la scheda · <b id="cmNome"></b></span><button class="mx" type="button" onclick="closeCliMiss(true)" aria-label="Chiudi">&times;</button></div>
+    <div class="mbody">
+      <p class="note" id="cmIntro"></p>
+      <div class="fgrid two" id="cmGrid"></div>
+      <div class="merr" id="cmErr"></div>
+    </div>
+    <div class="mfoot">
+      <button class="tb ghost dark" type="button" onclick="closeCliMiss(true)">Più tardi</button>
+      <button class="tb solid" type="button" onclick="saveCliMiss()">Salva nella scheda</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal hide" id="cliEditModal" role="dialog" aria-modal="true" aria-labelledby="ceTitle">
   <div class="mbackdrop" onclick="closeCliEdit()"></div>
   <div class="mcard">
@@ -1800,6 +2027,8 @@
         <label class="ff"><span>Amministrazione</span><input class="box" id="ceReferente2"></label>
         <label class="ff"><span>Telefono</span><input class="box" id="ceContatti" inputmode="tel"></label>
         <label class="ff"><span>Email</span><input class="box" id="ceEmail" inputmode="email"></label>
+        <div class="ff"><div id="ceTels" class="multi"></div><button type="button" class="lnk addmulti" onclick="multiAdd('ceTels','tel')">+ Aggiungi telefono</button></div>
+        <div class="ff"><div id="ceEmails" class="multi"></div><button type="button" class="lnk addmulti" onclick="multiAdd('ceEmails','email')">+ Aggiungi email</button></div>
       </div>
       <div class="cesec">Condizioni abituali <small>proposte sui nuovi documenti, sempre modificabili</small></div>
       <div class="fgrid two">
@@ -1862,6 +2091,13 @@ function isoToday(){ var t=new Date(); return t.getFullYear()+'-'+('0'+(t.getMon
 function isoAdd(s,days){ var d=new Date(s+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+days); return d.toISOString().slice(0,10); }
 function isoEom(s){ var d=new Date(s+'T00:00:00Z'); var e=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)); return e.toISOString().slice(0,10); }
 function isoDiff(a,b){ return Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/86400000); }
+/* aggiunge n mesi di calendario mantenendo il giorno di partenza (31/01 → 28/02 → 31/03) */
+function isoAddMonths(s,n,day){
+  var y=+s.slice(0,4), m=+s.slice(5,7)-1+n, d=day||+s.slice(8,10);
+  var Y=y+Math.floor(m/12), M=((m%12)+12)%12;
+  var last=new Date(Date.UTC(Y,M+1,0)).getUTCDate();
+  return Y+'-'+('0'+(M+1)).slice(-2)+'-'+('0'+Math.min(d,last)).slice(-2);
+}
 function isoFmt(s){ return isoOk(s)?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'—'; }
 
 function ibanValid(iban){
@@ -1913,7 +2149,7 @@ function blankPayload(){
       riba:{intest:'',banca:'',iban:'',bic:''},
       sdd:{intest:'',cf:'',iban:'',bic:'',consent:false} },
     forced:{},
-    sign:{lp:null,acc:null,vess:null}
+    sign:{lp:null,acc:null,vess:null,mand:null}
   };
 }
 
@@ -1923,6 +2159,27 @@ function speseIncassoAttive(p){
   var pay=p&&p.pay; if(!pay||!pay.incasso||!pay.incasso.on) return false;
   return pay.method==='sdd' || pay.method==='riba';
 }
+/* ---- Sconti (v4) ----
+   p.sc = {on, glob, globT:'%'|'€'} esiste solo se l'operatore li ha attivati.
+   Su ogni riga: r.sc (valore) e r.scT ('%' o '€', sul totale di riga). */
+function scontiAttivi(p){ return !!(p && p.sc && p.sc.on); }
+function scontoRigaC(r,t0){
+  var v=(''+(r&&r.sc!=null?r.sc:'')).trim(); if(!v || t0<=0) return 0;
+  var d = r.scT==='€' ? cents(v) : Math.round(t0*Math.max(0,Math.min(100,num(v)))/100);
+  return Math.max(0,Math.min(t0,d));
+}
+function scontoGlobC(p,righeC){
+  var v=(''+(p.sc.glob||'')).trim(); if(!v || righeC<=0) return 0;
+  var d = p.sc.globT==='€' ? cents(v) : Math.round(righeC*Math.max(0,Math.min(100,num(v)))/100);
+  return Math.max(0,Math.min(righeC,d));
+}
+/* ---- Modulo di incasso da firmare (v4): mandato SEPA o autorizzazione Ri.Ba. ---- */
+function modRichiesto(p){
+  var pay=p&&p.pay; return !!(pay && pay.mod && pay.mod.on && (pay.method==='sdd'||pay.method==='riba'));
+}
+/* firme del cliente che servono perché il documento risulti firmato */
+function slotCliente(p){ return modRichiesto(p)?['acc','vess','mand']:['acc','vess']; }
+function tutteFirmeCliente(p){ var s=(p&&p.sign)||{}; return slotCliente(p).every(function(k){ return !!s[k]; }); }
 /* Numero di scadenze del residuo, anticipo escluso */
 function numeroScadenze(p){
   var pay=p&&p.pay; if(!pay) return 0;
@@ -1935,6 +2192,9 @@ function rateParams(pay){
   return {n:Math.max(0,parseInt(pay.n,10)||0), every:Math.max(1,parseInt(pay.every,10)||30), auto:false};
 }
 function rateOffsets(pay){ var p=rateParams(pay), o=[]; for(var i=1;i<=p.n;i++) o.push(p.every*i); return o; }
+/* v4: le rate cadono a mesi di calendario (cal='m'). I documenti emessi prima
+   non hanno il campo e mantengono il calcolo a giorni con cui sono stati sigillati. */
+function rateMesi(pay){ return !!(pay && pay.cal==='m' && rateParams(pay).every%30===0); }
 function syncRate(pay, residuo, docDate){
   var offs=rateOffsets(pay);
   var start=isoOk(pay.start)?pay.start:docDate;
@@ -1945,10 +2205,17 @@ function syncRate(pay, residuo, docDate){
     rows.push({off:offs[i], date:o.date||'', amt:o.amt, mDate:!!o.mDate, mAmt:!!o.mAmt});
   }
   /* date */
-  var anchor=null;
-  rows.forEach(function(r){
-    if(r.mDate && isoOk(r.date)){ anchor=r; return; }
-    var d = anchor ? isoAdd(anchor.date, r.off-anchor.off) : isoAdd(start, r.off);
+  var anchor=null, mesi=rateMesi(pay), step=mesi?Math.round(rateParams(pay).every/30):0;
+  rows.forEach(function(r,i){
+    if(r.mDate && isoOk(r.date)){ anchor=r; anchor.i=i; return; }
+    var d;
+    if(mesi){
+      /* a mesi di calendario: una rata per mese, il giorno resta quello di partenza */
+      d = anchor ? isoAddMonths(anchor.date, (i-anchor.i)*step) : isoAddMonths(start, (i+1)*step);
+    } else {
+      /* documenti nati prima della v4: giorni fissi, come al momento dell'emissione */
+      d = anchor ? isoAdd(anchor.date, r.off-anchor.off) : isoAdd(start, r.off);
+    }
     if(pay.fm) d=isoEom(d);
     r.date=d; r.mDate=false;
   });
@@ -1971,11 +2238,12 @@ function rateEditAmt(pay,k,val){
   (pay.rate||[]).forEach(function(r,i){ if(i<k) r.mAmt=true; else if(i>k) r.mAmt=false; });
   if(pay.rate[k]){ pay.rate[k].amt=val; pay.rate[k].mAmt=true; }
 }
-/* modifica data rata k: le successive si ricalcolano a cascata */
+/* modifica data rata k: le successive non toccate a mano si ricalcolano da qui;
+   quelle già scritte a mano restano come sono */
 function rateEditDate(pay,k,val){
-  (pay.rate||[]).forEach(function(r,i){ if(i>k) r.mDate=false; });
   if(pay.rate[k]){ pay.rate[k].date=val; pay.rate[k].mDate=isoOk(val); }
 }
+function rateResetDates(pay){ (pay.rate||[]).forEach(function(r){ r.mDate=false; }); }
 
 /* un abbonamento con durata in mesi moltiplica il canone: 16,95 × 12 = 203,40 */
 function lineMesi(r){
@@ -1990,14 +2258,20 @@ function computeAll(p){
   c.docDate=docDate;
   var vd=parseInt(p.head&&p.head.validita,10);
   c.validUntil = vd>0 ? isoAdd(docDate,vd) : '';
-  var imp=0;
+  var imp=0, scOn=scontiAttivi(p);
+  c.scOn=scOn; c.lordoC=0; c.scRigheC=0;
   ['sw','hw'].forEach(function(k){ (p[k]||[]).forEach(function(r,i){
-    var q=num(r.qty), pr=cents(r.price), m=lineMesi(r), t=Math.round(q*pr*m);
+    var q=num(r.qty), pr=cents(r.price), m=lineMesi(r), t0=Math.round(q*pr*m), sc=scOn?scontoRigaC(r,t0):0, t=t0-sc;
     /* riga compilata ma senza addebito: è inclusa nella fornitura, oppure
        il suo importo è già conteggiato in un'altra voce */
     var descr=(r.nome||r.codice||r.descr||'').trim();
     var prezzoScritto=(''+(r.price==null?'':r.price)).trim()!=='';
-    imp+=t; c.lines.push({k:k,i:i,totC:t,mesi:m, inclusa:(t===0 && !!descr && prezzoScritto)}); }); });
+    c.lordoC+=t0; c.scRigheC+=sc;
+    imp+=t; c.lines.push({k:k,i:i,totC:t,lordoC:t0,scC:sc,mesi:m, inclusa:(t0===0 && !!descr && prezzoScritto)}); }); });
+  /* sconto aggiuntivo sul totale delle righe (non su spese e attivazione) */
+  c.scGlobC = scOn ? scontoGlobC(p, imp) : 0;
+  c.scGlobPct = scOn && p.sc.globT!=='€' ? Math.max(0,Math.min(100,num(p.sc.glob))) : 0;
+  c.scTotC = c.scRigheC + c.scGlobC;
   c.nol = p.pay.mode==='noleggio';
   c.mesi = c.nol ? (parseInt(p.pay.nol&&p.pay.nol.mesi,10)||0) : 0;
   c.righeC=imp;
@@ -2012,7 +2286,7 @@ function computeAll(p){
   c.oreAttiv = p.cons?Math.max(0,num(p.cons.attivOre)):0;
   c.tariffaC = p.cons?cents(p.cons.tariffaOra):0;
   c.attivC = Math.round(c.oreAttiv*c.tariffaC);
-  imp+=c.speseC+c.attivC+c.incassoC;
+  imp+=c.speseC+c.attivC+c.incassoC-c.scGlobC;
   c.impC=imp; c.ivaC=Math.round(imp*IVA_RATE); c.totC=imp+c.ivaC;
   var pay=p.pay;
   c.baseC = c.totC;
@@ -2057,7 +2331,7 @@ function calcCheck(p,c){
   var e=[];
   var sum=0; c.lines.forEach(function(l){ sum+=l.totC; });
   if(sum!==c.righeC) e.push({k:'tot',msg:'La somma delle righe non coincide con l\'imponibile.'});
-  if(c.righeC+c.speseC+c.attivC+c.incassoC!==c.impC) e.push({k:'tot',msg:'Imponibile incoerente con righe, attivazione e spese.'});
+  if(c.righeC+c.speseC+c.attivC+c.incassoC-(c.scGlobC||0)!==c.impC) e.push({k:'tot',msg:'Imponibile incoerente con righe, attivazione e spese.'});
   if(c.impC+c.ivaC!==c.totC) e.push({k:'tot',msg:'Imponibile + IVA non coincide con il totale.'});
   if(c.ivaC!==Math.round(c.impC*IVA_RATE)) e.push({k:'tot',msg:'IVA non pari al 22% dell\'imponibile.'});
   if(p.pay.ant.on){
@@ -2202,6 +2476,13 @@ function contentString(p){
      emessi prima che esistesse: vuoto equivale ad assente */
   if(q.cli) CLI_ADDED.forEach(function(f){ if(!(''+(q.cli[f]||'')).trim()) delete q.cli[f]; });
   if(q.pay){ ['incasso','insoluto'].forEach(function(f){ if(q.pay[f] && !q.pay[f].on) delete q.pay[f]; }); }
+  /* v4: sconti, modulo di incasso e categoria di listino entrano nell'impronta
+     solo se usati, così i documenti emessi prima restano integri */
+  if(q.sc && !q.sc.on) delete q.sc;
+  if(q.pay && q.pay.mod && !q.pay.mod.on) delete q.pay.mod;
+  ['sw','hw'].forEach(function(k){ (q[k]||[]).forEach(function(r){ if(!r) return;
+    if(!q.sc || !(''+(r.sc==null?'':r.sc)).trim()){ delete r.sc; delete r.scT; }
+    ['cat','lid'].forEach(function(f){ if(r[f]!=null && !(''+r[f]).trim()) delete r[f]; }); }); });
   var c=computeAll(JSON.parse(JSON.stringify(q)));
   return canon({doc:q, calc:{imp:c.impC,iva:c.ivaC,tot:c.totC,base:c.baseC,ant:c.antC,
     sched:c.sched.map(function(r){return [r.label,r.date,r.amtC];})}});
@@ -2216,7 +2497,8 @@ async function contentHash(p){ return sha256Hex(contentString(p)); }
 
 if(typeof module!=='undefined'){ module.exports={num:num,lineMesi:lineMesi,cents:cents,eurC:eurC,isoAdd:isoAdd,isoEom:isoEom,ibanValid:ibanValid,
   taxIdValid:taxIdValid,sdiPecValid:sdiPecValid,blankPayload:blankPayload,computeAll:computeAll,calcCheck:calcCheck,
-  validateDoc:validateDoc,rateOffsets:rateOffsets,rateEditAmt:rateEditAmt,rateEditDate:rateEditDate,contentHash:contentHash,contentString:contentString}; }
+  validateDoc:validateDoc,rateOffsets:rateOffsets,rateEditAmt:rateEditAmt,rateEditDate:rateEditDate,contentHash:contentHash,contentString:contentString,
+  isoAddMonths:isoAddMonths,rateMesi:rateMesi,rateResetDates:rateResetDates,scontoRigaC:scontoRigaC,modRichiesto:modRichiesto,tutteFirmeCliente:tutteFirmeCliente}; }
 
 /* ================= UI ================= */
 
@@ -2239,29 +2521,48 @@ function setPath(o,path,v){ var ks=path.split('.'); var cur=o;
   cur[ks[ks.length-1]]=v; }
 
 /* ---- righe software/hardware ---- */
-function lineRow(kind,i){
-  var tr=document.createElement('tr');
+function lineRow(kind,i,scOn){
+  var tr=document.createElement('tr'); tr.className='lrow2';
   var del='<td class="act"><button class="rowdel" type="button" title="Rimuovi" aria-label="Rimuovi riga" onclick="delLine(\''+kind+'\','+i+')">×</button></td>';
+  var rr=(P[kind]||[])[i]||{}, scVuoto=!(''+(rr.sc==null?'':rr.sc)).trim();
+  var sc=scOn?'<td class="cellnum sc-col price-col c-sc'+(scVuoto?' sc-empty':'')+'" data-lab="Sconto"><span class="scin"><input class="in cellnum" inputmode="decimal" data-k="'+kind+'.'+i+'.sc" placeholder="0"><select class="in scT" data-k="'+kind+'.'+i+'.scT" aria-label="Tipo di sconto"><option value="%">%</option><option value="€">€</option></select></span></td>':'';
   if(kind==='sw') tr.innerHTML=
-    '<td><input class="in" data-k="sw.'+i+'.nome"></td>'+
-    '<td><select class="in" data-k="sw.'+i+'.tipo"><option value=""></option><option>Perpetua</option><option>Abbonamento</option></select></td>'+
-    '<td class="cellnum"><input class="in cellnum durin" inputmode="numeric" data-k="sw.'+i+'.mesi" placeholder="—"></td>'+
-    '<td class="cellnum"><input class="in cellnum" inputmode="decimal" data-k="sw.'+i+'.qty"></td>'+
-    '<td class="cellnum price-col"><input class="in cellnum" inputmode="decimal" data-k="sw.'+i+'.price"></td>'+
-    '<td class="tot price-col" data-tot="sw.'+i+'">€ 0,00</td>'+del;
+    '<td class="c-nome"><input class="in" data-k="sw.'+i+'.nome" aria-label="Nome software o servizio"></td>'+
+    '<td class="c-tipo" data-lab="Licenza"><select class="in" data-k="sw.'+i+'.tipo"><option value=""></option><option>Perpetua</option><option>Abbonamento</option></select></td>'+
+    '<td class="cellnum c-mesi" data-lab="Mesi"><input class="in cellnum durin" inputmode="numeric" data-k="sw.'+i+'.mesi" placeholder="—"></td>'+
+    '<td class="cellnum c-qty" data-lab="Q.tà"><input class="in cellnum" inputmode="decimal" data-k="sw.'+i+'.qty"></td>'+
+    '<td class="cellnum price-col c-price" data-lab="Prezzo"><input class="in cellnum" inputmode="decimal" data-k="sw.'+i+'.price"></td>'+sc+
+    '<td class="tot price-col c-tot" data-tot="sw.'+i+'">€ 0,00</td>'+del;
   else tr.innerHTML=
-    '<td><input class="in" data-k="hw.'+i+'.codice"></td>'+
-    '<td><input class="in" data-k="hw.'+i+'.descr"></td>'+
-    '<td class="cellnum"><input class="in cellnum" inputmode="decimal" data-k="hw.'+i+'.qty"></td>'+
-    '<td class="cellnum price-col"><input class="in cellnum" inputmode="decimal" data-k="hw.'+i+'.price"></td>'+
-    '<td class="tot price-col" data-tot="hw.'+i+'">€ 0,00</td>'+del;
+    '<td class="c-cod" data-lab="Codice"><input class="in" data-k="hw.'+i+'.codice" aria-label="Codice o modello"></td>'+
+    '<td class="c-nome"><input class="in" data-k="hw.'+i+'.descr" aria-label="Descrizione"></td>'+
+    '<td class="cellnum c-qty" data-lab="Q.tà"><input class="in cellnum" inputmode="decimal" data-k="hw.'+i+'.qty"></td>'+
+    '<td class="cellnum price-col c-price" data-lab="Prezzo"><input class="in cellnum" inputmode="decimal" data-k="hw.'+i+'.price"></td>'+sc+
+    '<td class="tot price-col c-tot" data-tot="hw.'+i+'">€ 0,00</td>'+del;
   return tr;
 }
+function catIdx(k){ for(var i=0;i<CATS.length;i++) if(CATS[i].k===k) return i; return -1; }
+function catLabel(k){ var i=catIdx(k); return i>=0?CATS[i].t:''; }
+/* righe raggruppate per categoria di listino: un'intestazione ogni volta che cambia */
 function renderLines(){
+  var scOn=scontiAttivi(P);
   ['sw','hw'].forEach(function(kind){
-    var body=document.querySelector(kind==='sw'?'#tblSw tbody':'#tblHw tbody'); body.innerHTML='';
-    (P[kind]||[]).forEach(function(_,i){ body.appendChild(lineRow(kind,i)); });
+    var tbl=$(kind==='sw'?'tblSw':'tblHw'); tbl.classList.toggle('sc-on',scOn);
+    var body=tbl.querySelector('tbody'); body.innerHTML='';
+    var rows=P[kind]||[], cats={};
+    rows.forEach(function(r){ if(r&&r.cat) cats[r.cat]=1; });
+    var nCat=Object.keys(cats).length, gruppi = nCat>0 && (kind==='sw' || nCat>1), prev=null;
+    rows.forEach(function(r,i){
+      var cat=(r&&r.cat)||'';
+      if(gruppi && cat!==prev){
+        var g=document.createElement('tr'); g.className='catrow';
+        g.innerHTML='<td colspan="9">'+esc(cat?catLabel(cat):'Altre voci')+'</td>'; body.appendChild(g);
+      }
+      prev=cat;
+      body.appendChild(lineRow(kind,i,scOn));
+    });
   });
+  var sb=$('scBlock'); if(sb) sb.classList.toggle('hide',!scOn);
 }
 function addLine(kind){ if(isLocked()) return; collect(); P[kind].push({}); renderStructure(); }
 function delLine(kind,i){ if(isLocked()) return; collect(); P[kind].splice(i,1); if(!P[kind].length) P[kind].push({}); renderStructure(); }
@@ -2296,7 +2597,8 @@ function renderRateRows(c){
     b.innerHTML=''; b.setAttribute('data-n',rows.length);
     rows.forEach(function(r,i){
       var tr=document.createElement('tr');
-      tr.innerHTML='<td class="lab">Rata '+(i+1)+' <small style="color:var(--muted);font-weight:400">'+r.off+' gg</small></td>'+
+      var mm=rateMesi(P.pay)?Math.round(r.off/30):0;
+      tr.innerHTML='<td class="lab">Rata '+(i+1)+' <small style="color:var(--muted);font-weight:400">'+(mm?(mm+(mm===1?' mese':' mesi')):(r.off+' gg'))+'</small></td>'+
         '<td><input class="box" type="date" data-rate="'+i+'" data-f="date" data-k2="pay.rate.'+i+'.date"></td>'+
         '<td class="num netcell" data-net="'+i+'">—</td>'+
         '<td><input class="box amt" inputmode="decimal" data-rate="'+i+'" data-f="amt" data-k2="pay.rate.'+i+'.amt"></td>';
@@ -2308,12 +2610,14 @@ function renderRateRows(c){
   rows.forEach(function(r,i){
     var d=b.querySelector('[data-rate="'+i+'"][data-f="date"]'), a=b.querySelector('[data-rate="'+i+'"][data-f="amt"]');
     if(d && d!==act) d.value=r.date||'';
+    if(d) d.classList.toggle('mand8', !!(P.pay.rate[i]&&P.pay.rate[i].mDate));
     if(a && a!==act) a.value=fmtAmtC(r.amtC);
     if(a) a.closest('tr').classList.toggle('man',!!r.manual);
     var nc=b.querySelector('[data-net="'+i+'"]'); if(nc) nc.textContent=eurC(netC(r.amtC));
   });
 }
 function resetRate(){ if(isLocked()) return; collect(); P.pay.rate=[]; P.pay.start=P.pay.start||''; refresh(); }
+function resetRateDates(){ if(isLocked()) return; collect(); rateResetDates(P.pay); refresh(); toast('Scadenze ricalcolate dal calendario'); }
 var NOLTIPO={software:'Software',cassa:'Cassa automatica',cassa_software:'Cassa automatica + Software'};
 
 /* ---- collect / apply ---- */
@@ -2362,7 +2666,7 @@ function refresh(){
   c.lines.forEach(function(l){ var td=document.querySelector('[data-tot="'+l.k+'.'+l.i+'"]');
     if(!td) return;
     td.innerHTML = l.inclusa ? '<span class="incluso">Incluso</span>'
-                 : eurC(l.totC) + (l.mesi>1 ? '<small class="mult">'+l.mesi+' mesi</small>' : ''); });
+                 : (l.scC ? '<s class="lordo">'+eurC(l.lordoC)+'</s>' : '') + eurC(l.totC) + (l.mesi>1 ? '<small class="mult">'+l.mesi+' mesi</small>' : ''); });
   setText('validUntil',c.validUntil?isoFmt(c.validUntil):'—');
   /* segmented state */
   document.querySelectorAll('#doc .pseg label').forEach(function(l){ var i=l.querySelector('input'); if(i) l.classList.toggle('on',i.checked); });
@@ -2433,6 +2737,17 @@ function refresh(){
     ? (c.incassoN+(c.incassoN===1?' scadenza':' scadenze')+' × '+eurC(c.incassoUnit)+' = '+eurC(c.incassoC)+' + IVA · importo compreso nel totale e ripartito nel piano')
     : 'Una commissione per ogni scadenza del residuo. L\'anticipo, pagato con bonifico, non ne genera.');
   renderMandatoSdd();
+  var modOk = needRes && (pay.method==='sdd' || pay.method==='riba');
+  $('blkMod').classList.toggle('hide',!modOk);
+  var modOn=!!(pay.mod&&pay.mod.on);
+  $('modOpts').classList.toggle('hide',!modOn);
+  $('modSddOpts').classList.toggle('hide',pay.method!=='sdd');
+  setText('modLab', pay.method==='riba'?'Genera il modulo di autorizzazione Ri.Ba. da far firmare al cliente':'Genera il mandato SEPA da far firmare al cliente');
+  setText('modNote', !modOn?'' : pay.method==='riba'
+    ? 'Il modulo si compila con i dati del cliente e della sua banca (ABI e CAB ricavati dall\'IBAN) e con le scadenze del piano. Il cliente lo firma insieme al documento.'
+    : ((pay.mod.schema==='b2b')?'B2B: nessun diritto di rimborso per il debitore, ma la sua banca deve accettare lo schema B2B e il cliente deve consegnarle copia del mandato. ':'Core: il debitore può chiedere il rimborso entro 8 settimane dall\'addebito. ')+
+      'Il mandato si compila con i dati del cliente e di Lotus Pecas Italia; riferimento = numero del documento. Il cliente lo firma insieme al documento.');
+  renderModulo(c);
   /* consegna */
   $('speseRow').classList.toggle('hide',P.cons.spese!=='addebitate');
   $('attivAmt').innerHTML=eurBoth(Math.round(c.attivC*(1+IVA_RATE)));
@@ -2453,7 +2768,13 @@ function renderDock(c){
   if(DOC.viewer) lab='Sola consultazione';
   setText('dockState',lab);
   var btn=$('dockCta');
-  if(SHARE||DOC.viewer){ btn.textContent='Scarica PDF'; btn.onclick=exportPDF; }
+  var prossima = (SHARE && SHARE.intact && DOC.status==='emesso') ? slotCliente(P).filter(function(k){ return !(P.sign&&P.sign[k]); })[0] : null;
+  if(prossima){
+    var tot=slotCliente(P).length, fatte=tot-slotCliente(P).filter(function(k){ return !(P.sign&&P.sign[k]); }).length;
+    btn.textContent='Firma '+(fatte+1)+' di '+tot+': '+{acc:'accettazione',vess:'clausole',mand:(P.pay.method==='riba'?'Ri.Ba.':'mandato')}[prossima];
+    btn.onclick=function(){ var b=$('slot-'+prossima); if(b) b.scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(function(){ openSign(prossima); },350); };
+  }
+  else if(SHARE||DOC.viewer){ btn.textContent='Scarica PDF'; btn.onclick=exportPDF; }
   else if(DOC.status==='bozza'){ btn.textContent='Firma per emettere'; btn.onclick=emitDoc; }
   else if(DOC.status==='emesso'){ btn.textContent='Invia al cliente'; btn.onclick=function(){ openShare(false); }; }
   else { btn.textContent='Scarica PDF'; btn.onclick=exportPDF; }
@@ -2461,6 +2782,14 @@ function renderDock(c){
 
 function renderTotals(c){
   var h='';
+  if(c.scOn && c.scTotC>0){
+    var pct=c.lordoC?Math.round(c.scTotC/c.lordoC*1000)/10:0;
+    h+='<div class="l save"><span>Il tuo risparmio<small>rispetto al prezzo di listino</small></span><span>'+eurC(c.scTotC)+'<small>'+(''+pct).replace('.',',')+'% in meno</small></span></div>';
+    h+='<div class="l sub"><span>Prodotti e servizi a prezzo di listino</span><span><s>'+eurC(c.lordoC)+'</s></span></div>';
+    if(c.scRigheC) h+='<div class="l sub disc"><span>Sconti sulle singole voci</span><span>− '+eurC(c.scRigheC)+'</span></div>';
+    if(c.scGlobC) h+='<div class="l sub disc"><span>Sconto aggiuntivo'+(c.scGlobPct?' ('+(''+c.scGlobPct).replace('.',',')+'%)':'')+'</span><span>− '+eurC(c.scGlobC)+'</span></div>';
+    h+='<div class="l sub"><span>Prodotti e servizi scontati</span><span>'+eurC(c.righeC-c.scGlobC)+'</span></div>';
+  } else
   h+='<div class="l sub"><span>Prodotti e servizi</span><span>'+eurC(c.righeC)+'</span></div>';
   if(c.attivC) h+='<div class="l sub"><span>Attivazione software ('+(''+c.oreAttiv).replace('.',',')+' h × '+eurC(c.tariffaC)+')</span><span>'+eurC(c.attivC)+'</span></div>';
   if(c.speseC) h+='<div class="l sub"><span>Spese di spedizione e installazione</span><span>'+eurC(c.speseC)+'</span></div>';
@@ -2505,6 +2834,8 @@ function onDocInput(e){
   if(dk0==='pay.incasso.amt') PAY_TOCCATO[dk0]=true;
   if(dk0==='cli.ragione'||dk0==='cli.piva'){ CLI_LAST=''; }
   if(t.getAttribute('data-k')==='pay.mode'){ collect(); applyModeDefaults(); return; }
+  if(dk0==='sc.on'){ collect(); if(P.sc.on && !P.sc.globT) P.sc.globT='%'; renderStructure(); return; }
+  if(dk0==='pay.mod.on'||dk0==='pay.method'){ collect(); if(P.pay.mod && P.pay.method==='bonifico') P.pay.mod.on=false; if(P.pay.mod&&!P.pay.mod.schema) P.pay.mod.schema='core'; if(P.pay.mod&&!P.pay.mod.tipo) P.pay.mod.tipo='ricorrente'; applyValues(); }
   if((t.getAttribute('data-k')||'').indexOf('pay.nol')===0){ collect(); P.pay.rate=[]; }
   if(t.id==='rateN'||t.id==='rateEvery'){ collect(); P.pay.rate=[]; }
   if(t.getAttribute('data-k')==='pay.plan' && t.value==='custom' && !P.pay.custom.length){ collect(); P.pay.custom=[{voce:'',date:'',amt:''}]; renderStructure(); return; }
@@ -2652,11 +2983,11 @@ function goField(k){ var el=fieldFor(k); if(!el) return; try{ el.scrollIntoView(
 
 /* ================= STATO DOCUMENTO ================= */
 function isLocked(){ return !!SHARE || !!DOC.viewer || DOC.status==='emesso'||DOC.status==='firmato'; }
-function hasClientSign(){ return DOC.status==='firmato' || !!(P.sign&&(P.sign.acc||P.sign.vess)); }
+function hasClientSign(){ return DOC.status==='firmato' || !!(P.sign&&(P.sign.mand||P.sign.acc||P.sign.vess)); }
 function renderMandatoSdd(){
   if(!$('sddStato')) return;
   var fa=P&&P.sign&&P.sign.acc;
-  setText('sddStato',
+  setText('sddStato', modRichiesto(P) ? ((P.sign&&P.sign.mand)?'Mandato SEPA firmato nel modulo allegato da '+(P.sign.mand.nome||'cliente')+' il '+(P.sign.mand.ts||''):'Il mandato SEPA si firma nel modulo allegato in fondo al documento') :
     (fa && fa.mandatoSdd) ? ('Mandato sottoscritto da '+(fa.nome||'cliente')+' il '+(fa.ts||'')) :
     (fa && (P.pay.sdd&&P.pay.sdd.consent)) ? 'Mandato sottoscritto con la firma di accettazione' :
     fa ? 'Firma di accettazione presente, mandato non sottoscritto' :
@@ -2679,22 +3010,24 @@ function applyLock(){
   var owner=!SHARE && !DOC.viewer;
   $('btnEmit').classList.toggle('hide',locked);
   $('btnSave').classList.toggle('hide',locked);
-  $('btnMembers').classList.toggle('hide',!(owner && !!USER));
+  $('btnMembers').classList.add('hide');
   setText('tbState',{bozza:'Bozza',emesso:'Emesso',firmato:'Firmato'}[DOC.status]||'');
   $('tbState').className='tbstate '+DOC.status;
   $('btnEdit').classList.toggle('hide',!(owner && locked && !hasClientSign()));
   $('btnRev').classList.toggle('hide',!(owner && locked && hasClientSign()));
-  $('btnShare').classList.toggle('hide',!(owner && DOC.status==='emesso'));
+  $('btnShare').classList.toggle('hide',!(owner && !!USER));
   $('btnUpload').classList.toggle('hide',!(owner && DOC.status==='emesso'));
   var sc=P.meta&&P.meta.signedCopy;
   $('btnCopy').classList.toggle('hide',!(owner && sc));
   if(docLegacy()){ ban.className='stbanner legacy'; setText('stPill','Versione precedente');
     setText('stText','Emesso con una versione precedente del sistema: impronta non verificabile. Per raccogliere nuove firme, crea una revisione.'); }
   else if(DOC.viewer){ setText('stText','Condiviso con te da '+(DOC.ownerEmail||'un operatore')+' · sola consultazione.'); }
-  else if(SHARE){ setText('stText', DOC.status==='firmato'?'Documento firmato. Puoi scaricarne il PDF.':'Verifica i dati e firma nei due riquadri in fondo al documento.'); }
+  else if(SHARE){ setText('stText', DOC.status==='bozza'?'Anteprima della proposta: non è ancora firmabile. Riceverai il documento definitivo da firmare.'
+    : DOC.status==='firmato'?'Documento firmato. Puoi scaricarne il PDF.'
+    : 'Verifica i dati e firma '+(modRichiesto(P)?'nei riquadri in fondo al documento e nel '+modNome()+' allegato.':'nei due riquadri in fondo al documento.')); }
   else if(sc){ setText('stText','Firmato con copia PDF caricata il '+new Date(sc.ts).toLocaleDateString('it-IT')+(sc.by?' da '+sc.by:'')+'.'); }
   ['acc','vess'].forEach(function(s){ var box=$('slot-'+s); box.querySelector('.sigwait').classList.toggle('hide',locked); });
-  ['lp','acc','vess'].forEach(renderSign);
+  ['lp','acc','vess','mand'].forEach(renderSign);
   setText('hashMain', DOC.hash||'— (calcolata all\'emissione)');
   var sl=(P.meta&&P.meta.signLog)||[]; var sle=$('signLog');
   if(sle){ sle.classList.toggle('hide',!sl.length);
@@ -2702,6 +3035,7 @@ function applyLock(){
       return esc((x.firmatario||x.slot))+' · '+new Date(x.at).toLocaleString('it-IT')+(x.by?' · '+esc(x.by):''); }).join(' | ') : ''; }
   if(LAST.c) renderDock(LAST.c); renderForced(); renderAllegati();
   setText('hashTs', P.sign&&P.sign.lp?P.sign.lp.ts:'—');
+  renderModulo();
 }
 
 /* ================= FIRME ================= */
@@ -2710,6 +3044,9 @@ var FES_NOTE="Firma Elettronica Semplice rinforzata: firma grafica tracciata dal
 function toggleFes(){ var n=$('fesNote'); if(!n.textContent) n.textContent=FES_NOTE; n.classList.toggle('hide'); }
 function consentText(slot){
   if(slot==='lp') return "Confermo che dati, importi e scadenze sono corretti ed emetto il documento. Dopo l'emissione il contenuto è bloccato.";
+  if(slot==='mand') return P.pay.method==='riba'
+    ? "Autorizzo "+LP_SEPA.rag+" a presentare all'incasso le ricevute bancarie (Ri.Ba.) alle scadenze e per gli importi indicati, domiciliate sul conto indicato nel modulo."
+    : "Sottoscrivo il mandato per addebito diretto SEPA "+((P.pay.mod&&P.pay.mod.schema==='b2b')?'B2B':'Core')+" con riferimento "+(P.head.numero||'')+" e autorizzo il Creditore e la mia Banca agli addebiti indicati.";
   if(slot==='vess'){ var arts=P.pay.mode==='noleggio'?'art. 4, 5.1, 5.2, 5.3':'art. 1, 2, 3';
     return "Approvo specificamente, ai sensi degli artt. 1341-1342 c.c., le clausole vessatorie del contratto ("+arts+")."; }
   return "Dichiaro di aver preso visione e di accettare integralmente le condizioni generali di fornitura e il piano economico indicato.";
@@ -2740,13 +3077,14 @@ var LAST_SIGNER={};
 function openSign(slot, keepConsent){
   if(SHARE && (slot==='lp' || !SHARE.intact || DOC.status!=='emesso')) return;
   activeSlot=slot;
-  setText('mTitle', slot==='lp'?'Firma per emettere':slot==='vess'?'Firma cliente — clausole vessatorie':'Firma cliente — accettazione');
+  setText('mTitle', slot==='lp'?'Firma per emettere':slot==='vess'?'Firma cliente — clausole vessatorie':slot==='mand'?('Firma cliente — '+modNome()):'Firma cliente — accettazione');
+  setText('sfDocLab', slot==='mand'&&P.pay.method==='sdd' ? 'Codice fiscale del firmatario (opz.)' : 'N° documento (opz.)');
   setText('sfConsentText',consentText(slot));
   setText('sfOk', slot==='lp'?'Firma ed emetti':'Conferma firma');
   $('sfErr').textContent='';
   var cur=P.sign[slot];
   var pre = cur || REDO_PRE[slot] || (slot==='lp' ? {nome:(P.creator.nome+' '+P.creator.cognome).trim(), ruolo:P.creator.societa, luogo:LAST_SIGNER.luogo||'', doc:''}
-                                : (P.sign.acc||P.sign.vess||{nome:P.cli.referente,ruolo:'',luogo:'',doc:''}));
+                                : (P.sign.acc||P.sign.vess||P.sign.mand||{nome:P.cli.referente,ruolo:'',luogo:'',doc:''}));
   $('sfNome').value=pre.nome||''; $('sfRuolo').value=pre.ruolo||''; $('sfLuogo').value=pre.luogo||''; $('sfDoc').value=pre.doc||'';
   $('sfConsent').checked=!!(keepConsent && cur && cur.consent);
   var serveMandato=sddDaSottoscrivere(slot);
@@ -2763,6 +3101,7 @@ function openSign(slot, keepConsent){
    che non entra nell'impronta del contenuto. */
 function sddDaSottoscrivere(slot){
   if(slot!=='acc') return false;
+  if(modRichiesto(P)) return false;   /* il mandato si firma nel modulo allegato */
   var c=LAST.c||computeAll(clone(P));
   return P.pay.method==='sdd' && c.resC>0;
 }
@@ -2796,7 +3135,7 @@ async function confirmSign(){
   var primaSign=clone(P.sign), primaMeta=clone(P.meta||{}), primoStato=DOC.status;
   if(P.sign[slot]) logSign(slot,'rifatta', USER?USER.email:'operatore');
   d.docHash=DOC.hash; P.sign[slot]=d;
-  var status = (P.sign.acc && P.sign.vess) ? 'firmato' : 'emesso';
+  var status = tutteFirmeCliente(P) ? 'firmato' : 'emesso';
   var r=await persist(status,{noMergeSign:true});
   if(r.rifiutato){ P.sign=primaSign; P.meta=primaMeta; DOC.status=primoStato; applyLock(); renderSign(slot); return; }
   applyLock();
@@ -2934,6 +3273,7 @@ async function finishEmit(sig){
     return;
   }
   toast(saved.remote?'Emesso e registrato nel database':'Emesso · salvato in locale (database non raggiungibile)');
+  logEvento('emesso','firma emittente','',{});
   if(typeof openShare==='function') openShare(true);
 }
 async function verifyStored(){
@@ -2965,6 +3305,7 @@ async function guardIntegrity(action){
     if(action==='firma'){ legacyBlock('la firma'); return false; }
     return true;   /* consultazione, stampa e PDF restano possibili */
   }
+  if(SHARE && SHARE.preview) return true;
   if(SHARE){ var hs=await contentHash(P); if(hs===DOC.hash) return true;
     showErrors('Documento non integro','Il contenuto non corrisponde all\'impronta registrata.',[{k:'tot',sec:'Integrità',msg:'SHA-256 diverso'}]); return false; }
   if(!isLocked()){
@@ -2989,7 +3330,7 @@ async function revertToDraft(why){
 async function editEmitted(){
   if(!isLocked()||hasClientSign()) return;
   if(!confirm('Il documento torna in bozza e la firma dell\'emittente viene annullata. Continuare?')) return;
-  P.sign.lp=null; DOC.hash=''; DOC.hashVer=''; await persist('bozza'); applyLock(); refresh(); toast('Documento riportato in bozza');
+  P.sign.lp=null; DOC.hash=''; DOC.hashVer=''; P.pay.cal='m'; await persist('bozza'); applyLock(); refresh(); toast('Documento riportato in bozza');
 }
 async function createRevision(){
   if(!hasClientSign()) return;
@@ -2997,10 +3338,124 @@ async function createRevision(){
   var base=(P.head.numero||'').replace(/-R\d+$/,'');
   var n=1; Store.list().forEach(function(r){ var m=new RegExp('^'+base.replace(/[-]/g,'\\-')+'-R(\\d+)$').exec(r.numero||''); if(m) n=Math.max(n,+m[1]+1); });
   var orig=DOC.id;
-  P=migrate(clone(P)); P.sign={lp:null,acc:null,vess:null}; P.head.numero=base+'-R'+n; P.meta={revOf:orig};
+  P=migrate(clone(P)); P.sign={lp:null,acc:null,vess:null,mand:null}; P.pay.cal='m'; P.head.numero=base+'-R'+n; P.meta={revOf:orig};
   DOC={id:null,created:null,status:'bozza',hash:'',hashVer:''};
   renderStructure(); applyLock(); toast('Revisione '+P.head.numero+' creata');
 }
+
+
+/* ================= MODULO DI INCASSO (v4): mandato SEPA / autorizzazione Ri.Ba. ================= */
+/* dati del creditore come da modulo SEPA di Lotus Pecas Italia */
+var LP_SEPA={rag:'LOTUS PECAS ITALIA SRL', cid:'IT55ZZZ0000014273320961', via:'VIALE SABOTINO 19/2', cap:'20135',
+  loc:'MILANO (MI)', paese:'ITALIA', iban:'IT05Z0344033030000000467116', pec:'lotuspecasitalia@legalmail.it', piva:'IT14273320961'};
+var SDD_CORE_TXT="Il rapporto con la Banca è regolato dal contratto stipulato dal Debitore con la Banca stessa. Il sottoscritto Debitore ha diritto di ottenere il rimborso dalla propria Banca secondo quanto previsto nel suddetto contratto; eventuali richieste di rimborso devono essere presentate entro e non oltre 8 settimane a decorrere dalla data di addebito in conto.";
+var SDD_B2B_TXT="Il presente mandato è destinato esclusivamente alle transazioni tra imprese. Il Debitore non ha diritto al rimborso dopo l'addebito in conto, ma può chiedere alla propria Banca di non effettuare l'addebito fino al giorno in cui il pagamento è dovuto. Prima della prima scadenza il Debitore deve consegnare copia del mandato alla propria Banca, che verifica il mandato prima di eseguire gli addebiti.";
+function ibanFmt(v){ return (''+(v||'')).replace(/\s/g,'').toUpperCase().replace(/(.{4})/g,'$1 ').trim(); }
+/* IBAN italiano → paese, CIN IBAN, CIN, ABI, CAB, conto */
+function ibanParts(v){
+  var s=(''+(v||'')).replace(/\s/g,'').toUpperCase();
+  if(!/^IT\d{2}[A-Z]\d{10}[A-Z0-9]{12}$/.test(s)) return null;
+  return {paese:s.slice(0,2),chk:s.slice(2,4),cin:s.slice(4,5),abi:s.slice(5,10),cab:s.slice(10,15),conto:s.slice(15)};
+}
+function mf(lab,val,cls){ return '<div class="mfld '+(cls||'')+'"><div class="mv">'+(val?esc(val):'&nbsp;')+'</div><div class="ml">'+lab+'</div></div>'; }
+function sigSlotHtml(slot,lab){
+  return '<div class="sigslot" id="slot-'+slot+'"><div class="lab">'+lab+'</div>'+
+    '<div class="sigwait">Disponibile dopo l\'emissione</div>'+
+    '<div class="sigempty hide"><button class="sigbtn" type="button" onclick="openSign(\''+slot+'\')">&#9998; Firma cliente</button></div>'+
+    '<div class="sigdone hide"><img class="sigimg" alt="firma"><div class="sigmeta"></div><button class="redo" type="button" onclick="redoSign(\''+slot+'\')">Rifai</button></div></div>';
+}
+function modPianoTxt(c){
+  var r=c.rows||[]; if(!r.length) return '';
+  var tot=r.reduce(function(s,x){ return s+(x.amtC||0); },0);
+  var tipo=P.pay.mode==='noleggio'?'Noleggio operativo':'Fornitura';
+  return tipo+' — '+r.length+(r.length===1?' scadenza':' scadenze')+(r.length>1?' dal '+isoFmt(r[0].date)+' al '+isoFmt(r[r.length-1].date):' il '+isoFmt(r[0].date))+
+    ', importo complessivo '+eurC(tot)+' IVA inclusa';
+}
+function modFirmaData(s){ return s ? ((s.ts||'').split(',')[0]||'') : ''; }
+function htmlMandatoSdd(c){
+  var sdd=P.pay.sdd||{}, mod=P.pay.mod||{}, cli=P.cli||{}, s=P.sign&&P.sign.mand;
+  var b2b=mod.schema==='b2b', ric=(mod.tipo||'ricorrente')!=='singolo';
+  var debit=(sdd.intest||cli.ragione||'').trim();
+  var firmatarioDiverso = s && s.nome && debit && s.nome.trim().toLowerCase()!==debit.toLowerCase();
+  var h='<div class="mtop"><div class="mtt">Mandato per addebito diretto SEPA '+(b2b?'B2B':'Core')+'</div><div class="mtc">'+LP_SEPA.rag+'</div></div>';
+  h+='<div class="mref"><b>'+esc(P.head.numero||'—')+'</b><span>Riferimento del mandato <i>(da indicare a cura del Creditore)</i></span></div>';
+  h+='<p class="mint">Con la sottoscrizione del presente mandato il Debitore: autorizza il Creditore a disporre l\'addebito del conto indicato nella sezione sottostante; autorizza la Banca del Debitore ad eseguire l\'addebito conformemente alle disposizioni impartite dal Creditore. I campi contrassegnati con asterisco (*) sono obbligatori.</p>';
+  h+='<div class="msec">Dati relativi al Debitore</div><div class="mgrid2">'+
+    mf('Nome e Cognome / Rag. Sociale *',debit,'w100')+
+    mf('Via e N° civico',cli.sede,'w70')+mf('Codice postale',cli.cap,'w30')+
+    mf('Località',[cli.citta,cli.prov?'('+cli.prov.toUpperCase()+')':''].filter(Boolean).join(' '),'w70')+mf('Paese',cli.paese||'Italia','w30')+
+    mf('Cod. Fiscale / Part. IVA del Debitore *',sdd.cf||cli.piva,'w100')+
+    mf('IBAN del titolare del conto corrente *',ibanFmt(sdd.iban),'w70 mono')+mf('BIC / SWIFT',(sdd.bic||'').toUpperCase(),'w30 mono')+'</div>';
+  h+='<div class="msec">Dati relativi al Creditore</div><div class="mgrid2">'+
+    mf('Rag. Sociale del Creditore *',LP_SEPA.rag,'w70')+mf('Codice identificativo del Creditore *',LP_SEPA.cid,'w30 mono')+
+    mf('Sede legale *',LP_SEPA.via,'w70')+mf('Codice postale',LP_SEPA.cap,'w30')+
+    mf('Località',LP_SEPA.loc,'w70')+mf('Paese',LP_SEPA.paese,'w30')+
+    mf('IBAN del Creditore',ibanFmt(LP_SEPA.iban),'w100 mono')+'</div>';
+  h+='<div class="msec">Dati relativi al Sottoscrittore <i>(da compilare se Sottoscrittore e Debitore non coincidono)</i></div><div class="mgrid2">'+
+    mf('Nome e Cognome',firmatarioDiverso?s.nome:'','w70')+mf('Cod. Fiscale',firmatarioDiverso?(s.doc||''):'','w30 mono')+'</div>';
+  h+='<div class="mtipo"><b>Tipologia di pagamento *</b><span>'+(ric?'☒':'☐')+' Ricorrente</span><span>'+(ric?'☐':'☒')+' Singolo addebito</span></div>';
+  h+='<p class="mdir">'+(b2b?SDD_B2B_TXT:SDD_CORE_TXT)+'</p>';
+  h+='<div class="mfirma">'+mf('Luogo',s?s.luogo:'','w30')+mf('Data di sottoscrizione *',modFirmaData(s),'w30')+
+    '<div class="w40">'+sigSlotHtml('mand','Firma/e *')+'</div></div>';
+  h+='<p class="mnota">Nota: i diritti del sottoscrittore del presente mandato sono indicati nella documentazione ottenibile dalla propria Banca.</p>';
+  h+='<div class="msec">Dati concernenti il rapporto sottostante fra Creditore e Debitore <i>(indicazione facoltativa a mero scopo informativo)</i></div><div class="mgrid2">'+
+    mf('Codice identificativo del Debitore',cli.piva,'w50')+mf('Nome dell\'effettivo Debitore (se del caso)','','w50')+
+    mf('Numero identificativo del contratto sottostante *','Copia Commissioni n. '+(P.head.numero||'—')+' del '+isoFmt(c.docDate),'w100')+
+    mf('Descrizione del contratto',modPianoTxt(c),'w100')+'</div>';
+  h+='<div class="mret"><b>Restituire il modulo debitamente compilato a:</b> '+LP_SEPA.rag+' - '+LP_SEPA.via+' - '+LP_SEPA.cap+' '+LP_SEPA.loc+' · PEC: '+LP_SEPA.pec+'</div>';
+  h+='<div class="mris"><b>Riservato al Creditore:</b></div>';
+  return h;
+}
+function htmlModuloRiba(c){
+  var rb=P.pay.riba||{}, cli=P.cli||{}, s=P.sign&&P.sign.mand, ip=ibanParts(rb.iban);
+  var rows=c.rows||[];
+  var h='<div class="mtop"><div class="mtt">Autorizzazione al pagamento tramite Ri.Ba.<small>Ricevuta Bancaria elettronica</small></div><div class="mtc">'+LP_SEPA.rag+'</div></div>';
+  h+='<div class="mref"><b>Copia Commissioni n. '+esc(P.head.numero||'—')+' del '+isoFmt(c.docDate)+'</b><span>Documento di riferimento</span></div>';
+  h+='<div class="msec">Dati del Cliente (debitore)</div><div class="mgrid2">'+
+    mf('Ragione sociale *',cli.ragione,'w100')+
+    mf('Sede legale',[cli.sede,cli.cap,cli.citta,cli.prov?'('+cli.prov.toUpperCase()+')':''].filter(Boolean).join(' '),'w100')+
+    mf('Partita IVA / Codice fiscale *',cli.piva,'w50')+mf('Codice SDI / PEC',[cli.sdi,cli.pec].filter(Boolean).join(' · '),'w50')+'</div>';
+  h+='<div class="msec">Banca di domiciliazione delle ricevute</div><div class="mgrid2">'+
+    mf('Banca e filiale *',rb.banca,'w70')+mf('BIC / SWIFT',(rb.bic||'').toUpperCase(),'w30 mono')+
+    mf('Intestatario del conto *',rb.intest||cli.ragione,'w100')+
+    mf('IBAN *',ibanFmt(rb.iban),'w100 mono')+'</div>';
+  h+='<table class="mibant"><tr><th>Paese</th><th>CIN IBAN</th><th>CIN</th><th>ABI</th><th>CAB</th><th>Numero di conto</th></tr>'+
+    '<tr>'+(ip?[ip.paese,ip.chk,ip.cin,ip.abi,ip.cab,ip.conto]:['','','','','','']).map(function(x){ return '<td class="mono">'+(x?esc(x):'&nbsp;')+'</td>'; }).join('')+'</tr></table>';
+  h+='<div class="msec">Creditore</div><div class="mgrid2">'+
+    mf('Ragione sociale',LP_SEPA.rag,'w70')+mf('Partita IVA',LP_SEPA.piva,'w30 mono')+
+    mf('Sede legale',LP_SEPA.via+' - '+LP_SEPA.cap+' '+LP_SEPA.loc,'w100')+'</div>';
+  h+='<div class="msec">Scadenze delle ricevute</div>';
+  if(rows.length){
+    var lista=rows.length>12 ? rows.slice(0,6).concat([{label:'…',date:'',amtC:null}]).concat(rows.slice(-3)) : rows;
+    h+='<table class="mscad"><tr><th>N.</th><th>Scadenza</th><th class="num">Importo (IVA incl.)</th></tr>'+
+      lista.map(function(r,i){ var n=r.amtC==null?'…':(rows.indexOf(r)+1);
+        return '<tr><td>'+n+'</td><td>'+(r.date?isoFmt(r.date):'…')+'</td><td class="num">'+(r.amtC==null?'altre '+(rows.length-9)+' scadenze':eurC(r.amtC))+'</td></tr>'; }).join('')+
+      '<tr class="tot"><td colspan="2">Totale ('+rows.length+' ricevute)</td><td class="num">'+eurC(rows.reduce(function(s2,x){return s2+(x.amtC||0);},0))+'</td></tr></table>';
+  } else h+='<p class="mnota">Il piano di pagamento non prevede scadenze.</p>';
+  var inc=P.pay.incasso&&P.pay.incasso.on?cents(P.pay.incasso.amt):0, ins=P.pay.insoluto&&P.pay.insoluto.on?cents(P.pay.insoluto.amt):0;
+  h+='<p class="mdir">Il sottoscritto, in qualità di legale rappresentante o persona autorizzata del Cliente sopra indicato, <b>autorizza '+LP_SEPA.rag+'</b> a presentare all\'incasso ricevute bancarie elettroniche (Ri.Ba.) per gli importi e alle scadenze sopra indicati, domiciliate presso la banca e sul conto indicati. '+
+    'Si impegna a comunicare per iscritto ogni variazione delle coordinate bancarie almeno 30 giorni prima della scadenza successiva. '+
+    'Prende atto che la Ri.Ba. non è un addebito automatico: alla scadenza il pagamento richiede fondi disponibili sul conto; le ricevute non pagate risultano insolute'+
+    (ins?' e comportano l\'addebito di '+eurC(ins)+' di spese per ciascuna ricevuta insoluta, oltre agli interessi di mora di legge':'')+'.'+
+    (inc?' Le spese di incasso di '+eurC(inc)+' + IVA per ricevuta sono già comprese negli importi del piano.':'')+'</p>';
+  h+='<div class="mfirma">'+mf('Luogo',s?s.luogo:'','w30')+mf('Data',modFirmaData(s),'w30')+
+    '<div class="w40">'+sigSlotHtml('mand','Timbro e firma del Cliente *')+'</div></div>';
+  h+='<div class="mret"><b>Restituire il modulo firmato a:</b> '+LP_SEPA.rag+' - '+LP_SEPA.via+' - '+LP_SEPA.cap+' '+LP_SEPA.loc+' · PEC: '+LP_SEPA.pec+'</div>';
+  return h;
+}
+function renderModulo(c){
+  var host=$('modDoc'); if(!host) return;
+  var on=!!(P && modRichiesto(P));
+  host.classList.toggle('hide',!on);
+  if(!on){ host.innerHTML=''; return; }
+  c=c||LAST.c||computeAll(clone(P));
+  host.innerHTML=(P.pay.method==='sdd'?htmlMandatoSdd(c):htmlModuloRiba(c))+
+    '<div class="mfoot2">Allegato alla Copia Commissioni n. '+esc(P.head.numero||'—')+(DOC.hash?' · SHA-256 '+DOC.hash.slice(0,16)+'…':'')+'</div>';
+  var w=host.querySelector('.sigwait'); if(w) w.classList.toggle('hide',isLocked());
+  renderSign('mand');
+}
+function modNome(){ return P.pay.method==='riba'?'autorizzazione Ri.Ba.':'mandato SEPA'; }
+function scrollToMod(){ var m=$('modDoc'); if(m&&!m.classList.contains('hide')) m.scrollIntoView({behavior:'smooth',block:'start'}); }
 
 /* ================= OUTPUT ================= */
 function freezeControls(root){
@@ -3022,61 +3477,87 @@ function freezeControls(root){
   return swaps;
 }
 function unfreeze(swaps){ swaps.forEach(function(p){ p[0].style.display=''; if(p[1]&&p[1].parentNode) p[1].parentNode.removeChild(p[1]); }); }
-async function exportPDF(){
-  if(!(await guardIntegrity('pdf'))) return;
-  var doc=$('doc');
-  if(!(window.html2canvas && window.jspdf)){ alert('Libreria non disponibile: uso la stampa di sistema (Salva come PDF).'); window.print(); return; }
-  var swaps=freezeControls(doc); doc.classList.add('exporting');
-  var prevW=doc.style.width;
-  toast('Preparazione del PDF…');
+/* Rende un elemento in fette di pagina A4 (canvas + punti di taglio sicuri) */
+async function pdfFette(el, scala){
+  var swaps=freezeControls(el); el.classList.add('exporting');
+  var prevW=el.style.width;
   try{
     /* larghezza naturale del documento: forzarla stretta troncava le
        colonne di destra (indirizzi e totali) */
-    var larghezza=Math.max(760, Math.min(1100, doc.scrollWidth||980));
-    doc.style.width=larghezza+'px';
-    void doc.offsetWidth;
-
-    var tagli=puntiDiTaglio(doc);
-    var scala=2;
-    var canvas=await html2canvas(doc,{scale:scala,backgroundColor:'#ffffff',useCORS:true,
+    var larghezza=el.id==='modDoc' ? 794 : Math.max(760, Math.min(1100, el.scrollWidth||980));
+    el.style.width=larghezza+'px';
+    void el.offsetWidth;
+    var tagli=puntiDiTaglio(el);
+    var canvas=await html2canvas(el,{scale:scala,backgroundColor:'#ffffff',useCORS:true,
       windowWidth:larghezza+40,width:larghezza});
-
-    var pdf=new window.jspdf.jsPDF('p','mm','a4');
-    var PW=210, PH=297, MX=9, MTOP=9, MBOT=14;      /* margini in mm */
-    var utileMM=PH-MTOP-MBOT, larghMM=PW-2*MX;
-    var pxPerMM=canvas.width/larghMM;                /* pixel di canvas per mm di carta */
-    var utilePX=Math.floor(utileMM*pxPerMM);
-
-    var fette=affettaPagine(canvas.height, utilePX, tagli.map(function(y){ return Math.round(y*scala); }));
-    var intestazione=(P.head.numero?('Ordine n. '+P.head.numero):'Copia Commissioni')
-      + (P.cli.ragione?(' · '+P.cli.ragione):'');
-    var sigillo=DOC.hash?('SHA-256 '+DOC.hash.slice(0,16)+'…'):'';
-
-    var taglio=document.createElement('canvas'); var ctx=taglio.getContext('2d');
-    for(var i=0;i<fette.length;i++){
-      var da=fette[i][0], alt=fette[i][1];
-      taglio.width=canvas.width; taglio.height=alt;
-      ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,taglio.width,taglio.height);
-      ctx.drawImage(canvas,0,da,canvas.width,alt,0,0,canvas.width,alt);
-      if(i) pdf.addPage();
-      pdf.addImage(taglio.toDataURL('image/jpeg',0.92),'JPEG',MX,MTOP,larghMM,alt/pxPerMM,'','FAST');
-      /* piè di pagina: dove sono e di che documento si tratta */
-      pdf.setFontSize(7); pdf.setTextColor(120,130,128);
-      pdf.text(intestazione.slice(0,88), MX, PH-6);
-      pdf.text('Pagina '+(i+1)+' di '+fette.length, PW-MX, PH-6, {align:'right'});
-      if(sigillo) pdf.text(sigillo, PW/2, PH-6, {align:'center'});
-    }
+    return {canvas:canvas, tagli:tagli.map(function(y){ return Math.round(y*scala); })};
+  } finally { el.style.width=prevW; el.classList.remove('exporting'); unfreeze(swaps); }
+}
+/* PDF del documento e, se attivo, del modulo di incasso su pagine proprie */
+async function creaPdf(opts){
+  opts=opts||{doc:true,mod:true};
+  var parti=[]; if(opts.doc) parti.push($('doc'));
+  if(opts.mod && modRichiesto(P) && $('modDoc')) parti.push($('modDoc'));
+  var PW=210, PH=297, MX=9, MTOP=9, MBOT=14;      /* margini in mm */
+  var utileMM=PH-MTOP-MBOT, larghMM=PW-2*MX, scala=2;
+  var pagine=[];
+  for(var k=0;k<parti.length;k++){
+    var r=await pdfFette(parti[k], scala);
+    var pxPerMM=r.canvas.width/larghMM, utilePX=Math.floor(utileMM*pxPerMM);
+    affettaPagine(r.canvas.height, utilePX, r.tagli).forEach(function(f){ pagine.push({canvas:r.canvas, da:f[0], alt:f[1], pxPerMM:pxPerMM}); });
+  }
+  var pdf=new window.jspdf.jsPDF('p','mm','a4');
+  var intestazione=(P.head.numero?('Ordine n. '+P.head.numero):'Copia Commissioni')
+    + (P.cli.ragione?(' · '+P.cli.ragione):'');
+  var sigillo=DOC.hash?('SHA-256 '+DOC.hash.slice(0,16)+'…'):'';
+  var taglio=document.createElement('canvas'); var ctx=taglio.getContext('2d');
+  pagine.forEach(function(pg,i){
+    taglio.width=pg.canvas.width; taglio.height=pg.alt;
+    ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,taglio.width,taglio.height);
+    ctx.drawImage(pg.canvas,0,pg.da,pg.canvas.width,pg.alt,0,0,pg.canvas.width,pg.alt);
+    if(i) pdf.addPage();
+    pdf.addImage(taglio.toDataURL('image/jpeg',0.92),'JPEG',MX,MTOP,larghMM,pg.alt/pg.pxPerMM,'','FAST');
+    /* piè di pagina: dove sono e di che documento si tratta */
+    pdf.setFontSize(7); pdf.setTextColor(120,130,128);
+    pdf.text(intestazione.slice(0,88), MX, PH-6);
+    pdf.text('Pagina '+(i+1)+' di '+pagine.length, PW-MX, PH-6, {align:'right'});
+    if(sigillo) pdf.text(sigillo, PW/2, PH-6, {align:'center'});
+  });
+  pdf.__pagine=pagine.length;
+  return pdf;
+}
+function pdfLibOk(){ return !!(window.html2canvas && window.jspdf); }
+async function exportPDF(){
+  if(!(await guardIntegrity('pdf'))) return;
+  if(!pdfLibOk()){ alert('Libreria non disponibile: uso la stampa di sistema (Salva come PDF).'); window.print(); return; }
+  toast('Preparazione del PDF…');
+  try{
+    var pdf=await creaPdf({doc:true,mod:true});
     pdf.save(filename());
-    toast('PDF salvato · '+fette.length+(fette.length===1?' pagina':' pagine'));
+    logEvento('pdf','download','',{pagine:pdf.__pagine});
+    toast('PDF salvato · '+pdf.__pagine+(pdf.__pagine===1?' pagina':' pagine'));
   }catch(e){ console.error(e); alert('Export non riuscito ('+e.message+'). Uso la stampa di sistema.'); window.print(); }
-  finally{ doc.style.width=prevW; doc.classList.remove('exporting'); unfreeze(swaps); }
+}
+async function exportModulo(){
+  if(!modRichiesto(P)){ toast('Attiva prima il modulo nel metodo di incasso'); return; }
+  if(!pdfLibOk()){ alert('Libreria non disponibile: usa Stampa.'); return; }
+  toast('Preparazione del modulo…');
+  try{ var pdf=await creaPdf({doc:false,mod:true}); pdf.save(filename().replace(/\.pdf$/i,'')+(P.pay.method==='riba'?'_Autorizzazione_RiBa':'_Mandato_SEPA')+'.pdf');
+    toast('Modulo salvato'); }
+  catch(e){ console.error(e); alert('Export non riuscito ('+e.message+').'); }
+}
+/* PDF come file, per allegarlo a una mail o condividerlo */
+async function pdfFile(){
+  var pdf=await creaPdf({doc:true,mod:true});
+  var blob=pdf.output('blob');
+  return new File([blob], filename(), {type:'application/pdf'});
 }
 /* Altezze a cui si può tagliare senza spezzare nulla: il fondo di ogni
    elemento che deve restare intero (righe di tabella, campi, riquadri,
    firme, paragrafi). Misurate rispetto all'inizio del documento. */
 function puntiDiTaglio(doc){
   var base=doc.getBoundingClientRect().top + window.pageYOffset;
-  var sel='tr, .fld, .bf, .ff, .cf, .card, .sec, .stepbox, .sigbox, .sigdone, .clausebox, p, li, .bankblock, .alist li, .mandato, .totbox, .viewbar, .adr';
+  var sel='tr, .fld, .bf, .ff, .cf, .card, .sec, .stepbox, .sigbox, .sigdone, .clausebox, p, li, .bankblock, .alist li, .mandato, .totbox, .viewbar, .adr, .mfld, .msec, .mtipo, .mfirma';
   var set={};
   doc.querySelectorAll(sel).forEach(function(el){
     if(!el.offsetParent && el.offsetHeight===0) return;
@@ -3087,7 +3568,7 @@ function puntiDiTaglio(doc){
   var ys=Object.keys(set).map(Number).sort(function(a,b){ return a-b; });
   /* un punto è sicuro solo se nessun elemento lo attraversa */
   var blocchi=[];
-  doc.querySelectorAll('tr, .fld, .bf, .ff, .sigdone, li, p').forEach(function(el){
+  doc.querySelectorAll('tr, .fld, .bf, .ff, .sigdone, li, p, .mfld, .mfirma').forEach(function(el){
     var r=el.getBoundingClientRect();
     if(r.height<=0) return;
     blocchi.push([r.top+window.pageYOffset-base, r.bottom+window.pageYOffset-base]);
@@ -3292,7 +3773,7 @@ async function persist(status, opts){
   if(DOC.id && sbConnected && SB && status!=='bozza'){
     remote=await Store.fetch(DOC.id);
     if(remote && remote.payload && remote.payload.sign && !(opts&&opts.noMergeSign)){
-      ['acc','vess'].forEach(function(s){ if(!P.sign[s] && remote.payload.sign[s]) P.sign[s]=remote.payload.sign[s]; });
+      ['acc','vess','mand'].forEach(function(s){ if(!P.sign[s] && remote.payload.sign[s]) P.sign[s]=remote.payload.sign[s]; });
       if(remote.status==='firmato') status='firmato';
     }
   }
@@ -3301,7 +3782,7 @@ async function persist(status, opts){
   var c=computeAll(clone(P));
   var rec={ id:DOC.id, status:status, created_at:DOC.created, updated_at:now,
     numero:P.head.numero, data:c.docDate, cliente:P.cli.ragione, importo:Math.round(c.impC/100),
-    payMode:P.pay.mode, plan:P.pay.plan, signed:{lp:!!P.sign.lp,acc:!!P.sign.acc,vess:!!P.sign.vess},
+    payMode:P.pay.mode, plan:P.pay.plan, signed:{lp:!!P.sign.lp,acc:!!P.sign.acc,vess:!!P.sign.vess,mand:!!P.sign.mand},
     hash:DOC.hash||'', hashVer:DOC.hashVer||'',
     role:CURRENT_ROLE, creator:P.creator, payload:contenutoDaSalvare(remote,status) };
   var r=await Store.save(rec); refreshCounts();
@@ -3315,7 +3796,10 @@ async function saveDraft(){
   collect(); var c=computeAll(clone(P)); var calc=calcCheck(P,c);
   var r=await persist('bozza');
   var base=r.remote?'Bozza salvata':'Bozza salvata in locale (non sincronizzata)';
+  var a=r.remote?await autoSaveCliente():null;
+  if(a && a.nuovo) base+=' · '+(a.cli.ragione||'cliente')+' aggiunto in anagrafica';
   toast(calc.length && c.totC>0 ? base+' · attenzione: '+calc[0].msg : base);
+  if(a && a.cli) chiediDatiMancanti(a.cli, a.nuovo);
 }
 
 /* migrazione payload v1 (v12) -> v2 */
@@ -3361,6 +3845,8 @@ function loadInEditor(rec){
     viewer: !!(USER && rec.owner && rec.owner!==USER.id && roleOf(USER)!=='team')};
   FAILS={};
   if(P.meta&&P.meta.migratedFrom&&DOC.status!=='bozza'){ DOC.status='bozza'; DOC.hash=''; P.sign.lp=null; }
+  /* solo le bozze passano al calendario a mesi: gli emessi restano come sono stati sigillati */
+  if(DOC.status==='bozza' && !SHARE) P.pay.cal='m';
   renderStructure(); applyLock(); clearAllErr(); showView('editor');
 }
 async function nextNumero(){
@@ -3371,7 +3857,7 @@ async function nextNumero(){
 }
 async function newDoc(){
   var keep=P?P.creator:null;
-  P=blankPayload(); if(keep) P.creator=clone(keep);
+  P=blankPayload(); P.pay.cal='m'; if(keep) P.creator=clone(keep);
   if(USER&&USER.user_metadata){ var um=USER.user_metadata; if(!P.creator.nome&&um.nome) P.creator.nome=um.nome; if(!P.creator.cognome&&um.cognome) P.creator.cognome=um.cognome; if(!P.creator.societa&&um.societa) P.creator.societa=um.societa; }
   if(!P.creator.societa && roleOf(USER)==='team') P.creator.societa='Lotus Pecas Italia Srl';
   DOC={id:null,created:null,status:'bozza',hash:'',hashVer:''}; FAILS={}; REDO_PRE={}; PAY_TOCCATO={}; PICK.liv='cliente';
@@ -3404,7 +3890,25 @@ function refreshCounts(){ var a=Store.list();
 function setFilter(f){ if(f==='emessi') f='emesso'; currentFilter=f; document.querySelectorAll('.ftab').forEach(function(t){ t.classList.toggle('active', t.getAttribute('data-f')===f); }); renderList(); }
 function showList(f){ refreshCounts(); setFilter(f==='emesso'?'emesso':f); showView('list'); }
 function recTotals(r){ try{ var c=computeAll(migrate(clone(r.payload))); return c; }catch(e){ return null; } }
+/* v4: ordinamento della lista, ricordato sul dispositivo */
+var LIST_SORT=(function(){ try{ return localStorage.getItem('lp_sort')||'mod'; }catch(e){ return 'mod'; } })();
+function setSort(v){ LIST_SORT=v||'mod'; try{ localStorage.setItem('lp_sort',LIST_SORT); }catch(e){} renderList(); }
+var STATO_ORD={bozza:0,emesso:1,firmato:2};
+function ordinaDocumenti(recs,how){
+  var byMod=function(a,b){ return (b.updated_at||'').localeCompare(a.updated_at||''); };
+  var f={
+    mod:byMod,
+    data_desc:function(a,b){ return (b.data||'').localeCompare(a.data||'') || byMod(a,b); },
+    data_asc:function(a,b){ return (a.data||'').localeCompare(b.data||'') || byMod(a,b); },
+    stato:function(a,b){ return ((STATO_ORD[a.status]==null?9:STATO_ORD[a.status])-(STATO_ORD[b.status]==null?9:STATO_ORD[b.status])) || (b.data||'').localeCompare(a.data||'') || byMod(a,b); },
+    cliente:function(a,b){ return (''+(a.cliente||'~')).toLowerCase().localeCompare((''+(b.cliente||'~')).toLowerCase(),'it') || byMod(a,b); },
+    numero:function(a,b){ return (''+(b.numero||'')).localeCompare(''+(a.numero||''),'it',{numeric:true}) || byMod(a,b); },
+    importo:function(a,b){ return (+b.importo||0)-(+a.importo||0) || byMod(a,b); }
+  }[how]||byMod;
+  return recs.sort(f);
+}
 function renderList(){
+  var ss=$('listSort'); if(ss && ss.value!==LIST_SORT) ss.value=LIST_SORT;
   var body=$('listBody'); if(!body) return;
   var q=((($('listSearch')||{}).value)||'').toLowerCase().trim();
   var fn=FILTERS[currentFilter]||FILTERS.all;
@@ -3412,7 +3916,7 @@ function renderList(){
     if(!fn(r)) return false; if(!q) return true;
     var cr=r.creator||{};
     return [r.cliente,r.numero,cr.nome,cr.cognome,cr.societa,r.owner_email].join(' ').toLowerCase().indexOf(q)>=0; });
-  recs.sort(function(a,b){ return (b.updated_at||'').localeCompare(a.updated_at||''); });
+  ordinaDocumenti(recs, LIST_SORT);
   body.innerHTML='';
   recs.forEach(function(r){
     var p=r.payload||{}, cr=r.creator||{}, s=r.signed||{}, c=recTotals(r);
@@ -3441,19 +3945,80 @@ function renderList(){
   });
   var empty=$('listEmpty'); if(empty){ empty.classList.toggle('hide', recs.length>0); empty.textContent = q?'Nessun documento corrisponde alla ricerca.':'Nessun documento in questa vista.'; }
 }
-function exportBackup(){
-  var blob=new Blob([JSON.stringify(Store.list(),null,2)],{type:'application/json'});
+/* ---- Backup (v4) ----
+   Esporta documenti, anagrafica clienti e (per il team) il listino.
+   L'import non sovrascrive mai: un documento con lo stesso identificativo già in
+   archivio viene saltato. Prima un documento emesso o firmato poteva tornare bozza. */
+async function exportBackup(){
+  var docs=Store.list().map(function(r){ var c=Object.assign({},r); delete c.pending; return c; });
+  var cli=[], listino=[];
+  if(sbConnected&&SB){
+    try{ await loadClienti(true); cli=CLI.rows.map(function(c){ return Object.assign({},c); }); }catch(e){}
+    if(roleOf(USER)==='team'){ try{ var r=await SB.from('listino_items').select('*'); if(!r.error) listino=r.data||[]; }catch(e){} }
+  }
+  var dump={formato:'lp-backup',versione:2,app:APP_VERSION,creato:new Date().toISOString(),utente:USER?USER.email:'',
+    documenti:docs,clienti:cli,listino:listino};
+  var blob=new Blob([JSON.stringify(dump,null,2)],{type:'application/json'});
   var url=URL.createObjectURL(blob); var a=document.createElement('a');
-  a.href=url; a.download='LP_backup_'+new Date().toISOString().slice(0,10)+'.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-  toast('Backup esportato');
+  a.href=url; a.download='LP_backup_'+new Date().toISOString().slice(0,10)+'.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+  toast('Backup esportato: '+docs.length+' documenti, '+cli.length+' clienti'+(listino.length?', '+listino.length+' voci di listino':''));
+  return dump;
+}
+function leggiBackup(testo){
+  var x=JSON.parse(testo);
+  if(Array.isArray(x)) return {documenti:x,clienti:[],listino:[]};          /* formato v3 */
+  if(x && x.formato==='lp-backup') return {documenti:x.documenti||[],clienti:x.clienti||[],listino:x.listino||[]};
+  throw new Error('formato non riconosciuto');
+}
+async function importaBackup(b){
+  var es=Store.list(), ids={}, numeri={}; es.forEach(function(r){ ids[r.id]=1; if(r.numero) numeri[r.numero]=1; });
+  var out={doc:0,docGia:0,docKo:0,cli:0,cliGia:0,cliKo:0};
+  for(var i=0;i<b.documenti.length;i++){
+    var r=b.documenti[i]; if(!(r&&r.id&&r.payload)){ out.docKo++; continue; }
+    if(ids[r.id]){ out.docGia++; continue; }
+    r=JSON.parse(JSON.stringify(r));
+    r.payload=migrate(r.payload);
+    if(r.status!=='bozza'){
+      /* un documento sigillato non si ricrea da un file: torna bozza, senza firme */
+      r.status='bozza'; r.hash=''; r.hashVer='';
+      r.payload.sign={lp:null,acc:null,vess:null,mand:null};
+      if(r.payload.meta){ delete r.payload.meta.signedCopy; r.payload.meta.importatoDa=r.numero||''; }
+      r.signed={lp:false,acc:false,vess:false};
+    }
+    if(r.numero && numeri[r.numero]){ r.numero=r.numero+'-IMP'; r.payload.head.numero=r.numero; }
+    delete r.owner; delete r.owner_email; delete r.pending;
+    r.updated_at=new Date().toISOString();
+    var sv=await Store.save(r);
+    if(sv.error && sv.rifiutato){ out.docKo++; continue; }
+    ids[r.id]=1; if(r.numero) numeri[r.numero]=1; out.doc++;
+  }
+  if(b.clienti.length && sbConnected&&SB){
+    await loadClienti(true);
+    for(var k=0;k<b.clienti.length;k++){
+      var c=Object.assign({},b.clienti[k]); if(!(c&&c.ragione)){ out.cliKo++; continue; }
+      if(cliFind(c.ragione,c.piva)){ out.cliGia++; continue; }
+      ['created_at','updated_at','created_by','created_email','updated_email','piva_norm'].forEach(function(f){ delete c[f]; });
+      if(!c.id) c.id='cli_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
+      var rr=await upsertCliente(c);
+      if(rr.error){ out.cliKo++; continue; }
+      CLI.rows.push(c); out.cli++;
+    }
+    await loadClienti(true);
+  }
+  return out;
 }
 function importBackup(input){
   var f=input.files&&input.files[0]; if(!f) return; var rd=new FileReader();
-  rd.onload=async function(){ try{ var arr=JSON.parse(rd.result); if(!Array.isArray(arr)) throw 0; var n=0;
-    for(var i=0;i<arr.length;i++){ var r=arr[i]; if(!(r&&r.id)) continue;
-      if(r.status!=='bozza'){ r.payload=migrate(r.payload); r.status='bozza'; r.hash=''; if(r.payload.sign) r.payload.sign={lp:null,acc:null,vess:null}; }
-      delete r.owner; await Store.save(r); n++; }
-    refreshCounts(); toast('Importati '+n+' documenti come bozze'); }catch(e){ toast('File non valido'); } input.value=''; };
+  rd.onload=async function(){
+    var b; try{ b=leggiBackup(rd.result); }catch(e){ toast('File non valido: non è un backup di questa app'); input.value=''; return; }
+    var out=await importaBackup(b);
+    refreshCounts(); if($('viewList').classList.contains('active')) renderList();
+    var righe=[{k:'tot',sec:'Documenti',msg:out.doc+' importati come bozze · '+out.docGia+' già presenti, lasciati come sono'+(out.docKo?' · '+out.docKo+' non importati':'')}];
+    if(b.clienti.length) righe.push({k:'tot',sec:'Clienti',msg:out.cli+' aggiunti · '+out.cliGia+' già in anagrafica'+(out.cliKo?' · '+out.cliKo+' non importati':'')});
+    if(b.listino.length) righe.push({k:'tot',sec:'Listino',msg:b.listino.length+' voci nel file: il listino non si ripristina da backup, si modifica dalla pagina Listino.'});
+    showErrors('Import completato','Nessun documento esistente è stato modificato.',righe);
+    input.value='';
+  };
   rd.readAsText(f);
 }
 function toggleSettings(){ var p=$('cloudPanel'); if(p) p.classList.toggle('hide'); renderHealth(); if(p&&!p.classList.contains('hide')&&!HEALTH.at) runHealth(false); }
@@ -3467,26 +4032,88 @@ function emailValid(s){ return /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/.test((''+(s
 function emailFrom(s){ var m=/[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}/.exec(s||''); return m?m[0]:''; }
 var LAST_SHARE=null;
 var SHARE_ESISTE=false;
-async function openShare(afterEmit){
-  if(DOC.status!=='emesso'){ toast('Il link si genera solo per documenti emessi'); return; }
+var SH={tab:'cliente'};
+/* ---- Storico invii e accessi (v4) ----
+   Gli eventi stanno in una tabella del database scrivibile solo tramite funzione:
+   nessun operatore può modificarli o cancellarli. Aperture del link, PIN errati
+   e firme del cliente li registra il server, con data, ora e indirizzo IP. */
+var EVT_LAB={link_creato:'Link per il cliente creato',link_revocato:'Link disattivato',link_aperto:'Il cliente ha aperto il documento con il PIN',
+  pin_errato:'PIN errato inserito sul link',firma:'Firma del cliente registrata',firma_annullata:'Firma del cliente annullata dal cliente',
+  email:'Email preparata nel programma di posta',email_eml:'Email con PDF allegato preparata (Outlook / Thunderbird)',condivisione:'PDF condiviso con un\'app del dispositivo',
+  pdf:'PDF scaricato',link_copiato:'Link copiato',pin_copiato:'PIN copiato',operatore_aggiunto:'Condiviso con un operatore',operatore_rimosso:'Condivisione con un operatore rimossa',
+  documento:'Documento aggiuntivo allegato',firma_cartacea:'Copia firmata caricata',emesso:'Documento emesso'};
+var EVT_LOCALI=[];
+async function logEvento(azione,canale,a,dettaglio){
+  if(!DOC||!DOC.id||SHARE) return;
+  var ev={p_id:DOC.id,p_action:azione,p_channel:canale||'',p_to:a||'',p_detail:dettaglio||{}};
+  if(sbConnected&&SB){
+    try{ var r=await SB.rpc('log_doc_event',ev); if(!r.error) return true; console.warn('log evento',r.error); }catch(e){ console.warn('log evento',e); }
+  }
+  EVT_LOCALI.push({at:new Date().toISOString(),action:azione,channel:canale||'',recipient:a||'',actor:USER?USER.email:'',detail:dettaglio||{},locale:true});
+  return false;
+}
+async function caricaStorico(){
+  var ul=$('shLog'); if(!ul) return;
+  ul.innerHTML='<li class="note">Caricamento…</li>';
+  var arr=[], err='';
+  if(sbConnected&&SB&&DOC.id){ try{ var r=await SB.rpc('list_doc_events',{p_id:DOC.id}); if(r.error) err=r.error.message; else arr=r.data||[]; }catch(e){ err=e.message; } }
+  arr=arr.concat(EVT_LOCALI.filter(function(e){ return true; }));
+  arr.sort(function(a,b){ return (b.at||'').localeCompare(a.at||''); });
+  if(!arr.length){ ul.innerHTML='<li class="note">'+(err&&/log_doc_event|list_doc_events|function/.test(err)?'Lo storico si attiva con l\'aggiornamento del database (patch 2j).':'Nessuna azione registrata finora.')+'</li>'; return; }
+  ul.innerHTML=arr.map(function(e){
+    var d=e.detail||{}, extra=[];
+    if(d.slot) extra.push({acc:'accettazione',vess:'clausole',mand:'mandato / autorizzazione'}[d.slot]||d.slot);
+    if(d.scade) extra.push('scade il '+new Date(d.scade).toLocaleDateString('it-IT'));
+    if(d.stato) extra.push('stato: '+d.stato);
+    if(d.n) extra.push(d.n+' file');
+    if(e.ip) extra.push('IP '+e.ip);
+    return '<li class="ev '+esc(e.action)+(e.locale?' loc':'')+'"><span class="evt">'+new Date(e.at).toLocaleString('it-IT')+'</span>'+
+      '<span class="evb"><b>'+esc(EVT_LAB[e.action]||e.action)+'</b>'+(e.recipient?' → '+esc(e.recipient):'')+
+      '<small>'+esc([e.actor||'',e.channel&&e.channel!==e.action?e.channel:''].filter(Boolean).join(' · '))+(extra.length?' · '+esc(extra.join(' · ')):'')+(e.locale?' · solo su questo dispositivo':'')+'</small></span></li>';
+  }).join('');
+}
+
+/* ---- Condividi e invia (v4): cliente, email, operatori, storico ---- */
+async function openShare(afterEmit, tab){
   if(!(sbConnected&&SB)){ toast('Serve la connessione al database'); return; }
-  var ok=await guardIntegrity('firma'); if(!ok) return;
+  if(!DOC.id || !Store.getLocal(DOC.id)){
+    if(DOC.status==='bozza'){ var r0=await persist('bozza'); if(!r0.remote){ toast('Salvataggio non riuscito: impossibile condividere'); return; } }
+  }
+  if(DOC.status!=='bozza'){ var ok=await guardIntegrity('pdf'); if(!ok) return; }
+  LAST_SHARE=null;
   var info=null; try{ var r=await SB.rpc('share_info',{p_id:DOC.id}); if(!r.error) info=r.data; }catch(e){}
   SHARE_ESISTE=!!info;
+  var cosa={bozza:'Il cliente vede la bozza in anteprima: non può firmarla finché non la emetti.',
+    emesso:'Il cliente apre il documento e lo firma online.',
+    firmato:'Il cliente consulta e scarica il documento firmato.'}[DOC.status]||'';
+  setText('shCosa',cosa);
   setText('shState', info ? (info.blocked?'Link attivo ma bloccato per troppi PIN errati.':info.expired?'Link scaduto.':'Link attivo fino al '+new Date(info.expires).toLocaleDateString('it-IT')+'. Il PIN non è recuperabile: generane uno nuovo se serve.') : 'Nessun link attivo per questo documento.');
   $('shResult').classList.add('hide'); $('shRevoke').classList.toggle('hide',!info);
-  setText('shTitle', afterEmit ? 'Documento emesso · come vuoi procedere?' : 'Invia al cliente per la firma');
+  setText('shTitle', afterEmit ? 'Documento emesso · come vuoi procedere?' : 'Condividi e invia · '+(P.head.numero||'documento'));
   $('shEmitted').classList.toggle('hide',!afterEmit);
+  $('shPdfOnly').classList.toggle('hide',DOC.status!=='emesso');
+  $('shGen').textContent = DOC.status==='emesso'?'Genera link e PIN per la firma':DOC.status==='firmato'?'Genera link e PIN per la copia firmata':'Genera link e PIN per l\'anteprima';
   $('shareModal').classList.remove('hide'); document.documentElement.classList.add('modal-open');
+  shTab(tab||'cliente');
+}
+function shTab(t){
+  SH.tab=t;
+  document.querySelectorAll('#shareModal .shtab').forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-t')===t); });
+  document.querySelectorAll('#shareModal .shpane').forEach(function(p){ p.classList.toggle('hide',p.getAttribute('data-t')!==t); });
+  if(t==='email') prepEmail();
+  if(t==='operatori') prepOperatori();
+  if(t==='storico') caricaStorico();
 }
 function closeShare(){ $('shareModal').classList.add('hide'); document.documentElement.classList.remove('modal-open'); }
 async function generateShare(){
   var c=computeAll(clone(P));
-  var days=c.validUntil?Math.max(1,isoDiff(isoToday(),c.validUntil)):30;
+  var days=DOC.status==='emesso' && c.validUntil ? Math.max(1,isoDiff(isoToday(),c.validUntil)) : 30;
   var token=randHex(32), pin=randPin();
   if(SHARE_ESISTE && !confirm('Per questo documento esiste già un link attivo.\n\nCreandone uno nuovo, quello inviato al cliente smette di funzionare: se lo ha aperto in questo momento, non riuscirà a firmare.\n\nProcedo con un link nuovo?')) return;
   var r=await SB.rpc('create_share',{p_id:DOC.id,p_token:token,p_pin:pin,p_days:days});
-  if(r.error){ toast('Link non creato: '+r.error.message); return; }
+  if(r.error){
+    var m=r.error.message||'';
+    toast(/deve essere emesso/.test(m)?'Per condividere bozze e firmati serve l\'aggiornamento del database (patch 2j)':'Link non creato: '+m); return; }
   LAST_SHARE={url:shareUrl(token),pin:pin,expires:r.data};
   $('shUrl').value=LAST_SHARE.url; setText('shPin',pin.slice(0,3)+' '+pin.slice(3,6));
   setText('shExp',new Date(r.data).toLocaleDateString('it-IT'));
@@ -3495,33 +4122,98 @@ async function generateShare(){
   setText('shState','Link creato. Il link precedente, se inviato, non funziona più: manda al cliente questo e il nuovo PIN.');
 }
 async function copyText(t,okMsg){ try{ await navigator.clipboard.writeText(t); toast(okMsg); }catch(e){ var i=$('shUrl'); i.select(); document.execCommand&&document.execCommand('copy'); toast(okMsg); } }
-function copyShareLink(){ if(LAST_SHARE) copyText(LAST_SHARE.url,'Link copiato'); }
-function copySharePin(){ if(LAST_SHARE) copyText(LAST_SHARE.pin,'PIN copiato'); }
+function copyShareLink(){ if(LAST_SHARE){ copyText(LAST_SHARE.url,'Link copiato'); logEvento('link_copiato','appunti',''); } }
+function copySharePin(){ if(LAST_SHARE){ copyText(LAST_SHARE.pin,'PIN copiato'); logEvento('pin_copiato','appunti',''); } }
 async function shareDownload(){ closeShare(); await exportPDF(); }
-function mailShare(){ var h=mailtoHref(); if(h) location.href=h; }
-function mailtoHref(){
-  if(!LAST_SHARE) return '';
-  var to=emailFrom(P.cli.email)||emailFrom(P.cli.contatti);
-  var sub='Copia Commissioni '+P.head.numero+' da firmare — Lotus Pecas Italia';
-  var body='Gentile '+(P.cli.referente||'Cliente')+',\n\nle inviamo la Copia Commissioni n. '+P.head.numero+' da visionare e firmare online:\n'+LAST_SHARE.url+
-    '\n\nPer aprire il documento serve un PIN di 6 cifre che le comunicheremo separatamente.\nIl link è valido fino al '+new Date(LAST_SHARE.expires).toLocaleDateString('it-IT')+'.\n\nCordiali saluti\n'+(P.creator.nome+' '+P.creator.cognome).trim()+'\n'+(P.creator.societa||'');
-  return 'mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);
-}
 async function revokeShare(){ if(!confirm('Disattivare il link? Il cliente non potrà più aprirlo.')) return;
   var r=await SB.rpc('revoke_share',{p_id:DOC.id}); if(r.error){ toast(r.error.message); return; }
   LAST_SHARE=null; SHARE_ESISTE=false; $('shResult').classList.add('hide'); $('shRevoke').classList.add('hide'); setText('shState','Link disattivato.'); }
 
-/* ---- Condivisione con altri operatori (sola consultazione) ---- */
-async function openMembers(){
-  if(!(sbConnected&&SB)){ toast('Serve la connessione al database'); return; }
-  if(!DOC.id || !Store.getLocal(DOC.id)){ if(DOC.status==='bozza'){ var r=await persist('bozza'); if(!r.remote){ toast('Salvataggio non riuscito: impossibile condividere'); return; } } }
+/* ---- email: programma di posta, .eml con PDF allegato, condivisione di sistema ---- */
+function emailTesto(){
+  var firma=((P.creator.nome||'')+' '+(P.creator.cognome||'')).trim()+'\n'+(P.creator.societa||'');
+  var saluto='Gentile '+(P.cli.referente||'Cliente')+',\n\n';
+  var n=P.head.numero||'';
+  var link = LAST_SHARE ? '\n'+LAST_SHARE.url+'\n\nPer aprire il documento serve un PIN di 6 cifre che le comunichiamo separatamente.\nIl link è valido fino al '+new Date(LAST_SHARE.expires).toLocaleDateString('it-IT')+'.\n' : '';
+  var sub, body;
+  if(DOC.status==='bozza'){ sub='Proposta Copia Commissioni '+n+' — Lotus Pecas Italia';
+    body=saluto+'le inviamo la proposta n. '+n+' in anteprima.'+(link?' Può consultarla qui:'+link:'\n')+'\nRestiamo a disposizione per qualsiasi chiarimento.\n\nCordiali saluti\n'+firma; }
+  else if(DOC.status==='emesso'){ sub='Copia Commissioni '+n+' da firmare — Lotus Pecas Italia';
+    body=saluto+'le inviamo la Copia Commissioni n. '+n+(modRichiesto(P)?' con il '+modNome()+' allegato':'')+' da visionare e firmare'+(link?' online:'+link:'.\n')+'\nCordiali saluti\n'+firma; }
+  else { sub='Copia Commissioni '+n+' firmata — Lotus Pecas Italia';
+    body=saluto+'le inviamo copia della Copia Commissioni n. '+n+' firmata.'+(link?' Può consultarla e scaricarla anche qui:'+link:'\n')+'\nCordiali saluti\n'+firma; }
+  return {sub:sub, body:body};
+}
+function prepEmail(){
+  var lista=emailCliente(), host=$('emTo');
+  var scelti=SH.emSel||null;
+  host.innerHTML=lista.length ? lista.map(function(e,i){
+      return '<label class="emchk"><input type="checkbox" value="'+esc(e)+'"'+(!scelti?(i===0?' checked':''):(scelti.indexOf(e)>=0?' checked':''))+'> '+esc(e)+'</label>'; }).join('')
+    : '<p class="note">Nessuna email del cliente in archivio: scrivila qui sotto.</p>';
+  var t=emailTesto(); $('emSub').value=t.sub; $('emBody').value=t.body;
+  $('emLinkNote').classList.toggle('hide',!!LAST_SHARE);
+  $('emShareBtn').classList.toggle('hide',!(navigator.canShare && navigator.share));
+}
+function emDestinatari(){
+  var a=[].map.call(document.querySelectorAll('#emTo input:checked'),function(i){ return i.value; });
+  (($('emAltri').value||'').split(/[,;\s]+/)).forEach(function(e){ e=e.trim(); if(e && emailValid(e) && a.indexOf(e)<0) a.push(e); });
+  SH.emSel=a.slice();
+  return a;
+}
+function emErr(m){ setText('emErr',m||''); }
+async function emailMailto(){
+  var to=emDestinatari(); if(!to.length){ emErr('Scegli o scrivi almeno un destinatario.'); return; } emErr('');
+  var href='mailto:'+to.map(encodeURIComponent).join(',')+'?subject='+encodeURIComponent($('emSub').value)+'&body='+encodeURIComponent($('emBody').value);
+  await logEvento('email','programma di posta',to.join(', '),{stato:DOC.status,link:!!LAST_SHARE});
+  location.href=href;
+  toast('Si apre il programma di posta: il PDF va allegato a mano, oppure usa "Email con PDF allegato"');
+}
+function b64utf8(t){ return btoa(unescape(encodeURIComponent(t))); }
+function b64lines(b){ return b.replace(/(.{76})/g,'$1\r\n'); }
+function blobB64(blob){ return new Promise(function(res,rej){ var fr=new FileReader();
+  fr.onload=function(){ var u=''+fr.result; res(u.slice(u.indexOf(',')+1)); }; fr.onerror=function(){ rej(fr.error); }; fr.readAsDataURL(blob); }); }
+/* .eml con X-Unsent: Outlook lo apre come nuova email pronta da inviare, con il PDF allegato */
+function emlTesto(to,sub,body,fname,pdfB64){
+  var b='LP'+randHex(8);
+  return ['X-Unsent: 1','To: '+to.join(', '),'Subject: =?UTF-8?B?'+b64utf8(sub)+'?=','MIME-Version: 1.0',
+    'Content-Type: multipart/mixed; boundary="'+b+'"','', '--'+b,'Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64','',
+    b64lines(b64utf8(body)),'--'+b,'Content-Type: application/pdf; name="'+fname+'"','Content-Disposition: attachment; filename="'+fname+'"',
+    'Content-Transfer-Encoding: base64','',b64lines(pdfB64),'--'+b+'--',''].join('\r\n');
+}
+async function emailEml(){
+  var to=emDestinatari(); if(!to.length){ emErr('Scegli o scrivi almeno un destinatario.'); return; } emErr('');
+  if(!pdfLibOk()){ emErr('Libreria PDF non disponibile: usa il programma di posta e allega il PDF a mano.'); return; }
+  if(DOC.status!=='bozza' && !(await guardIntegrity('pdf'))) return;
+  setText('emErr','Preparo il PDF…');
+  try{
+    var f=await pdfFile(); var b64=await blobB64(f);
+    var eml=emlTesto(to,$('emSub').value,$('emBody').value,f.name,b64);
+    var url=URL.createObjectURL(new Blob([eml],{type:'message/rfc822'})); var a=document.createElement('a');
+    a.href=url; a.download=f.name.replace(/\.pdf$/i,'')+'.eml'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+    await logEvento('email_eml','email con allegato',to.join(', '),{stato:DOC.status,link:!!LAST_SHARE,file:f.name});
+    emErr(''); toast('Email pronta: apri il file .eml scaricato (Outlook lo apre come nuova email; in Thunderbird usa "Modifica come nuovo")');
+  }catch(e){ console.error(e); emErr('PDF non creato: '+(e.message||e)); }
+}
+async function emailShare(){
+  if(!(navigator.canShare && navigator.share)) return;
+  if(DOC.status!=='bozza' && !(await guardIntegrity('pdf'))) return;
+  try{
+    var f=await pdfFile(), dati={files:[f], title:$('emSub').value, text:$('emBody').value};
+    if(!navigator.canShare(dati)){ emErr('Questo dispositivo non condivide file PDF: usa una delle altre opzioni.'); return; }
+    await navigator.share(dati);
+    await logEvento('condivisione','app del dispositivo','',{stato:DOC.status,file:f.name});
+  }catch(e){ if(e && e.name!=='AbortError') emErr('Condivisione non riuscita: '+(e.message||e)); }
+}
+
+/* ---- operatori (sola consultazione) ---- */
+async function openMembers(){ await openShare(false,'operatori'); }
+function closeMembers(){ closeShare(); }
+async function prepOperatori(){
   $('mbEmail').value=''; setText('mbErr','');
-  $('membersModal').classList.remove('hide'); document.documentElement.classList.add('modal-open');
   var ops=await SB.rpc('list_operators'); var dl=$('opList'); dl.innerHTML='';
   if(!ops.error) [].concat(ops.data||[]).forEach(function(o){ var op=document.createElement('option'); op.value=o.email||o; dl.appendChild(op); });
   await renderMembers();
 }
-function closeMembers(){ $('membersModal').classList.add('hide'); document.documentElement.classList.remove('modal-open'); }
 async function renderMembers(){
   var ul=$('mbList'); ul.innerHTML='<li class="note">Caricamento…</li>';
   var r=await SB.rpc('list_members',{p_id:DOC.id});
@@ -3589,13 +4281,13 @@ async function doUpload(){
     ts:new Date().toISOString(),by:USER?USER.email:'',modo:modo,firmatario:nome,dataFirma:dataF};
   /* le firme del cliente risultano apposte fuori dal portale: restano
      registrate nel documento, con l'indicazione di come sono state raccolte */
-  ['acc','vess'].forEach(function(slot){
+  slotCliente(P).forEach(function(slot){
     if(P.sign[slot]) return;
     P.sign[slot]={nome:nome, ruolo:'', luogo:'', doc:'', img:'',
       ts:new Date(dataF+'T00:00:00').toLocaleDateString('it-IT'),
       tipo:modo, channel:(modo==='qualificata'?'firma digitale qualificata':'firma autografa su carta'),
       docHash:DOC.hash, copia:path,
-      mandatoSdd:(slot==='acc' && P.pay.method==='sdd') ? true : undefined};
+      mandatoSdd:(slot==='acc' && P.pay.method==='sdd' && !modRichiesto(P)) ? true : undefined};
     logSign(slot, modo==='qualificata'?'firmata con firma digitale qualificata':'firmata a mano su carta', USER?USER.email:'');
   });
   var r=await persist('firmato');
@@ -3604,11 +4296,12 @@ async function doUpload(){
        caricato, altrimenti resta nel deposito senza un documento che lo citi */
     P.sign=primaSign; P.meta=primaMeta; DOC.status='emesso';
     try{ await SB.storage.from('firmati').remove([path]); }catch(e){}
-    applyLock(); renderSign('acc'); renderSign('vess');
+    applyLock(); renderSign('acc'); renderSign('vess'); renderSign('mand');
     setText('upErr','Il database ha rifiutato la registrazione: il file non è stato archiviato. Riprova dopo aver aggiornato la pagina.');
     return;
   }
   closeUpload(); applyLock();
+  logEvento('firma_cartacea',modo,nome,{file:f.name});
   toast(r.remote?'Copia firmata archiviata · documento firmato':'Salvato in locale, sincronizzazione in sospeso');
 }
 async function openSignedCopy(){
@@ -3636,6 +4329,12 @@ async function shareOpen(){
     SHARE.pin=pin;
     P=migrate(r.data.payload);
     DOC={id:r.data.id,created:null,status:r.data.status,hash:r.data.hash,hashVer:r.data.hash_ver||''};
+    if(DOC.status==='bozza'){
+      /* anteprima di una bozza: nessun sigillo da verificare, nessuna firma possibile */
+      SHARE.preview=true; SHARE.intact=false; SHARE.legacy=false;
+      renderStructure(); applyLock(); showView('editor');
+      toast('Anteprima della proposta: non ancora firmabile'); return;
+    }
     SHARE.legacy = docLegacy();
     SHARE.intact = !SHARE.legacy && ((await contentHash(migrate(clone(r.data.payload))))===DOC.hash);
     renderStructure();
@@ -3663,7 +4362,10 @@ async function shareSign(slot,d){
     setText('doneHash',DOC.hash.slice(0,16)+'…');
     setText('doneTs',new Date().toLocaleString('it-IT'));
     $('doneModal').classList.remove('hide'); document.documentElement.classList.add('modal-open');
-  } else toast('Firma registrata. Manca la firma di approvazione delle clausole.');
+  } else {
+    var manca=slotCliente(P).filter(function(k){ return !P.sign[k]; }).map(function(k){ return {acc:'accettazione',vess:'approvazione delle clausole',mand:modNome()}[k]; });
+    toast('Firma registrata. Manca: '+manca.join(', ')+'.');
+  }
   return true;
 }
 
@@ -3677,7 +4379,7 @@ function init(){
   [['lpass',doLogin],['mbEmail',addMember],['ceRagione',saveCliEdit],['cePiva',saveCliEdit],['lemail',function(){ $('lpass').focus(); }],['pinIn',shareOpen],['npass',doNewPw],['remail',doReset],['spass2',doSignup]].forEach(function(p){
     var el=$(p[0]); if(el) el.addEventListener('keydown',function(e){ if(e.key==='Enter') p[1](); }); });
   document.addEventListener('keydown',function(e){ if(e.key!=='Escape') return;
-    ['errModal','signModal','shareModal','uploadModal','membersModal','doneModal','logModal','lshareModal','pkModal','cliPickModal','cliEditModal'].forEach(function(id){ var m=$(id); if(m&&!m.classList.contains('hide')){ if(id==='signModal') cancelSign(); else { m.classList.add('hide'); document.documentElement.classList.remove('modal-open'); } } }); });
+    ['errModal','signModal','shareModal','uploadModal','cliMissModal','doneModal','logModal','lshareModal','pkModal','cliPickModal','cliEditModal'].forEach(function(id){ var m=$(id); if(m&&!m.classList.contains('hide')){ if(id==='signModal') cancelSign(); else { m.classList.add('hide'); document.documentElement.classList.remove('modal-open'); } } }); });
   stampVersion();
   var lst=$('listinoBody'); if(lst) lst.addEventListener('change',onListinoEdit);
   checkAppUpdate();
@@ -3696,15 +4398,16 @@ function init(){
 if(typeof document!=='undefined'){ document.addEventListener('DOMContentLoaded',init); }
 
 /* ================= LISTINO PREZZI ================= */
+/* ordine di presentazione: listino, scelta dal listino e raggruppamento nell'offerta */
 var CATS=[
-  {k:'software',t:'Software base',s:'Licenze una tantum'},
-  {k:'moduli',t:'Moduli',s:'Add-on delle licenze'},
-  {k:'loof',t:'Linea Lp.Loof',s:''},
-  {k:'update',t:'Update & Supporto',s:'Canone annuale'},
-  {k:'servizi',t:'Servizi extra',s:''},
-  {k:'ios',t:'iOS — abbonamenti',s:'Modello a fee referral'},
-  {k:'android',t:'Android — LP.Pay, LP.Andro',s:'Prezzi da compilare'},
-  {k:'hardware',t:'Hardware',s:''}
+  {k:'software',t:'Software base',s:'Licenze una tantum',tipo:'Prodotto'},
+  {k:'moduli',t:'Moduli',s:'Add-on delle licenze',tipo:'Prodotto'},
+  {k:'update',t:'Update & Supporto',s:'Canone annuale',tipo:'Servizio'},
+  {k:'servizi',t:'Servizi extra',s:'',tipo:'Servizio'},
+  {k:'ios',t:'iOS — abbonamenti',s:'Modello a fee referral',tipo:'Abbonamento'},
+  {k:'android',t:'Android — LP.Pay, LP.Andro',s:'Prezzi da compilare',tipo:'Abbonamento'},
+  {k:'loof',t:'Linea Lp.Loof',s:'',tipo:'Prodotto'},
+  {k:'hardware',t:'Hardware',s:'',tipo:'Prodotto'}
 ];
 var LIV=[{k:'cliente',t:'Cliente finale'},{k:'standard',t:'Partner Standard'},{k:'pro',t:'Partner Pro'},{k:'premium',t:'Partner Premium'}];
 var SCONTI={licenza:{standard:45,pro:60,premium:75}, update:{standard:20,pro:35,premium:50}};
@@ -3732,6 +4435,7 @@ async function loadListino(){
   var r=await SB.from('listino_items').select('*');
   if(r.error){ toast('Listino non caricato: '+r.error.message); return; }
   L.items=(r.data||[]).slice().sort(function(a,b){ return (a.cat+'').localeCompare(b.cat)||a.ord-b.ord||(''+a.nome).localeCompare(b.nome); });
+  L.hasGruppo = L.items.some(function(i){ return Object.prototype.hasOwnProperty.call(i,'gruppo'); });
   var u=await SB.from('listino_unita').select('*');
   if(!u.error) L.unita=(u.data||[]).sort(function(a,b){ return (a.ord||0)-(b.ord||0); });
   var s=await SB.rpc('listino_stamp'); L.stamp=(!s.error&&s.data)||null;
@@ -3758,7 +4462,11 @@ function renderListino(){
   var html='';
   CATS.forEach(function(c){
     var rows=L.items.filter(function(i){ return i.cat===c.k && (i.active!==false||ed) &&
-      (!L.q || ((i.nome||'')+' '+(i.contenuto||'')).toLowerCase().indexOf(L.q)>=0); });
+      (!L.q || ((i.nome||'')+' '+(i.contenuto||'')+' '+(i.gruppo||'')).toLowerCase().indexOf(L.q)>=0); });
+    /* sottogruppi: prima quelli con nome, poi le voci senza gruppo */
+    rows.sort(function(a,b){ var ga=(a.gruppo||'').trim(), gb=(b.gruppo||'').trim();
+      return (ga===''?1:0)-(gb===''?1:0) || ga.localeCompare(gb) || (a.ord||0)-(b.ord||0) || (''+a.nome).localeCompare(b.nome); });
+    var usaGruppi=rows.some(function(i){ return (i.gruppo||'').trim(); }), gPrev=null;
     if(!rows.length && !ed) return;
     var fee=rows.length?rows[0].model==='fee':(c.k==='ios'||c.k==='android'||c.k==='hardware');
     html+='<section class="lcat"><h3>'+esc(c.t)+(c.s?' <small>'+esc(c.s)+'</small>':'')+'</h3>'+
@@ -3766,6 +4474,9 @@ function renderListino(){
       (fee?'<th class="num">Fee rivenditore</th>':livs.filter(function(k){return k!=='cliente';}).map(function(k){ return '<th class="num">'+esc(LIV.filter(function(x){return x.k===k;})[0].t)+'</th>'; }).join(''))+
       (ed?'<th class="act"></th>':'')+'</tr></thead><tbody>';
     rows.forEach(function(it){
+      var g=(it.gruppo||'').trim();
+      if(usaGruppi && g!==gPrev){ html+='<tr class="lsub"><td colspan="9">'+esc(g||'Altre voci')+'</td></tr>'; }
+      gPrev=g;
       var cells='';
       if(fee){
         var f=it.fee_pct==null?null:num(it.fee_pct);
@@ -3776,7 +4487,7 @@ function renderListino(){
           return '<td class="num">'+(ed?inp(it,fld,'amt'):(v==null?'—':eurC(Math.round(v*100))))+'</td>'; }).join('');
       }
       html+='<tr'+(it.active===false?' class="off"':'')+'>'+
-        '<td class="lname">'+(ed?inp(it,'nome'):'<b>'+esc(it.nome)+'</b>')+
+        '<td class="lname">'+(ed&&L.hasGruppo?'<span class="grpedit">'+inp(it,'gruppo','sub')+'</span>':'')+(ed?inp(it,'nome'):'<b>'+esc(it.nome)+'</b>')+
           (ed?inp(it,'contenuto','sub'):(it.contenuto?'<small>'+esc(it.contenuto)+'</small>':''))+
           (c.k==='hardware'||it.specs?(ed?inp(it,'specs','sub'):(it.specs?'<small class="specs">'+esc(it.specs)+'</small>':'')):'')+
           (ed?'<span class="noteedit">'+inp(it,'note','sub')+'</span>':(it.note?'<small class="warn">'+esc(it.note)+'</small>':''))+'</td>'+
@@ -3792,7 +4503,8 @@ function renderListino(){
 }
 function inp(it,f,cls){ var v=it[f]==null?'':it[f];
   if(cls==='amt') v=(v===''?'':(''+v).replace('.',','));
-  return '<input class="box '+(cls==='amt'?'amt':cls==='sub'?'sub':'')+'" data-li="'+it.id+'" data-lf="'+f+'" value="'+esc(v)+'">'; }
+  var ph={gruppo:'Sottogruppo (facoltativo)',contenuto:'Descrizione',specs:'Specifiche',note:'Nota interna'}[f];
+  return '<input class="box '+(cls==='amt'?'amt':cls==='sub'?'sub':'')+'" data-li="'+it.id+'" data-lf="'+f+'" value="'+esc(v)+'"'+(ph?' placeholder="'+ph+'"':'')+'>'; }
 function sel(it,f,opts){ return '<select class="box" data-li="'+it.id+'" data-lf="'+f+'">'+opts.map(function(o){ return '<option'+(it[f]===o?' selected':'')+'>'+o+'</option>'; }).join('')+'</select>'; }
 
 async function onListinoEdit(e){
@@ -3808,6 +4520,7 @@ async function onListinoEdit(e){
 async function saveListinoItem(it){
   var row={id:it.id,cat:it.cat,nome:it.nome,contenuto:it.contenuto||'',specs:it.specs||'',unita:it.unita,model:it.model,
     prezzo:num(it.prezzo),std:it.std,pro:it.pro,prem:it.prem,fee_pct:it.fee_pct,note:it.note||'',ord:it.ord||100,active:it.active!==false};
+  if(L.hasGruppo) row.gruppo=(it.gruppo||'').trim();
   var r=await SB.from('listino_items').upsert(row);
   if(r.error){ toast('Modifica non salvata: '+r.error.message); return false; }
   var s=await SB.rpc('listino_stamp'); L.stamp=(!s.error&&s.data)||L.stamp;
@@ -3904,10 +4617,10 @@ async function openListinoToken(token){
 }
 
 /* ---- inserimento voci nel preventivo ---- */
-var PICK={kind:'sw',liv:'cliente',q:''};
+var PICK={kind:'sw',liv:'cliente',q:'',cat:'',added:{}};
 async function openPicker(kind){
   if(isLocked()) return;
-  PICK.kind=kind; PICK.q='';
+  PICK.kind=kind; PICK.q=''; PICK.added={}; PICK.cat = kind==='hw' ? 'hardware' : (PICK.cat && PICK.cat!=='hardware' ? PICK.cat : 'software');
   if(!L.items.length && sbConnected && SB){ var r=await SB.from('listino_items').select('*'); if(!r.error) L.items=r.data||[]; }
   if(!L.items.length){ toast(roleOf(USER)==='team'?'Listino non disponibile':'Il listino è riservato al team'); return; }
   $('pkQ').value=''; $('pkModal').classList.remove('hide'); document.documentElement.classList.add('modal-open');
@@ -3916,36 +4629,69 @@ async function openPicker(kind){
 function closePicker(){ $('pkModal').classList.add('hide'); document.documentElement.classList.remove('modal-open'); }
 function pickerSearch(v){ PICK.q=(v||'').toLowerCase(); renderPicker(); }
 function pickerLevel(v){ PICK.liv=v; renderPicker(); }
+function pickerCat(k){ PICK.cat=k; PICK.q=''; var q=$('pkQ'); if(q) q.value=''; renderPicker(); }
+function pkRowHtml(it){
+  var pr=itemPrice(it,PICK.liv); if(pr==null) pr=num(it.prezzo);
+  var n=PICK.added[it.id]||0;
+  return '<button type="button" class="pkrow'+(n?' added':'')+'" data-id="'+esc(it.id)+'"><span class="pkn"><b>'+esc(it.nome)+'</b>'+(it.contenuto?'<small>'+esc(it.contenuto)+'</small>':'')+(it.specs?'<small>'+esc(it.specs)+'</small>':'')+'</span>'+
+    '<span class="pkp">'+eurC(Math.round(pr*100))+'<small>'+esc(it.unita)+'</small></span><span class="pkadd" aria-hidden="true">'+(n?'✓ '+n:'+')+'</span></button>';
+}
+/* gruppi (categoria) e sottogruppi (campo "gruppo" della voce) */
+function pkGroupsHtml(arr){
+  var sub={}, ordine=[];
+  arr.sort(function(a,b){ return (a.ord||0)-(b.ord||0) || (''+a.nome).localeCompare(b.nome); })
+     .forEach(function(it){ var g=(it.gruppo||'').trim(); if(!sub[g]){ sub[g]=[]; ordine.push(g); } sub[g].push(it); });
+  ordine.sort(function(a,b){ return (a===''?1:0)-(b===''?1:0) || a.localeCompare(b,'it'); });
+  return ordine.map(function(g){
+    return (g||ordine.length>1?'<div class="pksub">'+esc(g||'Altre voci')+'</div>':'')+sub[g].map(pkRowHtml).join('');
+  }).join('');
+}
 function renderPicker(){
   var host=$('pkList');
-  var rows=L.items.filter(function(i){ return i.active!==false && (!PICK.q || ((i.nome||'')+' '+(i.contenuto||'')+' '+i.cat).toLowerCase().indexOf(PICK.q)>=0); });
-  var byCat={}; rows.forEach(function(i){ (byCat[i.cat]=byCat[i.cat]||[]).push(i); });
+  var act=L.items.filter(function(i){ return i.active!==false; });
+  var count={}; act.forEach(function(i){ count[i.cat]=(count[i.cat]||0)+1; });
+  var tabs=$('pkTabs');
+  if(tabs) tabs.innerHTML=CATS.map(function(c){
+    return '<button type="button" class="pktab'+(PICK.cat===c.k&&!PICK.q?' on':'')+'"'+(count[c.k]?'':' disabled')+' onclick="pickerCat(\''+c.k+'\')">'+esc(c.t)+'<small>'+(count[c.k]||0)+'</small></button>';
+  }).join('');
   var h='';
-  CATS.forEach(function(c){
-    var arr=(byCat[c.k]||[]).sort(function(a,b){ return (a.ord||0)-(b.ord||0); }); if(!arr.length) return;
-    h+='<div class="pkcat">'+esc(c.t)+'</div>';
-    arr.forEach(function(it){
-      var pr=itemPrice(it,PICK.liv); if(pr==null) pr=num(it.prezzo);
-      h+='<button type="button" class="pkrow" data-id="'+esc(it.id)+'"><span class="pkn"><b>'+esc(it.nome)+'</b>'+(it.contenuto?'<small>'+esc(it.contenuto)+'</small>':'')+(it.specs?'<small>'+esc(it.specs)+'</small>':'')+'</span>'+
-        '<span class="pkp">'+eurC(Math.round(pr*100))+'<small>'+esc(it.unita)+'</small></span></button>';
-    });
-  });
+  if(PICK.q){
+    var rows=act.filter(function(i){ return ((i.nome||'')+' '+(i.contenuto||'')+' '+(i.gruppo||'')+' '+catLabel(i.cat)).toLowerCase().indexOf(PICK.q)>=0; });
+    CATS.forEach(function(c){ var arr=rows.filter(function(i){ return i.cat===c.k; }); if(!arr.length) return;
+      h+='<div class="pkcat">'+esc(c.t)+'</div>'+pkGroupsHtml(arr); });
+  } else {
+    var c0=CATS[catIdx(PICK.cat)]||CATS[0];
+    var arr0=act.filter(function(i){ return i.cat===c0.k; });
+    h='<div class="pkcat">'+esc(c0.t)+(c0.s?' <small>'+esc(c0.s)+'</small>':'')+'</div>'+pkGroupsHtml(arr0);
+    if(!arr0.length) h+='<p class="note">Nessuna voce in questa categoria.</p>';
+  }
   host.innerHTML=h||'<p class="note">Nessuna voce trovata.</p>';
   host.onclick=function(ev){ var b=ev.target.closest('.pkrow'); if(b) addFromListino(b.getAttribute('data-id')); };
+  var tot=0; Object.keys(PICK.added).forEach(function(k){ tot+=PICK.added[k]; });
+  setText('pkCount', tot ? tot+(tot===1?' voce aggiunta':' voci aggiunte')+' all\'offerta' : 'Tocca una voce per aggiungerla all\'offerta');
 }
+/* la riga va nella tabella giusta (hardware o software) e accanto alle voci della stessa categoria */
 function addFromListino(id){
   var it=L.items.filter(function(x){return x.id===id;})[0]; if(!it) return;
   var pr=itemPrice(it,PICK.liv); if(pr==null) pr=num(it.prezzo);
   collect();
-  var kind=PICK.kind;
+  var kind = it.cat==='hardware' ? 'hw' : 'sw';
   var row = kind==='sw'
-    ? {nome:it.nome, tipo:(it.unita==='una tantum'?'Perpetua':'Abbonamento'), mesi:(it.unita==='mensile'?'1':it.unita==='annuo'?'12':''), qty:'1', price:fmtAmtC(Math.round(pr*100))}
-    : {codice:it.id.toUpperCase(), descr:it.nome+(it.contenuto?' — '+it.contenuto:'')+(it.specs?' · '+it.specs:''), qty:'1', price:fmtAmtC(Math.round(pr*100))};
-  var arr=P[kind];
-  var empty=arr.findIndex(function(r){ return !((r.nome||r.codice||r.descr||'').trim()) && !num(r.price); });
-  if(empty>=0) arr[empty]=row; else arr.push(row);
-  renderStructure();
-  toast(it.nome+' aggiunto');
+    ? {nome:it.nome, tipo:(it.unita==='una tantum'?'Perpetua':'Abbonamento'), mesi:(it.unita==='mensile'?'1':it.unita==='annuo'?'12':''), qty:'1', price:fmtAmtC(Math.round(pr*100)), cat:it.cat, lid:it.id}
+    : {codice:it.id.toUpperCase(), descr:it.nome+(it.contenuto?' — '+it.contenuto:'')+(it.specs?' · '+it.specs:''), qty:'1', price:fmtAmtC(Math.round(pr*100)), cat:it.cat, lid:it.id};
+  P[kind]=inserisciRiga(P[kind]||[], row);
+  PICK.added[id]=(PICK.added[id]||0)+1;
+  renderStructure(); renderPicker();
+  toast(it.nome+' aggiunto in '+catLabel(it.cat));
+}
+function inserisciRiga(arr,row){
+  /* le righe vuote di partenza si tolgono: altrimenti spezzano i gruppi */
+  arr=arr.filter(function(r){ return ((r.nome||r.codice||r.descr||'').trim()) || (''+(r.price==null?'':r.price)).trim()!=='' || (''+(r.qty==null?'':r.qty)).trim()!==''; });
+  var idx=catIdx(row.cat), pos=-1;
+  arr.forEach(function(r,j){ var ci=catIdx(r.cat); if(ci>=0 && ci<=idx) pos=j; });
+  if(pos<0){ var first=arr.findIndex(function(r){ return catIdx(r.cat)>idx; }); pos = first<0 ? arr.length-1 : first-1; }
+  arr.splice(pos+1,0,row);
+  return arr;
 }
 
 /* ---- gestione unità di misura ---- */
@@ -3982,40 +4728,59 @@ async function addUnita(){
 /* ================= ALLEGATI CONTRATTUALI ================= */
 function allUrl(path){ return SB_AUTO.url+'/storage/v1/object/public/allegati/'+path.split('/').map(encodeURIComponent).join('/'); }
 function fmtSize(b){ b=+b||0; return b>=1048576?(b/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1024))+' KB'; }
+/* v4: allegati di più tipi, anche più file insieme */
+var ALL_TIPI={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',heic:'image/heic',
+  doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  odt:'application/vnd.oasis.opendocument.text',ods:'application/vnd.oasis.opendocument.spreadsheet',
+  txt:'text/plain',csv:'text/csv',eml:'message/rfc822',msg:'application/vnd.ms-outlook',zip:'application/zip',p7m:'application/pkcs7-mime'};
+function allExt(n){ var m=/\.([A-Za-z0-9]+)$/.exec(n||''); return m?m[1].toLowerCase():''; }
+function allMime(f){ return ALL_TIPI[allExt(f.name)] || f.type || 'application/octet-stream'; }
+function allAccept(){ return Object.keys(ALL_TIPI).map(function(e){ return '.'+e; }).join(','); }
+function allIcon(n){ var e=allExt(n); return e==='pdf'?'PDF':/^(jpe?g|png|webp|heic)$/.test(e)?'IMG':/^(docx?|odt)$/.test(e)?'DOC':/^(xlsx?|ods|csv)$/.test(e)?'XLS':/^(pptx?)$/.test(e)?'PPT':(e||'FILE').toUpperCase().slice(0,4); }
+function allItemHtml(a,i,ed,kind){
+  return '<li><span class="ai">'+allIcon(a.name)+'</span><span class="an"><b>'+esc(a.label||a.name)+'</b>'+
+    '<small>'+esc(a.name)+' · '+fmtSize(a.size)+(a.hash?' · SHA-256 '+esc(a.hash.slice(0,10)):'')+(kind==='extra'&&a.ts?' · '+new Date(a.ts).toLocaleDateString('it-IT')+(a.by?' · '+esc(a.by):''):'')+'</small>'+
+    (ed&&kind==='all'?'<input class="box" data-k="allegati.'+i+'.label" placeholder="Descrizione (es. Contratto noleggio hardware)" value="'+esc(a.label||'')+'">':'')+
+    '</span><span class="aact">'+
+    '<button type="button" class="abtn" onclick="openAllegato('+i+',\''+kind+'\')">Apri</button>'+
+    (ed?'<button type="button" class="abtn icon del" onclick="'+(kind==='extra'?'delExtra':'delAllegato')+'('+i+')" aria-label="Rimuovi">×</button>':'')+
+    '</span></li>';
+}
 function renderAllegati(){
   var ul=$('allList'); if(!ul) return;
   var arr=(P&&P.allegati)||[], ed=!isLocked();
   $('allAdd').classList.toggle('hide',!ed);
+  var fi=$('allFile'); if(fi && !fi._acc){ fi.setAttribute('accept',allAccept()); fi.setAttribute('multiple',''); fi._acc=1; }
   if(ed) initDropzone(); else allMsg(null);
   $('allHelp').classList.toggle('hide',!ed && !arr.length);
-  if(!arr.length){
-    ul.innerHTML='<li class="empty">'+(ed?'Nessun allegato. Aggiungi qui i contratti che accompagnano il documento.':'Nessun allegato.')+'</li>';
-    return;
-  }
-  ul.innerHTML=arr.map(function(a,i){
-    return '<li><span class="ai">PDF</span><span class="an"><b>'+esc(a.label||a.name)+'</b>'+
-      '<small>'+esc(a.name)+' · '+fmtSize(a.size)+(a.hash?' · SHA-256 '+esc(a.hash.slice(0,10)):'')+'</small>'+
-      (ed?'<input class="box" data-k="allegati.'+i+'.label" placeholder="Descrizione (es. Contratto noleggio hardware)" value="'+esc(a.label||'')+'">':'')+
-      '</span><span class="aact">'+
-      '<button type="button" class="abtn" onclick="openAllegato('+i+')">Apri</button>'+
-      (ed?'<button type="button" class="abtn icon del" onclick="delAllegato('+i+')" aria-label="Rimuovi allegato">×</button>':'')+
-      '</span></li>';
-  }).join('');
+  ul.innerHTML = arr.length ? arr.map(function(a,i){ return allItemHtml(a,i,ed,'all'); }).join('')
+    : '<li class="empty">'+(ed?'Nessun allegato. Aggiungi qui contratti, preventivi dei partner, foto, fogli di calcolo: tutto ciò che accompagna il documento.':'Nessun allegato contrattuale.')+'</li>';
+  /* documenti aggiuntivi: dopo l'emissione, fuori dal sigillo */
+  var xs=$('extraSec'); if(!xs) return;
+  var docs=(P&&P.meta&&P.meta.docs)||[], owner=!SHARE && !DOC.viewer && !!USER;
+  var vis=isLocked() && (docs.length || owner);
+  xs.classList.toggle('hide',!vis);
+  var xa=$('extraAdd'); if(xa) xa.classList.toggle('hide',!(isLocked() && owner));
+  var xf=$('extraFile'); if(xf && !xf._acc){ xf.setAttribute('accept',allAccept()); xf._acc=1; }
+  $('extraList').innerHTML = docs.length ? docs.map(function(a,i){ return allItemHtml(a,i,owner&&isLocked(),'extra'); }).join('')
+    : '<li class="empty">Nessun documento aggiuntivo.</li>';
 }
 function initDropzone(){
   var dz=$('allDrop'); if(!dz || dz._init) return; dz._init=true;
   ['dragenter','dragover'].forEach(function(ev){ dz.addEventListener(ev,function(e){ e.preventDefault(); dz.classList.add('over'); }); });
   ['dragleave','drop'].forEach(function(ev){ dz.addEventListener(ev,function(e){ e.preventDefault(); dz.classList.remove('over'); }); });
   dz.addEventListener('drop',function(e){
-    var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; if(!f) return;
-    addAllegato({files:[f],value:''});
+    var fs=e.dataTransfer&&e.dataTransfer.files; if(!fs||!fs.length) return;
+    addAllegato({files:fs,value:''});
   });
 }
-function openAllegato(i){
-  var a=(P.allegati||[])[i]; if(!a) return;
+function openAllegato(i,kind){
+  var a=(kind==='extra'?((P.meta&&P.meta.docs)||[]):(P.allegati||[]))[i]; if(!a) return;
   window.open(allUrl(a.path),'_blank','noopener');
 }
-var ALL_MAX=5*1024*1024;
+var ALL_MAX=10*1024*1024;
 /* Costo tipico della commissione bancaria, diverso per canale: l'SDD
    costa più della Ri.Ba. È solo il valore di partenza, sempre modificabile. */
 var INCASSO_DEF={riba:'3,50', sdd:'7,00'};
@@ -4042,30 +4807,67 @@ function allErrText(msg){
     return {t:'Spazio di archiviazione esaurito',b:'Non si possono caricare nuovi file finché non si libera spazio. Documenti, firme e stampe continuano a funzionare. Elimina gli allegati dei documenti annullati, oppure avvisa chi amministra il sistema.'};
   return {t:'Caricamento non riuscito',b:esc(msg)};
 }
-async function addAllegato(input){
-  var f=input.files&&input.files[0]; input.value='';
-  if(!f) return;
-  allMsg(null);
-  if(isLocked()){ allMsg('err','Documento emesso','Gli allegati non si possono più modificare: usa "Modifica" per tornare in bozza.'); return; }
-  if(f.type!=='application/pdf' && !/\.pdf$/i.test(f.name)){ allMsg('err','Formato non ammesso','Sono accettati solo file PDF.'); return; }
-  if(f.size>ALL_MAX){ allMsg('err','File troppo grande','"'+esc(f.name)+'" pesa '+fmtSize(f.size)+'. Il limite è 5 MB: <a href="https://www.ilovepdf.com/it/comprimere_pdf" target="_blank" rel="noopener noreferrer">comprimi il PDF qui</a> e riprova.'); return; }
-  if(f.size>FIRM_AVVISO) allMsg('wait','"'+esc(f.name)+'" pesa '+fmtSize(f.size),'Si può allegare, ma conviene comprimerlo: lo spazio di archiviazione è condiviso da tutti i documenti.');
-  if(!(sbConnected&&SB)){ allMsg('err','Database non collegato','Serve la connessione al database per archiviare gli allegati.'); return; }
-  collect();
-  allBusy(true); allMsg('wait','Caricamento di "'+esc(f.name)+'" in corso…','');
-  if(!DOC.id){ var r0=await persist('bozza'); if(!r0.remote){ allBusy(false); allMsg('err','Bozza non salvata','Il documento va salvato prima di allegare un file.'); return; } }
+async function caricaFile(f){
   var path=DOC.id+'/'+randHex(8)+'/'+f.name.replace(/[^A-Za-z0-9._ -]/g,'_');
-  var up=await SB.storage.from('allegati').upload(path,f,{contentType:'application/pdf',upsert:false});
-  if(up.error){ allBusy(false); var e=allErrText(up.error.message); allMsg('err',e.t,e.b); return; }
+  var up=await SB.storage.from('allegati').upload(path,f,{contentType:allMime(f),upsert:false});
+  if(up.error) return {error:up.error};
   var hash='';
   try{ var buf=await f.arrayBuffer(); var d=await crypto.subtle.digest('SHA-256',buf);
     hash=Array.prototype.map.call(new Uint8Array(d),function(b){return ('0'+b.toString(16)).slice(-2);}).join(''); }catch(e){}
-  P.allegati=P.allegati||[];
-  P.allegati.push({name:f.name,path:path,size:f.size,hash:hash,label:'',ts:new Date().toISOString(),by:USER?USER.email:''});
-  await persist('bozza');
-  allBusy(false); allMsg(null);
+  return {rec:{name:f.name,path:path,size:f.size,hash:hash,label:'',ts:new Date().toISOString(),by:USER?USER.email:''}};
+}
+function controllaFile(f){
+  if(!ALL_TIPI[allExt(f.name)]) return 'Formato non ammesso ('+esc(f.name)+'): PDF, immagini, Word, Excel, PowerPoint, testo, email, ZIP.';
+  if(f.size>ALL_MAX) return '"'+esc(f.name)+'" pesa '+fmtSize(f.size)+': il limite è 10 MB per file. <a href="https://www.ilovepdf.com/it/comprimere_pdf" target="_blank" rel="noopener noreferrer">Comprimi i PDF qui</a>.';
+  return '';
+}
+async function addAllegato(input){
+  var files=[].slice.call((input.files)||[]); input.value='';
+  if(!files.length) return;
+  allMsg(null);
+  if(isLocked()){ allMsg('err','Documento emesso','Gli allegati contrattuali non si possono più modificare: usa "Documenti aggiuntivi" qui sotto, oppure "Modifica" per tornare in bozza.'); return; }
+  var errori=files.map(controllaFile).filter(Boolean);
+  files=files.filter(function(f){ return !controllaFile(f); });
+  if(!files.length){ allMsg('err','Nessun file caricato',errori.join('<br>')); return; }
+  if(!(sbConnected&&SB)){ allMsg('err','Database non collegato','Serve la connessione al database per archiviare gli allegati.'); return; }
+  collect();
+  allBusy(true); allMsg('wait','Caricamento di '+files.length+(files.length===1?' file':' file')+' in corso…','');
+  if(!DOC.id){ var r0=await persist('bozza'); if(!r0.remote){ allBusy(false); allMsg('err','Bozza non salvata','Il documento va salvato prima di allegare un file.'); return; } }
+  P.allegati=P.allegati||[]; var ok=0;
+  for(var k=0;k<files.length;k++){
+    var r=await caricaFile(files[k]);
+    if(r.error){ var e=allErrText(r.error.message); errori.push(esc(files[k].name)+': '+e.t); continue; }
+    P.allegati.push(r.rec); ok++;
+  }
+  if(ok) await persist('bozza');
+  allBusy(false);
+  if(errori.length) allMsg('err',ok?('Caricati '+ok+' file, '+errori.length+' non caricati'):'Caricamento non riuscito',errori.join('<br>')); else allMsg(null);
   renderAllegati(); refresh();
-  toast('Allegato aggiunto: '+f.name);
+  if(ok) toast(ok===1?'Allegato aggiunto':ok+' allegati aggiunti');
+}
+/* documenti aggiuntivi: anche su emessi e firmati, restano fuori dall'impronta */
+async function addExtra(input){
+  var files=[].slice.call((input.files)||[]); input.value='';
+  if(!files.length || !DOC.id) return;
+  if(!(sbConnected&&SB)){ toast('Serve la connessione al database'); return; }
+  var errori=files.map(controllaFile).filter(Boolean);
+  files=files.filter(function(f){ return !controllaFile(f); });
+  P.meta=P.meta||{}; P.meta.docs=P.meta.docs||[]; var ok=0;
+  for(var k=0;k<files.length;k++){
+    var r=await caricaFile(files[k]);
+    if(r.error){ errori.push(esc(files[k].name)+': '+allErrText(r.error.message).t); continue; }
+    P.meta.docs.push(r.rec); ok++;
+  }
+  if(ok){ var rr=await persist(DOC.status); if(rr.rifiutato){ toast('Il database ha rifiutato la registrazione'); } else logEvento('documento','allegato','',{n:ok}); }
+  renderAllegati();
+  if(errori.length) showErrors('Alcuni file non sono stati caricati','',errori.map(function(m){ return {k:'tot',sec:'File',msg:m.replace(/<[^>]+>/g,'')}; }));
+  else if(ok) toast(ok===1?'Documento aggiunto':ok+' documenti aggiunti');
+}
+async function delExtra(i){
+  var a=((P.meta&&P.meta.docs)||[])[i]; if(!a) return;
+  if(!confirm('Rimuovere "'+(a.label||a.name)+'"?')) return;
+  try{ await SB.storage.from('allegati').remove([a.path]); }catch(e){}
+  P.meta.docs.splice(i,1); await persist(DOC.status); renderAllegati(); toast('Documento rimosso');
 }
 async function delAllegato(i){
   if(isLocked()) return;
@@ -4080,11 +4882,11 @@ async function delAllegato(i){
 }
 
 /* ================= VERSIONE E STATO DEL SISTEMA ================= */
-var APP_VERSION='v3.2.1';
+var APP_VERSION='v4.0.0';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
-var APP_BUILD='2026-10-08';
+var APP_BUILD='2026-12-01';
 var APP_PUBBLICATA='';
 /* Regole di calcolo con cui viene sigillato il documento. Si incrementa
    ogni volta che cambiano struttura o calcoli: i documenti emessi con una
@@ -4249,6 +5051,7 @@ async function loadClienti(force){
   CLI.rows=(r.data||[]).map(cliFromRow).filter(function(c){ return c.active!==false; })
     .sort(function(a,b){ return (''+a.ragione).localeCompare(''+b.ragione,'it'); });
   CLI.loaded=true;
+  if((r.data||[]).length) CLI.hasMulti=Object.prototype.hasOwnProperty.call(r.data[0],'emails');
   try{ var n=await SB.rpc('clienti_conteggi'); if(!n.error&&n.data) CLI.counts=n.data; }catch(e){}
   setText('cntClienti',CLI.rows.length);
   fillCliDatalists();
@@ -4417,6 +5220,122 @@ async function saveCliFromDoc(){
   CLI_LAST=rec.id;
   toast(esistente?('Scheda di '+rec.ragione+' aggiornata'):('Cliente '+rec.ragione+' salvato in anagrafica'));
 }
+/* ---- v4: email e telefoni multipli nella scheda ---- */
+function multiList(v){ if(Array.isArray(v)) return v.filter(function(x){ return (''+(x||'')).trim(); }); if(typeof v==='string'&&v.trim()){ try{ var a=JSON.parse(v); if(Array.isArray(a)) return multiList(a); }catch(e){} } return []; }
+function multiRender(host,arr,tipo){
+  var el=$(host); if(!el) return;
+  el.innerHTML='';
+  arr.forEach(function(v){ multiAdd(host,tipo,v); });
+}
+function multiAdd(host,tipo,val){
+  var el=$(host); if(!el) return;
+  var row=document.createElement('div'); row.className='multirow';
+  row.innerHTML='<input class="box" '+(tipo==='email'?'inputmode="email" placeholder="altra email"':'inputmode="tel" placeholder="altro telefono"')+'>'+
+    '<button type="button" class="abtn icon del" aria-label="Rimuovi">×</button>';
+  row.querySelector('input').value=val||'';
+  row.querySelector('button').onclick=function(){ row.remove(); };
+  el.appendChild(row);
+  if(!val) row.querySelector('input').focus();
+}
+function multiRead(host){ var el=$(host); if(!el) return []; return [].map.call(el.querySelectorAll('input'),function(i){ return (i.value||'').trim(); }).filter(Boolean); }
+/* tutte le email note di un cliente: documento + scheda (principale, altre, PEC) */
+function emailCliente(){
+  var out=[], c=cliFind(P.cli.ragione,P.cli.piva)||{};
+  [P.cli.email, emailFrom(P.cli.contatti), c.email].concat(multiList(c.emails)).concat([P.cli.pec, c.pec]).forEach(function(e){
+    e=(''+(e||'')).trim(); if(e && emailValid(e) && out.map(function(x){return x.toLowerCase();}).indexOf(e.toLowerCase())<0) out.push(e); });
+  return out;
+}
+async function upsertCliente(rec){
+  var row=cliToRow(rec);
+  if(CLI.hasMulti===false){ delete row.emails; delete row.telefoni; }
+  var r=await SB.from('clienti').upsert(row);
+  if(r.error && /emails|telefoni/.test(r.error.message||'')){
+    CLI.hasMulti=false; delete row.emails; delete row.telefoni; r=await SB.from('clienti').upsert(row);
+  }
+  return r;
+}
+
+/* ---- v4: il cliente di una bozza entra sempre in anagrafica ----
+   Nuovo: si crea la scheda. Esistente (stessa P.IVA, poi stessa ragione sociale):
+   si completano solo i campi vuoti, nulla viene sovrascritto. */
+async function autoSaveCliente(){
+  if(!(sbConnected&&SB) || !P || isLocked()) return null;
+  var rag=(P.cli.ragione||'').trim(); if(!rag) return null;
+  try{
+    await loadClienti();
+    var es=cliFind(rag,P.cli.piva), pref=condizioniDaDoc();
+    if(es){
+      var rec=Object.assign({},es), n=0;
+      CLI_FIELDS.forEach(function(f){ var v=(P.cli[f]||'').trim(); if(v && !(''+(es[f]||'')).trim()){ rec[f]=v; n++; } });
+      ['metodo','intest','cf','iban','bic','banca'].forEach(function(f){ var v=(pref[f]||'').trim(); if(v && !(''+(es[f]||'')).trim()){ rec[f]=v; n++; } });
+      var em=(P.cli.email||'').trim().toLowerCase(), lista=multiList(es.emails);
+      if(em && emailValid(em) && (es.email||'').trim().toLowerCase()!==em && lista.map(function(x){return x.toLowerCase();}).indexOf(em)<0 && (es.email||'').trim()){ lista.push(P.cli.email.trim()); rec.emails=lista; n++; }
+      if(n){ delete rec.created_at; delete rec.updated_at; delete rec.created_by; delete rec.created_email; delete rec.updated_email; delete rec.piva_norm;
+        var r=await upsertCliente(rec); if(!r.error){ await loadClienti(true); es=cliFind(rag,P.cli.piva)||rec; } }
+      return {cli:es, nuovo:false};
+    }
+    var nuovo={ id:'cli_'+Date.now()+'_'+Math.random().toString(36).slice(2,6), active:true, note:'' };
+    CLI_FIELDS.forEach(function(f){ nuovo[f]=(P.cli[f]||'').trim(); });
+    CLI_PREF.forEach(function(f){ if(f!=='tipo') nuovo[f]=(pref[f]||'').trim(); });
+    nuovo.tipo=['standard','pro','premium'].indexOf(nuovo.listino)>=0?'partner':'finale';
+    if(!tipoListinoOk(nuovo.tipo,nuovo.listino)) nuovo.listino='';
+    if(nuovo.prov) nuovo.prov=nuovo.prov.toUpperCase(); if(nuovo.destProv) nuovo.destProv=nuovo.destProv.toUpperCase();
+    var r2=await upsertCliente(nuovo);
+    if(r2.error){ console.warn('autosave cliente',r2.error); return null; }
+    await loadClienti(true);
+    return {cli:cliFind(rag,P.cli.piva)||nuovo, nuovo:true};
+  }catch(e){ console.warn('autosave cliente',e); return null; }
+}
+/* dati utili che mancano nella scheda: si chiedono senza bloccare */
+var CM_CAMPI=[
+  {f:'iban',l:'IBAN',ph:'IT..',cls:'mono'},{f:'intest',l:'Intestatario del conto'},{f:'banca',l:'Banca d\'appoggio e filiale'},
+  {f:'bic',l:'BIC / SWIFT (opz.)',cls:'mono'},{f:'cf',l:'C.F. / P.IVA intestatario'},
+  {f:'pec',l:'PEC',im:'email'},{f:'sdi',l:'Codice SDI',ph:'7 caratteri'},{f:'email',l:'Email',im:'email'},{f:'contatti',l:'Telefono',im:'tel'}];
+var CM={cli:null, skip:{}};
+function chiediDatiMancanti(c,nuovo){
+  if(!c || CM.skip[c.id]) return;
+  var mancano=CM_CAMPI.filter(function(x){ return x.f!=='bic' && !(''+(c[x.f]||'')).trim(); });
+  if(!mancano.length) return;
+  CM.cli=c;
+  setText('cmNome',c.ragione||'');
+  setText('cmIntro',(nuovo?'Il cliente è stato registrato in anagrafica. ':'')+'Mancano alcuni dati utili per incasso, fatturazione e invio dei documenti: inseriscili ora oppure più tardi.');
+  var campi=CM_CAMPI.filter(function(x){ return !(''+(c[x.f]||'')).trim(); });
+  $('cmGrid').innerHTML=campi.map(function(x){
+    return '<label class="ff"><span>'+esc(x.l)+'</span><input class="box '+(x.cls||'')+'" data-cm="'+x.f+'"'+(x.ph?' placeholder="'+esc(x.ph)+'"':'')+(x.im?' inputmode="'+x.im+'"':'')+'></label>'; }).join('');
+  setText('cmErr','');
+  $('cliMissModal').classList.remove('hide'); document.documentElement.classList.add('modal-open');
+  setTimeout(function(){ var i=$('cmGrid').querySelector('input'); if(i) i.focus(); },60);
+}
+function closeCliMiss(dopo){
+  if(dopo && CM.cli) CM.skip[CM.cli.id]=true;
+  $('cliMissModal').classList.add('hide'); document.documentElement.classList.remove('modal-open');
+}
+async function saveCliMiss(){
+  var c=CM.cli; if(!c) return closeCliMiss();
+  var v={}; [].forEach.call($('cmGrid').querySelectorAll('[data-cm]'),function(i){ var x=(i.value||'').trim(); if(x) v[i.getAttribute('data-cm')]=x; });
+  if(!Object.keys(v).length){ closeCliMiss(true); return; }
+  if(v.iban){ v.iban=v.iban.replace(/\s/g,'').toUpperCase(); if(!ibanValid(v.iban)){ setText('cmErr','IBAN non valido: controlla le cifre di controllo.'); return; } }
+  if(v.bic && !bicValid(v.bic)){ setText('cmErr','BIC / SWIFT non valido: 8 o 11 caratteri.'); return; }
+  if(v.pec && !emailValid(v.pec)){ setText('cmErr','PEC non valida.'); return; }
+  if(v.email && !emailValid(v.email)){ setText('cmErr','Email non valida.'); return; }
+  if(v.sdi && !sdiValid(v.sdi)){ setText('cmErr','Codice SDI: sono 7 caratteri.'); return; }
+  var rec=Object.assign({},c,v);
+  ['created_at','updated_at','created_by','created_email','updated_email','piva_norm'].forEach(function(k){ delete rec[k]; });
+  var r=await upsertCliente(rec);
+  if(r.error){ setText('cmErr',cliErr(r.error.message)); return; }
+  /* i dati nuovi vanno anche sul documento, dove il campo è ancora vuoto */
+  if(!isLocked()){
+    collect();
+    ['pec','sdi','email','contatti'].forEach(function(f){ if(v[f] && !(P.cli[f]||'').trim()) P.cli[f]=v[f]; });
+    var b=P.pay.method==='riba'?P.pay.riba:P.pay.method==='sdd'?P.pay.sdd:null;
+    if(b){ if(v.iban && !(b.iban||'').trim()) b.iban=v.iban; if(v.intest && !(b.intest||'').trim()) b.intest=v.intest; if(v.bic && !(b.bic||'').trim()) b.bic=v.bic.toUpperCase();
+      if(P.pay.method==='riba' && v.banca && !(b.banca||'').trim()) b.banca=v.banca; if(P.pay.method==='sdd' && v.cf && !(b.cf||'').trim()) b.cf=v.cf; }
+    applyValues(); refresh();
+    await persist('bozza');
+  }
+  closeCliMiss(); await loadClienti(true);
+  toast('Scheda di '+(c.ragione||'cliente')+' completata');
+}
 function tipoListinoOk(tipo,liv){
   liv=(liv||'');
   return tipo==='partner' ? ['','standard','pro','premium'].indexOf(liv)>=0
@@ -4496,6 +5415,8 @@ function openCliEdit(c){
     var el=$('ce'+f.charAt(0).toUpperCase()+f.slice(1)); if(el) el.value=c?(c[f]||''):'';
   });
   fillListinoOptions(tipo, c?(c.listino||''):'');
+  multiRender('ceEmails', c?multiList(c.emails):[], 'email');
+  multiRender('ceTels', c?multiList(c.telefoni):[], 'tel');
   setText('ceErr','');
   setText('ceMeta', c&&c.updated_at ? ('Ultima modifica '+new Date(c.updated_at).toLocaleString('it-IT')+(c.updated_email?' · '+c.updated_email:'')+(c.created_email?' · creata da '+c.created_email:'')) : '');
   $('ceDel').classList.toggle('hide',!c);
@@ -4547,7 +5468,10 @@ async function saveCliEdit(){
   if(prKo){ setText('ceErr',prKo[1]+': la provincia è di due lettere (es. MI).'); return; }
   if(rec.iban && !ibanValid(rec.iban)){ setText('ceErr','IBAN non valido: controlla le cifre di controllo.'); return; }
   if(rec.bic && !bicValid(rec.bic)){ setText('ceErr','BIC / SWIFT non valido: 8 o 11 caratteri.'); return; }
-  var r=await SB.from('clienti').upsert(cliToRow(rec));
+  rec.emails=multiRead('ceEmails'); rec.telefoni=multiRead('ceTels');
+  var emKo=rec.emails.filter(function(e){ return !emailValid(e); })[0];
+  if(emKo){ setText('ceErr','Email non valida: '+emKo); return; }
+  var r=await upsertCliente(rec);
   if(r.error){ setText('ceErr',cliErr(r.error.message)); return; }
   closeCliEdit(); await loadClienti(true); renderClienti();
   toast('Scheda salvata');
