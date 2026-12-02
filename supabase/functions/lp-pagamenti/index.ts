@@ -52,10 +52,14 @@ export function formEncode(obj: Record<string, unknown>, prefix = '', out = new 
   }
   return out;
 }
-async function stripeApi(key: string, path: string, params?: Record<string, unknown>, method = 'POST', f = fetch) {
+// versione API fissata: payload stabili; il webhook su Stripe va creato con la stessa versione
+export const STRIPE_VERSION = '2026-11-18.endive';
+async function stripeApi(key: string, path: string, params?: Record<string, unknown>, method = 'POST', f = fetch, idem = '') {
+  const headers: Record<string, string> = { Authorization: 'Bearer ' + key, 'Content-Type': 'application/x-www-form-urlencoded', 'Stripe-Version': STRIPE_VERSION };
+  if (idem && method === 'POST') headers['Idempotency-Key'] = idem;
   const r = await f('https://api.stripe.com/v1/' + path, {
     method,
-    headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/x-www-form-urlencoded' },
+    headers,
     body: params && method !== 'GET' ? formEncode(params).toString() : undefined,
   });
   const b = await r.json();
@@ -110,7 +114,8 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
     if (!imp.on) return torna('errore', token, 'modulo');
     const d = await db.documento(p.doc_id);
     if (!d || d.status !== 'firmato') return torna('errore', token, 'firma');
-    if ((d.payload?.pay?.method || '') !== 'stripe') return torna('errore', token, 'metodo');
+    // il metodo non si controlla qui: il pagamento esiste solo se pagamento_prepara l'ha validato
+    // (dalla v4.5 anche per documenti firmati con altro metodo: link creato dopo la firma)
     // sessione ancora valida per almeno 10 minuti: si riusa
     if (p.sessione && p.sessione_url && p.stato === 'link_aperto' && new Date(p.sessione_scade).getTime() > Date.now() + 600000) return redirect(p.sessione_url);
 
@@ -141,9 +146,17 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
       cancel_url: APP + '?pagamento=annullato&p=' + token,
       customer_email: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? email : undefined,
     };
+    // solo in modalità test e con impostazione test_clock: cliente legato a un test clock (rinnovi simulati)
+    let clock = '';
+    if (KEY.startsWith('sk_test_') && imp.test_clock === true) {
+      const tc = await stripeApi(KEY, 'test_helpers/test_clocks', { frozen_time: Math.floor(Date.now() / 1000), name: `Offerta ${numero}`.slice(0, 300) }, 'POST', f);
+      const cu = await stripeApi(KEY, 'customers', { email: params.customer_email, test_clock: tc.id, metadata: meta }, 'POST', f);
+      clock = tc.id; params.customer = cu.id; params.customer_email = undefined;
+    }
     if (ric.length) params.subscription_data = { metadata: meta, description: `Offerta ${numero}` };
-    else { params.customer_creation = 'always'; params.payment_intent_data = { metadata: meta, description: `Offerta ${numero}` }; }
-    const s = await stripeApi(KEY, 'checkout/sessions', params, 'POST', f);
+    else { if (!params.customer) params.customer_creation = 'always'; params.payment_intent_data = { metadata: meta, description: `Offerta ${numero}` }; }
+    const s = await stripeApi(KEY, 'checkout/sessions', params, 'POST', f, `sess-${token}-${clock}-${Math.floor(Date.now() / 60000)}`);
+    if (clock) await db.evento(p.doc_id, 'pagamento_test_clock', { test_clock: clock });
     await db.aggiorna(p.doc_id, { stato: 'link_aperto', sessione: s.id, sessione_url: s.url,
       sessione_scade: new Date((s.expires_at || Math.floor(Date.now() / 1000) + 86400) * 1000).toISOString() });
     await db.evento(p.doc_id, 'pagamento_link_aperto', { sessione: s.id, metodi });
@@ -178,8 +191,12 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
         } else { patch.stato = 'in_elaborazione'; azione = 'pagamento_in_elaborazione'; }
         const ric: any[] = p.piano?.ricorrenti || [];
         if (o.subscription && ric.length) {
-          // fine dei canoni: tanti periodi quanti previsti dal documento, senza conguagli
-          const fine = aggiungi(Math.floor((ev.created || Date.now() / 1000)), ric[0].intervallo, Number(ric[0].periodi));
+          // fine dei canoni: N periodi esatti dall'ancora dell'abbonamento (non dall'ora dell'evento:
+          // qualche secondo dopo la fine del periodo N aprirebbe un periodo N+1), senza conguagli
+          let ancora = Math.floor(ev.created || Date.now() / 1000);
+          try { const sub = await stripeApi(KEY, 'subscriptions/' + o.subscription, undefined, 'GET', f); ancora = Number(sub.billing_cycle_anchor || sub.start_date || ancora); }
+          catch (e) { await db.evento(p.doc_id, 'pagamento_avviso', { errore: 'ancora: ' + String((e as Error).message || e) }); }
+          const fine = aggiungi(ancora, ric[0].intervallo, Number(ric[0].periodi));
           try { await stripeApi(KEY, 'subscriptions/' + o.subscription, { cancel_at: fine, proration_behavior: 'none' }, 'POST', f); }
           catch (e) { await db.evento(p.doc_id, 'pagamento_avviso', { errore: String((e as Error).message || e) }); }
           Object.assign(ab, { stato: 'attivo', periodi: Number(ric[0].periodi), pagati: 0, fine: new Date(fine * 1000).toISOString() });
