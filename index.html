@@ -5613,7 +5613,7 @@ function renderStripeBlock(c){
   if(lab){
     /* v4.7: il team in compilazione la vede sempre; se non si può usare resta spenta, con il motivo */
     var disp=stripeDisponibile(), ed=!isLocked() && isTeam() && IMP.ok, off=!sel && !disp;
-    lab.classList.toggle('hide',!(sel || disp || ed));
+    lab.classList.toggle('hide',!(sel || (!isLocked() && (disp || ed))));
     lab.classList.toggle('off', off && ed);
     var inp=lab.querySelector('input');
     if(inp && !isLocked()){ if(off){ inp.disabled=true; inp.setAttribute('data-fixed',''); } else { inp.disabled=false; inp.removeAttribute('data-fixed'); } }
