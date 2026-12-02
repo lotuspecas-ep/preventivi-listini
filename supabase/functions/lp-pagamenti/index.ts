@@ -1,0 +1,272 @@
+// Supabase Edge Function "lp-pagamenti" · Copia Commissioni v4.4
+// Modulo "Pagamenti digitali (Stripe)": un solo endpoint per tre usi.
+//
+//   GET  ?p=<token>            link di pagamento del cliente (dopo la firma). Crea al momento una
+//                              Checkout Session Stripe (le sessioni scadono in 24 h, il nostro link no)
+//                              e reindirizza alla pagina di pagamento Stripe.
+//   POST + Stripe-Signature    webhook Stripe: aggiorna lo stato in public.pagamenti e le attività del documento.
+//   POST {azione:'stato'}      dall'app (team): la funzione è configurata? test o live? webhook pronto?
+//
+// Segreti (Supabase → Edge Functions → Secrets), li inserisce un amministratore:
+//   STRIPE_SECRET_KEY      sk_test_… in prova, sk_live_… in produzione
+//   STRIPE_WEBHOOK_SECRET  whsec_… dell'endpoint webhook creato su Stripe
+//   APP_URL (facoltativo)  pagina dell'app; predefinita https://lotuspecas-ep.github.io/preventivi-listini/
+//
+// Pubblicazione: Edge Functions → Deploy a new function → Via Editor, nome "lp-pagamenti".
+// "Verify JWT" DISATTIVATO: la chiamano il cliente (senza login) e Stripe. La sicurezza sta nel
+// token casuale del pagamento (48 caratteri), nella firma dei webhook e nel controllo del team per 'stato'.
+//
+// Le chiamate a Stripe usano l'API REST con fetch (nessuna libreria): più semplice da testare.
+import { createClient } from 'npm:@supabase/supabase-js@2';
+
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, stripe-signature',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+};
+const json = (b: unknown, status = 200) =>
+  new Response(JSON.stringify(b), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+const redirect = (to: string) => new Response(null, { status: 303, headers: { ...CORS, Location: to } });
+
+type Env = { get(k: string): string | undefined };
+type Db = {
+  pagamento(by: { token?: string; doc?: string; sub?: string; pi?: string }): Promise<any | null>;
+  documento(id: string): Promise<any | null>;
+  impostazioni(chiave: string): Promise<any | null>;
+  aggiorna(doc: string, patch: Record<string, unknown>): Promise<void>;
+  evento(doc: string, azione: string, dettaglio: Record<string, unknown>): Promise<void>;
+  team(authz: string): Promise<boolean>;
+};
+
+// ---------- Stripe: parametri annidati in form-urlencoded ----------
+export function formEncode(obj: Record<string, unknown>, prefix = '', out = new URLSearchParams()): URLSearchParams {
+  for (const [k, v] of Object.entries(obj)) {
+    if (v === undefined || v === null) continue;
+    const key = prefix ? `${prefix}[${k}]` : k;
+    if (Array.isArray(v)) v.forEach((x, i) => {
+      if (x !== null && typeof x === 'object') formEncode(x as Record<string, unknown>, `${key}[${i}]`, out);
+      else out.append(`${key}[${i}]`, String(x));
+    });
+    else if (typeof v === 'object') formEncode(v as Record<string, unknown>, key, out);
+    else out.append(key, String(v));
+  }
+  return out;
+}
+async function stripeApi(key: string, path: string, params?: Record<string, unknown>, method = 'POST', f = fetch) {
+  const r = await f('https://api.stripe.com/v1/' + path, {
+    method,
+    headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: params && method !== 'GET' ? formEncode(params).toString() : undefined,
+  });
+  const b = await r.json();
+  if (!r.ok) throw new Error('Stripe: ' + (b?.error?.message || r.status));
+  return b;
+}
+
+// ---------- firma dei webhook (schema Stripe: t=…,v1=HMAC-SHA256(secret, t + "." + body)) ----------
+async function hmacHex(secret: string, msg: string): Promise<string> {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const s = await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(msg));
+  return [...new Uint8Array(s)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+function uguali(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+export async function verificaFirma(body: string, header: string, secret: string, ora = Date.now(), tolleranza = 300): Promise<boolean> {
+  const parti = header.split(',').map((x) => x.trim().split('='));
+  const t = parti.find((p) => p[0] === 't')?.[1];
+  const v1 = parti.filter((p) => p[0] === 'v1').map((p) => p[1]);
+  if (!t || !v1.length) return false;
+  if (Math.abs(ora / 1000 - Number(t)) > tolleranza) return false;
+  const atteso = await hmacHex(secret, `${t}.${body}`);
+  return v1.some((x) => uguali(x, atteso));
+}
+
+// ---------- calendario dei canoni ----------
+export function aggiungi(unix: number, intervallo: string, n: number): number {
+  const d = new Date(unix * 1000);
+  if (intervallo === 'year') d.setUTCFullYear(d.getUTCFullYear() + n);
+  else d.setUTCMonth(d.getUTCMonth() + n);
+  return Math.floor(d.getTime() / 1000);
+}
+
+export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
+  const APP = (env.get('APP_URL') || 'https://lotuspecas-ep.github.io/preventivi-listini/').replace(/\?.*$/, '');
+  const KEY = env.get('STRIPE_SECRET_KEY') || '';
+  const WHS = env.get('STRIPE_WEBHOOK_SECRET') || '';
+  const torna = (esito: string, token = '', motivo = '') =>
+    redirect(APP + '?pagamento=' + esito + (token ? '&p=' + encodeURIComponent(token) : '') + (motivo ? '&m=' + encodeURIComponent(motivo) : ''));
+
+  // ---- link del cliente: crea (o riusa) la Checkout Session ----
+  async function paga(token: string): Promise<Response> {
+    if (!/^[0-9a-f]{48}$/.test(token)) return torna('errore', '', 'link');
+    if (!KEY) return torna('errore', token, 'config');
+    const p = await db.pagamento({ token });
+    if (!p) return torna('errore', '', 'link');
+    if (['pagato', 'in_elaborazione', 'rimborsato', 'contestato'].includes(p.stato)) return torna('gia', token);
+    const imp = (await db.impostazioni('stripe')) || {};
+    if (!imp.on) return torna('errore', token, 'modulo');
+    const d = await db.documento(p.doc_id);
+    if (!d || d.status !== 'firmato') return torna('errore', token, 'firma');
+    if ((d.payload?.pay?.method || '') !== 'stripe') return torna('errore', token, 'metodo');
+    // sessione ancora valida per almeno 10 minuti: si riusa
+    if (p.sessione && p.sessione_url && p.stato === 'link_aperto' && new Date(p.sessione_scade).getTime() > Date.now() + 600000) return redirect(p.sessione_url);
+
+    const piano = p.piano || {};
+    const ric: any[] = Array.isArray(piano.ricorrenti) ? piano.ricorrenti : [];
+    const numero = d.numero || d.payload?.head?.numero || p.doc_id;
+    const metodi: string[] = [];
+    if (imp.sepa !== false) metodi.push('sepa_debit');
+    if (imp.carta !== false && Number(piano.primoC || 0) <= Number(imp.carta_max || 0) * 100) metodi.push('card');
+    if (!metodi.length) return torna('errore', token, 'metodi');
+    const righe: any[] = [];
+    if (Number(piano.unaTantumC) > 0) righe.push({ quantity: 1, price_data: { currency: 'eur', unit_amount: Number(piano.unaTantumC),
+      product_data: { name: `Offerta ${numero} · importo una tantum` } } });
+    ric.forEach((r) => righe.push({ quantity: 1, price_data: { currency: 'eur', unit_amount: Number(r.importoC),
+      recurring: { interval: r.intervallo === 'year' ? 'year' : 'month' },
+      product_data: { name: `${String(r.nome || 'Canone').slice(0, 200)} · canone ${r.intervallo === 'year' ? 'annuale' : 'mensile'} (${r.periodi})` } } }));
+    if (!righe.length) return torna('errore', token, 'importo');
+    const meta = { doc_id: p.doc_id, numero, origine: 'copia-commissioni' };
+    const email = String(d.payload?.cli?.email || '').trim();
+    const params: Record<string, unknown> = {
+      mode: ric.length ? 'subscription' : 'payment',
+      line_items: righe,
+      payment_method_types: metodi,
+      client_reference_id: p.doc_id,
+      metadata: meta,
+      locale: 'it',
+      success_url: APP + '?pagamento=ok&p=' + token,
+      cancel_url: APP + '?pagamento=annullato&p=' + token,
+      customer_email: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? email : undefined,
+    };
+    if (ric.length) params.subscription_data = { metadata: meta, description: `Offerta ${numero}` };
+    else { params.customer_creation = 'always'; params.payment_intent_data = { metadata: meta, description: `Offerta ${numero}` }; }
+    const s = await stripeApi(KEY, 'checkout/sessions', params, 'POST', f);
+    await db.aggiorna(p.doc_id, { stato: 'link_aperto', sessione: s.id, sessione_url: s.url,
+      sessione_scade: new Date((s.expires_at || Math.floor(Date.now() / 1000) + 86400) * 1000).toISOString() });
+    await db.evento(p.doc_id, 'pagamento_link_aperto', { sessione: s.id, metodi });
+    return redirect(s.url);
+  }
+
+  // ---- webhook ----
+  async function webhook(req: Request): Promise<Response> {
+    const body = await req.text();
+    if (!WHS || !(await verificaFirma(body, req.headers.get('stripe-signature') || '', WHS))) return json({ error: 'FIRMA' }, 400);
+    const ev = JSON.parse(body);
+    const o = ev.data?.object || {};
+    const docMeta = o.metadata?.doc_id || o.client_reference_id || '';
+    const subId = typeof o.subscription === 'string' ? o.subscription
+      : (o.parent?.subscription_details?.subscription || (o.object === 'subscription' ? o.id : ''));
+    const piId = typeof o.payment_intent === 'string' ? o.payment_intent : (o.object === 'payment_intent' ? o.id : '');
+    const p = docMeta ? await db.pagamento({ doc: docMeta })
+      : subId ? await db.pagamento({ sub: subId }) : piId ? await db.pagamento({ pi: piId }) : null;
+    if (!p) return json({ ok: true, ignorato: 'nessun pagamento collegato' });
+    const visti: any[] = Array.isArray(p.eventi) ? p.eventi : [];
+    if (visti.some((e) => e.id === ev.id)) return json({ ok: true, duplicato: true });
+    const patch: Record<string, unknown> = {};
+    const ab = { ...(p.abbonamento || {}) };
+    let azione = '';
+    switch (ev.type) {
+      case 'checkout.session.completed': {
+        patch.sessione = o.id; patch.stripe_customer = o.customer || null;
+        if (o.subscription) patch.stripe_sub = o.subscription;
+        if (o.payment_intent) patch.stripe_pi = o.payment_intent;
+        if (o.payment_status === 'paid' || o.payment_status === 'no_payment_required') {
+          patch.stato = 'pagato'; patch.incassato_c = Number(p.incassato_c || 0) + Number(o.amount_total || 0); azione = 'pagamento_ricevuto';
+        } else { patch.stato = 'in_elaborazione'; azione = 'pagamento_in_elaborazione'; }
+        const ric: any[] = p.piano?.ricorrenti || [];
+        if (o.subscription && ric.length) {
+          // fine dei canoni: tanti periodi quanti previsti dal documento, senza conguagli
+          const fine = aggiungi(Math.floor((ev.created || Date.now() / 1000)), ric[0].intervallo, Number(ric[0].periodi));
+          try { await stripeApi(KEY, 'subscriptions/' + o.subscription, { cancel_at: fine, proration_behavior: 'none' }, 'POST', f); }
+          catch (e) { await db.evento(p.doc_id, 'pagamento_avviso', { errore: String((e as Error).message || e) }); }
+          Object.assign(ab, { stato: 'attivo', periodi: Number(ric[0].periodi), pagati: 0, fine: new Date(fine * 1000).toISOString() });
+          if (patch.stato === 'pagato') ab.pagati = 1;
+        }
+        break;
+      }
+      case 'checkout.session.async_payment_succeeded':
+        patch.stato = 'pagato'; patch.incassato_c = Number(p.incassato_c || 0) + Number(o.amount_total || 0); azione = 'pagamento_ricevuto';
+        if (ab.periodi) ab.pagati = Math.max(1, Number(ab.pagati || 0));
+        break;
+      case 'checkout.session.async_payment_failed':
+        patch.stato = 'fallito'; azione = 'pagamento_fallito'; break;
+      case 'checkout.session.expired':
+        if (p.stato === 'link_aperto' && p.sessione === o.id) { patch.stato = 'da_pagare'; patch.sessione = null; patch.sessione_url = null; patch.sessione_scade = null; }
+        azione = 'pagamento_link_scaduto'; break;
+      case 'invoice.paid':
+        if (o.billing_reason === 'subscription_cycle') {
+          ab.pagati = Number(ab.pagati || 0) + 1; ab.stato = 'attivo';
+          patch.incassato_c = Number(p.incassato_c || 0) + Number(o.amount_paid || 0); azione = 'canone_pagato';
+        } else return json({ ok: true, ignorato: o.billing_reason });
+        break;
+      case 'invoice.payment_failed':
+        ab.stato = 'insoluto'; azione = 'canone_non_pagato'; break;
+      case 'customer.subscription.deleted':
+        ab.stato = Number(ab.pagati || 0) >= Number(ab.periodi || 0) ? 'concluso' : 'interrotto'; azione = 'abbonamento_chiuso'; break;
+      case 'charge.refunded':
+        if (o.refunded) patch.stato = 'rimborsato';
+        patch.incassato_c = Math.max(0, Number(p.incassato_c || 0) - Number(o.amount_refunded || 0)); azione = 'pagamento_rimborsato'; break;
+      case 'charge.dispute.created':
+        patch.stato = 'contestato'; azione = 'pagamento_contestato'; break;
+      default:
+        return json({ ok: true, ignorato: ev.type });
+    }
+    if (Object.keys(ab).length) patch.abbonamento = ab;
+    patch.eventi = [{ id: ev.id, tipo: ev.type, at: new Date((ev.created || Date.now() / 1000) * 1000).toISOString() }, ...visti].slice(0, 100);
+    await db.aggiorna(p.doc_id, patch);
+    if (azione) await db.evento(p.doc_id, azione, { evento: ev.type, stato: patch.stato || p.stato, importo_c: o.amount_total ?? o.amount_paid ?? null });
+    return json({ ok: true });
+  }
+
+  return async function handler(req: Request): Promise<Response> {
+    if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+    try {
+      if (req.method === 'GET') return await paga(new URL(req.url).searchParams.get('p') || '');
+      if (req.method !== 'POST') return json({ error: 'METODO' }, 405);
+      if (req.headers.get('stripe-signature')) return await webhook(req);
+      const b = await req.json().catch(() => ({}));
+      if (b?.azione === 'stato') {
+        if (!(await db.team(req.headers.get('Authorization') || ''))) return json({ error: 'NON_AUTORIZZATO' }, 403);
+        return json({ configurata: !!KEY, modalita: KEY.startsWith('sk_live_') ? 'live' : KEY ? 'test' : '', webhook: !!WHS,
+          endpoint: (env.get('SUPABASE_URL') || '') + '/functions/v1/lp-pagamenti' });
+      }
+      return json({ error: 'AZIONE' }, 400);
+    } catch (e) {
+      console.error(e);
+      if (req.method === 'GET') return torna('errore', new URL(req.url).searchParams.get('p') || '', 'servizio');
+      return json({ error: 'ERRORE', dettaglio: String((e as Error).message || e) }, 500);
+    }
+  };
+}
+
+// ---------- collegamento al database (service role) ----------
+function dbSupabase(env: Env): Db {
+  const url = env.get('SUPABASE_URL')!;
+  const sb = createClient(url, env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+  return {
+    async pagamento(by) {
+      let q = sb.from('pagamenti').select('*');
+      if (by.token) q = q.eq('token', by.token); else if (by.doc) q = q.eq('doc_id', by.doc);
+      else if (by.sub) q = q.eq('stripe_sub', by.sub); else if (by.pi) q = q.eq('stripe_pi', by.pi); else return null;
+      const r = await q.maybeSingle(); if (r.error) throw r.error; return r.data;
+    },
+    async documento(id) { const r = await sb.from('documenti').select('id,status,numero,payload').eq('id', id).maybeSingle(); if (r.error) throw r.error; return r.data; },
+    async impostazioni(chiave) { const r = await sb.from('impostazioni').select('valore').eq('chiave', chiave).maybeSingle(); return r.data?.valore || null; },
+    async aggiorna(doc, patch) { const r = await sb.from('pagamenti').update({ ...patch, updated_at: new Date().toISOString() }).eq('doc_id', doc); if (r.error) throw r.error; },
+    async evento(doc, azione, dettaglio) {
+      await sb.from('doc_events').insert({ doc_id: doc, action: azione, channel: 'stripe', recipient: '', actor: 'Stripe', detail: dettaglio });
+    },
+    async team(authz) {
+      if (!authz) return false;
+      const u = createClient(url, env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: authz } }, auth: { persistSession: false } });
+      const r = await u.rpc('mio_profilo');
+      return !r.error && !!r.data?.team;
+    },
+  };
+}
+
+// @ts-ignore: Deno solo nel runtime Supabase
+if (typeof Deno !== 'undefined') { const env = Deno.env; Deno.serve(creaHandler(env, dbSupabase(env))); }
