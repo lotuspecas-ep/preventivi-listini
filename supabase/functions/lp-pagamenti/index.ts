@@ -100,6 +100,8 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
   const APP = (env.get('APP_URL') || 'https://lotuspecas-ep.github.io/preventivi-listini/').replace(/\?.*$/, '');
   const KEY = env.get('STRIPE_SECRET_KEY') || '';
   const WHS = env.get('STRIPE_WEBHOOK_SECRET') || '';
+  // chiavi standard (sk_) e chiavi private unificate (rk_)
+  const TEST = /^(sk|rk)_test_/.test(KEY), LIVE = /^(sk|rk)_live_/.test(KEY);
   const torna = (esito: string, token = '', motivo = '') =>
     redirect(APP + '?pagamento=' + esito + (token ? '&p=' + encodeURIComponent(token) : '') + (motivo ? '&m=' + encodeURIComponent(motivo) : ''));
 
@@ -148,7 +150,7 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
     };
     // solo in modalità test e con impostazione test_clock: cliente legato a un test clock (rinnovi simulati)
     let clock = '';
-    if (KEY.startsWith('sk_test_') && imp.test_clock === true) {
+    if (TEST && imp.test_clock === true) {
       const tc = await stripeApi(KEY, 'test_helpers/test_clocks', { frozen_time: Math.floor(Date.now() / 1000), name: `Offerta ${numero}`.slice(0, 300) }, 'POST', f);
       const cu = await stripeApi(KEY, 'customers', { email: params.customer_email, test_clock: tc.id, metadata: meta }, 'POST', f);
       clock = tc.id; params.customer = cu.id; params.customer_email = undefined;
@@ -190,6 +192,11 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
           patch.stato = 'pagato'; patch.incassato_c = Number(p.incassato_c || 0) + Number(o.amount_total || 0); azione = 'pagamento_ricevuto';
         } else { patch.stato = 'in_elaborazione'; azione = 'pagamento_in_elaborazione'; }
         const ric: any[] = p.piano?.ricorrenti || [];
+        // metodo effettivo scelto dal cliente nel Checkout
+        try {
+          if (o.subscription) { const sm = await stripeApi(KEY, 'subscriptions/' + o.subscription + '?expand[]=default_payment_method', undefined, 'GET', f); if (sm?.default_payment_method?.type) patch.metodo = sm.default_payment_method.type; }
+          else if (o.payment_intent) { const pm = await stripeApi(KEY, 'payment_intents/' + o.payment_intent + '?expand[]=payment_method', undefined, 'GET', f); if (pm?.payment_method?.type) patch.metodo = pm.payment_method.type; }
+        } catch (_) { /* il metodo è informativo: non blocca il webhook */ }
         if (o.subscription && ric.length) {
           // fine dei canoni: N periodi esatti dall'ancora dell'abbonamento (non dall'ora dell'evento:
           // qualche secondo dopo la fine del periodo N aprirebbe un periodo N+1), senza conguagli
@@ -247,7 +254,7 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
       const b = await req.json().catch(() => ({}));
       if (b?.azione === 'stato') {
         if (!(await db.team(req.headers.get('Authorization') || ''))) return json({ error: 'NON_AUTORIZZATO' }, 403);
-        return json({ configurata: !!KEY, modalita: KEY.startsWith('sk_live_') ? 'live' : KEY ? 'test' : '', webhook: !!WHS,
+        return json({ configurata: !!KEY, modalita: LIVE ? 'live' : KEY ? 'test' : '', webhook: !!WHS,
           endpoint: (env.get('SUPABASE_URL') || '') + '/functions/v1/lp-pagamenti' });
       }
       return json({ error: 'AZIONE' }, 400);
