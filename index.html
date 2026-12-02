@@ -1511,6 +1511,7 @@
   .inctbl tr.incgrp td{background:#F4F7F6;font-weight:800;font-size:12.5px;padding:9px 12px;color:var(--teal-deep)}
   .inctbl tr.incgrp small{font-weight:600;color:var(--muted);margin-left:10px}
   .incact{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .inctbl .c-doc b,.inctbl .c-amt b,.inctbl .c-amt small{white-space:nowrap}
   .incdate{border:1px solid var(--line);border-radius:8px;padding:4px 6px;font:inherit;font-size:12px;max-width:150px;background:#fff}
   .incdate.late{border-color:#E7A08C;background:#FCE9E4;color:#B4462E}
   .paybadge.ps-incassato{background:#E5F5EC;color:#1F7A48}
@@ -5425,7 +5426,7 @@ function renderPayKpi(){
   var b=$('payKpi'); if(!b) return;
   var v=incVoci(); b.classList.toggle('hide',!(stripeOn() || v.length));
   var ap=v.filter(function(x){ return x.stato==='aperto'; });
-  setText('pkDa',ap.length+(ap.length?' · '+eurC(ap.reduce(function(a,x){ return a+Math.max(0,x.tot-x.inc); },0)):''));
+  setText('pkDa',ap.length+(ap.length?' · '+eurC(ap.reduce(function(a,x){ return a+x.dovuto; },0)):''));
   setText('pkEl',v.filter(function(x){ return x.stato==='elaborazione'; }).length);
   setText('pkIn',eurC(v.reduce(function(a,x){ return a+x.inc; },0)));
   var ko=v.filter(function(x){ return x.scaduto || x.k==='fallito' || x.k==='contestato'; });
@@ -5518,10 +5519,14 @@ function incVoce(r){
     stato=k==='pagato'?'incassato':k==='in_elaborazione'?'elaborazione':(k==='rimborsato'||k==='annullato')?'chiuso':'aperto';
     if(x.abbonamento && x.abbonamento.stato==='insoluto'){ k='fallito'; lab='Canone non pagato'; stato='aperto'; }
   } else { k=y.stato||'da_incassare'; lab=INC_STATI[k]||k; stato=k==='incassato'?'incassato':'aperto'; }
+  var dovuto=0, insoluto=!!(x && x.abbonamento && x.abbonamento.stato==='insoluto');
+  if(x){ var pz=x.piano||{}, can=(pz.ricorrenti||[]).reduce(function(a,q){ return a+(+q.importoC||0); },0);
+    if(insoluto) dovuto=can; else if(stato==='aperto') dovuto=(+pz.primoC)||Math.max(0,tot-inc); }
+  else if(stato==='aperto') dovuto=Math.max(0,tot-inc);
   var scad=y.scadenza||incScadenza(r,c);
   var met=x ? ('Stripe'+(x.metodo?' · '+({card:'carta',sepa_debit:'SEPA'}[x.metodo]||x.metodo):''))
             : (r.payMode==='noleggio'||pay.mode==='noleggio' ? 'Noleggio' : (METODI_T[pay.method]||pay.method||'—'));
-  return {r:r, p:p, cli:cli, tot:tot, inc:inc, x:x, y:y, k:k, lab:lab, stato:stato, scad:scad,
+  return {r:r, p:p, cli:cli, tot:tot, inc:inc, dovuto:dovuto, insoluto:insoluto, x:x, y:y, k:k, lab:lab, stato:stato, scad:scad,
     scaduto:stato==='aperto' && !!scad && scad<oggiIso(), sol:(y.solleciti||[])[0]||null, metodo:met, v:incVenditore(r)};
 }
 function incVoci(){ return Store.list().filter(function(r){ return r.status==='firmato'; }).map(incVoce); }
@@ -5543,7 +5548,7 @@ function renderIncassi(){
   document.querySelectorAll('#incStati .ftab').forEach(function(t){ t.classList.toggle('active', t.getAttribute('data-s')===INC_F.stato); });
   var per=incVoci().filter(function(v){ return INC_F.canale==='tutti' || (INC_F.canale==='indiretta')===v.v.ind; });
   var ap=per.filter(function(v){ return v.stato==='aperto'; });
-  setText('ikDa', eurC(ap.reduce(function(a,v){ return a+Math.max(0,v.tot-v.inc); },0))+' · '+ap.length);
+  setText('ikDa', eurC(ap.reduce(function(a,v){ return a+v.dovuto; },0))+' · '+ap.length);
   setText('ikSc', per.filter(function(v){ return v.scaduto; }).length);
   setText('ikEl', per.filter(function(v){ return v.stato==='elaborazione'; }).length);
   setText('ikIn', eurC(per.reduce(function(a,v){ return a+v.inc; },0)));
@@ -5559,7 +5564,7 @@ function renderIncassi(){
   body.innerHTML='';
   ord.forEach(function(key){ var g=G[key];
     g.voci.sort(function(a,b){ return (a.scad||'9').localeCompare(b.scad||'9'); });
-    var da=g.voci.filter(function(v){ return v.stato==='aperto'; }).reduce(function(a,v){ return a+Math.max(0,v.tot-v.inc); },0);
+    var da=g.voci.filter(function(v){ return v.stato==='aperto'; }).reduce(function(a,v){ return a+v.dovuto; },0);
     var gr=document.createElement('tr'); gr.className='incgrp';
     gr.innerHTML='<td colspan="8"><span>'+(g.v.ind?'Indiretta':'Diretta')+'</span> · <span class="no-i18n">'+esc(g.v.t)+'</span>'+
       (g.v.sub?'<small class="no-i18n">'+esc(g.v.sub)+'</small>':'')+'<small><span>Da incassare</span> '+eurC(da)+' · '+g.voci.length+' doc.</small></td>';
@@ -5576,8 +5581,8 @@ function renderIncassi(){
         '<td><input type="date" class="incdate'+(v.scaduto?' late':'')+'" data-a="scad" value="'+esc(v.scad||'')+'"'+(INC_OK?'':' disabled')+' aria-label="Scadenza"></td>'+
         '<td>'+(v.sol?'<small>'+esc(new Date(v.sol.at).toLocaleDateString('it-IT'))+' · '+(v.sol.canale==='whatsapp'?'WhatsApp':'Email')+'</small><small class="no-i18n">'+esc(v.sol.da||'')+'</small>':'<small>—</small>')+'</td>'+
         '<td class="c-act"><div class="incact">'+
-          '<button type="button" class="abtn" data-a="wa"'+(tel?'':' title="Telefono del cliente mancante"')+'>WhatsApp</button>'+
-          '<button type="button" class="abtn" data-a="mail">Email</button>'+
+          (v.stato==='aperto' ? '<button type="button" class="abtn" data-a="wa"'+(tel?'':' title="Telefono del cliente mancante"')+'>WhatsApp</button>'+
+            '<button type="button" class="abtn" data-a="mail">Email</button>' : '')+
           (incPuoLink(v)?'<button type="button" class="abtn" data-a="link">'+(v.x?'Link di pagamento':'Crea link di pagamento')+'</button>':'')+
           (!v.x && INC_OK ? (v.stato==='incassato'?'<button type="button" class="abtn" data-a="riapri">Riapri</button>':'<button type="button" class="abtn primary" data-a="ok">Segna incassato</button>') : '')+
           '<button type="button" class="abtn" data-a="open">Apri</button></div></td>';
@@ -5599,10 +5604,12 @@ function incTel(cli){
 /* testo del sollecito: personalizzato per cliente, modificabile prima dell'invio */
 function incTesto(v,canale){
   var pr=ME.profilo||{}, me=((pr.nome||'')+' '+(pr.cognome||'')).trim()||((USER&&USER.email)||'');
-  var ref=(''+(v.cli.referente||'')).trim().split(/\s+/)[0]||'', b=canale==='wa'?'*':'', dovuto=Math.max(0,v.tot-v.inc);
+  var ref=(''+(v.cli.referente||'')).trim().split(/\s+/)[0]||'', b=canale==='wa'?'*':'', dovuto=v.dovuto;
   var link=v.x && ['da_pagare','link_aperto','fallito'].indexOf(v.x.stato)>=0 ? payUrl(v.x.token) : '';
   var t=['Buongiorno'+(ref?' '+ref:'')+'! Sono '+me+' di '+b+'Lotus Pecas Italia'+b+'.',
-    'Le scrivo per l\'ordine '+b+(v.r.numero||'')+b+(v.r.data?' del '+isoFmt(v.r.data):'')+': risulta ancora da saldare '+b+eurC(dovuto)+b+(v.scad?', con scadenza il '+isoFmt(v.scad):'')+'.'];
+    'Le scrivo per l\'ordine '+b+(v.r.numero||'')+b+(v.r.data?' del '+isoFmt(v.r.data):'')+': '+(v.insoluto
+      ? 'l\'addebito automatico del canone di '+b+eurC(dovuto)+b+' non è andato a buon fine.'
+      : 'risulta ancora da saldare '+b+eurC(dovuto)+b+(v.scad?', con scadenza il '+isoFmt(v.scad):'')+'.')];
   if(link) t.push('Può pagare online in modo sicuro, con addebito SEPA o carta, da questo link:\n'+link);
   else if(v.metodo && v.metodo!=='—' && v.metodo.indexOf('Stripe')!==0) t.push('Metodo di pagamento concordato: '+v.metodo+(/\.$/.test(v.metodo)?'':'.'));
   t.push('Se ha già provveduto, ignori pure questo messaggio. Per qualsiasi dubbio sono a disposizione.');
