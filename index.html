@@ -1420,6 +1420,87 @@
   @media (hover:hover) and (pointer:fine){ .ltbl tbody tr .mvb{opacity:.6;transition:opacity .12s} .ltbl tbody tr:hover .mvb,.ltbl tbody tr:focus-within .mvb{opacity:1} }
   @media (pointer:coarse){ .mvh{display:none} .mvb{flex-direction:row;gap:4px} .mvbtn{width:36px;height:34px;border-color:var(--line)} .ltbl th.mv,.ltbl td.mv{width:86px} }
   @media print{ .ltbl .mv,.mvnote{display:none !important} }
+
+  /* ===== v4.3.1: utenti per azienda, offerte dei partner ===== */
+  .uttbl tr.utgrp td{background:#EEF5F4 !important;padding:10px 14px;border-top:1px solid var(--line)}
+  .uttbl tr.utgrp:first-child td{border-top:0}
+  .utgh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .utgav{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;flex:0 0 auto;background:#EEF2F1;color:#3E5552}
+  .utgav svg{width:18px;height:18px}
+  .utgav.team{background:var(--teal-deep);color:#fff}
+  .utgav.lv-pro{background:color-mix(in srgb,var(--teal) 14%,transparent);color:var(--teal-deep)}
+  .utgav.lv-premium{background:#F6EBD6;color:#7A4E0B}
+  .utgav.lv-none{background:#F4F4F4;color:var(--muted)}
+  .utgt{flex:1;min-width:180px}.utgt b{display:block;font-size:14px}.utgt small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+  .utgt .livtag{margin:0 4px 0 0}
+  .utga{display:flex;gap:6px;flex-wrap:wrap}
+  .utga .abtn{white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+  .utga .abtn b{margin-left:0}
+  .uttbl tr.utsub td:first-child{padding-left:34px}
+  .uttbl tr.utvuoto td{padding:10px 14px 12px 34px}
+  .livtag.ruolo{background:#EEF1FA;color:#3F4AA8}
+  .livtag.warnt{background:#FFF4DD;color:#8A5A12}
+  #utLivF button{display:inline-flex;align-items:center;gap:6px}
+  .lvdot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#9AA9A6}
+  .lvdot.lv-premium{background:#C98A1C}.lvdot.lv-pro{background:var(--teal)}.lvdot.lv-standard{background:#7C8D8A}
+  .c-off{white-space:nowrap}
+  .offlink{border:0;background:transparent;font:inherit;font-weight:800;font-size:14px;color:var(--teal-deep);cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:2px 4px}
+  .offlink small{display:block;font-size:10.5px;font-weight:600;text-decoration:none;color:var(--muted)}
+  .offlink:disabled{color:var(--muted);text-decoration:none;cursor:default}
+  .c-off > small{display:block;font-size:10.5px;color:var(--muted)}
+  #cliOffAll{min-height:40px}
+  .abtn:disabled,.abtn.primary:disabled{opacity:.4;cursor:default;filter:grayscale(.4)}
+  #cliOffAll:disabled{opacity:.5;cursor:default}
+  @media (max-width:640px){ .utga{width:100%} .utga .abtn{flex:1} .uttbl tr.utsub td:first-child{padding-left:14px} }
+
+  /* ===== v4.4: pagamenti digitali (Stripe) ===== */
+  .bigtile.t-set{--acc:#3E5552;--acc-bg:#EEF2F1}
+  .paykpi{display:flex;align-items:center;gap:22px;flex-wrap:wrap;width:100%;margin:12px 0;padding:14px 18px;border:1px solid var(--line);border-radius:16px;background:#fff;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+  .paykpi:hover{border-color:var(--teal)}
+  .pk-t{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13.5px;margin-right:auto}
+  .pk-t svg{width:20px;height:20px;color:var(--teal-deep)}
+  .pk-c b{display:block;font-size:16px;font-variant-numeric:tabular-nums}.pk-c small{font-size:11px;color:var(--muted)}
+  .pk-c.warn b{color:#B4462E}
+  .paybadge{display:inline-block;margin-top:5px;font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 8px;background:#EEF2F1;color:#3E5552;white-space:nowrap}
+  .paybadge.ps-da_pagare,.paybadge.ps-link_aperto{background:#FFF4DD;color:#8A5A12}
+  .paybadge.ps-in_elaborazione{background:#E8F0F7;color:#1F5F8B}
+  .paybadge.ps-pagato{background:#E5F5EC;color:#1F7A48}
+  .paybadge.ps-fallito,.paybadge.ps-contestato{background:#FCE9E4;color:#B4462E}
+  .stripeplan{border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin-top:8px;background:#fff}
+  .sp-r{display:flex;justify-content:space-between;gap:12px;padding:7px 0;font-size:13px;border-bottom:1px dashed var(--line)}
+  .sp-r:last-child{border-bottom:0}.sp-r.sub{font-size:12px;color:var(--muted);padding-left:12px}
+  .sp-r.tot{font-weight:800}.sp-r b{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .sp-w{font-size:12px;color:#8A5A12;background:#FFF4DD;border-radius:8px;padding:7px 10px;margin:6px 0}
+  .stripeerr{margin-top:8px;font-size:12.5px;color:#B4462E;background:#FCE9E4;border-radius:8px;padding:8px 10px}
+  #stepAnt.stripe-lock{display:none}
+  #stepPlan.stripe-lock .pseg,#stepPlan.stripe-lock .addrow,#stepPlan.stripe-lock .rowdel,#stepPlan.stripe-lock button{display:none}
+  #stepPlan.stripe-lock input{pointer-events:none;background:transparent;border-color:transparent}
+  .impwarn{background:#FFF4DD;color:#8A5A12;border-radius:12px;padding:12px 14px;margin:8px 0}
+  .impcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-top:12px;display:flex;flex-direction:column;gap:14px}
+  .imph{display:flex;align-items:center;gap:14px}.impt{flex:1}.impt b{display:block;font-size:15px}.impt small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+  .impic{width:44px;height:44px;border-radius:12px;background:#E3F2F0;color:var(--teal-deep);display:flex;align-items:center;justify-content:center;flex:0 0 auto}.impic svg{width:22px;height:22px}
+  .switch.big{font-weight:800;font-size:13px;display:flex;align-items:center;gap:8px}
+  .switch.big input{width:20px;height:20px;accent-color:var(--teal-deep)}
+  .impgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .impopt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+  .impopt input{width:18px;height:18px;margin-top:2px;accent-color:var(--teal-deep)}.impopt b{display:block;font-size:13px}.impopt small{display:block;font-size:11.5px;color:var(--muted)}
+  .impmax{grid-column:1 / -1}.eurin{display:flex;align-items:center;gap:6px}.eurin input{max-width:140px}
+  .impstato{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px}
+  .impsr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px}.impsr span{color:var(--muted);min-width:220px}.impsr code{font-size:11.5px;background:#F4F7F6;padding:3px 6px;border-radius:6px;word-break:break-all}
+  .impguide summary{cursor:pointer;font-weight:700;font-size:13px}.impguide ol{font-size:12.5px;line-height:1.55;padding-left:20px}.impguide code{font-size:11px;background:#F4F7F6;padding:1px 4px;border-radius:4px}
+  .impfoot{display:flex;justify-content:flex-end;align-items:center;gap:12px}
+  .shpay{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#FBFDFC}
+  .shpay-h{display:flex;justify-content:space-between;align-items:center;gap:10px}.shpay-h .paybadge{margin:0}
+  .shpay-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.shpay-row input{flex:1 1 260px;min-width:0}
+  .donepay{border:1px solid #9FD3B6;background:#F3FBF6;border-radius:12px;padding:12px;margin:10px 0;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+  .tb.big{min-height:46px;padding:0 22px;font-size:15px}
+  .paybar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(22,34,31,.18);padding:10px 12px 10px 16px;max-width:calc(100vw - 24px);font-size:13px}
+  .payres{max-width:520px;margin:12vh auto;background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+  .payres-ic{width:56px;height:56px;border-radius:50%;background:#E5F5EC;color:#1F7A48;font-size:28px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .payres-ic.ko{background:#FFF4DD;color:#8A5A12}
+  .payres h1{font-size:20px;margin:0}
+  @media (max-width:640px){ .impgrid{grid-template-columns:1fr} .paykpi{gap:12px} .pk-t{width:100%} .paybar{left:10px;right:10px;transform:none;bottom:10px} }
+  @media print{ .paybar,.paykpi,#tileImpostazioni{display:none !important} }
 </style>
 </head>
 <body class="locked">
@@ -1519,6 +1600,20 @@
         <span class="bg"><b id="cntUtenti">—</b> utenti</span>
       </button>
     </div>
+    <div class="hubsplit hide" id="tileImpostazioni">
+      <button class="bigtile t-set" type="button" onclick="openImpostazioni()">
+        <span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span>
+        <span class="bt"><b>Impostazioni</b><small id="tileImpS">Moduli dell'app: pagamenti digitali con Stripe</small></span>
+        <span class="bg">Apri</span>
+      </button>
+    </div>
+    <button type="button" class="paykpi hide" id="payKpi" onclick="showList('incassare')" aria-label="Pagamenti online da incassare">
+      <span class="pk-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Pagamenti online</span>
+      <span class="pk-c"><b id="pkDa">0</b><small>da incassare</small></span>
+      <span class="pk-c"><b id="pkEl">0</b><small>in elaborazione</small></span>
+      <span class="pk-c"><b id="pkIn">€ 0,00</b><small>incassato</small></span>
+      <span class="pk-c warn hide" id="pkKoW"><b id="pkKo">0</b><small>da verificare</small></span>
+    </button>
     <div id="cloudPanel" class="cloudpanel hide">
       <div class="cpt">Stato del sistema</div>
       <ul class="hlist" id="healthList"></ul>
@@ -1545,6 +1640,7 @@
         <button class="ftab" data-f="emesso" type="button" onclick="setFilter('emesso')">Da firmare <span id="fc_emesso">0</span></button>
         <button class="ftab" data-f="firmato" type="button" onclick="setFilter('firmato')">Firmati <span id="fc_firmato">0</span></button>
         <button class="ftab" id="ftAltri" data-f="altri" type="button" onclick="setFilter('altri')">Condivisi con me <span id="fc_altri">0</span></button>
+        <button class="ftab hide" id="ftIncassare" data-f="incassare" type="button" onclick="setFilter('incassare')">Da incassare <span id="fc_incassare">0</span></button>
       </div>
       <div class="msel hide" id="listMittBox" data-ctx="list"></div>
       <input id="listSearch" class="lin listsearch" type="search" placeholder="Cerca cliente, numero o mittente" oninput="renderList()">
@@ -1563,6 +1659,7 @@
   </div>
 </div>
 
+<div class="paybar hide" id="payBar" role="region" aria-label="Pagamento"><span id="payBarTxt">Documento firmato: puoi pagare online.</span><button class="tb solid" type="button" onclick="pagaOra()">Paga ora</button></div>
 <div id="viewShare" class="view">
   <div class="login" style="position:static;min-height:100vh">
     <div class="lcard">
@@ -1595,6 +1692,7 @@
         <button type="button" role="tab" data-t="partner" id="cliTabPartner" onclick="cliTab('partner')"><span id="cliTabPartnerT">Partner</span> <span class="segn" id="cntPartner">0</span></button>
       </div>
       <div class="msel hide" id="cliDiBox" data-ctx="cli"></div>
+      <button type="button" class="tb ghost dark hide" id="cliOffAll" onclick="openOffertePartner('*')">Offerte di tutti i partner <span class="segn" id="cliOffAllN">0</span></button>
       <input class="lin listsearch" type="search" id="cliSearch" placeholder="Cerca nome, P.IVA, telefono, email, città" oninput="renderClienti()">
     </div>
     <div class="ltools asstools" id="assTools">
@@ -1609,7 +1707,7 @@
     </div>
     <div class="tblwrap lcard2">
       <table class="listtbl2">
-        <thead><tr><th>Cliente</th><th>Assistenza</th><th>Contatti</th><th>P.IVA / C.F.</th><th class="num">Doc.</th><th class="act"><span class="sr-only">Azioni</span></th></tr></thead>
+        <thead><tr><th>Cliente</th><th>Assistenza</th><th>Contatti</th><th>P.IVA / C.F.</th><th class="num" id="cliThDoc">Doc.</th><th class="act"><span class="sr-only">Azioni</span></th></tr></thead>
         <tbody id="cliBody"></tbody>
       </table>
       <div id="cliEmpty" class="listempty hide">Nessun cliente in anagrafica.</div>
@@ -1668,6 +1766,55 @@
   </div>
 </div>
 
+<div id="viewImpostazioni" class="view">
+  <div class="listwrap">
+    <div class="lhead">
+      <button class="tb ghost dark" type="button" onclick="goHome()">← Home</button>
+      <div style="margin-right:auto"><h1 class="ltitle2">Impostazioni</h1><div class="note">Moduli dell'app: si attivano per tutto il team</div></div>
+    </div>
+    <div class="impwarn hide" id="impMissing">Le impostazioni non sono ancora disponibili sul database: serve la patch 2m.</div>
+    <section class="impcard" id="impStripe">
+      <div class="imph">
+        <span class="impic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span>
+        <div class="impt"><b>Pagamenti digitali (Stripe)</b><small>Nell'offerta il metodo "Pagamento digitale": dopo la firma il cliente paga online con addebito SEPA o carta. Solo vendita diretta del team.</small></div>
+        <label class="switch big"><input type="checkbox" id="impOn"> <span id="impOnL">Spento</span></label>
+      </div>
+      <div class="impgrid">
+        <label class="impopt"><input type="checkbox" id="impSepa"> <span><b>Addebito SEPA</b><small>0,35 € a pagamento · metodo consigliato · fino a 10.000 € per addebito</small></span></label>
+        <label class="impopt"><input type="checkbox" id="impCarta"> <span><b>Carta</b><small>1,5% + 0,25 € (carte aziendali 2,8% + 0,25 €)</small></span></label>
+        <label class="ff impmax"><span>Carta ammessa fino a</span><span class="eurin"><input class="box amt" id="impCartaMax" inputmode="numeric"> €</span><small class="note">Oltre questo importo alla firma il cliente vede solo l'addebito SEPA.</small></label>
+      </div>
+      <div class="impstato" id="impStato">
+        <div class="impsr"><span>Collegamento con Stripe</span><b id="impConn">da verificare</b><button class="tb ghost dark" type="button" onclick="verificaStripe()">Verifica</button></div>
+        <div class="impsr"><span>Indirizzo per il webhook di Stripe</span><code id="impHook">—</code><button class="tb ghost dark" type="button" onclick="copiaTesto($('impHook').textContent)">Copia</button></div>
+      </div>
+      <details class="impguide"><summary>Come si attiva (una volta sola)</summary>
+        <ol>
+          <li>Crea l'account Stripe di Lotus Pecas Italia e resta in <b>modalità di test</b>.</li>
+          <li>Supabase → Edge Functions → Secrets: aggiungi <code>STRIPE_SECRET_KEY</code> (la chiave segreta <code>sk_test_…</code>).</li>
+          <li>Stripe → Developers → Webhooks → Add endpoint: incolla l'indirizzo qui sopra e seleziona gli eventi
+            <code>checkout.session.completed</code>, <code>checkout.session.async_payment_succeeded</code>, <code>checkout.session.async_payment_failed</code>,
+            <code>checkout.session.expired</code>, <code>invoice.paid</code>, <code>invoice.payment_failed</code>, <code>customer.subscription.deleted</code>,
+            <code>charge.refunded</code>, <code>charge.dispute.created</code>.</li>
+          <li>Copia il "Signing secret" (<code>whsec_…</code>) in Supabase come <code>STRIPE_WEBHOOK_SECRET</code>.</li>
+          <li>Premi "Verifica", accendi il modulo e prova un'offerta con l'IBAN di test di Stripe. Per andare in produzione sostituisci le due chiavi con quelle live.</li>
+        </ol>
+      </details>
+      <div class="impfoot"><span class="note" id="impSaved"></span><button class="tb solid" type="button" onclick="salvaImpostazioni()">Salva</button></div>
+    </section>
+  </div>
+</div>
+
+<div id="viewPagamento" class="view">
+  <div class="payres">
+    <div class="payres-ic" id="prIc" aria-hidden="true">✓</div>
+    <h1 id="prTitle">Pagamento</h1>
+    <p id="prTxt"></p>
+    <div class="payres-act" id="prAct"></div>
+    <small class="note">Lotus Pecas Italia Srl · pagamenti gestiti da Stripe</small>
+  </div>
+</div>
+
 <div id="viewUtenti" class="view">
   <div class="listwrap">
     <div class="lhead">
@@ -1683,10 +1830,11 @@
         <button type="button" data-f="attesa" onclick="utFiltro('attesa')">In attesa <span class="segn" id="utn_attesa">0</span></button>
         <button type="button" data-f="sospesi" onclick="utFiltro('sospesi')">Sospesi <span class="segn" id="utn_sospesi">0</span></button>
       </div>
+      <div class="segtabs small hide" id="utLivF" role="group" aria-label="Livello del partner"></div>
       <input class="lin listsearch" type="search" id="utQ" placeholder="Cerca nome, email, partner" oninput="renderUtenti()">
     </div>
     <div class="tblwrap lcard2">
-      <table class="listtbl2 uttbl">
+      <table class="listtbl2 uttbl utgrouped">
         <thead><tr><th>Utente</th><th>Tipologia e ruolo</th><th>Stato</th><th>Ultimo accesso</th><th class="act"><span class="sr-only">Azioni</span></th></tr></thead>
         <tbody id="utBody"></tbody>
       </table>
@@ -1952,6 +2100,14 @@
             <label><input class="sr" type="radio" name="pmeth" value="bonifico" data-k="pay.method">Bonifico</label>
             <label><input class="sr" type="radio" name="pmeth" value="riba" data-k="pay.method">Ri.Ba.</label>
             <label><input class="sr" type="radio" name="pmeth" value="sdd" data-k="pay.method">SEPA Direct Debit (SDD)</label>
+            <label class="hide" id="pmethStripe"><input class="sr" type="radio" name="pmeth" value="stripe" data-k="pay.method">Pagamento digitale</label>
+          </div>
+
+          <div class="bankblock hide" id="blkStripe">
+            <div class="bankt">Pagamento digitale tramite Stripe</div>
+            <p class="phelp">Dopo la firma il Cliente paga online dal link ricevuto, con addebito diretto SEPA o con carta, sulla piattaforma di pagamento Stripe. Il mandato SEPA è raccolto da Stripe al momento del pagamento. I canoni ricorrenti sono addebitati automaticamente alle scadenze, con lo stesso metodo, fino al termine indicato.</p>
+            <div class="stripeplan" id="stripePlan"></div>
+            <div class="stripeerr hide" id="stripeErr"></div>
           </div>
 
           <div class="bankblock hide" id="blkBonifico">
@@ -2188,6 +2344,15 @@
     </div>
     <div class="mbody">
       <div id="shEmitted" class="hide emitok"><b>Firma registrata.</b> Il contenuto è bloccato e sigillato con impronta SHA-256.</div>
+      <div id="shPay" class="hide shpay">
+        <div class="shpay-h"><b>Pagamento online (Stripe)</b><span class="paybadge" id="shPayStato">—</span></div>
+        <p class="note" id="shPayTxt"></p>
+        <div class="shpay-row hide" id="shPayLinkRow"><input class="box mono" id="shPayUrl" readonly aria-label="Link di pagamento">
+          <button class="tb ghost dark" type="button" onclick="copiaTesto($('shPayUrl').value)">Copia</button>
+          <button class="tb ghost dark" type="button" onclick="inviaLinkPagamento('wa')">WhatsApp</button>
+          <button class="tb ghost dark" type="button" onclick="inviaLinkPagamento('email')">Email</button></div>
+        <button class="tb solid hide" type="button" id="shPayPrep" onclick="preparaPagamento(true)">Prepara il link di pagamento</button>
+      </div>
 
       <div class="shpane" data-t="cliente">
         <p class="note"><b id="shCosa"></b> Il cliente riceve il link via email e il PIN da te su un altro canale (telefono, WhatsApp, SMS): senza entrambi non apre il documento. Ogni apertura viene registrata nello storico.</p>
@@ -2281,6 +2446,11 @@
       <div class="sharebox">
         <div class="note">Impronta SHA-256 del contenuto: <b class="mono" id="doneHash">—</b></div>
         <div class="note">Registrato il: <b id="doneTs">—</b> (ora del server)</div>
+      </div>
+      <div class="donepay hide" id="donePay">
+        <b>Ora puoi pagare online</b>
+        <p class="note" id="donePayTxt"></p>
+        <button class="tb solid big" type="button" onclick="pagaOra()">Paga ora</button>
       </div>
       <p class="note">Conserva una copia: scaricala ora in PDF.</p>
     </div>
@@ -2881,6 +3051,14 @@ function validateDoc(p,c){
     if(NUCLEO.indexOf(k)>=0){ e.push({k:k,msg:msg,sec:sec}); return; }
     if(!forced[k]) e.push({k:k,msg:msg,sec:sec,forcible:true});
   }
+  /* v4.4: pagamento digitale */
+  if(p.pay.method==='stripe'){
+    var spi=stripePiano(p,c);
+    if(!stripeOn()) e.push({k:'pay.method',sec:'Pagamento',msg:'Il modulo Stripe è spento: scegli un altro metodo o fallo attivare da Impostazioni.'});
+    if(p.pay.mode!=='classica') e.push({k:'pay.method',sec:'Pagamento',msg:'Il pagamento digitale non è disponibile per il noleggio operativo.'});
+    if(spi.err) e.push({k:'pay.method',sec:'Pagamento',msg:spi.err});
+    if(spi.primoC>SEPA_MAX_C) push('pay.stripe.sepa','Alla firma più di 10.000 €: oltre il limite di un addebito SEPA','Pagamento');
+  }
   /* campo mancante: obbligatorio, ma forzabile se non è del nucleo */
   function req(k,v,msg,sec){ if(!(''+(v==null?'':v)).trim()) push(k,msg,sec); }
   /* formato: se vuoto è obbligatorio; se non valido è forzabile */
@@ -3168,6 +3346,7 @@ function incassoDefault(){
 function refresh(){
   collect();
   incassoDefault();
+  stripeSync();
   var c=computeAll(P); LAST.c=c;
   var pay=P.pay, nol=pay.mode==='noleggio';
   c.lines.forEach(function(l){ var td=document.querySelector('[data-tot="'+l.k+'.'+l.i+'"]');
@@ -3227,7 +3406,8 @@ function refresh(){
   /* metodo */
   var needRes=c.resC>0;
   $('stepMethod').classList.toggle('off',!needRes && !pay.ant.on);
-  setText('pvMethod',{bonifico:'Bonifico',riba:'Ri.Ba.',sdd:'SDD'}[pay.method]||'—');
+  setText('pvMethod',{bonifico:'Bonifico',riba:'Ri.Ba.',sdd:'SDD',stripe:'Pagamento digitale'}[pay.method]||'—');
+  renderStripeBlock(c);
   $('blkBonifico').classList.toggle('hide',!(pay.method==='bonifico'||pay.ant.on));
   $('blkRiba').classList.toggle('hide',!(needRes && pay.method==='riba'));
   $('blkSdd').classList.toggle('hide',!(needRes && pay.method==='sdd'));
@@ -3781,6 +3961,7 @@ async function finishEmit(sig){
   }
   toast(saved.remote?'Emesso e registrato nel database':'Emesso · salvato in locale (database non raggiungibile)');
   logEvento('emesso','firma emittente','',{});
+  if(P.pay.method==='stripe') await preparaPagamento(false);
   if(typeof openShare==='function') openShare(true);
 }
 async function verifyStored(){
@@ -4116,7 +4297,7 @@ var LSKEY='lp_docs_v2';
 
 function toast(msg){ var t=$('toast'); if(!t)return; t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(function(){ t.classList.remove('show'); },3000); }
 function showView(name){
-  ['viewHub','viewList','viewEditor','viewShare','viewListino','viewClienti','viewProfilo','viewUtenti'].forEach(function(v){ var el=$(v); if(el) el.classList.toggle('active', v==='view'+name.charAt(0).toUpperCase()+name.slice(1)); });
+  ['viewHub','viewList','viewEditor','viewShare','viewListino','viewClienti','viewProfilo','viewUtenti','viewImpostazioni','viewPagamento'].forEach(function(v){ var el=$(v); if(el) el.classList.toggle('active', v==='view'+name.charAt(0).toUpperCase()+name.slice(1)); });
   try{ window.scrollTo(0,0); }catch(e){}
 }
 function goHome(){ refreshCounts(); showView('hub'); }
@@ -4280,6 +4461,7 @@ function applyRuoloUI(){
   document.body.classList.toggle('is-team',isTeam()); document.body.classList.toggle('is-partner',!!ME.partner);
   var lt=$('tileListino'); if(lt) lt.classList.toggle('hide',!(isTeam()||ME.partner));
   var tu=$('tileUtenti'); if(tu) tu.classList.toggle('hide',!gestisceUtenti());
+  var ti=$('tileImpostazioni'); if(ti) ti.classList.toggle('hide',!isAdmin());
   setText('tileUtentiS', isAdmin() ? 'Invita utenti, assegna tipologia e ruolo, reimposta password e sospendi accessi'
     : (gestisceRete()?'Colleghi e utenti della tua rete: inviti, ruoli, password':'I colleghi della tua azienda: inviti, ruoli, password'));
   var p=ME.profilo||{}; setText('hubAvatarIni',iniziali((p.nome||'')+' '+(p.cognome||''),USER.email));
@@ -4419,7 +4601,7 @@ async function chiudiGuida(){
     try{ await SB.rpc('profilo_salva',{p:{guida_vista:true}}); await SB.rpc('profilo_evento',{p_azione:'guida_vista'}); }catch(e){} }
 }
 /* ---- utenti e accessi ---- */
-var UT={rows:[],f:'',edit:null,loaded:false};
+var UT={rows:[],f:'',liv:'',edit:null,loaded:false};
 async function loadUtenti(force){
   if(UT.loaded && !force) return true;
   var r=await SB.rpc('utenti_lista'); if(r.error){ UT.rows=[]; return false; }
@@ -4442,26 +4624,87 @@ function utStato(u){
 function utFiltro(f){ UT.f=f; document.querySelectorAll('#utTabs button').forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-f')===f); }); renderUtenti(); }
 function utMatch(u,f){ var s=utStato(u).k;
   return !f || (f==='team'&&u.tipo==='team') || (f==='partner'&&u.tipo!=='team') || (f==='attesa'&&s==='attesa') || (f==='sospesi'&&s==='sospesi'); }
+/* v4.3.1: utenti raggruppati — Team Lotus Pecas, poi ogni azienda partner (gruppo) con i suoi
+   account (sottogruppo). Filtro per livello del partner. Le aziende senza account restano visibili. */
+function utLivFiltro(l){ UT.liv=l||''; renderUtenti(); }
+function utAziende(){
+  var az={};
+  utPartnerScelte().forEach(function(c){ az[c.id]={id:c.id,t:c.ragione||'Partner',liv:c.listino||'',parent:c.parent_id||'',c:c,u:[]}; });
+  UT.rows.forEach(function(u){ if(u.tipo==='team' || !u.partner_id) return;
+    if(!az[u.partner_id]) az[u.partner_id]={id:u.partner_id,t:u.ragione||'Partner',liv:u.livello||'',parent:'',c:null,u:[]}; });
+  var nomi={}; Object.keys(az).forEach(function(k){ nomi[k]=az[k].t; });
+  return Object.keys(az).map(function(k){ var a=az[k]; a.rete=a.parent&&nomi[a.parent]||'';
+      a.nsub=Object.keys(az).filter(function(x){ return az[x].parent===a.id; }).length; return a; })
+    .sort(function(a,b){ return livPos(a.liv)-livPos(b.liv) || a.t.localeCompare(b.t,'it'); });
+}
+function utRigaHtml(u){
+  var st=utStato(u), nome=((u.nome||'')+' '+(u.cognome||'')).trim();
+  return '<td class="c-cli"><div class="utcell"><span class="utav">'+esc(iniziali(nome,u.email))+'</span><span><b class="no-i18n">'+esc(nome||u.email)+'</b><small class="no-i18n">'+esc(nome?u.email:(u.telefono||''))+'</small></span></div></td>'+
+    '<td>'+(RUOLI[u.ruolo]?'<span class="livtag ruolo">'+esc(RUOLI[u.ruolo].t)+'</span>':'')+(u.tipo!=='team'&&!u.partner_id?'<span class="livtag">azienda da collegare</span>':'')+'</td>'+
+    '<td><span class="accst '+(st.k==='ok'?'ok':st.k==='sospesi'?'ko':'wait')+'">'+esc(st.t)+'</span></td>'+
+    '<td>'+(u.ultimo_accesso?esc(new Date(u.ultimo_accesso).toLocaleDateString('it-IT')):'<span class="note">mai</span>')+'</td>'+
+    '<td class="c-act">'+(u.io?'<button type="button" class="abtn" data-a="me">Il mio profilo</button>':'<button type="button" class="abtn primary" data-a="edit">'+(u.registrato?'Gestisci':'Crea accesso')+'</button>')+'</td>';
+}
 function renderUtenti(){
   var body=$('utBody'); if(!body) return;
   var q=(($('utQ')||{}).value||'').toLowerCase().trim();
   ['','team','partner','attesa','sospesi'].forEach(function(f){ setText('utn_'+f, UT.rows.filter(function(u){ return utMatch(u,f); }).length); });
   var tt=$('utTabs'); if(tt){ var bt=tt.querySelector('[data-f="team"]'); if(bt) bt.classList.toggle('hide',!isAdmin()); }
-  var rows=UT.rows.filter(function(u){ return utMatch(u,UT.f) && (!q || [u.email,u.nome,u.cognome,u.ragione,u.parent].join(' ').toLowerCase().indexOf(q)>=0); });
   setText('utSub', UT.rows.filter(function(u){ return u.registrato && !u.sospeso; }).length+' utenti attivi · '+UT.rows.filter(function(u){ return utStato(u).k==='attesa'; }).length+' in attesa');
-  body.innerHTML='';
-  rows.forEach(function(u){
-    var st=utStato(u), nome=((u.nome||'')+' '+(u.cognome||'')).trim();
-    var tr=document.createElement('tr'); tr.className='lrow'+(u.sospeso?' off':''); tr.tabIndex=0;
-    tr.innerHTML='<td class="c-cli"><div class="utcell"><span class="utav">'+esc(iniziali(nome,u.email))+'</span><span><b class="no-i18n">'+esc(nome||u.email)+'</b><small class="no-i18n">'+esc(nome?u.email:(u.telefono||''))+'</small></span></div></td>'+
-      '<td>'+badgeRuolo(u.tipo,u.ruolo,u.ragione,u.livello)+(u.parent?'<small>rete di '+esc(u.parent)+'</small>':'')+'</td>'+
-      '<td><span class="accst '+(st.k==='ok'?'ok':st.k==='sospesi'?'ko':'wait')+'">'+esc(st.t)+'</span></td>'+
-      '<td>'+(u.ultimo_accesso?esc(new Date(u.ultimo_accesso).toLocaleDateString('it-IT')):'<span class="note">mai</span>')+'</td>'+
-      '<td class="c-act">'+(u.io?'<button type="button" class="abtn" data-a="me">Il mio profilo</button>':'<button type="button" class="abtn primary" data-a="edit">'+(u.registrato?'Gestisci':'Crea accesso')+'</button>')+'</td>';
-    tr.addEventListener('click',function(ev){ if(u.io){ openProfilo(); return; } openUtente(u); });
-    body.appendChild(tr);
+  var az=utAziende();
+  /* livelli: solo se ci sono aziende di più livelli o il filtro è attivo */
+  var livs=LIV_ORD.filter(function(l){ return az.some(function(a){ return a.liv===l; }); });
+  var lb=$('utLivF'), showLiv=(UT.f===''||UT.f==='partner') && (livs.length>1 || UT.liv);
+  if(UT.liv && livs.indexOf(UT.liv)<0) UT.liv='';
+  if(lb){ lb.classList.toggle('hide',!showLiv);
+    lb.innerHTML=[['','Tutti i livelli']].concat(livs.map(function(l){ return [l,LIV_T[l]]; })).map(function(x){
+      var n=x[0]?az.filter(function(a){ return a.liv===x[0]; }).length:az.length;
+      return '<button type="button" class="'+(UT.liv===x[0]?'on':'')+'" aria-pressed="'+(UT.liv===x[0])+'" onclick="utLivFiltro(\''+x[0]+'\')">'+(x[0]?'<i class="lvdot lv-'+x[0]+'"></i>':'')+esc(x[1])+' <span class="segn">'+n+'</span></button>'; }).join(''); }
+  var uq=function(u){ return !q || [u.email,u.nome,u.cognome,u.ragione,u.parent].join(' ').toLowerCase().indexOf(q)>=0; };
+  var vis=UT.rows.filter(function(u){ return utMatch(u,UT.f); });
+  body.innerHTML=''; var righe=0;
+  var aggiungiUtente=function(u,sub){
+    var tr=document.createElement('tr'); tr.className='lrow'+(sub?' utsub':'')+(u.sospeso?' off':''); tr.tabIndex=0;
+    tr.innerHTML=utRigaHtml(u);
+    tr.addEventListener('click',function(){ if(u.io){ openProfilo(); return; } openUtente(u); });
+    tr.addEventListener('keydown',function(ev){ if(ev.key==='Enter'&&ev.target===tr){ if(u.io) openProfilo(); else openUtente(u); } });
+    body.appendChild(tr); righe++;
+  };
+  var gruppo=function(html){ var tr=document.createElement('tr'); tr.className='utgrp'; tr.innerHTML='<td colspan="5">'+html+'</td>'; body.appendChild(tr); return tr; };
+  /* Team Lotus Pecas */
+  var team=vis.filter(function(u){ return u.tipo==='team' && uq(u); });
+  if(team.length && !UT.liv){
+    gruppo('<div class="utgh"><span class="utgav team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>'+
+      '<span class="utgt"><b>Team Lotus Pecas</b><small>vendita diretta · '+team.length+(team.length===1?' account':' account')+'</small></span></div>');
+    team.forEach(function(u){ aggiungiUtente(u,true); });
+  }
+  /* aziende partner */
+  var conAziende=UT.f===''||UT.f==='partner';
+  az.forEach(function(a){
+    if(UT.liv && a.liv!==UT.liv) return;
+    var tutti=UT.rows.filter(function(u){ return u.partner_id===a.id; });
+    var us=vis.filter(function(u){ return u.partner_id===a.id; });
+    var nomeOk=!q || (a.t+' '+a.rete).toLowerCase().indexOf(q)>=0;
+    var usq=nomeOk?us:us.filter(uq);
+    if(!usq.length && !(conAziende && nomeOk)) return;
+    var nOff=offertePartner(a.id).length;
+    var sub=[a.rete?'rete di '+a.rete:'', a.nsub?a.nsub+' sub-partner':'', tutti.length?tutti.length+(tutti.length===1?' account':' account'):'nessun account'].filter(Boolean).join(' · ');
+    var tr=gruppo('<div class="utgh"><span class="utgav lv-'+esc(a.liv||'none')+'">'+esc(iniziali(a.t.replace(/\b(s\.?r\.?l\.?s?|s\.?p\.?a\.?|s\.?n\.?c\.?|s\.?a\.?s\.?)\b\.?/gi,''),'?'))+'</span>'+
+      '<span class="utgt"><b class="no-i18n">'+esc(a.t)+'</b><small>'+(a.liv?'<span class="livtag lv-'+esc(a.liv)+'">Partner '+esc(LIV_T[a.liv])+'</span> ':'<span class="livtag">livello da assegnare</span> ')+esc(sub)+'</small></span>'+
+      '<span class="utga">'+(isTeam()?'<button type="button" class="abtn" data-g="off"'+(nOff?'':' disabled')+'>Offerte <b>'+nOff+'</b></button>':'')+
+        (a.c?'<button type="button" class="abtn" data-g="scheda">Scheda</button>':'')+
+        '<button type="button" class="abtn primary" data-g="inv">+ Invita'+(tutti.length?'':' il primo utente')+'</button></span></div>');
+    tr.addEventListener('click',function(ev){ var b=ev.target.closest('button[data-g]'); if(!b) return; var g=b.getAttribute('data-g');
+      if(g==='inv') openUtente(null,{tipo:'partner',partner_id:a.id,ruolo:tutti.some(function(u){ return u.ruolo==='titolare'; })?'operatore':'titolare'});
+      else if(g==='off') openOffertePartner(a.id);
+      else if(g==='scheda' && a.c) openCliEdit(a.c); });
+    if(!usq.length){ var e=document.createElement('tr'); e.className='utsub utvuoto'; e.innerHTML='<td colspan="5"><span class="note">'+(tutti.length?'Nessun account in questa vista.':'Nessun account: il partner non può ancora entrare nell\'app.')+'</span></td>'; body.appendChild(e); }
+    usq.forEach(function(u){ aggiungiUtente(u,true); });
   });
-  var e=$('utEmpty'); if(e){ e.classList.toggle('hide',rows.length>0); e.textContent=q?'Nessun utente corrisponde alla ricerca.':'Nessun utente in questa vista.'; }
+  /* account partner senza azienda */
+  var orf=vis.filter(function(u){ return u.tipo!=='team' && !u.partner_id && uq(u); });
+  if(orf.length && !UT.liv){ gruppo('<div class="utgh"><span class="utgav lv-none">?</span><span class="utgt"><b>Da collegare a un\'azienda</b><small>account partner senza azienda</small></span></div>'); orf.forEach(function(u){ aggiungiUtente(u,true); }); }
+  var e=$('utEmpty'); if(e){ var vuoto=!body.children.length; e.classList.toggle('hide',!vuoto); e.textContent=q?'Nessun utente corrisponde alla ricerca.':'Nessun utente in questa vista.'; }
 }
 /* partner che chi gestisce può assegnare */
 function utPartnerScelte(){
@@ -4604,13 +4847,14 @@ async function onSignedIn(session){
   if(ME.v42 && !ME.profilo.guida_vista) setTimeout(function(){ openGuida(false); },500);
   loadMittenti();
   loadClienti(true);
+  loadImpostazioni().then(function(){ renderPayKpi(); return loadPagamenti(); });
   setTimeout(function(){ runHealth(false); },400);
   setSync('Sincronizzazione…');
   try{ await syncDown(); }catch(e){ setSync('Errore di sincronizzazione: '+(e.message||e)); }
 }
 function onSignedOut(){
   USER=null; sbConnected=false; CURRENT_ROLE=''; ME={team:false,partner:null,rete:[],v41:false,v42:false,profilo:null,admin:false}; MITT={}; PW_OBBLIGO=false;
-  if(typeof UT!=='undefined'){ UT.rows=[]; UT.loaded=false; } ['tileUtenti'].forEach(function(id){ var el=$(id); if(el) el.classList.add('hide'); });
+  if(typeof UT!=='undefined'){ UT.rows=[]; UT.loaded=false; } ['tileUtenti','tileImpostazioni','payKpi'].forEach(function(id){ var el=$(id); if(el) el.classList.add('hide'); }); PAG={}; IMP={stripe:null,ok:false};
   L.items=[]; L.sconti=[]; L.partnerLiv=null; CLI.rows=[]; CLI.loaded=false;
   document.body.classList.add('locked'); var ls=$('loginScreen'); if(ls) ls.style.display='';
   var lp=$('lpass'); if(lp) lp.value=''; authMode('authLogin');
@@ -4765,7 +5009,8 @@ var FILTERS={
   bozza:function(r){ return r.status==='bozza'; },
   emesso:function(r){ return r.status==='emesso'; },
   firmato:function(r){ return r.status==='firmato'; },
-  altri:function(r){ return !isMine(r); }
+  altri:function(r){ return !isMine(r); },
+  incassare:function(r){ var x=PAG[r.id]; return !!x && (PAG_DA_INCASSARE.indexOf(x.stato)>=0 || !!(x.abbonamento&&x.abbonamento.stato==='insoluto')); }
 };
 function refreshCounts(){ var a=Store.list();
   setText('cntEmessi',a.filter(function(r){return r.status==='emesso'||r.status==='firmato';}).length);
@@ -4963,6 +5208,223 @@ if(typeof document!=='undefined'){
   document.addEventListener('keydown',function(e){ if(e.key!=='Escape') return; ['list','cli'].forEach(function(c){ var b=mselBox(c); if(b && b.contains(document.activeElement)) mselClose(c,true); }); });
 }
 function fillMittFiltri(){ mselRender('list'); mselRender('cli'); }
+
+/* ================= v4.4: MODULO PAGAMENTI DIGITALI (STRIPE) =================
+   Impostazioni (tabella impostazioni, patch 2m) · metodo "stripe" nell'offerta ·
+   piano: una tantum + primo canone alla firma, canoni successivi addebitati da Stripe.
+   Il piano entra nel documento come piano personalizzato (pay.custom), quindi nell'impronta;
+   computeAll e contentString restano invariati. Il link e lo stato stanno in pagamenti (fuori impronta). */
+var IMP={stripe:null, ok:false};
+var PAG={};                       /* doc_id -> riga di pagamenti (solo team) */
+var SEPA_MAX_C=1000000;           /* Stripe: 10.000 € per addebito SEPA */
+var PAG_STATI={da_pagare:'Da pagare',link_aperto:'Link aperto',in_elaborazione:'In elaborazione',pagato:'Pagato',fallito:'Non riuscito',
+  rimborsato:'Rimborsato',contestato:'Contestato',annullato:'Annullato'};
+var PAG_DA_INCASSARE=['da_pagare','link_aperto','in_elaborazione','fallito'];
+async function loadImpostazioni(){
+  IMP.ok=false; IMP.stripe=null;
+  if(!(sbConnected&&SB)) return;
+  try{ var r=await SB.from('impostazioni').select('chiave,valore'); if(r.error) return;
+    IMP.ok=true; (r.data||[]).forEach(function(x){ IMP[x.chiave]=x.valore; }); }catch(e){}
+}
+function stripeOn(){ return !!(IMP.stripe && IMP.stripe.on) && isTeam(); }
+function stripeDisponibile(p){ return stripeOn() && (p||P).pay.mode==='classica'; }
+function payUrl(tok){ return SB_AUTO.url+'/functions/v1/lp-pagamenti?p='+encodeURIComponent(tok); }
+/* piano Stripe dalle righe: Abbonamento (mensile, >1 mese) e Annuale pluriennale diventano canoni;
+   il resto, gli sconti sul totale, le spese e l'arrotondamento IVA vanno nell'importo una tantum */
+function stripePiano(p,c){
+  var ric=[], err='';
+  ['sw','hw'].forEach(function(k){ (p[k]||[]).forEach(function(r,i){
+    var l=c.lines.filter(function(x){ return x.k===k && x.i===i; })[0]; if(!r || !l || !l.totC) return;
+    var t=r.tipo||'', m=parseInt(r.mesi,10)||0, iv='', n=0;
+    if(!r.nomult && t==='Abbonamento' && m>1){ iv='month'; n=m; }
+    else if(!r.nomult && t==='Annuale' && m>=24 && m%12===0){ iv='year'; n=m/12; }
+    if(!iv) return;
+    var per=Math.floor(Math.floor(l.totC/n)*(1+IVA_RATE));
+    ric.push({nome:(r.nome||r.descr||r.codice||'Canone').trim().slice(0,120), importoC:per, intervallo:iv, periodi:n});
+  }); });
+  if(ric.some(function(x){ return x.intervallo!==ric[0].intervallo || x.periodi!==ric[0].periodi; }))
+    err='Con il pagamento digitale i canoni devono avere la stessa cadenza e la stessa durata (es. tutti mensili per 12 mesi).';
+  var somma=ric.reduce(function(a,x){ return a+x.importoC*x.periodi; },0);
+  var una=c.totC-somma;
+  if(una<0) err=err||'Lo sconto sul totale supera le voci una tantum: con il pagamento digitale riducilo o applicalo sulle righe.';
+  var primo=Math.max(0,una)+ric.reduce(function(a,x){ return a+x.importoC; },0);
+  if(!err && primo<=0) err='Nessun importo da incassare.';
+  return {impC:c.impC, totaleC:c.totC, unaTantumC:Math.max(0,una), primoC:primo, ricorrenti:ric, err:err};
+}
+function stripeRighe(pi,docDate){
+  var rows=[{voce:'Alla firma, online', date:docDate, amt:fmtAmtC(pi.primoC)}];
+  if(pi.ricorrenti.length){
+    var r0=pi.ricorrenti[0], canone=pi.ricorrenti.reduce(function(a,x){ return a+x.importoC; },0);
+    rows.push({voce:(r0.periodi-1)+' canoni '+(r0.intervallo==='year'?'annuali':'mensili')+' automatici',
+      date:isoAddMonths(docDate, r0.intervallo==='year'?12:1), amt:fmtAmtC(canone*(r0.periodi-1))});
+  }
+  return rows;
+}
+/* chiamata da refresh(): allinea anticipo e piano al metodo digitale */
+var STRIPE_PREV=null;
+function stripeSync(){
+  var pay=P.pay;
+  if(STRIPE_PREV==='stripe' && pay.method!=='stripe' && !isLocked() && pay.plan==='custom' && /^Alla firma, online/.test(((pay.custom||[])[0]||{}).voce||'')){
+    pay.plan='unico'; pay.custom=[]; renderCustom();
+    document.querySelectorAll('#doc [data-k="pay.plan"]').forEach(function(el){ el.checked=(el.value==='unico'); });
+  }
+  STRIPE_PREV=pay.method;
+  if(pay.method!=='stripe' || isLocked()) return false;
+  var c0=computeAll(P), pi=stripePiano(P,c0); if(pi.err) return false;
+  var rows=stripeRighe(pi,c0.docDate), cambia=pay.ant.on || pay.plan!=='custom' || JSON.stringify(pay.custom||[])!==JSON.stringify(rows);
+  if(!cambia) return false;
+  pay.ant.on=false; pay.plan='custom'; pay.custom=rows;
+  renderCustom();
+  ['pay.ant.on','pay.plan'].forEach(function(k){ document.querySelectorAll('#doc [data-k="'+k+'"]').forEach(function(el){
+    var v=getPath(P,k); if(el.type==='radio') el.checked=(v===el.value); else if(el.type==='checkbox') el.checked=!!v; }); });
+  document.querySelectorAll('#customBody [data-k]').forEach(function(el){ var v=getPath(P,el.getAttribute('data-k')); el.value=(v==null?'':v); });
+  return true;
+}
+function renderStripeBlock(c){
+  var pay=P.pay, sel=pay.method==='stripe';
+  var lab=$('pmethStripe'); if(lab) lab.classList.toggle('hide',!(sel || stripeDisponibile()));
+  $('blkStripe').classList.toggle('hide',!sel);
+  ['stepAnt','stepPlan'].forEach(function(id){ $(id).classList.toggle('stripe-lock',sel); });
+  if(!sel) return;
+  var pi=stripePiano(P,c), e=$('stripeErr');
+  var errs=[]; if(pi.err) errs.push(pi.err);
+  if(pay.mode!=='classica') errs.push('Il pagamento digitale non è disponibile per il noleggio operativo.');
+  if(!isLocked() && !stripeOn()) errs.push(IMP.ok?'Il modulo Stripe è spento: un amministratore lo attiva da Impostazioni.':'Modulo Stripe non disponibile su questo database.');
+  e.textContent=errs.join(' '); e.classList.toggle('hide',!errs.length);
+  var h='<div class="sp-r"><span>Alla firma, online</span><b>'+eurC(pi.primoC)+'</b></div>';
+  if(pi.ricorrenti.length){
+    var r0=pi.ricorrenti[0];
+    pi.ricorrenti.forEach(function(r){ h+='<div class="sp-r sub"><span>'+esc(r.nome)+' · canone '+(r.intervallo==='year'?'annuale':'mensile')+'</span><b>'+eurC(r.importoC)+' × '+r.periodi+'</b></div>'; });
+    h+='<div class="sp-r"><span>Poi '+(r0.periodi-1)+' addebiti automatici '+(r0.intervallo==='year'?'annuali':'mensili')+'</span><b>'+eurC(pi.ricorrenti.reduce(function(a,x){ return a+x.importoC; },0))+'</b></div>';
+  }
+  h+='<div class="sp-r tot"><span>Totale ordine</span><b>'+eurC(pi.totaleC)+'</b></div>';
+  if(pi.primoC>SEPA_MAX_C) h+='<div class="sp-w">Alla firma l\'importo supera 10.000 €, il limite di un singolo addebito SEPA: servirà la carta (se ammessa) oppure il bonifico.</div>';
+  $('stripePlan').innerHTML=h;
+}
+/* ---- impostazioni (amministratori) ---- */
+async function openImpostazioni(){
+  if(!isAdmin()){ toast('Solo gli amministratori del team'); return; }
+  showView('impostazioni'); await loadImpostazioni(); renderImpostazioni();
+}
+function renderImpostazioni(){
+  $('impMissing').classList.toggle('hide',IMP.ok); $('impStripe').classList.toggle('hide',!IMP.ok);
+  var st=IMP.stripe||{on:false,sepa:true,carta:true,carta_max:2000};
+  $('impOn').checked=!!st.on; setText('impOnL',st.on?'Attivo':'Spento');
+  $('impSepa').checked=st.sepa!==false; $('impCarta').checked=st.carta!==false; $('impCartaMax').value=st.carta_max!=null?st.carta_max:2000;
+  setText('impHook',SB_AUTO.url+'/functions/v1/lp-pagamenti');
+  $('impOn').onchange=function(){ setText('impOnL',this.checked?'Attivo':'Spento'); };
+}
+async function salvaImpostazioni(){
+  var v={on:$('impOn').checked, sepa:$('impSepa').checked, carta:$('impCarta').checked, carta_max:Math.max(0,parseInt($('impCartaMax').value,10)||0)};
+  if(v.on && !v.sepa && !v.carta){ toast('Scegli almeno un metodo: SEPA o carta'); return; }
+  var r=await SB.from('impostazioni').upsert({chiave:'stripe', valore:v, updated_at:new Date().toISOString(), updated_by:USER.email});
+  if(r.error){ toast('Non salvato: '+r.error.message); return; }
+  IMP.stripe=v; setText('impSaved','Salvato · '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})); toast('Impostazioni salvate');
+  renderPayKpi();
+}
+async function verificaStripe(){
+  setText('impConn','verifica…');
+  try{ var r=await SB.functions.invoke('lp-pagamenti',{body:{azione:'stato'}});
+    if(r.error) throw r.error; var d=r.data||{};
+    setText('impConn', !d.configurata?'chiave Stripe mancante':(d.modalita==='live'?'attivo · LIVE':'attivo · modalità test')+(d.webhook?' · webhook pronto':' · webhook mancante'));
+    if(d.endpoint) setText('impHook',d.endpoint);
+  }catch(e){ setText('impConn','funzione lp-pagamenti non raggiungibile'); }
+}
+function copiaTesto(t){ try{ navigator.clipboard.writeText(t); toast('Copiato'); }catch(e){ toast('Copia non riuscita'); } }
+/* ---- stato dei pagamenti (team) ---- */
+async function loadPagamenti(){
+  if(!(sbConnected&&SB) || !isTeam() || !IMP.ok) return;
+  try{ var r=await SB.from('pagamenti').select('doc_id,token,stato,importo_c,incassato_c,abbonamento,piano,updated_at');
+    if(r.error) return; PAG={}; (r.data||[]).forEach(function(x){ PAG[x.doc_id]=x; }); }catch(e){}
+  refreshCounts(); renderPayKpi();
+  if($('viewList').classList.contains('active')) renderList();
+}
+function pagBadge(id){
+  var x=PAG[id]; if(!x) return '';
+  var k=x.stato, t=PAG_STATI[k]||k;
+  if(k==='pagato' && x.abbonamento && x.abbonamento.periodi) t='Pagato · canoni '+(x.abbonamento.pagati||0)+'/'+x.abbonamento.periodi;
+  if(x.abbonamento && x.abbonamento.stato==='insoluto') { k='fallito'; t='Canone non pagato'; }
+  return '<span class="paybadge ps-'+esc(k)+'" title="Pagamento online">'+esc(t)+'</span>';
+}
+function renderPayKpi(){
+  var b=$('payKpi'); if(!b) return;
+  var v=Object.keys(PAG).map(function(k){ return PAG[k]; });
+  b.classList.toggle('hide',!(stripeOn() || v.length));
+  var da=v.filter(function(x){ return x.stato==='da_pagare'||x.stato==='link_aperto'; });
+  var ko=v.filter(function(x){ return x.stato==='fallito'||x.stato==='contestato'||(x.abbonamento&&x.abbonamento.stato==='insoluto'); });
+  setText('pkDa',da.length+(da.length?' · '+eurC(da.reduce(function(a,x){ return a+(+x.importo_c||0); },0)):''));
+  setText('pkEl',v.filter(function(x){ return x.stato==='in_elaborazione'; }).length);
+  setText('pkIn',eurC(v.reduce(function(a,x){ return a+(+x.incassato_c||0); },0)));
+  setText('pkKo',ko.length); $('pkKoW').classList.toggle('hide',!ko.length);
+  var ft=$('ftIncassare'); if(ft) ft.classList.toggle('hide',!(stripeOn() || v.length));
+}
+/* dopo l'emissione (e dalla condivisione): prepara il link di pagamento */
+async function preparaPagamento(manuale){
+  if(P.pay.method!=='stripe' || !(sbConnected&&SB) || !DOC.id) return null;
+  var c=computeAll(P), pi=stripePiano(P,c); if(pi.err){ if(manuale) toast(pi.err); return null; }
+  var piano={impC:pi.impC, totaleC:pi.totaleC, unaTantumC:pi.unaTantumC, primoC:pi.primoC, ricorrenti:pi.ricorrenti};
+  var r=await SB.rpc('pagamento_prepara',{p_doc:DOC.id, p_piano:piano});
+  if(r.error){ toast('Link di pagamento non preparato: '+r.error.message); return null; }
+  await loadPagamenti(); renderShPay(); if(manuale) toast('Link di pagamento pronto');
+  return r.data;
+}
+function renderShPay(){
+  var box=$('shPay'); if(!box) return;
+  var on=P.pay.method==='stripe' && DOC.status!=='bozza'; box.classList.toggle('hide',!on); if(!on) return;
+  var x=PAG[DOC.id];
+  setText('shPayStato', x?(PAG_STATI[x.stato]||x.stato):'Non preparato');
+  $('shPayStato').className='paybadge ps-'+(x?x.stato:'fallito');
+  $('shPayLinkRow').classList.toggle('hide',!x); $('shPayPrep').classList.toggle('hide',!!x && x.stato!=='da_pagare');
+  setText('shPayPrep', x?'Aggiorna il link di pagamento':'Prepara il link di pagamento');
+  if(x) $('shPayUrl').value=payUrl(x.token);
+  setText('shPayTxt', !x ? 'Il link si prepara da solo all\'emissione; se manca, preparalo qui.'
+    : DOC.status==='firmato' ? 'Il cliente ha firmato: può pagare con questo link (lo trova anche alla fine della firma).'
+    : 'Il cliente vede "Paga ora" appena completa le firme. Il link funziona solo dopo la firma.');
+}
+function inviaLinkPagamento(via){
+  var x=PAG[DOC.id]; if(!x) return; var url=payUrl(x.token), num=P.head.numero||'';
+  var testo='Buongiorno, per completare l\'ordine '+num+' di Lotus Pecas Italia può pagare online (addebito SEPA o carta) da questo link: '+url;
+  if(via==='wa'){ var tel=((P.cli.telefoni||[])[0]||P.cli.tel||'').replace(/[^\d+]/g,''); window.open('https://wa.me/'+tel.replace(/^\+/,'')+'?text='+encodeURIComponent(testo),'_blank'); }
+  else location.href='mailto:'+encodeURIComponent(P.cli.email||'')+'?subject='+encodeURIComponent('Pagamento ordine '+num+' · Lotus Pecas Italia')+'&body='+encodeURIComponent(testo);
+}
+/* ---- cliente (link + PIN) ---- */
+async function sharePayLoad(){
+  SHARE.pay=null; if(P.pay.method!=='stripe') return;
+  try{ var r=await SB.rpc('pagamento_link',{p_token:SHARE.token,p_pin:SHARE.pin}); if(!r.error && r.data && r.data.token) SHARE.pay=r.data; }catch(e){}
+  sharePayUi();
+}
+function sharePayUi(){
+  var pay=SHARE&&SHARE.pay, aperto=!!pay && ['da_pagare','link_aperto','fallito'].indexOf(pay.stato)>=0;
+  var testo=pay ? ('Importo alla firma: '+eurC(pay.primo_c)+((pay.ricorrenti||[]).length?' · poi canoni addebitati automaticamente':'')+'. Addebito SEPA o carta, su Stripe.') : '';
+  $('donePay').classList.toggle('hide',!aperto); setText('donePayTxt',testo);
+  $('payBar').classList.toggle('hide',!(aperto && DOC.status==='firmato')); setText('payBarTxt','Documento firmato · '+testo);
+}
+function pagaOra(){ if(SHARE&&SHARE.pay&&SHARE.pay.token) location.href=payUrl(SHARE.pay.token); }
+/* ---- ritorno da Stripe ---- */
+function mostraEsitoPagamento(q){
+  document.body.classList.add('share-mode'); document.body.classList.remove('locked');
+  var ls=$('loginScreen'); if(ls) ls.style.display='none';
+  var esito=q.get('pagamento'), tok=q.get('p')||'', m=q.get('m')||'';
+  var M={ok:['✓','Grazie, pagamento avviato','Se hai pagato con carta l\'incasso è immediato. Con l\'addebito SEPA la banca completa l\'operazione in alcuni giorni lavorativi: riceverai la conferma da Stripe via email.'],
+    annullato:['!','Pagamento non completato','Non è stato addebitato nulla. Puoi riprovare quando vuoi dallo stesso link.'],
+    gia:['✓','Pagamento già effettuato','Per questo documento il pagamento risulta già avviato o completato.'],
+    errore:['!','Pagamento non disponibile',({link:'Il link di pagamento non è valido.',firma:'Il documento va prima firmato: completa le firme dal link ricevuto.',modulo:'Il pagamento online non è attivo in questo momento.',config:'Il pagamento online non è ancora configurato.',metodi:'Nessun metodo di pagamento disponibile per questo importo.',servizio:'Servizio momentaneamente non disponibile. Riprova tra qualche minuto.'})[m]||'Contatta Lotus Pecas Italia.']}[esito]||['!','Pagamento',''];
+  setText('prIc',M[0]); $('prIc').classList.toggle('ko',M[0]!=='✓'); setText('prTitle',M[1]); setText('prTxt',M[2]);
+  $('prAct').innerHTML=(esito==='annullato'||(esito==='errore'&&m==='servizio')) && /^[0-9a-f]{48}$/.test(tok) ? '<a class="tb solid big" href="'+esc(payUrl(tok))+'">Riprova il pagamento</a>' : '';
+  showView('pagamento');
+}
+
+/* v4.3.1: offerte (documenti) create dagli account di un partner; con rete=true anche dai suoi sub-partner; '*' = tutti i partner */
+function offertePartner(id,rete){
+  return Store.list().filter(function(r){ var m=r.owner&&MITT[r.owner]; if(!m||!m.partner_id) return false;
+    return id==='*' || m.partner_id===id || (rete && m.parent_id===id); });
+}
+function openOffertePartner(id,rete){
+  var keys;
+  if(id==='*') keys=(CLI.rows||[]).filter(function(c){ return c.tipo==='partner'; }).map(function(c){ return 'p:'+c.id; });
+  else { keys=['p:'+id]; if(rete) (CLI.rows||[]).forEach(function(c){ if(c.tipo==='partner' && c.parent_id===id) keys.push('p:'+c.id); }); }
+  MSEL.list.sel=keys; showList('all');
+}
 function setFilter(f){ if(f==='emessi') f='emesso'; currentFilter=f; document.querySelectorAll('.ftab').forEach(function(t){ t.classList.toggle('active', t.getAttribute('data-f')===f); }); renderList(); }
 function showList(f){ refreshCounts(); setFilter(f==='emesso'?'emesso':f); showView('list'); }
 function recTotals(r){ try{ var c=computeAll(migrate(clone(r.payload))); return c; }catch(e){ return null; } }
@@ -5012,7 +5474,7 @@ function renderList(){
       '<td class="c-who"><span>'+esc(who)+'</span><small>'+esc(whoSub)+(isMine(r)?'':' <em class="shared">'+(roleOf(USER)==='team'?'altro mittente':mm&&mm.partner_id?'rete':'condiviso')+'</em>')+'</small>'+
         (pl?'<span class="livtag '+(mm.team?'team':'lv-'+esc(mm.livello||''))+'">'+esc(pl)+'</span>':'')+'</td>'+
       '<td class="c-amt"><b>'+(c?eurC(c.totC):'€ '+(r.importo||0))+'</b><small>'+esc(plan)+'</small></td>'+
-      '<td class="c-st"><span class="badge '+esc(r.status)+'">'+esc(lab)+'</span><span class="steps">'+steps+(copy?'<small>PDF</small>':'')+'</span>'+(r.pending?'<small class="pend">non sincronizzato</small>':'')+'</td>'+
+      '<td class="c-st"><span class="badge '+esc(r.status)+'">'+esc(lab)+'</span><span class="steps">'+steps+(copy?'<small>PDF</small>':'')+'</span>'+(r.pending?'<small class="pend">non sincronizzato</small>':'')+pagBadge(r.id)+'</td>'+
       '<td class="c-act"><button type="button" class="abtn primary" data-a="open">Apri</button>'+
         '<button type="button" class="abtn icon" data-a="dup" title="Duplica" aria-label="Duplica"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>'+
         (isMine(r)||roleOf(USER)==='team'?'<button type="button" class="abtn icon del" data-a="del" title="Elimina" aria-label="Elimina"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button>':'')+
@@ -5173,6 +5635,7 @@ async function openShare(afterEmit, tab){
   $('shPdfOnly').classList.toggle('hide',DOC.status!=='emesso');
   $('shGen').textContent = DOC.status==='emesso'?'Genera link e PIN per la firma':DOC.status==='firmato'?'Genera link e PIN per la copia firmata':'Genera link e PIN per l\'anteprima';
   $('shareModal').classList.remove('hide'); document.documentElement.classList.add('modal-open');
+  renderShPay();
   shTab(tab||'cliente');
 }
 function shTab(t){
@@ -5420,6 +5883,7 @@ async function shareOpen(){
     SHARE.intact = SHARE.intact && ((await contentHash(P))===DOC.hash);
     applyLock();
     showView('editor');
+    if(SHARE.intact) await sharePayLoad();
     if(!SHARE.intact && UPDATE_PENDING){
       showErrors('Aggiorna la pagina','Questa pagina non è aggiornata e non riesce a verificare il documento. Premi "Aggiorna ora" in alto, poi reinserisci il PIN.',
         [{k:'tot',sec:'Versione',msg:'Versione in uso non aggiornata'}]);
@@ -5438,6 +5902,7 @@ async function shareSign(slot,d){
   if(r.data.error){ showErrors('Firma non registrata',shareErr(r.data.error,r.data.left),[{k:'tot',sec:'Firma',msg:shareErr(r.data.error,r.data.left)}]); return false; }
   sig.channel='link+pin'; P.sign[slot]=sig; DOC.status=r.data.status; applyLock();
   if(DOC.status==='firmato'){
+    sharePayUi();
     setText('doneHash',DOC.hash.slice(0,16)+'…');
     setText('doneTs',new Date().toLocaleString('it-IT'));
     $('doneModal').classList.remove('hide'); document.documentElement.classList.add('modal-open');
@@ -5465,6 +5930,8 @@ function init(){
   checkAppUpdate();
   var ltok=new URLSearchParams(location.search).get('l');
   if(ltok){ openListinoToken(ltok); return; }
+  var qs=new URLSearchParams(location.search);
+  if(qs.get('pagamento')){ mostraEsitoPagamento(qs); return; }
   var tok=new URLSearchParams(location.search).get('t');
   if(tok){
     SHARE={token:tok}; document.body.classList.add('share-mode'); document.body.classList.remove('locked');
@@ -6661,8 +7128,78 @@ var I18N={"È disponibile una versione aggiornata":["An updated version is avail
 "1 mese":["1 month","1 ay"],
 "utenti":["users","kullanıcı"],
 "Doc.":["Docs","Belge"]};
+/* v4.4: modulo pagamenti digitali */
+Object.assign(I18N,{
+"Impostazioni":["Settings", "Ayarlar"],
+"Moduli dell'app: pagamenti digitali con Stripe":["App modules: digital payments with Stripe", "Uygulama modülleri: Stripe ile dijital ödemeler"],
+"Moduli dell'app: si attivano per tutto il team":["App modules: enabled for the whole team", "Uygulama modülleri: tüm ekip için etkinleşir"],
+"Le impostazioni non sono ancora disponibili sul database: serve la patch 2m.":["Settings are not yet available on the database: patch 2m is required.", "Ayarlar henüz veritabanında yok: 2m yaması gerekli."],
+"Pagamenti digitali (Stripe)":["Digital payments (Stripe)", "Dijital ödemeler (Stripe)"],
+"Nell'offerta il metodo \"Pagamento digitale\": dopo la firma il cliente paga online con addebito SEPA o carta. Solo vendita diretta del team.":["In the offer, the \"Digital payment\" method: after signing, the customer pays online by SEPA direct debit or card. Team direct sales only.", "Teklifte \"Dijital ödeme\" yöntemi: imzadan sonra müşteri SEPA otomatik ödeme veya kartla çevrimiçi öder. Yalnızca ekibin doğrudan satışları."],
+"Spento":["Off", "Kapalı"],
+"Addebito SEPA":["SEPA direct debit", "SEPA otomatik ödeme"],
+"0,35 € a pagamento · metodo consigliato · fino a 10.000 € per addebito":["€0.35 per payment · recommended · up to €10,000 per debit", "Ödeme başına 0,35 € · önerilen · tahsilat başına 10.000 €'ya kadar"],
+"Carta":["Card", "Kart"],
+"1,5% + 0,25 € (carte aziendali 2,8% + 0,25 €)":["1.5% + €0.25 (business cards 2.8% + €0.25)", "%1,5 + 0,25 € (kurumsal kartlar %2,8 + 0,25 €)"],
+"Carta ammessa fino a":["Card allowed up to", "Kart şu tutara kadar"],
+"Oltre questo importo alla firma il cliente vede solo l'addebito SEPA.":["Above this amount at signing, the customer only sees SEPA direct debit.", "İmzada bu tutarın üzerinde müşteri yalnızca SEPA otomatik ödemeyi görür."],
+"Collegamento con Stripe":["Connection to Stripe", "Stripe bağlantısı"],
+"da verificare":["to be checked", "kontrol edilecek"],
+"Verifica":["Check", "Kontrol et"],
+"Indirizzo per il webhook di Stripe":["Stripe webhook URL", "Stripe webhook adresi"],
+"Come si attiva (una volta sola)":["How to enable it (once)", "Nasıl etkinleştirilir (bir kez)"],
+"Pagamenti online":["Online payments", "Çevrimiçi ödemeler"],
+"Pagamenti online da incassare":["Online payments to collect", "Tahsil edilecek çevrimiçi ödemeler"],
+"da incassare":["to collect", "tahsil edilecek"],
+"in elaborazione":["processing", "işleniyor"],
+"incassato":["collected", "tahsil edildi"],
+"Da incassare":["To collect", "Tahsil edilecek"],
+"Pagamento online (Stripe)":["Online payment (Stripe)", "Çevrimiçi ödeme (Stripe)"],
+"Prepara il link di pagamento":["Prepare the payment link", "Ödeme bağlantısını hazırla"],
+"Aggiorna il link di pagamento":["Update the payment link", "Ödeme bağlantısını güncelle"],
+"Non preparato":["Not prepared", "Hazırlanmadı"],
+"Da pagare":["To be paid", "Ödenecek"],
+"Link aperto":["Link opened", "Bağlantı açıldı"],
+"In elaborazione":["Processing", "İşleniyor"],
+"Pagato":["Paid", "Ödendi"],
+"Non riuscito":["Failed", "Başarısız"],
+"Rimborsato":["Refunded", "İade edildi"],
+"Contestato":["Disputed", "İtiraz edildi"],
+"Annullato":["Cancelled", "İptal edildi"],
+"Canone non pagato":["Unpaid instalment", "Ödenmemiş taksit"],
+"Il link si prepara da solo all'emissione; se manca, preparalo qui.":["The link is prepared automatically on issue; if it is missing, prepare it here.", "Bağlantı düzenlemede otomatik hazırlanır; yoksa buradan hazırlayın."],
+"Il cliente ha firmato: può pagare con questo link (lo trova anche alla fine della firma).":["The customer has signed: they can pay with this link (also shown at the end of signing).", "Müşteri imzaladı: bu bağlantıyla ödeyebilir (imzanın sonunda da gösterilir)."],
+"Il cliente vede \"Paga ora\" appena completa le firme. Il link funziona solo dopo la firma.":["The customer sees \"Pay now\" as soon as they complete the signatures. The link works only after signing.", "Müşteri imzaları tamamlar tamamlamaz \"Şimdi öde\"yi görür. Bağlantı yalnızca imzadan sonra çalışır."],
+"Ora puoi pagare online":["You can now pay online", "Şimdi çevrimiçi ödeyebilirsiniz"],
+"Paga ora":["Pay now", "Şimdi öde"],
+"Documento firmato: puoi pagare online.":["Document signed: you can pay online.", "Belge imzalandı: çevrimiçi ödeyebilirsiniz."],
+"Grazie, pagamento avviato":["Thank you, payment started", "Teşekkürler, ödeme başlatıldı"],
+"Pagamento non completato":["Payment not completed", "Ödeme tamamlanmadı"],
+"Pagamento già effettuato":["Payment already made", "Ödeme zaten yapıldı"],
+"Pagamento non disponibile":["Payment not available", "Ödeme kullanılamıyor"],
+"Riprova il pagamento":["Retry the payment", "Ödemeyi yeniden dene"],
+"Lotus Pecas Italia Srl · pagamenti gestiti da Stripe":["Lotus Pecas Italia Srl · payments handled by Stripe", "Lotus Pecas Italia Srl · ödemeler Stripe tarafından yönetilir"],
+"Impostazioni salvate":["Settings saved", "Ayarlar kaydedildi"],
+"Link di pagamento pronto":["Payment link ready", "Ödeme bağlantısı hazır"],
+"Copiato":["Copied", "Kopyalandı"],
+"Solo gli amministratori del team":["Team administrators only", "Yalnızca ekip yöneticileri"],
+"Scegli almeno un metodo: SEPA o carta":["Choose at least one method: SEPA or card", "En az bir yöntem seçin: SEPA veya kart"]});
 /* v4.3: nuove voci dell'interfaccia */
 Object.assign(I18N,{
+"Tutti i livelli":["All tiers", "Tüm seviyeler"],
+"Livello del partner":["Partner tier", "Partner seviyesi"],
+"Offerte":["Offers", "Teklifler"],
+"Scheda":["Record", "Kart"],
+"+ Invita":["+ Invite", "+ Davet et"],
+"+ Invita il primo utente":["+ Invite the first user", "+ İlk kullanıcıyı davet et"],
+"Nessun account in questa vista.":["No accounts in this view.", "Bu görünümde hesap yok."],
+"Nessun account: il partner non può ancora entrare nell'app.":["No accounts: the partner cannot sign in to the app yet.", "Hesap yok: partner henüz uygulamaya giriş yapamaz."],
+"account partner senza azienda":["partner accounts without a company", "şirketi olmayan partner hesapları"],
+"livello da assegnare":["tier to be assigned", "atanacak seviye"],
+"Offerte create":["Offers created", "Oluşturulan teklifler"],
+"Offerte di tutti i partner":["Offers from all partners", "Tüm partnerlerin teklifleri"],
+"Vedi offerte":["View offers", "Teklifleri gör"],
+"Offerte create dagli account del partner":["Offers created by the partner's accounts", "Partner hesaplarının oluşturduğu teklifler"],
 "Anagrafica Clienti e Partners":["Customers & Partners", "Müşteriler ve Partnerler"],
 "Gestisci Utenti e Accessi":["Manage users & access", "Kullanıcıları ve erişimi yönet"],
 "Clienti finali e Partner · schede riutilizzabili che compilano il documento in un clic":["End customers and Partners · reusable records that fill in the document in one click", "Son müşteriler ve Partnerler · belgeyi tek tıkla dolduran yeniden kullanılabilir kartlar"],
@@ -6709,6 +7246,11 @@ Object.assign(I18N,{
 "Ordine salvato":["Order saved", "Sıralama kaydedildi"],
 "Ordine":["Order", "Sıra"]});
 var I18N_RX=[
+  [/^Pagato · canoni (\d+)\/(\d+)$/, 'Paid · instalments $1/$2', 'Ödendi · taksitler $1/$2'],
+  [/^Documento firmato · Importo alla firma: (.+)$/, function(m){ return 'Document signed · Amount at signing: '+m[1]; }, function(m){ return 'Belge imzalandı · İmzada tutar: '+m[1]; }],
+  [/^(\d+) come cliente$/, '$1 as customer', '$1 müşteri olarak'],
+  [/^\+(\d+) rete$/, '+$1 network', '+$1 ağ'],
+  [/^vendita diretta · (\d+) account$/, 'direct sales · $1 accounts', 'doğrudan satış · $1 hesap'],
   [/^Mostra (\d+) (documenti|documento|schede|scheda)$/, function(m){ return 'Show '+m[1]+' '+({documenti:'documents',documento:'document',schede:'records',scheda:'record'})[m[2]]; },
     function(m){ return m[1]+' '+({documenti:'belgeyi',documento:'belgeyi',schede:'kartı',scheda:'kartı'})[m[2]]+' göster'; }],
   [/^Risultati della ricerca \((\d+)\)$/, 'Search results ($1)', 'Arama sonuçları ($1)'],
@@ -7471,7 +8013,7 @@ async function delAllegato(i){
 }
 
 /* ================= VERSIONE E STATO DEL SISTEMA ================= */
-var APP_VERSION='v4.3.0';
+var APP_VERSION='v4.4.0';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
@@ -7982,6 +8524,8 @@ function renderClienti(){
   var ST={}; base.forEach(function(c){ ST[c.id]=statoAssistenza(c); });
   ['','attiva','scadenza','scaduta','nessuna'].forEach(function(f){ setText('assn_'+f, base.filter(function(c){ return !f || ST[c.id].k===f || (f==='nessuna'&&ST[c.id].k==='firma'); }).length); });
   $('assTools').classList.toggle('hide',CLI.tab!=='finale');
+  setText('cliThDoc', CLI.tab==='partner'?'Offerte create':'Doc.');
+  var oa=$('cliOffAll'), nAll=offertePartner('*').length; if(oa){ oa.classList.toggle('hide',!(CLI.tab==='partner' && isTeam())); setText('cliOffAllN',nAll); oa.disabled=!nAll; }
   var af=CLI.tab==='finale'?(CLI.ass||''):'';
   var rows=base.filter(function(c){ return !af || ST[c.id].k===af || (af==='nessuna'&&ST[c.id].k==='firma'); });
   if(af==='scadenza'||af==='attiva') rows.sort(function(a,b){ return ST[a.id].c.al.localeCompare(ST[b.id].c.al); });
@@ -7992,6 +8536,7 @@ function renderClienti(){
   body.innerHTML='';
   rows.forEach(function(c){
     var n=CLI.counts[(c.ragione||'').trim().toLowerCase()]||0;
+    var isP=cliTipoOf(c)==='partner', nOff=isP?offertePartner(c.id).length:0, nRete=isP&&c.listino==='premium'?offertePartner(c.id,true).length-nOff:0;
     var tr=document.createElement('tr'); tr.className='lrow'; tr.tabIndex=0;
     var liv=c.listino?(LIV.filter(function(x){return x.k===c.listino;})[0]||{}).t:'';
     if(!liv && cliTipoOf(c)==='partner') liv='Partner · livello da assegnare';
@@ -8002,6 +8547,8 @@ function renderClienti(){
       if(par) extra+='<span class="livtag rete">rete di '+esc(par.ragione)+'</span>';
       var nsub=CLI.rows.filter(function(x){ return x.parent_id===c.id; }).length;
       if(c.listino==='premium') extra+='<span class="livtag rete">'+nsub+' sub-partner</span>';
+      var nAcc=Object.keys(MITT).filter(function(k){ return MITT[k].partner_id===c.id; }).length;
+      if(isTeam()||isPremium()) extra+='<span class="livtag '+(nAcc?'rete':'warnt')+'">'+(nAcc?nAcc+(nAcc===1?' account':' account'):'nessun account')+'</span>';
       if(ME.partner && c.id===ME.partner.id) extra+='<span class="livtag team">la tua scheda</span>';
     } else if(isTeam()||isPremium()){
       var di=cliDi(c), dl=di&&!di.team&&di.partner_id&&(!ME.partner||di.partner_id!==ME.partner.id)?mittPartnerLabel(di):'';
@@ -8015,12 +8562,13 @@ function renderClienti(){
       '<td>'+(c.referente?'<b class="no-i18n">'+esc(c.referente)+'</b>':(tel||mail?'':'—'))+(tel?'<small class="no-i18n"><a href="tel:'+esc(tel.replace(/[^0-9+]/g,''))+'" onclick="event.stopPropagation()">'+esc(tel)+'</a></small>':'')+
         (mail?'<small class="no-i18n">'+esc(mail)+'</small>':'')+'</td>'+
       '<td><span class="mono">'+esc(c.piva||'—')+'</span>'+(c.note?'<small>'+esc(c.note)+'</small>':'')+'</td>'+
-      '<td class="num"><b>'+n+'</b></td>'+
-      '<td class="c-act"><button type="button" class="abtn primary" data-a="new">Nuovo documento</button>'+
+      (isP ? '<td class="num c-off"><button type="button" class="offlink" data-a="off"'+(nOff+nRete?'':' disabled')+' title="Offerte create dagli account del partner">'+nOff+(nRete?'<small>+'+nRete+' rete</small>':'')+'</button>'+(n?'<small>'+n+' come cliente</small>':'')+'</td>'
+           : '<td class="num"><b>'+n+'</b></td>')+
+      '<td class="c-act">'+(isP?'<button type="button" class="abtn primary" data-a="off"'+(nOff+nRete?'':' disabled')+'>Vedi offerte</button><button type="button" class="abtn" data-a="new">Nuovo documento</button>':'<button type="button" class="abtn primary" data-a="new">Nuovo documento</button>')+
         '<button type="button" class="abtn" data-a="edit">'+(cliPuoModificare(c)?'Modifica':'Apri')+'</button></td>';
     tr.addEventListener('click',function(ev){ var b=ev.target.closest('button[data-a]');
       var a=b?b.getAttribute('data-a'):'edit';
-      if(a==='new') docDaCliente(c); else openCliEdit(c); });
+      if(a==='off'){ if(!b.disabled) openOffertePartner(c.id, c.listino==='premium'); } else if(a==='new') docDaCliente(c); else openCliEdit(c); });
     tr.addEventListener('keydown',function(ev){ if(ev.key==='Enter'&&ev.target===tr) openCliEdit(c); });
     body.appendChild(tr);
   });
