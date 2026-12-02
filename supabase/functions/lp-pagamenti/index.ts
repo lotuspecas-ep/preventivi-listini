@@ -138,7 +138,7 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
     const params: Record<string, unknown> = {
       mode: ric.length ? 'subscription' : 'payment',
       line_items: righe,
-      payment_method_types: metodi,
+      allowed_payment_method_types: metodi, // endive: payment_method_types non più accettato
       client_reference_id: p.doc_id,
       metadata: meta,
       locale: 'it',
