@@ -1539,7 +1539,7 @@
   .hubs{font-size:13px;color:var(--muted);margin-top:2px;letter-spacing:.01em}
   .hubrete{margin-top:4px}
   .hubright{display:flex;align-items:center;gap:10px;flex:0 0 auto}
-  .hubright .health{border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:500;white-space:nowrap;min-height:36px}
+  .hubright .health{order:0;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:500;white-space:nowrap;min-height:36px}
   .umenu{position:relative}
   .uchip{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px 4px 4px;
     cursor:pointer;text-align:left;color:var(--ink);min-height:44px;transition:border-color .12s,box-shadow .12s}
@@ -1573,9 +1573,6 @@
   .pfbk-c b{font-size:14px;font-weight:600}
   .pfbk-c small{font-size:12.5px;color:var(--muted);line-height:1.45;flex:1}
   .pfbk-c .tb{margin-top:6px}
-  .pfbk-f{position:relative;cursor:pointer;display:inline-flex;align-items:center;border-radius:8px;padding:9px 14px;font-weight:600;font-size:13px;background:#fff;color:var(--muted);border:1px solid var(--line)}
-  .pfbk-f:hover{border-color:var(--teal);color:var(--teal-deep)}
-  .pfbk-f input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
   .lht{margin-right:auto;min-width:0}
   .lht .note{margin-top:2px}
   #incImpBtn{display:inline-flex;align-items:center;gap:8px}
@@ -1896,7 +1893,8 @@
           <div class="pfbk-c">
             <b>Importa da file</b>
             <small>Aggiunge solo ciò che manca: nessun documento esistente viene modificato. I documenti emessi o firmati rientrano come bozze, senza firme.</small>
-            <label class="tb ghost dark pfbk-f">Scegli il file…<input type="file" id="impFile" accept="application/json" onchange="importBackup(this)"></label>
+            <button class="tb ghost dark" type="button" onclick="$('impFile').click()">Scegli il file…</button>
+            <input type="file" id="impFile" accept="application/json" hidden onchange="importBackup(this)">
           </div>
         </div>
       </section>
