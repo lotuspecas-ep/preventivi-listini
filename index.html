@@ -1501,6 +1501,25 @@
   .payres h1{font-size:20px;margin:0}
   @media (max-width:640px){ .impgrid{grid-template-columns:1fr} .paykpi{gap:12px} .pk-t{width:100%} .paybar{left:10px;right:10px;transform:none;bottom:10px} }
   @media print{ .paybar,.paykpi,#tileImpostazioni{display:none !important} }
+  /* v4.5: sezione Pagamenti */
+  .inckpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}
+  .inckpi>div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .inckpi b{display:block;font-size:18px;font-variant-numeric:tabular-nums}.inckpi small{font-size:11.5px;color:var(--muted)}
+  .inckpi .warn b{color:#B4462E}
+  .inctools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.inctools .listsearch{flex:1 1 220px}
+  .inctbl td{vertical-align:top}
+  .inctbl tr.incgrp td{background:#F4F7F6;font-weight:800;font-size:12.5px;padding:9px 12px;color:var(--teal-deep)}
+  .inctbl tr.incgrp small{font-weight:600;color:var(--muted);margin-left:10px}
+  .incact{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .inctbl .c-doc b,.inctbl .c-amt b,.inctbl .c-amt small{white-space:nowrap}
+  .incdate{border:1px solid var(--line);border-radius:8px;padding:4px 6px;font:inherit;font-size:12px;max-width:150px;background:#fff}
+  .incdate.late{border-color:#E7A08C;background:#FCE9E4;color:#B4462E}
+  .paybadge.ps-incassato{background:#E5F5EC;color:#1F7A48}
+  .paybadge.ps-da_incassare,.paybadge.ps-parziale{background:#FFF4DD;color:#8A5A12}
+  .paybadge.ps-insoluto,.paybadge.ps-scaduto{background:#FCE9E4;color:#B4462E}
+  .incmsg .mbody{display:flex;flex-direction:column;gap:6px}.incmsg label{font-size:12px;font-weight:700;color:var(--muted)}
+  .incmsg textarea{width:100%;min-height:220px;font:inherit;font-size:13.5px;line-height:1.45;resize:vertical}
+  @media (max-width:760px){ .inckpi{grid-template-columns:1fr 1fr} }
 </style>
 </head>
 <body class="locked">
@@ -1607,12 +1626,12 @@
         <span class="bg">Apri</span>
       </button>
     </div>
-    <button type="button" class="paykpi hide" id="payKpi" onclick="showList('incassare')" aria-label="Pagamenti online da incassare">
-      <span class="pk-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Pagamenti online</span>
+    <button type="button" class="paykpi hide" id="payKpi" onclick="openIncassi()" aria-label="Pagamenti">
+      <span class="pk-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Pagamenti</span>
       <span class="pk-c"><b id="pkDa">0</b><small>da incassare</small></span>
       <span class="pk-c"><b id="pkEl">0</b><small>in elaborazione</small></span>
       <span class="pk-c"><b id="pkIn">€ 0,00</b><small>incassato</small></span>
-      <span class="pk-c warn hide" id="pkKoW"><b id="pkKo">0</b><small>da verificare</small></span>
+      <span class="pk-c warn hide" id="pkKoW"><b id="pkKo">0</b><small>scaduti o da verificare</small></span>
     </button>
     <div id="cloudPanel" class="cloudpanel hide">
       <div class="cpt">Stato del sistema</div>
@@ -1660,6 +1679,44 @@
 </div>
 
 <div class="paybar hide" id="payBar" role="region" aria-label="Pagamento"><span id="payBarTxt">Documento firmato: puoi pagare online.</span><button class="tb solid" type="button" onclick="pagaOra()">Paga ora</button></div>
+<div id="viewIncassi" class="view">
+  <div class="listwrap">
+    <div class="lhead">
+      <button class="tb ghost dark" type="button" onclick="goHome()">← Home</button>
+      <h1 class="ltitle2">Pagamenti</h1>
+      <button class="tb ghost dark" type="button" onclick="openIncassi(true)">Aggiorna</button>
+    </div>
+    <div class="impwarn hide" id="incMissing">Lo stato manuale e i solleciti richiedono la patch 2n sul database: per ora vedi solo i pagamenti Stripe.</div>
+    <div class="inckpi">
+      <div><b id="ikDa">€ 0,00</b><small>Da incassare</small></div>
+      <div class="warn"><b id="ikSc">0</b><small>Scaduti</small></div>
+      <div><b id="ikEl">0</b><small>In elaborazione</small></div>
+      <div><b id="ikIn">€ 0,00</b><small>Incassato</small></div>
+    </div>
+    <div class="inctools">
+      <div class="filters" role="tablist" id="incCanali">
+        <button class="ftab" data-c="tutti" type="button" onclick="incCanale('tutti')">Tutti</button>
+        <button class="ftab" data-c="diretta" type="button" onclick="incCanale('diretta')">Diretta</button>
+        <button class="ftab" data-c="indiretta" type="button" onclick="incCanale('indiretta')">Indiretta</button>
+      </div>
+      <div class="filters" role="tablist" id="incStati">
+        <button class="ftab" data-s="aperti" type="button" onclick="incStato('aperti')">Da incassare</button>
+        <button class="ftab" data-s="scaduti" type="button" onclick="incStato('scaduti')">Scaduti</button>
+        <button class="ftab" data-s="incassati" type="button" onclick="incStato('incassati')">Incassati</button>
+        <button class="ftab" data-s="tutti" type="button" onclick="incStato('tutti')">Tutti</button>
+      </div>
+      <input id="incSearch" class="lin listsearch" type="search" placeholder="Cerca cliente, numero, referente o venditore" oninput="renderIncassi()">
+    </div>
+    <div class="tblwrap lcard2">
+      <table class="listtbl2 inctbl">
+        <thead><tr><th>Documento</th><th>Cliente e referente</th><th class="num">Importo</th><th>Metodo</th><th>Stato</th><th>Scadenza</th><th>Ultimo sollecito</th><th class="act"><span class="sr-only">Azioni</span></th></tr></thead>
+        <tbody id="incBody"></tbody>
+      </table>
+      <div id="incEmpty" class="listempty hide">Nessun pagamento in questa vista.</div>
+    </div>
+  </div>
+</div>
+
 <div id="viewShare" class="view">
   <div class="login" style="position:static;min-height:100vh">
     <div class="lcard">
@@ -2332,6 +2389,24 @@
 </div>
 
 
+<div class="modal hide" id="incModal" role="dialog" aria-modal="true" aria-labelledby="incMTitle">
+  <div class="mbackdrop" onclick="incChiudi()"></div>
+  <div class="mcard incmsg">
+    <div class="mhead"><span id="incMTitle">Sollecito</span><button class="mx" type="button" onclick="incChiudi()" aria-label="Chiudi">&times;</button></div>
+    <div class="mbody">
+      <label for="incA" id="incALab">Destinatario</label>
+      <input class="lin" id="incA" type="text" autocomplete="off">
+      <div id="incOggRow"><label for="incOgg">Oggetto</label><input class="lin" id="incOgg" type="text" style="width:100%"></div>
+      <label for="incTesto">Messaggio</label>
+      <textarea class="lin" id="incTesto" data-noi18n></textarea>
+      <div class="note" id="incNota"></div>
+    </div>
+    <div class="mfoot">
+      <button class="tb ghost dark" type="button" onclick="incChiudi()">Annulla</button>
+      <button class="tb solid" type="button" id="incInvia" onclick="incInvia()">Apri WhatsApp</button>
+    </div>
+  </div>
+</div>
 <div class="modal hide" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shTitle">
   <div class="mbackdrop" onclick="closeShare()"></div>
   <div class="mcard wide">
@@ -4297,7 +4372,7 @@ var LSKEY='lp_docs_v2';
 
 function toast(msg){ var t=$('toast'); if(!t)return; t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(function(){ t.classList.remove('show'); },3000); }
 function showView(name){
-  ['viewHub','viewList','viewEditor','viewShare','viewListino','viewClienti','viewProfilo','viewUtenti','viewImpostazioni','viewPagamento'].forEach(function(v){ var el=$(v); if(el) el.classList.toggle('active', v==='view'+name.charAt(0).toUpperCase()+name.slice(1)); });
+  ['viewHub','viewList','viewEditor','viewShare','viewListino','viewClienti','viewProfilo','viewUtenti','viewImpostazioni','viewPagamento','viewIncassi'].forEach(function(v){ var el=$(v); if(el) el.classList.toggle('active', v==='view'+name.charAt(0).toUpperCase()+name.slice(1)); });
   try{ window.scrollTo(0,0); }catch(e){}
 }
 function goHome(){ refreshCounts(); showView('hub'); }
@@ -4847,7 +4922,7 @@ async function onSignedIn(session){
   if(ME.v42 && !ME.profilo.guida_vista) setTimeout(function(){ openGuida(false); },500);
   loadMittenti();
   loadClienti(true);
-  loadImpostazioni().then(function(){ renderPayKpi(); return loadPagamenti(); });
+  loadImpostazioni().then(function(){ renderPayKpi(); return loadPagamenti(); }).then(function(){ return loadIncassi(); }).then(function(){ renderPayKpi(); });
   setTimeout(function(){ runHealth(false); },400);
   setSync('Sincronizzazione…');
   try{ await syncDown(); }catch(e){ setSync('Errore di sincronizzazione: '+(e.message||e)); }
@@ -5017,6 +5092,7 @@ function refreshCounts(){ var a=Store.list();
   setText('cntBozze',a.filter(function(r){return r.status==='bozza';}).length);
   Object.keys(FILTERS).forEach(function(k){ setText('fc_'+k, a.filter(FILTERS[k]).length); });
   var alt=$('ftAltri'); if(alt){ alt.firstChild.nodeValue = roleOf(USER)==='team' ? 'Altri mittenti ' : (ME.partner && (isPremium()||Object.keys(MITT).length>1) ? 'Della rete ' : 'Condivisi con me '); }
+  renderPayKpi();
 }
 /* ---- v4.3: filtro mittenti a selezione multipla (Documenti e Anagrafica) ----
    Team: le persone. Partner: le aziende dell'anagrafica, per livello, anche senza
@@ -5315,7 +5391,7 @@ function renderImpostazioni(){
   $('impOn').onchange=function(){ setText('impOnL',this.checked?'Attivo':'Spento'); };
 }
 async function salvaImpostazioni(){
-  var v={on:$('impOn').checked, sepa:$('impSepa').checked, carta:$('impCarta').checked, carta_max:Math.max(0,parseInt($('impCartaMax').value,10)||0)};
+  var v=Object.assign({}, IMP.stripe||{}, {on:$('impOn').checked, sepa:$('impSepa').checked, carta:$('impCarta').checked, carta_max:Math.max(0,parseInt($('impCartaMax').value,10)||0)});
   if(v.on && !v.sepa && !v.carta){ toast('Scegli almeno un metodo: SEPA o carta'); return; }
   var r=await SB.from('impostazioni').upsert({chiave:'stripe', valore:v, updated_at:new Date().toISOString(), updated_by:USER.email});
   if(r.error){ toast('Non salvato: '+r.error.message); return; }
@@ -5334,7 +5410,7 @@ function copiaTesto(t){ try{ navigator.clipboard.writeText(t); toast('Copiato');
 /* ---- stato dei pagamenti (team) ---- */
 async function loadPagamenti(){
   if(!(sbConnected&&SB) || !isTeam() || !IMP.ok) return;
-  try{ var r=await SB.from('pagamenti').select('doc_id,token,stato,importo_c,incassato_c,abbonamento,piano,updated_at');
+  try{ var r=await SB.from('pagamenti').select('doc_id,token,stato,importo_c,incassato_c,abbonamento,piano,metodo,updated_at');
     if(r.error) return; PAG={}; (r.data||[]).forEach(function(x){ PAG[x.doc_id]=x; }); }catch(e){}
   refreshCounts(); renderPayKpi();
   if($('viewList').classList.contains('active')) renderList();
@@ -5348,15 +5424,14 @@ function pagBadge(id){
 }
 function renderPayKpi(){
   var b=$('payKpi'); if(!b) return;
-  var v=Object.keys(PAG).map(function(k){ return PAG[k]; });
-  b.classList.toggle('hide',!(stripeOn() || v.length));
-  var da=v.filter(function(x){ return x.stato==='da_pagare'||x.stato==='link_aperto'; });
-  var ko=v.filter(function(x){ return x.stato==='fallito'||x.stato==='contestato'||(x.abbonamento&&x.abbonamento.stato==='insoluto'); });
-  setText('pkDa',da.length+(da.length?' · '+eurC(da.reduce(function(a,x){ return a+(+x.importo_c||0); },0)):''));
-  setText('pkEl',v.filter(function(x){ return x.stato==='in_elaborazione'; }).length);
-  setText('pkIn',eurC(v.reduce(function(a,x){ return a+(+x.incassato_c||0); },0)));
+  var v=incVoci(); b.classList.toggle('hide',!(stripeOn() || v.length));
+  var ap=v.filter(function(x){ return x.stato==='aperto'; });
+  setText('pkDa',ap.length+(ap.length?' · '+eurC(ap.reduce(function(a,x){ return a+x.dovuto; },0)):''));
+  setText('pkEl',v.filter(function(x){ return x.stato==='elaborazione'; }).length);
+  setText('pkIn',eurC(v.reduce(function(a,x){ return a+x.inc; },0)));
+  var ko=v.filter(function(x){ return x.scaduto || x.k==='fallito' || x.k==='contestato'; });
   setText('pkKo',ko.length); $('pkKoW').classList.toggle('hide',!ko.length);
-  var ft=$('ftIncassare'); if(ft) ft.classList.toggle('hide',!(stripeOn() || v.length));
+  var ft=$('ftIncassare'); if(ft) ft.classList.toggle('hide',!(stripeOn() || Object.keys(PAG).length));
 }
 /* dopo l'emissione (e dalla condivisione): prepara il link di pagamento */
 async function preparaPagamento(manuale){
@@ -5412,6 +5487,177 @@ function mostraEsitoPagamento(q){
   setText('prIc',M[0]); $('prIc').classList.toggle('ko',M[0]!=='✓'); setText('prTitle',M[1]); setText('prTxt',M[2]);
   $('prAct').innerHTML=(esito==='annullato'||(esito==='errore'&&m==='servizio')) && /^[0-9a-f]{48}$/.test(tok) ? '<a class="tb solid big" href="'+esc(payUrl(tok))+'">Riprova il pagamento</a>' : '';
   showView('pagamento');
+}
+
+/* ================= v4.5: SEZIONE PAGAMENTI =================
+   Tutti i documenti firmati, con qualunque metodo. Stripe: stato automatico (pagamenti, solo team).
+   Bonifico, Ri.Ba., SDD e noleggio: stato manuale, scadenza e solleciti in incassi (patch 2n).
+   Diretta = documenti del team, Indiretta = documenti dei partner; raggruppati per chi ha venduto,
+   con il referente del cliente su ogni riga. Solleciti: WhatsApp (wa.me) ed email (mailto) con testo
+   precompilato e modificabile per ogni cliente; ogni invio resta registrato. Fuori dall'impronta. */
+var INC={}, INC_OK=null, INC_F={canale:'tutti', stato:'aperti'}, INC_CUR=null;
+var METODI_T={stripe:'Pagamento digitale', bonifico:'Bonifico', riba:'Ri.Ba.', sdd:'SEPA Direct Debit (SDD)'};
+var INC_STATI={da_incassare:'Da incassare', parziale:'Incassato in parte', incassato:'Incassato', insoluto:'Insoluto'};
+async function loadIncassi(){
+  if(!(sbConnected&&SB)) return;
+  try{ var r=await SB.from('incassi').select('*');
+    if(r.error){ INC_OK=false; return; } INC_OK=true; INC={}; (r.data||[]).forEach(function(x){ INC[x.doc_id]=x; }); }catch(e){ INC_OK=false; }
+}
+function oggiIso(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function incVenditore(r){
+  var m=mittOf(r), cr=r.creator||{};
+  if(m && m.partner_id) return {k:'p:'+m.partner_id, t:m.ragione||m.email||'Partner', sub:m.parent?('rete '+m.parent):'', ind:true};
+  var nome=((cr.nome||'')+' '+(cr.cognome||'')).trim();
+  return {k:'u:'+(r.owner||r.owner_email||'?'), t:nome||(m&&m.email)||r.owner_email||'Team Lotus Pecas', sub:(m&&m.email)||r.owner_email||'', ind:false};
+}
+function incScadenza(r,c){ var d=c&&c.rows&&c.rows[0]&&c.rows[0].date; return /^\d{4}-\d{2}-\d{2}$/.test(d||'')?d:(r.data||''); }
+function incVoce(r){
+  var p=r.payload||{}, c=recTotals(r), x=PAG[r.id]||null, y=INC[r.id]||{}, cli=p.cli||{}, pay=p.pay||{};
+  var tot=x?(+x.importo_c||0):(c?c.totC:0), inc=x?(+x.incassato_c||0):(+y.incassato_c||0), k, lab, stato;
+  if(x){ k=x.stato; lab=PAG_STATI[k]||k;
+    if(k==='pagato' && x.abbonamento && x.abbonamento.periodi) lab='Pagato · canoni '+(x.abbonamento.pagati||0)+'/'+x.abbonamento.periodi;
+    stato=k==='pagato'?'incassato':k==='in_elaborazione'?'elaborazione':(k==='rimborsato'||k==='annullato')?'chiuso':'aperto';
+    if(x.abbonamento && x.abbonamento.stato==='insoluto'){ k='fallito'; lab='Canone non pagato'; stato='aperto'; }
+  } else { k=y.stato||'da_incassare'; lab=INC_STATI[k]||k; stato=k==='incassato'?'incassato':'aperto'; }
+  var dovuto=0, insoluto=!!(x && x.abbonamento && x.abbonamento.stato==='insoluto');
+  if(x){ var pz=x.piano||{}, can=(pz.ricorrenti||[]).reduce(function(a,q){ return a+(+q.importoC||0); },0);
+    if(insoluto) dovuto=can; else if(stato==='aperto') dovuto=(+pz.primoC)||Math.max(0,tot-inc); }
+  else if(stato==='aperto') dovuto=Math.max(0,tot-inc);
+  var scad=y.scadenza||incScadenza(r,c);
+  var met=x ? ('Stripe'+(x.metodo?' · '+({card:'carta',sepa_debit:'SEPA'}[x.metodo]||x.metodo):''))
+            : (r.payMode==='noleggio'||pay.mode==='noleggio' ? 'Noleggio' : (METODI_T[pay.method]||pay.method||'—'));
+  return {r:r, p:p, cli:cli, tot:tot, inc:inc, dovuto:dovuto, insoluto:insoluto, x:x, y:y, k:k, lab:lab, stato:stato, scad:scad,
+    scaduto:stato==='aperto' && !!scad && scad<oggiIso(), sol:(y.solleciti||[])[0]||null, metodo:met, v:incVenditore(r)};
+}
+function incVoci(){ return Store.list().filter(function(r){ return r.status==='firmato'; }).map(incVoce); }
+function incPuoLink(v){ return stripeOn() && !v.v.ind && (v.p.pay||{}).mode!=='noleggio' && v.r.payMode!=='noleggio'
+  && (!v.x || ['da_pagare','link_aperto','fallito'].indexOf(v.x.stato)>=0); }
+async function openIncassi(forza){
+  showView('incassi');
+  if(forza || INC_OK===null){ await loadImpostazioni(); await loadPagamenti(); await loadIncassi(); }
+  $('incMissing').classList.toggle('hide', INC_OK!==false);
+  $('incCanali').classList.toggle('hide', !isTeam());
+  if(!isTeam()) INC_F.canale='tutti';
+  renderIncassi();
+}
+function incCanale(c){ INC_F.canale=c; renderIncassi(); }
+function incStato(s){ INC_F.stato=s; renderIncassi(); }
+function renderIncassi(){
+  var body=$('incBody'); if(!body) return;
+  document.querySelectorAll('#incCanali .ftab').forEach(function(t){ t.classList.toggle('active', t.getAttribute('data-c')===INC_F.canale); });
+  document.querySelectorAll('#incStati .ftab').forEach(function(t){ t.classList.toggle('active', t.getAttribute('data-s')===INC_F.stato); });
+  var per=incVoci().filter(function(v){ return INC_F.canale==='tutti' || (INC_F.canale==='indiretta')===v.v.ind; });
+  var ap=per.filter(function(v){ return v.stato==='aperto'; });
+  setText('ikDa', eurC(ap.reduce(function(a,v){ return a+v.dovuto; },0))+' · '+ap.length);
+  setText('ikSc', per.filter(function(v){ return v.scaduto; }).length);
+  setText('ikEl', per.filter(function(v){ return v.stato==='elaborazione'; }).length);
+  setText('ikIn', eurC(per.reduce(function(a,v){ return a+v.inc; },0)));
+  var q=((($('incSearch')||{}).value)||'').toLowerCase().trim(), fs=INC_F.stato;
+  var vis=per.filter(function(v){
+    if(fs==='aperti' && !(v.stato==='aperto'||v.stato==='elaborazione')) return false;
+    if(fs==='scaduti' && !v.scaduto) return false;
+    if(fs==='incassati' && v.stato!=='incassato') return false;
+    return !q || [v.r.cliente,v.r.numero,v.cli.referente,v.v.t,v.v.sub,v.cli.email,v.cli.contatti].join(' ').toLowerCase().indexOf(q)>=0; });
+  var G={}, ord=[];
+  vis.forEach(function(v){ if(!G[v.v.k]){ G[v.v.k]={v:v.v, voci:[]}; ord.push(v.v.k); } G[v.v.k].voci.push(v); });
+  ord.sort(function(a,b){ var x=G[a].v, y=G[b].v; return (x.ind-y.ind) || x.t.localeCompare(y.t,'it'); });
+  body.innerHTML='';
+  ord.forEach(function(key){ var g=G[key];
+    g.voci.sort(function(a,b){ return (a.scad||'9').localeCompare(b.scad||'9'); });
+    var da=g.voci.filter(function(v){ return v.stato==='aperto'; }).reduce(function(a,v){ return a+v.dovuto; },0);
+    var gr=document.createElement('tr'); gr.className='incgrp';
+    gr.innerHTML='<td colspan="8"><span>'+(g.v.ind?'Indiretta':'Diretta')+'</span> · <span class="no-i18n">'+esc(g.v.t)+'</span>'+
+      (g.v.sub?'<small class="no-i18n">'+esc(g.v.sub)+'</small>':'')+'<small><span>Da incassare</span> '+eurC(da)+' · '+g.voci.length+' doc.</small></td>';
+    body.appendChild(gr);
+    g.voci.forEach(function(v){
+      var r=v.r, tr=document.createElement('tr'); tr.className='lrow';
+      var tel=incTel(v.cli), ref=[v.cli.referente, v.cli.contatti, v.cli.email].filter(Boolean).join(' · ');
+      tr.innerHTML=
+        '<td class="c-doc"><b>'+esc(r.numero||'—')+'</b><small>'+esc(r.data?isoFmt(r.data):'—')+'</small></td>'+
+        '<td class="c-cli"><b class="no-i18n">'+esc(r.cliente||'—')+'</b><small class="no-i18n">'+esc(ref||'—')+'</small></td>'+
+        '<td class="c-amt"><b>'+eurC(v.tot)+'</b>'+(v.inc?'<small><span>Incassato</span> '+eurC(v.inc)+'</small>':'')+'</td>'+
+        '<td><span>'+esc(v.metodo)+'</span></td>'+
+        '<td class="c-st"><span class="paybadge ps-'+esc(v.k)+'">'+esc(v.lab)+'</span>'+(v.scaduto?' <span class="paybadge ps-scaduto">Scaduto</span>':'')+'</td>'+
+        '<td><input type="date" class="incdate'+(v.scaduto?' late':'')+'" data-a="scad" value="'+esc(v.scad||'')+'"'+(INC_OK?'':' disabled')+' aria-label="Scadenza"></td>'+
+        '<td>'+(v.sol?'<small>'+esc(new Date(v.sol.at).toLocaleDateString('it-IT'))+' · '+(v.sol.canale==='whatsapp'?'WhatsApp':'Email')+'</small><small class="no-i18n">'+esc(v.sol.da||'')+'</small>':'<small>—</small>')+'</td>'+
+        '<td class="c-act"><div class="incact">'+
+          (v.stato==='aperto' ? '<button type="button" class="abtn" data-a="wa"'+(tel?'':' title="Telefono del cliente mancante"')+'>WhatsApp</button>'+
+            '<button type="button" class="abtn" data-a="mail">Email</button>' : '')+
+          (incPuoLink(v)?'<button type="button" class="abtn" data-a="link">'+(v.x?'Link di pagamento':'Crea link di pagamento')+'</button>':'')+
+          (!v.x && INC_OK ? (v.stato==='incassato'?'<button type="button" class="abtn" data-a="riapri">Riapri</button>':'<button type="button" class="abtn primary" data-a="ok">Segna incassato</button>') : '')+
+          '<button type="button" class="abtn" data-a="open">Apri</button></div></td>';
+      tr.addEventListener('click',function(ev){ var b=ev.target.closest('button[data-a]'); if(!b) return; var a=b.getAttribute('data-a');
+        if(a==='open') openDoc(r.id); else if(a==='wa'||a==='mail') incApri(v,a); else if(a==='link') incLink(v);
+        else if(a==='ok') incSegna(v,'incassato'); else if(a==='riapri') incSegna(v,'da_incassare'); });
+      tr.addEventListener('change',function(ev){ if(ev.target.getAttribute('data-a')==='scad') incSalva(r.id,{scadenza:ev.target.value||null}); });
+      body.appendChild(tr);
+    });
+  });
+  var e=$('incEmpty'); if(e) e.classList.toggle('hide',vis.length>0);
+}
+/* numero per wa.me: solo cifre, con prefisso internazionale (Italia se manca) */
+function incTel(cli){
+  var t=(''+(cli.contatti||((cli.telefoni||[])[0])||cli.tel||'')).split(/[,;\/]| - /)[0].replace(/[^\d+]/g,'');
+  if(!t) return ''; if(t.charAt(0)==='+') return t.slice(1); if(t.indexOf('00')===0) return t.slice(2);
+  if(/^3\d{8,9}$/.test(t) || /^0\d{5,10}$/.test(t)) return '39'+t; return t;
+}
+/* testo del sollecito: personalizzato per cliente, modificabile prima dell'invio */
+function incTesto(v,canale){
+  var pr=ME.profilo||{}, me=((pr.nome||'')+' '+(pr.cognome||'')).trim()||((USER&&USER.email)||'');
+  var ref=(''+(v.cli.referente||'')).trim().split(/\s+/)[0]||'', b=canale==='wa'?'*':'', dovuto=v.dovuto;
+  var link=v.x && ['da_pagare','link_aperto','fallito'].indexOf(v.x.stato)>=0 ? payUrl(v.x.token) : '';
+  var t=['Buongiorno'+(ref?' '+ref:'')+'! Sono '+me+' di '+b+'Lotus Pecas Italia'+b+'.',
+    'Le scrivo per l\'ordine '+b+(v.r.numero||'')+b+(v.r.data?' del '+isoFmt(v.r.data):'')+': '+(v.insoluto
+      ? 'l\'addebito automatico del canone di '+b+eurC(dovuto)+b+' non è andato a buon fine.'
+      : 'risulta ancora da saldare '+b+eurC(dovuto)+b+(v.scad?', con scadenza il '+isoFmt(v.scad):'')+'.')];
+  if(link) t.push('Può pagare online in modo sicuro, con addebito SEPA o carta, da questo link:\n'+link);
+  else if(v.metodo && v.metodo!=='—' && v.metodo.indexOf('Stripe')!==0) t.push('Metodo di pagamento concordato: '+v.metodo+(/\.$/.test(v.metodo)?'':'.'));
+  t.push('Se ha già provveduto, ignori pure questo messaggio. Per qualsiasi dubbio sono a disposizione.');
+  t.push('Grazie e buona giornata,\n'+me+'\nLotus Pecas Italia');
+  return t.join('\n\n');
+}
+function incApri(v,canale){
+  var wa=canale==='wa'; INC_CUR={v:v, wa:wa};
+  setText('incMTitle', wa?'Sollecito su WhatsApp':'Sollecito via email');
+  setText('incALab', wa?'Numero WhatsApp (con prefisso, es. 39333…)':'Email del cliente');
+  $('incA').value= wa ? incTel(v.cli) : (''+(v.cli.email||'')).trim();
+  $('incOggRow').classList.toggle('hide',wa);
+  $('incOgg').value='Promemoria pagamento ordine '+(v.r.numero||'')+' · Lotus Pecas Italia';
+  $('incTesto').value=incTesto(v,canale);
+  setText('incInvia', wa?'Apri WhatsApp':'Apri il programma di posta');
+  setText('incNota', wa?'Si apre WhatsApp con il messaggio pronto: controllalo e premi invio.':'Si apre il tuo programma di posta con destinatario e bozza: controlla e invia.');
+  $('incModal').classList.remove('hide'); setTimeout(function(){ try{ $('incTesto').focus(); }catch(e){} },50);
+}
+function incChiudi(){ $('incModal').classList.add('hide'); INC_CUR=null; }
+async function incInvia(){
+  if(!INC_CUR) return; var v=INC_CUR.v, wa=INC_CUR.wa, a=$('incA').value.trim(), testo=$('incTesto').value;
+  if(wa){ a=a.replace(/[^\d]/g,''); if(a.length<8){ toast('Numero WhatsApp non valido'); return; }
+    window.open('https://wa.me/'+a+'?text='+encodeURIComponent(testo),'_blank','noopener'); }
+  else { a=a.replace(/[^\w.@+\-,;]/g,''); location.href='mailto:'+a+'?subject='+encodeURIComponent($('incOgg').value)+'&body='+encodeURIComponent(testo); }
+  incChiudi();
+  if(INC_OK){ try{ var r=await SB.rpc('incasso_sollecito',{p_doc:v.r.id, p_canale:wa?'whatsapp':'email', p_a:a}); if(!r.error && r.data) INC[v.r.id]=r.data; }catch(e){} }
+  renderIncassi(); renderPayKpi();
+}
+async function incSalva(id,patch){
+  if(!INC_OK){ toast('Serve la patch 2n sul database'); return false; }
+  var r=await SB.from('incassi').upsert(Object.assign({doc_id:id},patch),{onConflict:'doc_id'}).select().maybeSingle();
+  if(r.error){ toast('Non salvato: '+r.error.message); return false; }
+  if(r.data) INC[id]=r.data; renderIncassi(); renderPayKpi(); return true;
+}
+async function incSegna(v,stato){
+  var ok=stato==='incassato';
+  if(await incSalva(v.r.id,{stato:stato, incassato_c:ok?v.tot:0, incassato_il:ok?oggiIso():null})) toast(ok?'Segnato come incassato':'Riaperto');
+}
+/* link Stripe anche dopo la firma, con qualunque metodo scelto nell'offerta (patch 2n) */
+async function incLink(v){
+  if(v.x && v.x.token){ copiaTesto(payUrl(v.x.token)); return; }
+  var p=migrate(clone(v.r.payload)), c=computeAll(p), pi=stripePiano(p,c);
+  if(pi.err){ toast(pi.err); return; }
+  var r=await SB.rpc('pagamento_prepara',{p_doc:v.r.id, p_piano:{impC:pi.impC, totaleC:pi.totaleC, unaTantumC:pi.unaTantumC, primoC:pi.primoC, ricorrenti:pi.ricorrenti}});
+  if(r.error){ toast('Link non creato: '+r.error.message); return; }
+  await loadPagamenti(); renderIncassi();
+  try{ navigator.clipboard.writeText(payUrl(r.data)); }catch(e){}
+  toast('Link di pagamento creato e copiato');
 }
 
 /* v4.3.1: offerte (documenti) create dagli account di un partner; con rete=true anche dai suoi sub-partner; '*' = tutti i partner */
@@ -7155,6 +7401,46 @@ Object.assign(I18N,{
 "incassato":["collected", "tahsil edildi"],
 "Da incassare":["To collect", "Tahsil edilecek"],
 "Pagamento online (Stripe)":["Online payment (Stripe)", "Çevrimiçi ödeme (Stripe)"],
+"Pagamenti":["Payments","Ödemeler"],
+"Aggiorna":["Refresh","Yenile"],
+"scaduti o da verificare":["overdue or to check","vadesi geçmiş veya kontrol edilecek"],
+"Lo stato manuale e i solleciti richiedono la patch 2n sul database: per ora vedi solo i pagamenti Stripe.":["Manual status and reminders need database patch 2n: for now you only see Stripe payments.","Manuel durum ve hatırlatmalar için veritabanında 2n yaması gerekir: şimdilik yalnızca Stripe ödemelerini görüyorsunuz."],
+"Scaduti":["Overdue","Vadesi geçmiş"],
+"Incassato":["Collected","Tahsil edildi"],
+"Incassati":["Collected","Tahsil edilenler"],
+"Diretta":["Direct","Doğrudan"],
+"Indiretta":["Indirect","Dolaylı"],
+"Cerca cliente, numero, referente o venditore":["Search customer, number, contact or seller","Müşteri, numara, ilgili kişi veya satıcı ara"],
+"Cliente e referente":["Customer and contact","Müşteri ve ilgili kişi"],
+"Importo":["Amount","Tutar"],
+"Metodo":["Method","Yöntem"],
+"Scadenza":["Due date","Vade"],
+"Ultimo sollecito":["Last reminder","Son hatırlatma"],
+"Nessun pagamento in questa vista.":["No payments in this view.","Bu görünümde ödeme yok."],
+"Scaduto":["Overdue","Vadesi geçti"],
+"Incassato in parte":["Partly collected","Kısmen tahsil edildi"],
+"Insoluto":["Unpaid","Ödenmedi"],
+"Segna incassato":["Mark as collected","Tahsil edildi olarak işaretle"],
+"Riapri":["Reopen","Yeniden aç"],
+"Crea link di pagamento":["Create payment link","Ödeme bağlantısı oluştur"],
+"Link di pagamento":["Payment link","Ödeme bağlantısı"],
+"Sollecito":["Reminder","Hatırlatma"],
+"Sollecito su WhatsApp":["WhatsApp reminder","WhatsApp hatırlatması"],
+"Sollecito via email":["Email reminder","E-posta hatırlatması"],
+"Destinatario":["Recipient","Alıcı"],
+"Messaggio":["Message","Mesaj"],
+"Numero WhatsApp (con prefisso, es. 39333…)":["WhatsApp number (with country code, e.g. 39333…)","WhatsApp numarası (ülke koduyla, ör. 39333…)"],
+"Email del cliente":["Customer email","Müşteri e-postası"],
+"Apri WhatsApp":["Open WhatsApp","WhatsApp'ı aç"],
+"Apri il programma di posta":["Open mail app","E-posta uygulamasını aç"],
+"Si apre WhatsApp con il messaggio pronto: controllalo e premi invio.":["WhatsApp opens with the message ready: check it and press send.","WhatsApp mesaj hazır olarak açılır: kontrol edin ve gönder'e basın."],
+"Si apre il tuo programma di posta con destinatario e bozza: controlla e invia.":["Your mail app opens with recipient and draft: check and send.","E-posta uygulamanız alıcı ve taslakla açılır: kontrol edip gönderin."],
+"Telefono del cliente mancante":["Customer phone missing","Müşteri telefonu eksik"],
+"Numero WhatsApp non valido":["Invalid WhatsApp number","Geçersiz WhatsApp numarası"],
+"Serve la patch 2n sul database":["Database patch 2n is required","Veritabanında 2n yaması gerekli"],
+"Segnato come incassato":["Marked as collected","Tahsil edildi olarak işaretlendi"],
+"Riaperto":["Reopened","Yeniden açıldı"],
+"Link di pagamento creato e copiato":["Payment link created and copied","Ödeme bağlantısı oluşturuldu ve kopyalandı"],
 "Prepara il link di pagamento":["Prepare the payment link", "Ödeme bağlantısını hazırla"],
 "Aggiorna il link di pagamento":["Update the payment link", "Ödeme bağlantısını güncelle"],
 "Non preparato":["Not prepared", "Hazırlanmadı"],
@@ -8013,11 +8299,11 @@ async function delAllegato(i){
 }
 
 /* ================= VERSIONE E STATO DEL SISTEMA ================= */
-var APP_VERSION='v4.4.0';
+var APP_VERSION='v4.5.0';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
-var APP_BUILD='2026-12-01';
+var APP_BUILD='2026-12-02';
 var APP_PUBBLICATA='';
 /* Regole di calcolo con cui viene sigillato il documento. Si incrementa
    ogni volta che cambiano struttura o calcoli: i documenti emessi con una
