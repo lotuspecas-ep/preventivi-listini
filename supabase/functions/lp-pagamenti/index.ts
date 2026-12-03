@@ -1,4 +1,4 @@
-// Supabase Edge Function "lp-pagamenti" · Copia Commissioni v4.4
+// Supabase Edge Function "lp-pagamenti" · Copia Commissioni v4.8
 // Modulo "Pagamenti digitali (Stripe)": un solo endpoint per tre usi.
 //
 //   GET  ?p=<token>            link di pagamento del cliente (dopo la firma). Crea al momento una
@@ -6,6 +6,9 @@
 //                              e reindirizza alla pagina di pagamento Stripe.
 //   POST + Stripe-Signature    webhook Stripe: aggiorna lo stato in public.pagamenti e le attività del documento.
 //   POST {azione:'stato'}      dall'app (team): la funzione è configurata? test o live? webhook pronto?
+//   POST {azione:'dettaglio', doc}  dall'app (team): dettaglio letto da Stripe (metodo, abbonamento,
+//                              pagamenti e ricevute, link alla Dashboard). Nessun dato sensibile: carta e IBAN
+//                              solo come marca/banca e ultime 4 cifre.
 //
 // Segreti (Supabase → Edge Functions → Secrets), li inserisce un amministratore:
 //   STRIPE_SECRET_KEY      sk_test_… in prova, sk_live_… in produzione
@@ -165,6 +168,53 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
     return redirect(s.url);
   }
 
+  // ---- dettaglio per l'app (solo team): letto da Stripe al momento ----
+  const quandoIso = (t: unknown) => (t ? new Date(Number(t) * 1000).toISOString() : null);
+  function metodoInfo(pm: any, ch?: any) {
+    if (!pm || typeof pm !== 'object') return null;
+    if (pm.type === 'card') return { tipo: 'card', marca: pm.card?.brand || '', ultime: pm.card?.last4 || '',
+      scadenza: pm.card?.exp_month ? String(pm.card.exp_month).padStart(2, '0') + '/' + String(pm.card.exp_year || '').slice(-2) : '',
+      paese: pm.card?.country || '', wallet: pm.card?.wallet?.type || '' };
+    if (pm.type === 'sepa_debit') return { tipo: 'sepa_debit', banca: pm.sepa_debit?.bank_code || '', paese: pm.sepa_debit?.country || '',
+      ultime: pm.sepa_debit?.last4 || '', mandato: ch?.payment_method_details?.sepa_debit?.mandate || '' };
+    return { tipo: String(pm.type || '') };
+  }
+  async function dettaglio(p: any) {
+    const out: any = { stato: p.stato, modalita: LIVE ? 'live' : KEY ? 'test' : '', metodo: null, abbonamento: null, pagamenti: [], link: {}, cliente: null };
+    if (!KEY) return out;
+    let conto = '';
+    try { const a = await stripeApi(KEY, 'account', undefined, 'GET', f); conto = a?.id || ''; } catch (_) { /* solo per il link alla Dashboard */ }
+    const dash = 'https://dashboard.stripe.com/' + (conto ? conto + '/' : '') + (LIVE ? '' : 'test/');
+    if (p.stripe_customer) out.link.cliente = dash + 'customers/' + p.stripe_customer;
+    if (p.stripe_sub) {
+      const sub = await stripeApi(KEY, 'subscriptions/' + p.stripe_sub + '?expand[]=default_payment_method&expand[]=customer', undefined, 'GET', f);
+      const it = sub?.items?.data?.[0] || {};
+      const fine = Number(sub?.cancel_at || 0), fp = Number(it.current_period_end || 0);
+      out.metodo = metodoInfo(sub?.default_payment_method);
+      out.cliente = sub?.customer && typeof sub.customer === 'object' ? { email: sub.customer.email || '', nome: sub.customer.name || '' } : null;
+      out.abbonamento = { stato: sub?.status || '', inizio: quandoIso(sub?.start_date), fine: quandoIso(fine || null),
+        prossimo: sub?.status === 'active' && fp && (!fine || fp < fine) ? quandoIso(fp) : null,
+        canone_c: Number(it.price?.unit_amount ?? it.plan?.amount ?? 0), intervallo: it.price?.recurring?.interval || it.plan?.interval || '' };
+      const inv = await stripeApi(KEY, 'invoices?subscription=' + encodeURIComponent(p.stripe_sub) + '&limit=50', undefined, 'GET', f);
+      out.pagamenti = (inv?.data || []).map((i: any) => ({ id: i.id, numero: i.number || '',
+        data: quandoIso(i.status_transitions?.paid_at || i.created), importo_c: Number(i.status === 'paid' ? i.amount_paid : i.amount_due),
+        stato: i.status, voce: i.billing_reason === 'subscription_create' ? 'primo' : i.billing_reason === 'subscription_cycle' ? 'canone' : String(i.billing_reason || ''),
+        periodo: i.lines?.data?.[0]?.period ? { da: quandoIso(i.lines.data[0].period.start), a: quandoIso(i.lines.data[0].period.end) } : null,
+        url: i.hosted_invoice_url || null, pdf: i.invoice_pdf || null }));
+      out.link.stripe = dash + 'subscriptions/' + p.stripe_sub;
+    } else if (p.stripe_pi) {
+      const pi = await stripeApi(KEY, 'payment_intents/' + p.stripe_pi + '?expand[]=payment_method&expand[]=latest_charge&expand[]=customer', undefined, 'GET', f);
+      const ch = pi?.latest_charge && typeof pi.latest_charge === 'object' ? pi.latest_charge : null;
+      out.metodo = metodoInfo(pi?.payment_method, ch);
+      out.cliente = pi?.customer && typeof pi.customer === 'object' ? { email: pi.customer.email || '', nome: pi.customer.name || '' }
+        : ch?.billing_details ? { email: ch.billing_details.email || '', nome: ch.billing_details.name || '' } : null;
+      out.pagamenti = [{ id: pi?.id, numero: '', data: quandoIso(ch?.created || pi?.created), importo_c: Number(pi?.amount_received || pi?.amount || 0),
+        stato: pi?.status || '', voce: 'unico', rimborsato_c: Number(ch?.amount_refunded || 0), url: ch?.receipt_url || null, pdf: null }];
+      out.link.stripe = dash + 'payments/' + p.stripe_pi;
+    }
+    return out;
+  }
+
   // ---- webhook ----
   async function webhook(req: Request): Promise<Response> {
     const body = await req.text();
@@ -182,6 +232,7 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
     if (visti.some((e) => e.id === ev.id)) return json({ ok: true, duplicato: true });
     const patch: Record<string, unknown> = {};
     const ab = { ...(p.abbonamento || {}) };
+    const quando = new Date((ev.created || Date.now() / 1000) * 1000).toISOString();
     let azione = '';
     switch (ev.type) {
       case 'checkout.session.completed': {
@@ -190,6 +241,7 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
         if (o.payment_intent) patch.stripe_pi = o.payment_intent;
         if (o.payment_status === 'paid' || o.payment_status === 'no_payment_required') {
           patch.stato = 'pagato'; patch.incassato_c = Number(p.incassato_c || 0) + Number(o.amount_total || 0); azione = 'pagamento_ricevuto';
+          patch.incassato_il = quando;
         } else { patch.stato = 'in_elaborazione'; azione = 'pagamento_in_elaborazione'; }
         const ric: any[] = p.piano?.ricorrenti || [];
         // metodo effettivo scelto dal cliente nel Checkout
@@ -213,6 +265,7 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
       }
       case 'checkout.session.async_payment_succeeded':
         patch.stato = 'pagato'; patch.incassato_c = Number(p.incassato_c || 0) + Number(o.amount_total || 0); azione = 'pagamento_ricevuto';
+        patch.incassato_il = quando;
         if (ab.periodi) ab.pagati = Math.max(1, Number(ab.pagati || 0));
         break;
       case 'checkout.session.async_payment_failed':
@@ -224,6 +277,7 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
         if (o.billing_reason === 'subscription_cycle') {
           ab.pagati = Number(ab.pagati || 0) + 1; ab.stato = 'attivo';
           patch.incassato_c = Number(p.incassato_c || 0) + Number(o.amount_paid || 0); azione = 'canone_pagato';
+          patch.incassato_il = o.status_transitions?.paid_at ? new Date(Number(o.status_transitions.paid_at) * 1000).toISOString() : quando;
         } else return json({ ok: true, ignorato: o.billing_reason });
         break;
       case 'invoice.payment_failed':
@@ -256,6 +310,12 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
         if (!(await db.team(req.headers.get('Authorization') || ''))) return json({ error: 'NON_AUTORIZZATO' }, 403);
         return json({ configurata: !!KEY, modalita: LIVE ? 'live' : KEY ? 'test' : '', webhook: !!WHS,
           endpoint: (env.get('SUPABASE_URL') || '') + '/functions/v1/lp-pagamenti' });
+      }
+      if (b?.azione === 'dettaglio') {
+        if (!(await db.team(req.headers.get('Authorization') || ''))) return json({ error: 'NON_AUTORIZZATO' }, 403);
+        const p = await db.pagamento({ doc: String(b.doc || '') });
+        if (!p) return json({ error: 'NESSUN_PAGAMENTO' }, 404);
+        return json(await dettaglio(p));
       }
       return json({ error: 'AZIONE' }, 400);
     } catch (e) {
