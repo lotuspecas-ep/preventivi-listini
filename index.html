@@ -1960,7 +1960,7 @@
     <div class="incsel" id="incSel" aria-live="polite"></div>
     <div class="tblwrap lcard2">
       <table class="listtbl2 inctbl">
-        <thead><tr><th>Documento</th><th>Cliente e referente</th><th class="num">Da incassare</th><th>Metodo</th><th>Stato</th><th>Scadenza · incasso</th><th>Fattura</th><th class="act"><span class="sr-only">Azioni</span></th></tr></thead>
+        <thead><tr><th>Documento</th><th>Cliente e referente</th><th class="num">Importo</th><th>Metodo</th><th>Stato</th><th>Scadenza · incasso</th><th>Fattura</th><th class="act"><span class="sr-only">Azioni</span></th></tr></thead>
         <tbody id="incBody"></tbody>
       </table>
       <div id="incEmpty" class="listempty hide">Nessun pagamento con questi filtri. <button class="linkbtn" type="button" onclick="incAzzera()">Azzera i filtri</button></div>
@@ -6134,7 +6134,7 @@ async function pagApri(v,focus){
   if(y.incassato_il && !x) cr.push({at:y.incassato_il, t:'Segnato come incassato'+(y.updated_by?' da '+y.updated_by:'')});
   cr.sort(function(a,b){ return (b.at||'').localeCompare(a.at||''); });
   if(cr.length) h+='<section class="pgsec"><h4>Cronologia</h4><ol class="pgcr">'+cr.slice(0,40).map(function(c){ return '<li><time class="no-i18n">'+esc(dtFmt(c.at,true))+'</time><span>'+esc(c.t)+'</span></li>'; }).join('')+'</ol></section>';
-  $('pgBody').innerHTML=h;
+  $('pgBody').innerHTML=h; $('pgBody').scrollTop=0;
   var a=$('pgStripe'); a.classList.add('hide'); a.removeAttribute('href');
   $('pagModal').classList.remove('hide');
   if(focus==='fatt'){ setTimeout(function(){ var el=$('pgFatt'); if(el){ el.scrollIntoView({block:'start'}); var n=$('fatNum'); if(n) try{ n.focus({preventScroll:true}); }catch(e){} } },60); }
