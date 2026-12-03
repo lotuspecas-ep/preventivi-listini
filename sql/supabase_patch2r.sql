@@ -134,7 +134,7 @@ select * from (
   union all
   select 'permessi: ' || ue.azione, coalesce(p.email, ue.user_id::text) || coalesce(' · da ' || ue.da, ''), ue.at
     from public.utenti_eventi ue left join public.utenti_profilo p on p.user_id = ue.user_id
-   where ue.at > now() - interval '7 days'
+   where ue.at > now() - interval '7 days' and ue.azione not in ('guida_vista', 'profilo_aggiornato')
   union all
   select 'impostazioni modificate', a.riga_id || coalesce(' · ' || a.email, ''), a.at
     from public.audit_log a where a.tabella = 'impostazioni' and a.at > now() - interval '30 days'
