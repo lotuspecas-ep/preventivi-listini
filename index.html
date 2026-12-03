@@ -1811,6 +1811,10 @@
   .comcan>span{font-size:12.5px;font-weight:600;color:var(--muted)}
   #comTesto{min-height:220px;width:100%}
   #comA,#comOgg{width:100%}
+  .inctbl .c-amt small.met{color:var(--ink);opacity:.75;margin-top:2px}
+  .inctbl .incdate{max-width:136px}
+  .inctbl td.c-cli{max-width:230px}
+  .azb{padding:6px 10px}
   @media (max-width:640px){ .comctx{grid-template-columns:1fr} .incact{flex-wrap:wrap} }
 </style>
 </head>
@@ -2010,7 +2014,7 @@
     <div class="incsel" id="incSel" aria-live="polite"></div>
     <div class="tblwrap lcard2">
       <table class="listtbl2 inctbl">
-        <thead><tr><th>Documento</th><th>Cliente e referente</th><th class="num">Importo</th><th>Metodo</th><th>Stato</th><th>Scadenza · incasso</th><th>Fattura</th><th class="act"><span class="sr-only">Azioni</span></th></tr></thead>
+        <thead><tr><th>Documento</th><th>Cliente e referente</th><th class="num">Importo</th><th>Stato</th><th>Scadenza · incasso</th><th>Fattura</th><th class="act"><span class="sr-only">Azioni</span></th></tr></thead>
         <tbody id="incBody"></tbody>
       </table>
       <div id="incEmpty" class="listempty hide">Nessun pagamento con questi filtri. <button class="linkbtn" type="button" onclick="incAzzera()">Azzera i filtri</button></div>
@@ -6092,7 +6096,7 @@ function renderIncassi(){
     g.voci.sort(function(a,b){ return a.stato==='incassato'&&b.stato==='incassato' ? (b.incIl||'').localeCompare(a.incIl||'') : (a.scad||'9').localeCompare(b.scad||'9'); });
     var apg=g.voci.filter(function(v){ return v.stato==='aperto'; }), da=dov(apg);
     var gr=document.createElement('tr'); gr.className='incgrp';
-    gr.innerHTML='<td colspan="8"><div class="ig"><span class="igch '+(g.v.ind?'ind':'dir')+'">'+(g.v.ind?'Indiretta':'Diretta')+'</span>'+
+    gr.innerHTML='<td colspan="7"><div class="ig"><span class="igch '+(g.v.ind?'ind':'dir')+'">'+(g.v.ind?'Indiretta':'Diretta')+'</span>'+
       '<span class="ign"><b class="no-i18n">'+esc(g.v.t)+'</b>'+(g.v.sub?'<small class="no-i18n">'+esc(g.v.sub)+'</small>':'')+'</span>'+
       '<span class="igt">'+(apg.length?'<b>'+eurC(da)+'</b><small><span>da incassare</span> · '+docN(apg.length)+'</small>':'<small>'+docN(g.voci.length)+'</small>')+'</span></div></td>';
     body.appendChild(gr);
@@ -6113,12 +6117,11 @@ function renderIncassi(){
           (v.fat.link?'<a class="fatvedi" href="'+esc(v.fat.link)+'" target="_blank" rel="noopener">Vedi ↗</a>':'')
         : daFatturare(v) ? '<button type="button" class="fatlnk fs-manca" data-a="fatt" title="Registra la fattura"><small>Da emettere</small></button>'
         : '<span class="fatnone">—</span>';
-      var sol = v.sol ? '<small class="solc">'+esc(COM_TIPO_T[v.sol.tipo]||(v.x&&v.x.created_at&&v.sol.at>=v.x.created_at?'Link inviato':'Sollecito'))+' · '+(v.sol.canale==='whatsapp'?'WhatsApp':v.sol.canale==='email'?'Email':'altro')+' · '+esc(new Date(v.sol.at).toLocaleDateString('it-IT'))+'</small>' : '';
+      var sol = v.sol ? '<small class="solc">'+esc(COM_TIPO_T[solTipo(v.sol,v.x)])+' · '+(v.sol.canale==='whatsapp'?'WhatsApp':v.sol.canale==='email'?'Email':'altro')+' · '+esc(new Date(v.sol.at).toLocaleDateString('it-IT'))+'</small>' : '';
       tr.innerHTML=
         '<td class="c-doc"><button type="button" class="doclink" data-a="open" title="Apri il documento"><b>'+esc(r.numero||'—')+'</b></button><small>'+esc(r.data?isoFmt(r.data):'—')+'</small></td>'+
         '<td class="c-cli"><b class="no-i18n">'+esc(r.cliente||'—')+'</b><small class="no-i18n">'+esc(ref||'—')+'</small></td>'+
-        '<td class="c-amt">'+amt+'</td>'+
-        '<td><span>'+esc(v.metodo)+'</span></td>'+
+        '<td class="c-amt">'+amt+'<small class="met">'+esc(v.metodo)+'</small></td>'+
         '<td class="c-st"><span class="paybadge ps-'+esc(v.k)+'">'+esc(v.lab)+'</span>'+(v.scaduto?' <span class="paybadge ps-scaduto">Scaduto</span>':'')+sol+'</td>'+
         '<td>'+quando+'</td>'+
         '<td class="c-fat">'+fat+'</td>'+
@@ -6207,7 +6210,7 @@ async function pagApri(v,focus){
   var cr=[];
   (x&&x.eventi||[]).forEach(function(e){ cr.push({at:e.at, t:EV_T[e.tipo]||e.tipo}); });
   if(x&&x.created_at) cr.push({at:x.created_at, t:'Link di pagamento creato'+(x.creato_da?' da '+x.creato_da:'')});
-  (y.solleciti||[]).forEach(function(q){ cr.push({at:q.at, t:(COM_TIPO_T[q.tipo]||(x&&x.created_at&&q.at>=x.created_at?'Link inviato':'Sollecito'))+' · '+({whatsapp:'WhatsApp',email:'email',altro:'altro canale'}[q.canale]||q.canale)+(q.a?' a '+q.a:'')+(q.da?' · '+q.da:'')}); });
+  (y.solleciti||[]).forEach(function(q){ cr.push({at:q.at, t:COM_TIPO_T[solTipo(q,x)]+' · '+({whatsapp:'WhatsApp',email:'email',altro:'altro canale'}[q.canale]||q.canale)+(q.a?' a '+q.a:'')+(q.da?' · '+q.da:'')}); });
   if(y.incassato_il && !x) cr.push({at:y.incassato_il, t:'Segnato come incassato'+(y.updated_by?' da '+y.updated_by:'')});
   cr.sort(function(a,b){ return (b.at||'').localeCompare(a.at||''); });
   if(cr.length) h+='<section class="pgsec"><h4>Cronologia</h4><ol class="pgcr">'+cr.slice(0,40).map(function(c){ return '<li><time class="no-i18n">'+esc(dtFmt(c.at,true))+'</time><span>'+esc(c.t)+'</span></li>'; }).join('')+'</ol></section>';
@@ -6303,7 +6306,7 @@ function comRender(rigenera){
     st.push(inv.length ? 'inviato '+inv.length+(inv.length===1?' volta':' volte')+' (ultimo il '+dtFmt(inv[0].at)+' con '+({whatsapp:'WhatsApp',email:'email',altro:'altro canale'}[inv[0].canale]||inv[0].canale)+')' : 'non ancora inviato');
     if(x.stato==='link_aperto') st.push('aperto dal cliente, non ancora pagato'); if(x.stato==='fallito') st.push('ultimo pagamento non riuscito'); }
   else if(incPuoLink(v)) st.push('Nessun link di pagamento: puoi crearlo da "Crea link"');
-  if(ult) st.push('Ultimo messaggio: '+(COM_TIPO_T[ult.tipo]||'Sollecito')+' · '+dtFmt(ult.at));
+  if(ult) st.push('Ultimo messaggio: '+COM_TIPO_T[solTipo(ult,v.x)]+' · '+dtFmt(ult.at));
   $('comStato').innerHTML=st.map(esc).join(' · ');
   /* link */
   $('comLink').classList.toggle('hide',!link);
@@ -6383,8 +6386,9 @@ async function comRegistra(v,canale,a,tipo){
   renderIncassi(); renderPayKpi();
 }
 /* ===== v4.9: azioni della riga, distinte per scopo ===== */
-function linkInvii(v){ var x=v.x; if(!x) return []; var t0=x.created_at||'';
-  return ((v.y||{}).solleciti||[]).filter(function(q){ return q.tipo==='link' || q.tipo==='promemoria' || (!q.tipo && t0 && q.at>=t0); }); }
+function solTipo(q,x){ return q.tipo || (x && x.created_at && q.at>=x.created_at ? 'link' : 'sollecito'); }
+function linkInvii(v){ var x=v.x; if(!x) return [];
+  return ((v.y||{}).solleciti||[]).filter(function(q){ var t=solTipo(q,x); return t==='link' || t==='promemoria'; }); }
 function incFase(v){
   if(v.stato==='incassato') return 'incassato';
   if(v.stato==='elaborazione') return 'elaborazione';
