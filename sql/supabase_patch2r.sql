@@ -191,9 +191,12 @@ do $cron$
 begin
   if not exists (select 1 from pg_available_extensions where name = 'pg_cron') then
     raise notice 'Patch 2r: pg_cron non disponibile, job non creato'; return; end if;
-  create extension if not exists pg_cron with schema pg_catalog;
-  grant usage on schema cron to postgres;
-  grant all privileges on all tables in schema cron to postgres;
+  -- solo la prima volta: su Supabase ripetere create extension rilancia i permessi e fallisce
+  if not exists (select 1 from pg_extension where extname = 'pg_cron') then
+    create extension pg_cron with schema pg_catalog;
+    grant usage on schema cron to postgres;
+    grant all privileges on all tables in schema cron to postgres;
+  end if;
   perform cron.schedule('lp-conservazione', '30 3 * * 0',
     $job$select public._conservazione(); delete from cron.job_run_details where end_time < now() - interval '90 days';$job$);
 end
