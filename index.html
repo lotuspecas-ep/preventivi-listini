@@ -1762,6 +1762,56 @@
   .plrows small{grid-column:1 / -1;font-size:12px;color:var(--muted)}
   .plrows .tot{background:var(--tint2)}
   @media (max-width:640px){ .pgform{grid-template-columns:1fr 1fr} .pgform label.wide{grid-column:span 2} .pgr{grid-template-columns:1fr} .pgkpi{grid-template-columns:1fr} .pgcr li{grid-template-columns:1fr} }
+
+  /* ================= v4.9: azioni per scopo, finestra Comunica ================= */
+  .inctbl tr.lrow{cursor:pointer}
+  .inctbl tr.lrow:hover td{background:#F8FBFA}
+  .incact{display:flex;gap:6px;flex-wrap:nowrap;justify-content:flex-end;align-items:center}
+  .azb{display:inline-flex;align-items:center;gap:6px;border:1px solid;border-radius:9px;min-height:36px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:filter .12s,box-shadow .12s}
+  .azb svg{width:15px;height:15px;flex:0 0 auto}
+  .azb:hover{box-shadow:0 2px 8px rgba(22,34,31,.12)}
+  .az-invia{background:var(--teal-deep);border-color:var(--teal-deep);color:#fff}
+  .az-ricorda{background:#fff;border-color:var(--teal-deep);color:var(--teal-deep)}
+  .az-crea{background:#fff;border-color:#9DBFBB;border-style:dashed;color:var(--teal-deep)}
+  .az-sol{background:#FFF7E8;border-color:#EBC47A;color:#7A4E00}
+  tr.late .az-sol{background:#B4462E;border-color:#B4462E;color:#fff}
+  .azmenu{width:36px;height:36px;flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:9px;cursor:pointer;color:var(--muted);display:inline-flex;align-items:center;justify-content:center}
+  .azmenu svg{width:18px;height:18px}
+  .azmenu:hover,.azmenu[aria-expanded="true"]{border-color:var(--teal);color:var(--teal-deep)}
+  .rowmenu{position:fixed;z-index:120;min-width:240px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px rgba(22,34,31,.18);padding:6px;display:flex;flex-direction:column}
+  .rowmenu.hide{display:none}
+  .rowmenu button{text-align:left;border:0;background:transparent;padding:10px 12px;border-radius:8px;font:inherit;font-size:13.5px;cursor:pointer;color:var(--ink)}
+  .rowmenu button:hover,.rowmenu button:focus-visible{background:var(--tint2);outline:0}
+  .rowmenu button.ok{color:#1F7A48;font-weight:600}
+  .fatlnk{border:0;background:none;padding:0;font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;line-height:1.25;color:var(--ink)}
+  .fatlnk b{font-size:12.5px;font-weight:600;white-space:nowrap}
+  .fatlnk small{font-size:11.5px;color:var(--muted);white-space:nowrap}
+  .fatlnk.fs-manca small,.fatlnk.fs-da_emettere small{color:#8A5A00;font-weight:600}
+  .fatlnk.fs-emessa small{color:#3F4AA8}
+  .fatlnk.fs-inviata small,.fatlnk.fs-consegnata small{color:#1F7A48}
+  .fatlnk.fs-scartata small{color:#B4462E}
+  .fatlnk:hover b,.fatlnk:hover small{text-decoration:underline}
+  .fatvedi{display:inline-block;margin-top:3px;font-size:11.5px;font-weight:600;color:var(--teal-deep)}
+  .fatnone{color:var(--muted)}
+  .shtab:disabled{opacity:.4;cursor:not-allowed}
+  .mcard.comcard{width:min(760px,100%)}
+  .comctx{display:grid;grid-template-columns:1.3fr 1.2fr 1fr;gap:10px}
+  .comctx>div{background:var(--tint2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+  .comctx>div.late{background:#FFF6F3}
+  .comctx small{font-size:11px;color:var(--muted);font-weight:600}
+  .comctx b{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .comctx>div.late b{color:#B4462E}
+  .comctx>div>span{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+  .comstato{font-size:12.5px;color:var(--muted);line-height:1.5}
+  .comlink{border:1px solid var(--line);border-radius:12px;padding:12px;background:#FBFDFC}
+  .comlink-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .comlink-h b{font-size:13.5px}
+  .comlink .note{margin:6px 0 0}
+  .comcan{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .comcan>span{font-size:12.5px;font-weight:600;color:var(--muted)}
+  #comTesto{min-height:220px;width:100%}
+  #comA,#comOgg{width:100%}
+  @media (max-width:640px){ .comctx{grid-template-columns:1fr} .incact{flex-wrap:wrap} }
 </style>
 </head>
 <body class="locked">
@@ -2657,24 +2707,47 @@
 </div>
 
 
-<div class="modal hide" id="incModal" role="dialog" aria-modal="true" aria-labelledby="incMTitle">
-  <div class="mbackdrop" onclick="incChiudi()"></div>
-  <div class="mcard incmsg">
-    <div class="mhead"><span id="incMTitle">Sollecito</span><button class="mx" type="button" onclick="incChiudi()" aria-label="Chiudi">&times;</button></div>
+<div class="modal hide" id="comModal" role="dialog" aria-modal="true" aria-labelledby="comTitle">
+  <div class="mbackdrop" onclick="comChiudi()"></div>
+  <div class="mcard wide comcard">
+    <div class="mhead"><span id="comTitle">Sollecito di pagamento</span><button class="mx" type="button" onclick="comChiudi()" aria-label="Chiudi">&times;</button></div>
+    <div class="shtabs" role="tablist" id="comTipi" aria-label="Scopo del messaggio">
+      <button class="shtab" type="button" role="tab" data-t="link" onclick="comTipo('link')">Invio del link</button>
+      <button class="shtab" type="button" role="tab" data-t="promemoria" onclick="comTipo('promemoria')">Promemoria del link</button>
+      <button class="shtab" type="button" role="tab" data-t="sollecito" onclick="comTipo('sollecito')">Sollecito di pagamento</button>
+    </div>
     <div class="mbody">
-      <label for="incA" id="incALab">Destinatario</label>
-      <input class="lin" id="incA" type="text" autocomplete="off">
-      <div id="incOggRow"><label for="incOgg">Oggetto</label><input class="lin" id="incOgg" type="text" style="width:100%"></div>
-      <label for="incTesto">Messaggio</label>
-      <textarea class="lin" id="incTesto" data-noi18n></textarea>
-      <div class="note" id="incNota"></div>
+      <div class="comctx" id="comCtx"></div>
+      <div class="comstato" id="comStato"></div>
+      <div class="comlink hide" id="comLink">
+        <div class="comlink-h"><b>Link di pagamento</b><span class="paybadge" id="comLinkStato"></span></div>
+        <div class="shpay-row"><input class="box mono no-i18n" id="comUrl" readonly aria-label="Link di pagamento">
+          <button class="tb ghost dark" type="button" onclick="copiaTesto($('comUrl').value)">Copia</button>
+          <button class="tb ghost dark" type="button" onclick="window.open($('comUrl').value,'_blank','noopener')">Apri</button></div>
+        <p class="note no-i18n" id="comPiano"></p>
+      </div>
+      <div class="comcan">
+        <span>Invia con</span>
+        <div class="incseg" role="group" aria-label="Canale" id="comCanali">
+          <button type="button" data-c="whatsapp" onclick="comCanale('whatsapp')">WhatsApp</button>
+          <button type="button" data-c="email" onclick="comCanale('email')">Email</button>
+          <button type="button" data-c="altro" onclick="comCanale('altro')">Altro canale</button>
+        </div>
+      </div>
+      <div id="comARow"><label for="comA" id="comALab">Destinatario</label><input class="lin no-i18n" id="comA" type="text" autocomplete="off"></div>
+      <div id="comOggRow"><label for="comOgg">Oggetto</label><input class="lin no-i18n" id="comOgg" type="text"></div>
+      <label for="comTesto">Messaggio</label>
+      <textarea class="lin" id="comTesto" data-noi18n rows="11"></textarea>
+      <div class="note" id="comNota"></div>
     </div>
     <div class="mfoot">
-      <button class="tb ghost dark" type="button" onclick="incChiudi()">Annulla</button>
-      <button class="tb solid" type="button" id="incInvia" onclick="incInvia()">Apri WhatsApp</button>
+      <button class="tb ghost dark" type="button" onclick="comChiudi()">Annulla</button>
+      <button class="tb ghost dark" type="button" onclick="copiaTesto($('comTesto').value)">Copia messaggio</button>
+      <button class="tb solid" type="button" id="comInvia" onclick="comInvia()">Apri WhatsApp</button>
     </div>
   </div>
 </div>
+<div class="rowmenu hide" id="rowMenu" role="menu" aria-label="Altre azioni"></div>
 <div class="modal hide" id="pagModal" role="dialog" aria-modal="true" aria-labelledby="pgTitle">
   <div class="mbackdrop" onclick="pagChiudi()"></div>
   <div class="mcard pagcard">
@@ -2683,6 +2756,7 @@
     <div class="mfoot">
       <a class="linkbtn hide" id="pgStripe" target="_blank" rel="noopener">Apri in Stripe ↗</a>
       <button class="tb ghost dark" type="button" onclick="pagApriDoc()">Apri documento</button>
+      <button class="tb ghost dark hide" type="button" id="pgAct" onclick="pgAzione()"></button>
       <button class="tb solid" type="button" onclick="pagChiudi()">Chiudi</button>
     </div>
   </div>
@@ -6033,11 +6107,13 @@ function renderIncassi(){
         ? '<span class="incil"><small>Incassato il</small><b class="no-i18n">'+esc(dtFmt(v.incIl, !!v.x))+'</b></span>'
         : v.stato==='elaborazione' ? '<span class="incil"><small>Addebito in corso</small><b class="no-i18n">'+esc(dtFmt(v.x&&v.x.updated_at,true))+'</b></span>'
         : '<input type="date" class="incdate'+(v.scaduto?' late':'')+'" data-a="scad" value="'+esc(v.scad||'')+'"'+(INC_OK?'':' disabled')+' aria-label="Scadenza">';
+      /* fattura: solo riferimento (al cliente arriva da SDI, cassetto fiscale o PEC); "Vedi" quando c'è il documento */
       var fat = v.fat
-        ? '<button type="button" class="fatb fs-'+esc(v.fat.stato)+'" data-a="fatt"><b class="no-i18n">'+esc(v.fat.numero?'N. '+v.fat.numero:'Senza numero')+'</b><small>'+esc(FAT_T[v.fat.stato]||v.fat.stato)+'</small></button>'
-        : daFatturare(v) ? '<button type="button" class="fatb fs-manca" data-a="fatt"><b>Da emettere</b><small>Registra</small></button>'
-        : '<button type="button" class="fatb fs-vuota" data-a="fatt" title="Registra la fattura">+ Fattura</button>';
-      var sol = v.sol ? '<small class="solc">'+(v.sol.canale==='whatsapp'?'WhatsApp':'Email')+' · '+esc(new Date(v.sol.at).toLocaleDateString('it-IT'))+'</small>' : '';
+        ? '<button type="button" class="fatlnk fs-'+esc(v.fat.stato)+'" data-a="fatt" title="Dettagli della fattura"><b class="no-i18n">'+esc(v.fat.numero?'N. '+v.fat.numero:'Senza numero')+'</b><small>'+esc(FAT_T[v.fat.stato]||v.fat.stato)+'</small></button>'+
+          (v.fat.link?'<a class="fatvedi" href="'+esc(v.fat.link)+'" target="_blank" rel="noopener">Vedi ↗</a>':'')
+        : daFatturare(v) ? '<button type="button" class="fatlnk fs-manca" data-a="fatt" title="Registra la fattura"><small>Da emettere</small></button>'
+        : '<span class="fatnone">—</span>';
+      var sol = v.sol ? '<small class="solc">'+esc(COM_TIPO_T[v.sol.tipo]||(v.x&&v.x.created_at&&v.sol.at>=v.x.created_at?'Link inviato':'Sollecito'))+' · '+(v.sol.canale==='whatsapp'?'WhatsApp':v.sol.canale==='email'?'Email':'altro')+' · '+esc(new Date(v.sol.at).toLocaleDateString('it-IT'))+'</small>' : '';
       tr.innerHTML=
         '<td class="c-doc"><button type="button" class="doclink" data-a="open" title="Apri il documento"><b>'+esc(r.numero||'—')+'</b></button><small>'+esc(r.data?isoFmt(r.data):'—')+'</small></td>'+
         '<td class="c-cli"><b class="no-i18n">'+esc(r.cliente||'—')+'</b><small class="no-i18n">'+esc(ref||'—')+'</small></td>'+
@@ -6046,16 +6122,17 @@ function renderIncassi(){
         '<td class="c-st"><span class="paybadge ps-'+esc(v.k)+'">'+esc(v.lab)+'</span>'+(v.scaduto?' <span class="paybadge ps-scaduto">Scaduto</span>':'')+sol+'</td>'+
         '<td>'+quando+'</td>'+
         '<td class="c-fat">'+fat+'</td>'+
-        '<td class="c-act"><div class="incact">'+
-          (v.stato==='aperto' ? '<button type="button" class="abtn" data-a="wa"'+(tel?'':' title="Telefono del cliente mancante"')+'>WhatsApp</button>'+
-            '<button type="button" class="abtn" data-a="mail">Email</button>' : '')+
-          (incPuoLink(v)?'<button type="button" class="abtn" data-a="link">'+(v.x?'Copia link di pagamento':'Crea link di pagamento')+'</button>':'')+
-          (!v.x && INC_OK ? (v.stato==='incassato'?'<button type="button" class="abtn" data-a="riapri">Riapri</button>':'<button type="button" class="abtn primary" data-a="ok">Segna incassato</button>') : '')+
-          '<button type="button" class="abtn det" data-a="det">Dettagli</button></div></td>';
-      tr.addEventListener('click',function(ev){ var b=ev.target.closest('button[data-a]'); if(!b) return; var a=b.getAttribute('data-a');
-        if(a==='open') openDoc(r.id); else if(a==='wa'||a==='mail') incApri(v,a); else if(a==='link') incLink(v);
-        else if(a==='ok') incSegna(v,'incassato'); else if(a==='riapri') incSegna(v,'da_incassare');
-        else if(a==='det') pagApri(v); else if(a==='fatt') pagApri(v,'fatt'); });
+        '<td class="c-act"><div class="incact">'+incAzioni(v).map(azBtn).join('')+
+          '<button type="button" class="azmenu" data-a="menu" aria-haspopup="menu" aria-expanded="false" aria-label="Altre azioni" title="Altre azioni">'+
+          '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div></td>';
+      tr.title='Dettagli del pagamento';
+      tr.addEventListener('click',function(ev){
+        if(ev.target.closest('input,a,select,textarea,label')) return;
+        var b=ev.target.closest('button[data-a]');
+        if(!b){ pagApri(v); return; }
+        var a=b.getAttribute('data-a');
+        if(a==='menu'){ ev.stopPropagation(); rowMenu(v,b); return; }
+        incEsegui(v,a); });
       tr.addEventListener('change',function(ev){ if(ev.target.getAttribute('data-a')==='scad') incSalva(r.id,{scadenza:ev.target.value||null}); });
       body.appendChild(tr);
     });
@@ -6130,12 +6207,14 @@ async function pagApri(v,focus){
   var cr=[];
   (x&&x.eventi||[]).forEach(function(e){ cr.push({at:e.at, t:EV_T[e.tipo]||e.tipo}); });
   if(x&&x.created_at) cr.push({at:x.created_at, t:'Link di pagamento creato'+(x.creato_da?' da '+x.creato_da:'')});
-  (y.solleciti||[]).forEach(function(q){ cr.push({at:q.at, t:'Promemoria '+(q.canale==='whatsapp'?'WhatsApp':'email')+(q.a?' a '+q.a:'')+(q.da?' · '+q.da:'')}); });
+  (y.solleciti||[]).forEach(function(q){ cr.push({at:q.at, t:(COM_TIPO_T[q.tipo]||(x&&x.created_at&&q.at>=x.created_at?'Link inviato':'Sollecito'))+' · '+({whatsapp:'WhatsApp',email:'email',altro:'altro canale'}[q.canale]||q.canale)+(q.a?' a '+q.a:'')+(q.da?' · '+q.da:'')}); });
   if(y.incassato_il && !x) cr.push({at:y.incassato_il, t:'Segnato come incassato'+(y.updated_by?' da '+y.updated_by:'')});
   cr.sort(function(a,b){ return (b.at||'').localeCompare(a.at||''); });
   if(cr.length) h+='<section class="pgsec"><h4>Cronologia</h4><ol class="pgcr">'+cr.slice(0,40).map(function(c){ return '<li><time class="no-i18n">'+esc(dtFmt(c.at,true))+'</time><span>'+esc(c.t)+'</span></li>'; }).join('')+'</ol></section>';
   $('pgBody').innerHTML=h; $('pgBody').scrollTop=0;
   var a=$('pgStripe'); a.classList.add('hide'); a.removeAttribute('href');
+  var az=incAzioni(v)[0], pb=$('pgAct');
+  if(pb){ pb.classList.toggle('hide',!az); if(az){ pb.textContent=AZ[az].t; pb.title=AZ[az].tit; pb.className='tb '+(az==='invia'?'solid':'ghost dark')+' '+AZ[az].cls; pb.setAttribute('data-az',az); } }
   $('pagModal').classList.remove('hide');
   if(focus==='fatt'){ setTimeout(function(){ var el=$('pgFatt'); if(el){ el.scrollIntoView({block:'start'}); var n=$('fatNum'); if(n) try{ n.focus({preventScroll:true}); }catch(e){} } },60); }
   if(x && isTeam()) pagCaricaStripe(v);
@@ -6163,6 +6242,7 @@ async function pagCaricaStripe(v){
   var a=$('pgStripe'); if(d.link&&d.link.stripe){ a.href=d.link.stripe; a.classList.remove('hide'); }
 }
 function pagChiudi(){ $('pagModal').classList.add('hide'); PAG_CUR=null; }
+function pgAzione(){ var v=PAG_CUR, az=$('pgAct').getAttribute('data-az'); if(!v||!az) return; pagChiudi(); incEsegui(v,az); }
 function pagApriDoc(){ var v=PAG_CUR; pagChiudi(); if(v) openDoc(v.r.id); }
 async function fatSalva(rimuovi){
   var v=PAG_CUR; if(!v) return;
@@ -6187,42 +6267,191 @@ function incTel(cli){
   if(!t) return ''; if(t.charAt(0)==='+') return t.slice(1); if(t.indexOf('00')===0) return t.slice(2);
   if(/^3\d{8,9}$/.test(t) || /^0\d{5,10}$/.test(t)) return '39'+t; return t;
 }
-/* testo del sollecito: personalizzato per cliente, modificabile prima dell'invio */
-function incTesto(v,canale){
+/* ===== v4.9: comunicazioni al cliente, per scopo =====
+   link       = primo invio del link di pagamento
+   promemoria = il link è già stato inviato: si ricorda di pagare
+   sollecito  = pagamento (fattura o ordine) ancora da saldare, con o senza link */
+var COM=null;
+var COM_T={link:'Invio del link di pagamento', promemoria:'Promemoria del link di pagamento', sollecito:'Sollecito di pagamento'};
+var COM_TIPO_T={link:'Link inviato', promemoria:'Promemoria del link', sollecito:'Sollecito'};
+function comLinkAttivo(v){ return !!(v.x && v.x.token && ['da_pagare','link_aperto','fallito'].indexOf(v.x.stato)>=0); }
+function comApri(v,tipo,canale){
+  var tel=incTel(v.cli), mail=(''+(v.cli.email||'')).trim();
+  rowMenuChiudi(); if(!$('pagModal').classList.contains('hide')) pagChiudi();
+  COM={v:v, tipo:tipo||'sollecito', canale:canale||(tel?'whatsapp':mail?'email':'altro')};
+  comRender(true);
+  $('comModal').classList.remove('hide');
+  setTimeout(function(){ try{ $('comTesto').focus({preventScroll:true}); }catch(e){} },60);
+}
+function comRender(rigenera){
+  var c=COM; if(!c) return; var v=c.v, link=comLinkAttivo(v), x=v.x||{}, f=v.fat;
+  if(!link && c.tipo!=='sollecito') c.tipo='sollecito';
+  setText('comTitle', COM_T[c.tipo]);
+  document.querySelectorAll('#comTipi button').forEach(function(b){ var t=b.getAttribute('data-t'), off=t!=='sollecito' && !link;
+    b.classList.toggle('on',t===c.tipo); b.setAttribute('aria-selected',t===c.tipo?'true':'false'); b.disabled=off; b.title=off?'Crea prima il link di pagamento':''; });
+  /* contesto */
+  var ref=[v.cli.referente, incTel(v.cli)?'+'+incTel(v.cli):'', v.cli.email].filter(Boolean).join(' · ');
+  $('comCtx').innerHTML=
+    '<div><small>Cliente</small><b class="no-i18n">'+esc(v.r.cliente||'—')+'</b><span class="no-i18n">'+esc(ref||'Contatti mancanti')+'</span></div>'+
+    '<div><small>Documento</small><b class="no-i18n">'+esc((v.r.numero||'')+(v.r.data?' · '+isoFmt(v.r.data):''))+'</b><span>'+
+      (f&&f.numero?'<span class="no-i18n">'+esc('Fattura n. '+f.numero+(f.data?' del '+isoFmt(f.data):''))+'</span>':'Fattura non registrata')+'</span></div>'+
+    '<div class="'+(v.scaduto?'late':'')+'"><small>Da incassare</small><b>'+eurC(v.dovuto)+'</b><span>'+(v.scad?(v.scaduto?'Scaduto il ':'Scadenza ')+'<span class="no-i18n">'+isoFmt(v.scad)+'</span>':'Senza scadenza')+'</span></div>';
+  /* stato del link e messaggi già inviati */
+  var inv=linkInvii(v), ult=((v.y||{}).solleciti||[])[0];
+  var st=[];
+  if(v.x){ st.push('Link creato il '+dtFmt(x.created_at,true));
+    st.push(inv.length ? 'inviato '+inv.length+(inv.length===1?' volta':' volte')+' (ultimo il '+dtFmt(inv[0].at)+' con '+({whatsapp:'WhatsApp',email:'email',altro:'altro canale'}[inv[0].canale]||inv[0].canale)+')' : 'non ancora inviato');
+    if(x.stato==='link_aperto') st.push('aperto dal cliente, non ancora pagato'); if(x.stato==='fallito') st.push('ultimo pagamento non riuscito'); }
+  else if(incPuoLink(v)) st.push('Nessun link di pagamento: puoi crearlo da "Crea link"');
+  if(ult) st.push('Ultimo messaggio: '+(COM_TIPO_T[ult.tipo]||'Sollecito')+' · '+dtFmt(ult.at));
+  $('comStato').innerHTML=st.map(esc).join(' · ');
+  /* link */
+  $('comLink').classList.toggle('hide',!link);
+  $('comUrl').value=link?payUrl(x.token):'';
+  var lb=$('comLinkStato'); lb.className='paybadge ps-'+(x.stato||''); lb.textContent=PAG_STATI[x.stato]||'';
+  setText('comPiano', link?pianoTesto(x.piano):'');
+  /* canale */
+  document.querySelectorAll('#comCanali button').forEach(function(b){ var on=b.getAttribute('data-c')===c.canale; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); });
+  var wa=c.canale==='whatsapp', em=c.canale==='email';
+  $('comARow').classList.toggle('hide',!(wa||em)); $('comOggRow').classList.toggle('hide',!em);
+  setText('comALab', wa?'Numero WhatsApp (con prefisso, es. 39333…)':'Email del cliente');
+  if(rigenera){
+    $('comA').value= wa ? incTel(v.cli) : em ? (''+(v.cli.email||'')).trim() : '';
+    $('comOgg').value=comOggetto(v,c.tipo);
+    $('comTesto').value=comTesto(v,c.tipo,c.canale);
+  }
+  setText('comInvia', wa?'Apri WhatsApp':em?'Apri il programma di posta':'Segna come inviato');
+  setText('comNota', wa?'Si apre WhatsApp con il messaggio pronto: controllalo e premi invio. Il messaggio resta registrato nella cronologia.'
+    : em?'Si apre il tuo programma di posta con destinatario, oggetto e testo: controlla e invia. Il messaggio resta registrato nella cronologia.'
+    : 'Copia il messaggio, invialo dal canale che preferisci (SMS, telefono, PEC) e poi premi "Segna come inviato".');
+}
+function comTipo(t){ if(!COM) return; COM.tipo=t; comRender(true); }
+function comCanale(ch){ if(!COM) return; var a=$('comA').value; COM.canale=ch; comRender(true); }
+function comChiudi(){ $('comModal').classList.add('hide'); COM=null; }
+function comOggetto(v,tipo){
+  var num=v.r.numero||'', f=v.fat&&v.fat.numero?v.fat:null;
+  if(tipo==='link') return 'Link di pagamento · ordine '+num+' · Lotus Pecas Italia';
+  if(tipo==='promemoria') return 'Promemoria pagamento · ordine '+num+' · Lotus Pecas Italia';
+  return 'Sollecito di pagamento · '+(f?'fattura n. '+f.numero:'ordine '+num)+' · Lotus Pecas Italia';
+}
+function comTesto(v,tipo,canale){
   var pr=ME.profilo||{}, me=((pr.nome||'')+' '+(pr.cognome||'')).trim()||((USER&&USER.email)||'');
-  var ref=(''+(v.cli.referente||'')).trim().split(/\s+/)[0]||'', b=canale==='wa'?'*':'', dovuto=v.dovuto;
-  var link=v.x && ['da_pagare','link_aperto','fallito'].indexOf(v.x.stato)>=0 ? payUrl(v.x.token) : '';
-  var t=['Buongiorno'+(ref?' '+ref:'')+'! Sono '+me+' di '+b+'Lotus Pecas Italia'+b+'.',
-    'Le scrivo per l\'ordine '+b+(v.r.numero||'')+b+(v.r.data?' del '+isoFmt(v.r.data):'')+': '+(v.insoluto
-      ? 'l\'addebito automatico del canone di '+b+eurC(dovuto)+b+' non è andato a buon fine.'
-      : 'risulta ancora da saldare '+b+eurC(dovuto)+b+(v.scad?', con scadenza il '+isoFmt(v.scad):'')+'.')];
-  if(link) t.push('Può pagare online in modo sicuro, con addebito SEPA o carta, da questo link:\n'+link);
-  else if(v.metodo && v.metodo!=='—' && v.metodo.indexOf('Stripe')!==0) t.push('Metodo di pagamento concordato: '+v.metodo+(/\.$/.test(v.metodo)?'':'.'));
-  t.push('Se ha già provveduto, ignori pure questo messaggio. Per qualsiasi dubbio sono a disposizione.');
+  var ref=(''+(v.cli.referente||'')).trim().split(/\s+/)[0]||'', b=canale==='whatsapp'?'*':'';
+  var num=v.r.numero||'', del=v.r.data?' del '+isoFmt(v.r.data):'', link=comLinkAttivo(v)?payUrl(v.x.token):'';
+  var pz=(v.x&&v.x.piano)||{}, r0=(pz.ricorrenti||[])[0], can=(pz.ricorrenti||[]).reduce(function(a,q){ return a+(+q.importoC||0); },0);
+  var f=v.fat&&v.fat.numero?v.fat:null, pay=(v.p&&v.p.pay)||{};
+  var t=['Buongiorno'+(ref?' '+ref:'')+', sono '+me+' di '+b+'Lotus Pecas Italia'+b+'.'];
+  if(tipo==='link'){
+    t.push('Come concordato, Le invio il link per il pagamento dell\'ordine '+b+num+b+del+'.');
+    t.push(r0 ? 'Al pagamento online verranno addebitati '+b+eurC(pz.primoC)+b+'; i successivi '+(r0.periodi-1)+' canoni '+(r0.intervallo==='year'?'annuali':'mensili')+' da '+eurC(can)+' saranno addebitati in automatico.'
+              : 'Importo da pagare: '+b+eurC(pz.primoC||v.dovuto)+b+'.');
+    t.push('Può pagare in modo sicuro, con addebito SEPA o carta, da questo link:\n'+link);
+  } else if(tipo==='promemoria'){
+    t.push('Le ricordo che il pagamento dell\'ordine '+b+num+b+del+' ('+b+eurC(v.dovuto)+b+') è ancora in attesa'+(v.scad?', con scadenza il '+isoFmt(v.scad):'')+'.');
+    t.push('Il link per pagare online, con addebito SEPA o carta, è sempre attivo:\n'+link);
+    t.push('Se ha già provveduto, ignori pure questo messaggio.');
+  } else {
+    if(v.insoluto) t.push('Le scrivo per l\'ordine '+b+num+b+del+': l\'addebito automatico del canone di '+b+eurC(v.dovuto)+b+' non è andato a buon fine.');
+    else t.push('Dalle nostre verifiche '+(f ? 'la fattura '+b+'n. '+f.numero+b+(f.data?' del '+isoFmt(f.data):'')+', relativa all\'ordine '+num+','
+      : 'l\'ordine '+b+num+b+del)+' risulta ancora da saldare per '+b+eurC(v.dovuto)+b+(v.scad?', con scadenza il '+isoFmt(v.scad):'')+'.');
+    if(link) t.push('Può saldare online, con addebito SEPA o carta, da questo link:\n'+link);
+    else { var bk=pay.bank||{};
+      if(pay.method==='bonifico' && bk.iban) t.push('Coordinate per il bonifico: IBAN '+bk.iban+(bk.banca?' ('+bk.banca+')':'')+', intestato a Lotus Pecas Italia Srl, causale "'+(f?'Saldo fattura n. '+f.numero:'Saldo ordine '+num)+'".');
+      else if(METODI_T[pay.method] && pay.method!=='stripe') t.push('Metodo di pagamento concordato: '+METODI_T[pay.method]+'.'); }
+    t.push('Se ha già provveduto, ignori pure questo messaggio.');
+  }
+  t.push('Per qualsiasi dubbio sono a disposizione.');
   t.push('Grazie e buona giornata,\n'+me+'\nLotus Pecas Italia');
   return t.join('\n\n');
 }
-function incApri(v,canale){
-  var wa=canale==='wa'; INC_CUR={v:v, wa:wa};
-  setText('incMTitle', wa?'Sollecito su WhatsApp':'Sollecito via email');
-  setText('incALab', wa?'Numero WhatsApp (con prefisso, es. 39333…)':'Email del cliente');
-  $('incA').value= wa ? incTel(v.cli) : (''+(v.cli.email||'')).trim();
-  $('incOggRow').classList.toggle('hide',wa);
-  $('incOgg').value='Promemoria pagamento ordine '+(v.r.numero||'')+' · Lotus Pecas Italia';
-  $('incTesto').value=incTesto(v,canale);
-  setText('incInvia', wa?'Apri WhatsApp':'Apri il programma di posta');
-  setText('incNota', wa?'Si apre WhatsApp con il messaggio pronto: controllalo e premi invio.':'Si apre il tuo programma di posta con destinatario e bozza: controlla e invia.');
-  $('incModal').classList.remove('hide'); setTimeout(function(){ try{ $('incTesto').focus(); }catch(e){} },50);
-}
-function incChiudi(){ $('incModal').classList.add('hide'); INC_CUR=null; }
-async function incInvia(){
-  if(!INC_CUR) return; var v=INC_CUR.v, wa=INC_CUR.wa, a=$('incA').value.trim(), testo=$('incTesto').value;
-  if(wa){ a=a.replace(/[^\d]/g,''); if(a.length<8){ toast('Numero WhatsApp non valido'); return; }
+async function comInvia(){
+  var c=COM; if(!c) return; var v=c.v, a=$('comA').value.trim(), testo=$('comTesto').value;
+  if(c.canale==='whatsapp'){ a=a.replace(/[^\d]/g,''); if(a.length<8){ toast('Numero WhatsApp non valido'); $('comA').focus(); return; }
     window.open('https://wa.me/'+a+'?text='+encodeURIComponent(testo),'_blank','noopener'); }
-  else { a=a.replace(/[^\w.@+\-,;]/g,''); location.href='mailto:'+a+'?subject='+encodeURIComponent($('incOgg').value)+'&body='+encodeURIComponent(testo); }
-  incChiudi();
-  if(INC_OK){ try{ var r=await SB.rpc('incasso_sollecito',{p_doc:v.r.id, p_canale:wa?'whatsapp':'email', p_a:a}); if(!r.error && r.data) INC[v.r.id]=r.data; }catch(e){} }
+  else if(c.canale==='email'){ a=a.replace(/[^\w.@+\-,;]/g,''); if(a.indexOf('@')<0){ toast('Email del cliente mancante'); $('comA').focus(); return; }
+    location.href='mailto:'+a+'?subject='+encodeURIComponent($('comOgg').value)+'&body='+encodeURIComponent(testo); }
+  else a='';
+  var tipo=c.tipo, canale=c.canale; comChiudi();
+  await comRegistra(v,canale,a,tipo);
+  toast('Registrato nella cronologia: '+COM_T[tipo].toLowerCase());
+}
+async function comRegistra(v,canale,a,tipo){
+  if(!INC_OK) return;
+  try{ var r=await SB.rpc('incasso_sollecito',{p_doc:v.r.id, p_canale:canale, p_a:a, p_tipo:tipo});
+    if(r.error && canale!=='altro') r=await SB.rpc('incasso_sollecito',{p_doc:v.r.id, p_canale:canale, p_a:a}); /* senza patch 2p */
+    if(!r.error && r.data) INC[v.r.id]=r.data; }catch(e){}
   renderIncassi(); renderPayKpi();
+}
+/* ===== v4.9: azioni della riga, distinte per scopo ===== */
+function linkInvii(v){ var x=v.x; if(!x) return []; var t0=x.created_at||'';
+  return ((v.y||{}).solleciti||[]).filter(function(q){ return q.tipo==='link' || q.tipo==='promemoria' || (!q.tipo && t0 && q.at>=t0); }); }
+function incFase(v){
+  if(v.stato==='incassato') return 'incassato';
+  if(v.stato==='elaborazione') return 'elaborazione';
+  if(v.stato==='chiuso') return 'chiuso';
+  if(v.insoluto) return 'insoluto';
+  if(comLinkAttivo(v)) return linkInvii(v).length ? 'link_inviato' : 'link_pronto';
+  return 'aperto';
+}
+var AZ={
+  sollecita:{t:'Sollecita', tit:'Sollecito di pagamento al cliente (WhatsApp, email o altro)', cls:'az-sol', ic:'<path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>'},
+  canone:{t:'Sollecita canone', tit:'Il canone automatico non è andato a buon fine: avvisa il cliente', cls:'az-sol', ic:'<path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>'},
+  crea:{t:'Crea link', tit:'Crea un link di pagamento Stripe (SEPA o carta)', cls:'az-crea', ic:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>'},
+  invia:{t:'Invia link', tit:'Primo invio del link di pagamento al cliente', cls:'az-invia', ic:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>'},
+  ricorda:{t:'Ricorda link', tit:'Promemoria del link di pagamento già inviato', cls:'az-ricorda', ic:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>'}
+};
+function incAzioni(v){
+  var f=incFase(v), a=[];
+  if(f==='aperto'){ a.push('sollecita'); if(incPuoLink(v)) a.push('crea'); }
+  else if(f==='link_pronto') a.push('invia');
+  else if(f==='link_inviato') a.push('ricorda');
+  else if(f==='insoluto') a.push('canone');
+  return a;
+}
+function incEsegui(v,az){
+  if(az==='sollecita'||az==='canone') comApri(v,'sollecito');
+  else if(az==='crea') incLink(v);
+  else if(az==='invia') comApri(v,'link');
+  else if(az==='ricorda') comApri(v,'promemoria');
+  else if(az==='copia'){ if(v.x&&v.x.token) copiaTesto(payUrl(v.x.token)); }
+  else if(az==='ok') incSegna(v,'incassato');
+  else if(az==='riapri') incSegna(v,'da_incassare');
+  else if(az==='det') pagApri(v);
+  else if(az==='fatt') pagApri(v,'fatt');
+  else if(az==='open') openDoc(v.r.id);
+}
+function incMenuVoci(v){
+  var f=incFase(v), vis=incAzioni(v), m=[['det','Dettagli del pagamento']];
+  if(['aperto','link_pronto','link_inviato','insoluto'].indexOf(f)>=0 && vis.indexOf('sollecita')<0 && vis.indexOf('canone')<0) m.push(['sollecita','Sollecita pagamento']);
+  if(f==='link_inviato') m.push(['invia','Invia di nuovo il link']);
+  if(comLinkAttivo(v)) m.push(['copia','Copia link di pagamento']);
+  if(!v.x && incPuoLink(v) && vis.indexOf('crea')<0) m.push(['crea','Crea link di pagamento']);
+  if(!v.x && INC_OK){ if(v.stato==='incassato') m.push(['riapri','Riapri: non ancora incassato']); else if(v.stato==='aperto') m.push(['ok','Segna come incassato']); }
+  m.push(['fatt', v.fat?'Fattura':'Registra fattura']);
+  m.push(['open','Apri documento']);
+  return m;
+}
+function azBtn(k){ var a=AZ[k]; return '<button type="button" class="azb '+a.cls+'" data-a="'+k+'" title="'+esc(a.tit)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+a.ic+'</svg>'+esc(a.t)+'</button>'; }
+var RM=null;
+function rowMenu(v,btn){
+  var m=$('rowMenu'); if(RM && RM.btn===btn){ rowMenuChiudi(); return; }
+  rowMenuChiudi();
+  m.innerHTML=incMenuVoci(v).map(function(x){ return '<button type="button" role="menuitem" data-az="'+x[0]+'"'+(x[0]==='ok'?' class="ok"':'')+'>'+esc(x[1])+'</button>'; }).join('');
+  m.classList.remove('hide'); RM={v:v, btn:btn}; btn.setAttribute('aria-expanded','true');
+  var r=btn.getBoundingClientRect(), w=m.offsetWidth, h=m.offsetHeight, top=r.bottom+6;
+  if(top+h>innerHeight-8) top=Math.max(8,r.top-h-6);
+  m.style.top=top+'px'; m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';
+  var f=m.querySelector('button'); if(f) try{ f.focus({preventScroll:true}); }catch(e){}
+}
+function rowMenuChiudi(){ var m=$('rowMenu'); if(!m) return; m.classList.add('hide'); if(RM&&RM.btn) RM.btn.setAttribute('aria-expanded','false'); RM=null; }
+if(typeof document!=='undefined'){
+  document.addEventListener('click',function(e){
+    var it=e.target.closest && e.target.closest('#rowMenu button[data-az]');
+    if(it && RM){ var v=RM.v, az=it.getAttribute('data-az'); rowMenuChiudi(); incEsegui(v,az); return; }
+    if(RM && !e.target.closest('#rowMenu') && e.target!==RM.btn && !RM.btn.contains(e.target)) rowMenuChiudi(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ if(RM){ var b=RM.btn; rowMenuChiudi(); try{ b.focus(); }catch(x){} } else if(COM) comChiudi(); } });
+  window.addEventListener('scroll',function(){ if(RM) rowMenuChiudi(); },true);
+  window.addEventListener('resize',function(){ if(RM) rowMenuChiudi(); });
 }
 async function incSalva(id,patch){
   if(!INC_OK){ toast('Serve la patch 2n sul database'); return false; }
@@ -6253,9 +6482,10 @@ async function incLink(v){
   if(!(await plChiedi(h))) return;
   var r=await SB.rpc('pagamento_prepara',{p_doc:v.r.id, p_piano:{impC:pi.impC, totaleC:pi.totaleC, unaTantumC:pi.unaTantumC, primoC:pi.primoC, ricorrenti:pi.ricorrenti}});
   if(r.error){ toast('Link non creato: '+r.error.message); return; }
-  await loadPagamenti(); renderIncassi();
-  try{ navigator.clipboard.writeText(payUrl(r.data)); }catch(e){}
-  toast('Link di pagamento creato e copiato');
+  await loadPagamenti(); renderIncassi(); renderPayKpi();
+  toast('Link di pagamento creato');
+  var nv=incVoci().filter(function(q){ return q.r.id===v.r.id; })[0];
+  if(nv) comApri(nv,'link');
 }
 
 /* v4.3.1: offerte (documenti) create dagli account di un partner; con rete=true anche dai suoi sub-partner; '*' = tutti i partner */
@@ -8043,6 +8273,55 @@ Object.assign(I18N,{
 "Riuscito":["Succeeded", "Başarılı"],
 "Pagamento":["Payment", "Ödeme"],
 "Pagamento digitale: con il noleggio si crea dopo la firma, da Pagamenti → Crea link di pagamento (canoni mensili automatici).":["Digital payment: with operating lease it is created after signing, from Payments → Create payment link (automatic monthly instalments).", "Dijital ödeme: operasyonel kiralamada imzadan sonra Ödemeler → Ödeme bağlantısı oluştur üzerinden oluşturulur (otomatik aylık taksitler)."],
+"Invio del link":["Link delivery", "Bağlantı gönderimi"],
+"Promemoria del link":["Link reminder", "Bağlantı hatırlatması"],
+"Sollecito di pagamento":["Payment reminder", "Ödeme hatırlatması"],
+"Scopo del messaggio":["Message purpose", "Mesajın amacı"],
+"Invio del link di pagamento":["Sending the payment link", "Ödeme bağlantısının gönderilmesi"],
+"Promemoria del link di pagamento":["Payment link reminder", "Ödeme bağlantısı hatırlatması"],
+"Link di pagamento":["Payment link", "Ödeme bağlantısı"],
+"Invia con":["Send with", "Gönderme kanalı"],
+"Altro canale":["Other channel", "Diğer kanal"],
+"Copia messaggio":["Copy message", "Mesajı kopyala"],
+"Segna come inviato":["Mark as sent", "Gönderildi olarak işaretle"],
+"Apri":["Open", "Aç"],
+"Cliente":["Customer", "Müşteri"],
+"Documento":["Document", "Belge"],
+"Fattura non registrata":["Invoice not recorded", "Fatura kaydedilmedi"],
+"Senza scadenza":["No due date", "Vade yok"],
+"Contatti mancanti":["Contacts missing", "İletişim bilgisi yok"],
+"Crea prima il link di pagamento":["Create the payment link first", "Önce ödeme bağlantısını oluşturun"],
+"Email del cliente":["Customer email", "Müşteri e-postası"],
+"Apri il programma di posta":["Open the mail app", "E-posta uygulamasını aç"],
+"Apri WhatsApp":["Open WhatsApp", "WhatsApp'ı aç"],
+"Si apre WhatsApp con il messaggio pronto: controllalo e premi invio. Il messaggio resta registrato nella cronologia.":["WhatsApp opens with the message ready: check it and press send. The message is recorded in the history.", "WhatsApp hazır mesajla açılır: kontrol edip gönderin. Mesaj geçmişe kaydedilir."],
+"Si apre il tuo programma di posta con destinatario, oggetto e testo: controlla e invia. Il messaggio resta registrato nella cronologia.":["Your mail app opens with recipient, subject and text: check and send. The message is recorded in the history.", "E-posta uygulamanız alıcı, konu ve metinle açılır: kontrol edip gönderin. Mesaj geçmişe kaydedilir."],
+"Copia il messaggio, invialo dal canale che preferisci (SMS, telefono, PEC) e poi premi \"Segna come inviato\".":["Copy the message, send it through your preferred channel (SMS, phone, PEC), then press \"Mark as sent\".", "Mesajı kopyalayın, tercih ettiğiniz kanaldan gönderin (SMS, telefon, PEC) ve ardından \"Gönderildi olarak işaretle\"ye basın."],
+"Sollecita":["Remind", "Hatırlat"],
+"Sollecita canone":["Chase instalment", "Taksiti hatırlat"],
+"Crea link":["Create link", "Bağlantı oluştur"],
+"Invia link":["Send link", "Bağlantıyı gönder"],
+"Ricorda link":["Remind link", "Bağlantıyı hatırlat"],
+"Sollecito di pagamento al cliente (WhatsApp, email o altro)":["Payment reminder to the customer (WhatsApp, email or other)", "Müşteriye ödeme hatırlatması (WhatsApp, e-posta veya diğer)"],
+"Il canone automatico non è andato a buon fine: avvisa il cliente":["The automatic instalment failed: notify the customer", "Otomatik taksit başarısız: müşteriyi bilgilendirin"],
+"Crea un link di pagamento Stripe (SEPA o carta)":["Create a Stripe payment link (SEPA or card)", "Stripe ödeme bağlantısı oluştur (SEPA veya kart)"],
+"Primo invio del link di pagamento al cliente":["First delivery of the payment link to the customer", "Ödeme bağlantısının müşteriye ilk gönderimi"],
+"Promemoria del link di pagamento già inviato":["Reminder for the payment link already sent", "Gönderilmiş ödeme bağlantısı için hatırlatma"],
+"Altre azioni":["More actions", "Diğer işlemler"],
+"Dettagli del pagamento":["Payment details", "Ödeme ayrıntıları"],
+"Sollecita pagamento":["Send payment reminder", "Ödeme hatırlat"],
+"Invia di nuovo il link":["Send the link again", "Bağlantıyı tekrar gönder"],
+"Copia link di pagamento":["Copy payment link", "Ödeme bağlantısını kopyala"],
+"Segna come incassato":["Mark as collected", "Tahsil edildi olarak işaretle"],
+"Riapri: non ancora incassato":["Reopen: not collected yet", "Yeniden aç: henüz tahsil edilmedi"],
+"Registra fattura":["Record invoice", "Faturayı kaydet"],
+"Dettagli della fattura":["Invoice details", "Fatura ayrıntıları"],
+"Vedi ↗":["View ↗", "Gör ↗"],
+"Link inviato":["Link sent", "Bağlantı gönderildi"],
+"Sollecito":["Reminder", "Hatırlatma"],
+"Link di pagamento creato":["Payment link created", "Ödeme bağlantısı oluşturuldu"],
+"Numero WhatsApp non valido":["Invalid WhatsApp number", "Geçersiz WhatsApp numarası"],
+"Email del cliente mancante":["Customer email missing", "Müşteri e-postası eksik"],
 "Incassi e fatturazione":["Collections and invoicing","Tahsilat ve faturalama"],
 "I numeri si aggiornano da soli":["Figures update automatically","Rakamlar otomatik güncellenir"],
 "In tempo reale":["Live","Canlı"],
@@ -8242,6 +8521,9 @@ Object.assign(I18N,{
 "Ordine salvato":["Order saved", "Sıralama kaydedildi"],
 "Ordine":["Order", "Sıra"]});
 var I18N_RX=[
+  [/^Registrato nella cronologia: (.+)$/, function(m){ return 'Recorded in the history: '+T(m[1]); }, function(m){ return 'Geçmişe kaydedildi: '+T(m[1]); }],
+  [/^Fattura n\. (.+)$/, 'Invoice no. $1', 'Fatura no. $1'],
+  [/^(Scaduto il|Scadenza) (\d{2}\/\d{2}\/\d{4})$/, function(m){ return (m[1]==='Scadenza'?'Due ':'Overdue since ')+m[2]; }, function(m){ return (m[1]==='Scadenza'?'Vade ':'Vadesi geçti ')+m[2]; }],
   [/^Dettaglio pagamento · (.+)$/, 'Payment details · $1', 'Ödeme ayrıntıları · $1'],
   [/^(.+) incassati senza fattura$/, '$1 collected without invoice', '$1 faturasız tahsil edildi'],
   [/^(\d+) (documenti|documento)$/, function(m){ return m[1]+(m[2]==='documento'?' document':' documents'); }, '$1 belge'],
@@ -9015,7 +9297,7 @@ async function delAllegato(i){
 }
 
 /* ================= VERSIONE E STATO DEL SISTEMA ================= */
-var APP_VERSION='v4.8.0';
+var APP_VERSION='v4.9.0';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
