@@ -1,4 +1,4 @@
-// Supabase Edge Function "lp-accessi" · Copia Commissioni v4.2
+// Supabase Edge Function "lp-accessi" · Copia Commissioni v4.11
 // Utenti e accessi: invito di nuovi utenti (team o partner), cambio di tipologia e ruolo,
 // nuova password temporanea, sospensione e riattivazione. Nessuna email automatica:
 // l'app prepara l'invito (email con il link, password su un altro canale, es. WhatsApp).
@@ -10,16 +10,30 @@
 // Ogni azione resta nelle attività dell'utente (utenti_eventi).
 //
 // Pubblicazione: Supabase → Edge Functions → lp-accessi → incolla e Deploy
-// (o Deploy a new function → Via Editor, nome "lp-accessi"). "Verify JWT" attivo.
+// (o Deploy a new function → Via Editor, nome "lp-accessi"). "Verify JWT" attivo finché esistono le chiavi
+// legacy (dopo la loro disattivazione va spento: il controllo resta qui, con auth.getUser()).
+//
+// v4.11 (audit sicurezza): chiavi nuove SUPABASE_SECRET_KEYS / SUPABASE_PUBLISHABLE_KEYS con ripiego sulle
+// legacy; CORS solo per l'app (ALLOWED_ORIGINS facoltativo, predefinita https://lotuspecas-ep.github.io);
+// password temporanee sempre con lettere e cifre (regole di Supabase: minimo 12, lettere e cifre).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const CORS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
-const json = (b: unknown, status = 200) =>
-  new Response(JSON.stringify(b), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+const AMMESSE = (Deno.env.get('ALLOWED_ORIGINS') || 'https://lotuspecas-ep.github.io').split(',').map((x) => x.trim().replace(/\/$/, '')).filter(Boolean);
+function corsPer(req: Request): Record<string, string> {
+  const o = req.headers.get('Origin') || '';
+  const h: Record<string, string> = {
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Vary': 'Origin',
+  };
+  if (AMMESSE.includes(o)) h['Access-Control-Allow-Origin'] = o;
+  return h;
+}
+// chiavi nuove (dizionario JSON, voce "default"), con ripiego sulle legacy finché esistono
+function chiave(nuove: string, legacy: string): string {
+  try { const j = JSON.parse(Deno.env.get(nuove) || '{}'); const k = j.default || Object.values(j)[0]; if (k) return String(k); } catch (_) { /* ripiego */ }
+  return Deno.env.get(legacy) || '';
+}
 
 // password leggibile: niente caratteri ambigui (0/O, 1/l/I)
 function passwordTemporanea(): string {
@@ -27,18 +41,24 @@ function passwordTemporanea(): string {
   const r = crypto.getRandomValues(new Uint32Array(12));
   let s = '';
   for (let i = 0; i < 12; i++) s += a[r[i] % a.length];
+  // almeno una lettera e una cifra (requisito "Letters and digits" di Supabase)
+  if (!/[0-9]/.test(s)) s = s.slice(0, 11) + '23456789'[r[11] % 8];
+  if (!/[A-Za-z]/.test(s)) s = 'K' + s.slice(1);
   return s.slice(0, 4) + '-' + s.slice(4, 8) + '-' + s.slice(8, 12);
 }
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const txt = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n);
 
 Deno.serve(async (req) => {
+  const CORS = corsPer(req);   // per richiesta: nessuno stato condiviso tra richieste concorrenti
+  const json = (b: unknown, status = 200) =>
+    new Response(JSON.stringify(b), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return json({ error: 'METODO' }, 405);
   try {
     const url = Deno.env.get('SUPABASE_URL')!;
-    const anon = Deno.env.get('SUPABASE_ANON_KEY')!;
-    const srv = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const anon = chiave('SUPABASE_PUBLISHABLE_KEYS', 'SUPABASE_ANON_KEY');
+    const srv = chiave('SUPABASE_SECRET_KEYS', 'SUPABASE_SERVICE_ROLE_KEY');
     const authz = req.headers.get('Authorization') || '';
     const asUser = createClient(url, anon, { global: { headers: { Authorization: authz } }, auth: { persistSession: false } });
     const admin = createClient(url, srv, { auth: { persistSession: false } });

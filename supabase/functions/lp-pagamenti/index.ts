@@ -1,5 +1,5 @@
-// Supabase Edge Function "lp-pagamenti" · Copia Commissioni v4.8
-// Modulo "Pagamenti digitali (Stripe)": un solo endpoint per tre usi.
+// Supabase Edge Function "lp-pagamenti" · Copia Commissioni v4.11
+// Modulo "Pagamenti digitali (Stripe)": un solo endpoint per più usi.
 //
 //   GET  ?p=<token>            link di pagamento del cliente (dopo la firma). Crea al momento una
 //                              Checkout Session Stripe (le sessioni scadono in 24 h, il nostro link no)
@@ -9,11 +9,22 @@
 //   POST {azione:'dettaglio', doc}  dall'app (team): dettaglio letto da Stripe (metodo, abbonamento,
 //                              pagamenti e ricevute, link alla Dashboard). Nessun dato sensibile: carta e IBAN
 //                              solo come marca/banca e ultime 4 cifre.
+//   POST {azione:'chiudi', doc}     dall'app (team), v4.11: dopo un pagamento registrato fuori da Stripe
+//                              (patch 2s, pagamento_registra) fa scadere la sessione Checkout ancora aperta.
+//   POST {azione:'canone_fuori_stripe', doc, metodo, riferimento, data}  dall'app (team), v4.11: un canone
+//                              non riuscito su Stripe è stato pagato in altro modo: la fattura aperta
+//                              dell'abbonamento si segna pagata fuori Stripe (paid_out_of_band).
+//
+// v4.11 (audit sicurezza): chiavi nuove (SUPABASE_SECRET_KEYS / SUPABASE_PUBLISHABLE_KEYS, con ripiego
+// sulle legacy), CORS solo per l'app (ALLOWED_ORIGINS, facoltativo), limite di frequenza per IP
+// (rate_ok, patch 2s), timeout di 15 s verso Stripe, testo del contratto nel Checkout dei canoni.
 //
 // Segreti (Supabase → Edge Functions → Secrets), li inserisce un amministratore:
 //   STRIPE_SECRET_KEY      sk_test_… in prova, sk_live_… in produzione
 //   STRIPE_WEBHOOK_SECRET  whsec_… dell'endpoint webhook creato su Stripe
 //   APP_URL (facoltativo)  pagina dell'app; predefinita https://lotuspecas-ep.github.io/preventivi-listini/
+//   ALLOWED_ORIGINS (facoltativo)  origini ammesse per le chiamate dall'app, separate da virgola;
+//                          predefinita https://lotuspecas-ep.github.io
 //
 // Pubblicazione: Edge Functions → Deploy a new function → Via Editor, nome "lp-pagamenti".
 // "Verify JWT" DISATTIVATO: la chiamano il cliente (senza login) e Stripe. La sicurezza sta nel
@@ -22,14 +33,29 @@
 // Le chiamate a Stripe usano l'API REST con fetch (nessuna libreria): più semplice da testare.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const CORS = {
-  'Access-Control-Allow-Origin': '*',
+// CORS: solo l'app (le pagine del cliente e Stripe non ne hanno bisogno: redirect e webhook)
+const CORS_BASE = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, stripe-signature',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Vary': 'Origin',
 };
+export function origini(env: { get(k: string): string | undefined }): string[] {
+  return (env.get('ALLOWED_ORIGINS') || 'https://lotuspecas-ep.github.io').split(',').map((x) => x.trim().replace(/\/$/, '')).filter(Boolean);
+}
+export function conCors(res: Response, origin: string | null, ammesse: string[]): Response {
+  for (const [k, v] of Object.entries(CORS_BASE)) res.headers.set(k, v);
+  if (origin && ammesse.includes(origin)) res.headers.set('Access-Control-Allow-Origin', origin);
+  return res;
+}
 const json = (b: unknown, status = 200) =>
-  new Response(JSON.stringify(b), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
-const redirect = (to: string) => new Response(null, { status: 303, headers: { ...CORS, Location: to } });
+  new Response(JSON.stringify(b), { status, headers: { 'Content-Type': 'application/json' } });
+const redirect = (to: string) => new Response(null, { status: 303, headers: { Location: to } });
+// chiavi nuove (dizionario JSON, voce "default"), con ripiego sulle legacy finché esistono
+export function chiave(env: { get(k: string): string | undefined }, nuove: string, legacy: string): string {
+  try { const j = JSON.parse(env.get(nuove) || '{}'); const k = j.default || Object.values(j)[0]; if (k) return String(k); } catch (_) { /* ripiego */ }
+  return env.get(legacy) || '';
+}
+export const ipDi = (req: Request) => (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'ignoto';
 
 type Env = { get(k: string): string | undefined };
 type Db = {
@@ -37,8 +63,9 @@ type Db = {
   documento(id: string): Promise<any | null>;
   impostazioni(chiave: string): Promise<any | null>;
   aggiorna(doc: string, patch: Record<string, unknown>): Promise<void>;
-  evento(doc: string, azione: string, dettaglio: Record<string, unknown>): Promise<void>;
+  evento(doc: string, azione: string, dettaglio: Record<string, unknown>, attore?: string): Promise<void>;
   team(authz: string): Promise<boolean>;
+  rateOk(chiave: string, max: number, sec: number): Promise<boolean>;
 };
 
 // ---------- Stripe: parametri annidati in form-urlencoded ----------
@@ -64,6 +91,7 @@ async function stripeApi(key: string, path: string, params?: Record<string, unkn
     method,
     headers,
     body: params && method !== 'GET' ? formEncode(params).toString() : undefined,
+    signal: AbortSignal.timeout(15000),
   });
   const b = await r.json();
   if (!r.ok) throw new Error('Stripe: ' + (b?.error?.message || r.status));
@@ -99,6 +127,15 @@ export function aggiungi(unix: number, intervallo: string, n: number): number {
   return Math.floor(d.getTime() / 1000);
 }
 
+const eur = (c: number) => (Number(c || 0) / 100).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+export function testoCanoni(numero: string, ric: any[]): string {
+  const r = ric[0] || {}, n = Math.max(0, Number(r.periodi || 0) - 1), anno = r.intervallo === 'year';
+  const can = ric.reduce((a, x) => a + Number(x.importoC || 0), 0);
+  return (`Pagamento previsto dal contratto ${numero} firmato con Lotus Pecas Italia. Dopo questo primo pagamento, ` +
+    `${n} ${anno ? (n === 1 ? 'canone annuale' : 'canoni annuali') : (n === 1 ? 'canone mensile' : 'canoni mensili')} da ${eur(can)} ` +
+    `addebitati in automatico con lo stesso metodo; alla fine del contratto gli addebiti si fermano da soli.`).slice(0, 1200);
+}
+
 export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
   const APP = (env.get('APP_URL') || 'https://lotuspecas-ep.github.io/preventivi-listini/').replace(/\?.*$/, '');
   const KEY = env.get('STRIPE_SECRET_KEY') || '';
@@ -114,7 +151,8 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
     if (!KEY) return torna('errore', token, 'config');
     const p = await db.pagamento({ token });
     if (!p) return torna('errore', '', 'link');
-    if (['pagato', 'in_elaborazione', 'rimborsato', 'contestato'].includes(p.stato)) return torna('gia', token);
+    // 'annullato': link chiuso perché il pagamento è arrivato fuori da Stripe (v4.11)
+    if (['pagato', 'in_elaborazione', 'rimborsato', 'contestato', 'annullato'].includes(p.stato)) return torna('gia', token);
     const imp = (await db.impostazioni('stripe')) || {};
     if (!imp.on) return torna('errore', token, 'modulo');
     const d = await db.documento(p.doc_id);
@@ -158,7 +196,11 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
       const cu = await stripeApi(KEY, 'customers', { email: params.customer_email, test_clock: tc.id, metadata: meta }, 'POST', f);
       clock = tc.id; params.customer = cu.id; params.customer_email = undefined;
     }
-    if (ric.length) params.subscription_data = { metadata: meta, description: `Offerta ${numero}` };
+    if (ric.length) {
+      params.subscription_data = { metadata: meta, description: `Offerta ${numero}` };
+      // il consenso al riutilizzo del metodo lo mostra Stripe; qui il collegamento al contratto firmato
+      params.custom_text = { submit: { message: testoCanoni(numero, ric) } };
+    }
     else { if (!params.customer) params.customer_creation = 'always'; params.payment_intent_data = { metadata: meta, description: `Offerta ${numero}` }; }
     const s = await stripeApi(KEY, 'checkout/sessions', params, 'POST', f, `sess-${token}-${clock}-${Math.floor(Date.now() / 60000)}`);
     if (clock) await db.evento(p.doc_id, 'pagamento_test_clock', { test_clock: clock });
@@ -236,6 +278,8 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
     let azione = '';
     switch (ev.type) {
       case 'checkout.session.completed': {
+        if (p.stato === 'annullato') await db.evento(p.doc_id, 'pagamento_avviso',
+          { errore: 'Pagato su Stripe dopo la registrazione di un pagamento fuori Stripe: verificare ed eventualmente rimborsare.' });
         patch.sessione = o.id; patch.stripe_customer = o.customer || null;
         if (o.subscription) patch.stripe_sub = o.subscription;
         if (o.payment_intent) patch.stripe_pi = o.payment_intent;
@@ -276,7 +320,9 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
       case 'invoice.paid':
         if (o.billing_reason === 'subscription_cycle') {
           ab.pagati = Number(ab.pagati || 0) + 1; ab.stato = 'attivo';
-          patch.incassato_c = Number(p.incassato_c || 0) + Number(o.amount_paid || 0); azione = 'canone_pagato';
+          // pagata fuori Stripe (v4.11): amount_paid può essere 0, conta l'importo della fattura
+          const importo = o.paid_out_of_band ? Number(o.amount_due || o.total || 0) : Number(o.amount_paid || 0);
+          patch.incassato_c = Number(p.incassato_c || 0) + importo; azione = o.paid_out_of_band ? 'canone_pagato_fuori_stripe' : 'canone_pagato';
           patch.incassato_il = o.status_transitions?.paid_at ? new Date(Number(o.status_transitions.paid_at) * 1000).toISOString() : quando;
         } else return json({ ok: true, ignorato: o.billing_reason });
         break;
@@ -299,13 +345,53 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
     return json({ ok: true });
   }
 
-  return async function handler(req: Request): Promise<Response> {
-    if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  // ---- v4.11: link chiuso dopo un pagamento registrato fuori da Stripe ----
+  async function chiudi(p: any): Promise<Response> {
+    if (p.stato !== 'annullato') return json({ error: 'STATO', stato: p.stato }, 409);
+    if (!p.sessione || !KEY) return json({ ok: true, chiusa: false });
+    let chiusa = false;
+    try { const s = await stripeApi(KEY, 'checkout/sessions/' + encodeURIComponent(p.sessione) + '/expire', {}, 'POST', f); chiusa = s?.status === 'expired'; }
+    catch (e) { const m = String((e as Error).message || e); if (!/expire|status|complete/i.test(m)) throw e; }
+    await db.evento(p.doc_id, 'pagamento_link_chiuso', { sessione: p.sessione, chiusa });
+    return json({ ok: true, chiusa });
+  }
+  // ---- v4.11: canone non riuscito pagato in altro modo ----
+  const METODI = ['bonifico', 'riba', 'sdd', 'assegno', 'contanti', 'escrow', 'pos', 'altro'];
+  async function canoneFuoriStripe(p: any, b: any, chi: string): Promise<Response> {
+    if (!KEY) return json({ error: 'CONFIG' }, 400);
+    if (!p.stripe_sub) return json({ error: 'NESSUN_ABBONAMENTO' }, 409);
+    const metodo = String(b.metodo || ''), rif = String(b.riferimento || '').trim().slice(0, 80), data = String(b.data || '').slice(0, 10);
+    if (!METODI.includes(metodo)) return json({ error: 'METODO_NON_VALIDO' }, 400);
+    const inv = await stripeApi(KEY, 'invoices?subscription=' + encodeURIComponent(p.stripe_sub) + '&status=open&limit=10', undefined, 'GET', f);
+    const aperte: any[] = (inv?.data || []).sort((a: any, z: any) => Number(z.created || 0) - Number(a.created || 0));
+    if (!aperte.length) return json({ error: 'NESSUNA_FATTURA_APERTA' }, 409);
+    const fa = aperte[0];
+    await stripeApi(KEY, 'invoices/' + fa.id, { metadata: { pagato_fuori_stripe: metodo, riferimento: rif, data, registrato_da: chi } }, 'POST', f);
+    await stripeApi(KEY, 'invoices/' + fa.id + '/pay', { paid_out_of_band: true }, 'POST', f, `oob-${fa.id}`);
+    await db.evento(p.doc_id, 'canone_registrato_fuori_stripe', { fattura: fa.id, importo_c: Number(fa.amount_due || 0), metodo, riferimento: rif, data }, chi);
+    return json({ ok: true, fattura: fa.id, importo_c: Number(fa.amount_due || 0) });
+  }
+
+  const AMMESSE = origini(env);
+  async function gestisci(req: Request): Promise<Response> {
+    if (req.method === 'OPTIONS') return new Response('ok');
     try {
-      if (req.method === 'GET') return await paga(new URL(req.url).searchParams.get('p') || '');
+      if (req.method === 'GET') {
+        if (!(await db.rateOk('pay:' + ipDi(req), 30, 60))) return torna('errore', '', 'servizio');
+        return await paga(new URL(req.url).searchParams.get('p') || '');
+      }
       if (req.method !== 'POST') return json({ error: 'METODO' }, 405);
       if (req.headers.get('stripe-signature')) return await webhook(req);
+      if (!(await db.rateOk('app:' + ipDi(req), 60, 60))) return json({ error: 'TROPPE_RICHIESTE' }, 429);
       const b = await req.json().catch(() => ({}));
+      if (b?.azione === 'chiudi' || b?.azione === 'canone_fuori_stripe') {
+        const authz = req.headers.get('Authorization') || '';
+        if (!(await db.team(authz))) return json({ error: 'NON_AUTORIZZATO' }, 403);
+        const p = await db.pagamento({ doc: String(b.doc || '') });
+        if (!p) return json({ error: 'NESSUN_PAGAMENTO' }, 404);
+        if (b.azione === 'chiudi') return await chiudi(p);
+        return await canoneFuoriStripe(p, b, emailDi(authz));
+      }
       if (b?.azione === 'stato') {
         if (!(await db.team(req.headers.get('Authorization') || ''))) return json({ error: 'NON_AUTORIZZATO' }, 403);
         return json({ configurata: !!KEY, modalita: LIVE ? 'live' : KEY ? 'test' : '', webhook: !!WHS,
@@ -323,13 +409,21 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
       if (req.method === 'GET') return torna('errore', new URL(req.url).searchParams.get('p') || '', 'servizio');
       return json({ error: 'ERRORE', dettaglio: String((e as Error).message || e) }, 500);
     }
+  }
+  return async function handler(req: Request): Promise<Response> {
+    return conCors(await gestisci(req), req.headers.get('Origin'), AMMESSE);
   };
+}
+// email di chi chiama, dal JWT (solo per le note: l'autorizzazione la decide db.team)
+function emailDi(authz: string): string {
+  try { const t = authz.replace(/^Bearer\s+/i, '').split('.')[1]; return String(JSON.parse(atob(t.replace(/-/g, '+').replace(/_/g, '/'))).email || ''); }
+  catch (_) { return ''; }
 }
 
 // ---------- collegamento al database (service role) ----------
 function dbSupabase(env: Env): Db {
   const url = env.get('SUPABASE_URL')!;
-  const sb = createClient(url, env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+  const sb = createClient(url, chiave(env, 'SUPABASE_SECRET_KEYS', 'SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false } });
   return {
     async pagamento(by) {
       let q = sb.from('pagamenti').select('*');
@@ -340,17 +434,23 @@ function dbSupabase(env: Env): Db {
     async documento(id) { const r = await sb.from('documenti').select('id,status,numero,payload').eq('id', id).maybeSingle(); if (r.error) throw r.error; return r.data; },
     async impostazioni(chiave) { const r = await sb.from('impostazioni').select('valore').eq('chiave', chiave).maybeSingle(); return r.data?.valore || null; },
     async aggiorna(doc, patch) { const r = await sb.from('pagamenti').update({ ...patch, updated_at: new Date().toISOString() }).eq('doc_id', doc); if (r.error) throw r.error; },
-    async evento(doc, azione, dettaglio) {
-      await sb.from('doc_events').insert({ doc_id: doc, action: azione, channel: 'stripe', recipient: '', actor: 'Stripe', detail: dettaglio });
+    async evento(doc, azione, dettaglio, attore) {
+      await sb.from('doc_events').insert({ doc_id: doc, action: azione, channel: 'stripe', recipient: '', actor: attore || 'Stripe', detail: dettaglio });
     },
     async team(authz) {
       if (!authz) return false;
-      const u = createClient(url, env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: authz } }, auth: { persistSession: false } });
+      const u = createClient(url, chiave(env, 'SUPABASE_PUBLISHABLE_KEYS', 'SUPABASE_ANON_KEY'), { global: { headers: { Authorization: authz } }, auth: { persistSession: false } });
       const r = await u.rpc('mio_profilo');
       return !r.error && !!r.data?.team;
+    },
+    async rateOk(k, max, sec) {
+      const r = await sb.rpc('rate_ok', { p_chiave: k, p_max: max, p_sec: sec });
+      if (r.error) { console.error('rate_ok', r.error.message); return true; }   // senza patch 2s non blocca
+      return r.data !== false;
     },
   };
 }
 
 // @ts-ignore: Deno solo nel runtime Supabase
-if (typeof Deno !== 'undefined') { const env = Deno.env; Deno.serve(creaHandler(env, dbSupabase(env))); }
+// LP_TEST: le prove locali importano il modulo senza avviare il server
+if (typeof Deno !== 'undefined' && !Deno.env.get('LP_TEST')) { const env = Deno.env; Deno.serve(creaHandler(env, dbSupabase(env))); }
