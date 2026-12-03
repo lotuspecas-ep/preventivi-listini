@@ -1816,6 +1816,263 @@
   .inctbl td.c-cli{max-width:230px}
   .azb{padding:6px 10px}
   @media (max-width:640px){ .comctx{grid-template-columns:1fr} .incact{flex-wrap:wrap} }
+
+  /* ================= v4.10: Incassi e fatturazione · Riepilogo, Pagamenti, Fatture ================= */
+  /* sezioni: tre schede con il loro colore (riepilogo inchiostro, pagamenti verde acqua, fatture viola) */
+  .sezbar{display:flex;gap:4px;margin:2px 0 14px;border-bottom:1px solid #C3D3D0}
+  .sezt{position:relative;display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;font:inherit;font-size:14.5px;font-weight:600;color:var(--muted);padding:11px 16px 12px;cursor:pointer;border-radius:12px 12px 0 0;margin-bottom:-1px}
+  .sezt svg{width:18px;height:18px;flex:0 0 auto}
+  .sezt:hover{color:var(--ink);background:rgba(255,255,255,.5)}
+  .sezt.on{color:var(--ink);background:#fff;border:1px solid #C3D3D0;border-bottom-color:#fff}
+  .sezt.on::before{content:"";position:absolute;left:-1px;right:-1px;top:-1px;height:3px;border-radius:12px 12px 0 0;background:var(--sacc)}
+  .sezt.s-rie{--sacc:#16221F}.sezt.s-pag{--sacc:var(--teal)}.sezt.s-fat{--sacc:#3F4AA8}
+  .sezt.on svg{color:var(--sacc)}
+  .sezt:focus-visible{outline:3px solid var(--sacc);outline-offset:-3px}
+  .sezn{font-style:normal;font-size:11px;font-weight:700;min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:#FCE9E4;color:#B4462E}
+  .s-fat .sezn{background:#ECEEFA;color:#3F4AA8}
+  .sezn.hide,.sez.hide,.rieper.hide{display:none}
+  .pagcard{border-top:3px solid var(--teal)}
+  .fatcard{border-top:3px solid #3F4AA8}
+  #incStati{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #fatStati{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .inckpi .ik.corso b{color:#1F5F8B}
+  .inckpi .ik.corso.on{border-color:#1F5F8B;background:#F2F7FB}
+  .inckpi .ik.corso.on::after{background:#1F5F8B}
+  .fatkpi .ik.on:not(.warn):not(.ok){border-color:#3F4AA8;background:#F5F6FD}
+  .fatkpi .ik.on:not(.warn):not(.ok)::after{background:#3F4AA8}
+  .fatkpi .ik:hover{border-color:#3F4AA8}
+  /* strumenti: ordinamento e raggruppamento */
+  .incsort.hide,.grpsw.hide,.listsearch.hide{display:none}
+  .grpsw{display:inline-flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:42px;cursor:pointer;user-select:none;white-space:nowrap}
+  .grpsw input{appearance:none;-webkit-appearance:none;width:32px;height:18px;border-radius:999px;background:#C9D6D4;position:relative;margin:0;cursor:pointer;transition:background .15s;flex:0 0 auto}
+  .grpsw input::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+  .grpsw input:checked{background:var(--teal)}
+  .grpsw input:checked::after{transform:translateX(14px)}
+  .grpsw input:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+  .thsort{display:inline-flex;align-items:center;gap:5px;border:0;background:none;padding:2px 0;font:inherit;color:inherit;cursor:pointer;white-space:nowrap;border-radius:6px}
+  .thsort svg{width:13px;height:13px;opacity:.4;flex:0 0 auto}
+  .thsort:hover{color:var(--ink)}.thsort:hover svg{opacity:.8}
+  .thsort.on{color:var(--teal-deep)}.thsort.on svg{opacity:1}
+  .fattbl .thsort.on{color:#3F4AA8}
+  .thsort:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+  .listtbl2 thead th.act{text-align:right}
+  .incsel .drill{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 10px}
+  .incsel .drill button{border:0;background:#E3ECEA;color:var(--ink);width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:14px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+  .incsel .drill button:hover{background:#D2E0DD}
+  /* riga del venditore: sfondo proprio, testo allineato */
+  .inctbl tr.incgrp td{background:#EAF3F1 !important;padding:9px 14px !important;border-top:1px solid #D2E2DF;border-bottom:1px solid #D2E2DF;box-shadow:inset 4px 0 0 var(--teal)}
+  .inctbl tr.incgrp.ind td{background:#EEF0F5 !important;border-color:#DADEE8;box-shadow:inset 4px 0 0 #5A6478}
+  .inctbl tr.incgrp .ig{display:flex;align-items:center;gap:12px;min-height:38px}
+  .inctbl tr.incgrp .ign{display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0}
+  .inctbl tr.incgrp .ign b{font-size:14.5px;font-weight:650;color:var(--ink);line-height:1.25}
+  .inctbl tr.incgrp small{margin:0;font-weight:400;font-size:12px;color:var(--muted);line-height:1.3}
+  .inctbl tr.incgrp .igt{margin-left:auto;text-align:right;display:flex;flex-direction:column;justify-content:center;gap:1px}
+  .inctbl tr.incgrp .igt b{font-size:15.5px;font-weight:650;line-height:1.25}
+  .inctbl tr.incgrp .igsc{color:#B4462E;font-weight:600}
+  .igch{align-self:center}
+  .igch.ind{background:#DDE1EA;color:#3D4659}
+  .inctbl tr.lrow:hover td{background:#F7FBFA !important}
+  .inctbl tr.incgrp + tr.lrow td{border-top:0}
+  /* fattura nei Pagamenti: blocco viola, distinto dal pagamento */
+  .inctbl .c-fat{min-width:132px}
+  .thfat{display:inline-flex;align-items:center;gap:6px;color:#3F4AA8}
+  .thfat svg{width:14px;height:14px}
+  .fatchip{display:inline-flex;align-items:center;gap:8px;border:1px solid #D9DCF0;background:#F7F8FD;border-radius:10px;padding:5px 10px 5px 8px;font:inherit;text-align:left;cursor:pointer;color:#2B3380;max-width:100%;min-height:38px}
+  .fatchip svg{width:16px;height:16px;flex:0 0 auto;color:#3F4AA8}
+  .fatchip>span{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+  .listtbl2 td .fatchip b{font-size:12.5px;font-weight:650;white-space:nowrap;color:#2B3380;display:block}
+  .listtbl2 td .fatchip small{font-size:11px;color:#5A61A8;white-space:nowrap;margin:0;display:block}
+  button.fatchip:hover{border-color:#3F4AA8;box-shadow:0 2px 8px rgba(63,74,168,.15)}
+  button.fatchip:focus-visible{outline:2px solid #3F4AA8;outline-offset:2px}
+  .fatchip.fc-none{border-style:dashed;background:transparent;border-color:#D3D8E2;min-height:34px}
+  .fatchip.fc-none svg{color:#A0A6BF}
+  .listtbl2 td .fatchip.fc-none small{color:var(--muted);font-weight:500}
+  .fatchip.fc-de{border-style:dashed;border-color:#3F4AA8;background:#fff}
+  .listtbl2 td .fatchip.fc-de b{color:#3F4AA8}
+  .listtbl2 td .fatchip.fs-consegnata small,.listtbl2 td .fatchip.fs-inviata small{color:#1F7A48}
+  .fatchip.fs-scartata{border-color:#F0C7BC;background:#FFF6F3}
+  .listtbl2 td .fatchip.fs-scartata small{color:#B4462E;font-weight:600}
+  .fatchip.static{cursor:default}
+  .fatvedi{display:inline-block;margin:4px 0 0 4px;font-size:11.5px;font-weight:600;color:#3F4AA8}
+  /* sezione Fatture */
+  .fattbl .fnum{border:0;background:none;padding:0;font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column}
+  .fattbl .fnum b{color:#2B3380;white-space:nowrap}
+  .fattbl .fnum:hover b{text-decoration:underline}
+  .fattbl .fdesc{font-style:italic}
+  .fattbl tr.fde td{background:#FAFAFE !important}
+  .fattbl tr.fde:hover td{background:#F4F5FC !important}
+  .sdi{display:inline-block;font-size:11px;font-weight:600;border-radius:6px;padding:2px 7px;white-space:nowrap;background:#ECEEFA;color:#3F4AA8}
+  .sdi.sd-inviata,.sdi.sd-consegnata{background:#E5F5EC;color:#1F7A48}
+  .sdi.sd-scartata{background:#FCE9E4;color:#B4462E}
+  .sdi.sd-annullata{background:#EEF2F1;color:#5C6B68;text-decoration:line-through}
+  .paybadge.fp-pagata,.paybadge.fp-de{background:#E5F5EC;color:#1F7A48}
+  .paybadge.fp-da_pagare,.paybadge.fp-parziale{background:#FFF4DD;color:#8A5A12}
+  .paybadge.fp-scaduta{background:#FCE9E4;color:#B4462E}
+  .paybadge.fp-in_corso{background:#E8F0F7;color:#1F5F8B}
+  .paybadge.fp-chiuso,.paybadge.fp-na{background:#EEF2F1;color:#5C6B68}
+  .incil.late b{color:#B4462E}
+  .az-fat{background:#3F4AA8;border-color:#3F4AA8;color:#fff}
+  .az-vedi{background:#fff;border-color:#C9CDEB;color:#3F4AA8}
+  .rowmenu button.del{color:#B4462E}
+  .tb.fatsolid{background:#3F4AA8;border-color:#3F4AA8}
+  .tb.fatsolid:hover{background:#343E92}
+  /* dettaglio del pagamento: elenco delle fatture */
+  .pgfat h4{color:#3F4AA8}
+  .pgfl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .pgfl button{width:100%;display:grid;grid-template-columns:18px minmax(0,1fr) auto auto auto;align-items:center;gap:10px;border:1px solid #E1E4F3;background:#FAFAFE;border-radius:10px;padding:8px 10px;font:inherit;text-align:left;cursor:pointer}
+  .pgfl button:hover{border-color:#3F4AA8}
+  .pgfl svg{width:16px;height:16px;color:#3F4AA8}
+  .pgfl .pfn{display:flex;flex-direction:column;min-width:0}.pgfl .pfn b{font-size:13px;color:#2B3380}.pgfl .pfn small{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pgfl .pfi{font-weight:600;font-variant-numeric:tabular-nums;font-size:13px}
+  .pgfl .paybadge{margin:0}
+  /* finestra Fattura */
+  .mcard.fmcard{width:min(760px,100%)}
+  .fmhead{display:flex;align-items:center;gap:10px}
+  .fmhead .fmic{width:30px;height:30px;border-radius:9px;background:#ECEEFA;color:#3F4AA8;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .fmhead .fmic svg{width:17px;height:17px}
+  .fmhead #fmTitle{margin-right:auto}
+  #fmCtx .fmf{background:#F5F6FD}
+  #fmCtx .fmf b{color:#2B3380}
+  .fmps{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid #E1E4F3;border-radius:12px;padding:10px 12px;background:#FAFAFE}
+  .fmps .paybadge{margin:0}
+  .fmpt{font-size:13px;color:var(--ink)}
+  .fmfoot{flex-wrap:wrap}
+  .fmfoot #fmDel{margin-right:auto;color:#B4462E}
+  .fmfoot #fmVedi{margin-right:auto}
+  .fmfoot #fmDel:not(.hide) + #fmVedi{margin-right:auto;margin-left:0}
+  .fmfoot #fmDel:not(.hide) + #fmVedi:not(.hide){margin-right:auto}
+  .pgform input:disabled,.pgform select:disabled{background:#F4F6F6;color:var(--muted)}
+  /* Home: fatture attive e accesso al riepilogo */
+  .finr{display:inline-flex;align-items:center;gap:14px}
+  .finrie{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font:inherit;font-size:12px;font-weight:600;color:var(--ink);text-transform:none;letter-spacing:0;cursor:pointer}
+  .finrie svg{width:14px;height:14px;color:var(--teal-deep)}
+  .finrie:hover{border-color:var(--teal)}
+  /* ===== Riepilogo ===== */
+  .rtop{display:grid;grid-template-columns:minmax(260px,1.1fr) 2.4fr;gap:12px;margin-bottom:12px}
+  .rhero,.rt,.rmini{font:inherit;text-align:left;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:16px;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+  .rhero:hover,.rt:hover,.rmini:hover{border-color:var(--teal);box-shadow:0 8px 22px rgba(22,34,31,.08);transform:translateY(-1px)}
+  .rhero:focus-visible,.rt:focus-visible,.rmini:focus-visible,.hb:focus-visible,.rsr:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+  .rhero{display:flex;flex-direction:column;gap:6px;padding:18px 20px;position:relative;overflow:hidden}
+  .rhero::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#119C8E}
+  .rhero small{font-size:12.5px;font-weight:600;color:var(--muted)}
+  .rhero b{font-family:var(--font-d);font-size:44px;font-weight:650;letter-spacing:-.025em;line-height:1.05}
+  .rhero em{font-style:normal;font-size:12.5px;color:var(--muted)}
+  .rdelta{font-size:12.5px;color:var(--muted)}
+  .rdelta b{font-family:inherit;font-size:13px;font-weight:700;letter-spacing:0}
+  .rdelta.up b{color:#1F7A48}.rdelta.down b{color:#B4462E}
+  .rtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .rt{display:flex;flex-direction:column;gap:3px;padding:13px 15px}
+  .rt small{font-size:12px;font-weight:600;color:var(--muted)}
+  .rt b{font-size:20px;font-weight:650;letter-spacing:-.01em}
+  .rt em,.rmini em{font-style:normal;font-size:11.5px;color:var(--muted)}
+  .rt.warn b{color:#B4462E}.rt.corso b{color:#1F5F8B}.rt.fat b{color:#2B3380}
+  .rt.fat:hover,.rmini:hover{border-color:#3F4AA8}
+  .rsc{color:#B4462E;font-weight:600}
+  .rcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;min-width:0}
+  .rch{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .rch h3{margin:0;font-size:15px;font-weight:650;color:var(--ink)}
+  .rch p{margin:3px 0 0;font-size:12px;color:var(--muted)}
+  .rleg{display:flex;flex-wrap:wrap;gap:6px 14px}
+  .rleg>span{display:inline-flex;align-items:center;gap:6px}
+  .rleg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .rtgl{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:600;color:var(--teal-deep);cursor:pointer;white-space:nowrap}
+  .rtgl:hover{border-color:var(--teal)}
+  .rmesi{margin-bottom:12px}
+  .rchart{width:100%;min-height:252px;position:relative}
+  .rnote{margin:6px 0 0;font-size:11.5px;color:var(--muted)}
+  .vchart{display:block;width:100%;height:auto;overflow:visible}
+  .vchart .vgr{stroke:#E6EEED;stroke-width:1}
+  .vchart .vbase{stroke:#C9D6D4;stroke-width:1}
+  .vchart .vtk{font-size:11px;fill:#5C6B68;font-variant-numeric:tabular-nums}
+  .vchart .vxl{font-size:11.5px;fill:#5C6B68}
+  .vchart .vxl.cur{fill:#16221F;font-weight:700}
+  .vchart .vfut{fill:#F4F7F7}
+  .vchart .vft{font-size:11px;fill:#7B8A87;font-style:italic}
+  .vchart .vhl{fill:rgba(21,138,136,.07)}
+  .vchart .vhl.hide{display:none}
+  .vchart .vhit{fill:transparent;cursor:pointer;outline:none}
+  .vchart .vhit:focus-visible{stroke:var(--teal);stroke-width:2}
+  .vtblw{overflow:auto}
+  .vtbl{width:100%;border-collapse:collapse;font-size:13px}
+  .vtbl th{font-size:11.5px;font-weight:600;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  .vtbl td{padding:8px 10px;border-bottom:1px solid #EEF3F2;font-variant-numeric:tabular-nums}
+  .vtbl .num{text-align:right}
+  .vtip{position:fixed;z-index:130;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(22,34,31,.16);padding:10px 12px;min-width:200px;font-size:12.5px}
+  .vtip.hide{display:none}
+  .vtip .vtt{font-weight:650;margin-bottom:6px;text-transform:capitalize}
+  .vtip .vtr{display:grid;grid-template-columns:12px auto 1fr;align-items:center;gap:8px;padding:2px 0}
+  .vtip .vtr i{width:12px;height:2px;border-radius:2px;display:block}
+  .vtip .vtr b{font-variant-numeric:tabular-nums;font-weight:650}
+  .vtip .vtr span{color:var(--muted)}
+  .vtip .vtf{margin-top:6px;padding-top:6px;border-top:1px solid #EEF3F2;color:var(--muted);font-size:11.5px}
+  .rcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+  .rstack{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .hbl{display:flex;flex-direction:column;gap:4px}
+  .hb{display:grid;grid-template-columns:minmax(120px,1.1fr) 1.6fr auto;align-items:center;gap:12px;width:100%;border:0;background:transparent;border-radius:10px;padding:7px 8px;font:inherit;text-align:left;cursor:pointer;color:var(--ink)}
+  .hb:hover{background:var(--tint2)}
+  .hb.zero{opacity:.55}
+  .hbn{display:flex;flex-direction:column;min-width:0}
+  .hbn b{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hbn small{font-size:11px;color:var(--muted)}
+  .hbt{display:block;height:10px;border-radius:0 5px 5px 0;background:#F1F5F4}
+  .hbf{display:flex;gap:2px;height:10px;min-width:0}
+  .hbf i{display:block;height:100%;min-width:2px}
+  .hbf i:last-child{border-radius:0 4px 4px 0}
+  .hbv{display:flex;flex-direction:column;align-items:flex-end;min-width:96px}
+  .hbv b{font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+  .hbv small{font-size:11px;color:var(--muted)}
+  .rsg + .rsg{margin-top:12px;padding-top:12px;border-top:1px solid #EEF3F2}
+  .rsh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+  .rsh b{font-size:12.5px;font-weight:650;color:var(--muted)}
+  .rsh .linkbtn{font-size:12.5px}
+  .rsr{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;border:0;background:transparent;border-radius:10px;padding:7px 8px;font:inherit;text-align:left;cursor:pointer;color:var(--ink)}
+  .rsr:hover{background:var(--tint2)}
+  .rsd{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;background:#FFF4DD;color:#8A5A12;height:44px;line-height:1.05}
+  .rsd b{font-size:15px;font-weight:700}
+  .rsd small{font-size:10px;font-weight:600}
+  .rsd.late{background:#FCE9E4;color:#B4462E}
+  .rsn{display:flex;flex-direction:column;min-width:0}
+  .rsn b{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rsn small{font-size:11.5px;color:var(--muted)}
+  .rsa{font-weight:650;font-variant-numeric:tabular-nums;font-size:13px}
+  .rminis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .rmini{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:#FAFAFE;border-color:#E1E4F3}
+  .rmini small{font-size:11.5px;font-weight:600;color:var(--muted)}
+  .rmini b{font-size:17px;font-weight:650;color:#2B3380}
+  .rmini.warn b{color:#B4462E}
+  .rvuoto{margin:6px 8px;font-size:12.5px;color:var(--muted)}
+  .rempty{background:#fff;border:1px dashed var(--line);border-radius:16px;padding:40px 20px;text-align:center;display:flex;flex-direction:column;gap:6px}
+  .rempty b{font-size:15px}.rempty span{font-size:13px;color:var(--muted)}
+  /* v4.10 rifiniture: tabella più compatta, strumenti su una riga, gruppi Pagamenti e Fatture nel riepilogo */
+  .inctbl thead th,.inctbl tbody td{padding-left:10px;padding-right:10px}
+  .inctbl thead th:first-child,.inctbl tbody td:first-child{padding-left:14px}
+  .inctbl thead th:last-child,.inctbl tbody td:last-child{padding-right:14px}
+  .inctools .listsearch{min-width:0;flex:1 1 170px;max-width:340px}
+  .incsort select{max-width:200px}
+  .fatchip.fc-none{border-color:transparent;background:transparent;padding-left:2px;min-height:0}
+  button.fatchip.fc-none:hover{border-color:#D3D8E2;box-shadow:none;background:#fff}
+  .rtop{grid-template-columns:minmax(250px,.95fr) 2.6fr;align-items:stretch}
+  .rhero{justify-content:center}
+  .rgrps{display:flex;flex-direction:column;gap:10px;min-width:0}
+  .rgrp{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px 12px}
+  .rg-fat{border-color:#D9DCF0}
+  .rgh{display:flex;align-items:center;gap:7px;margin:0 2px 8px;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--teal-deep)}
+  .rgh svg{width:15px;height:15px}
+  .rgh small{font-size:11px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted)}
+  .rg-fat .rgh{color:#3F4AA8}
+  .rgrp .rtiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .rgrp .rtiles.r4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .rgrp .rt{border-radius:12px;background:#F8FBFA;border-color:#E3ECEA;padding:10px 12px}
+  .rgrp .rt b{font-size:18px}
+  .rg-fat .rt{background:#FAFAFE;border-color:#E6E8F5}
+  .rg-fat .rt.warn b{color:#B4462E}
+  .fnew{margin-left:auto;min-height:36px;padding:7px 14px;font-size:13px}
+  .plsel{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:var(--muted)}
+  .plsel select{width:100%}
+  @media (max-width:980px){ .rtop{grid-template-columns:1fr} .rtiles,.rgrp .rtiles,.rgrp .rtiles.r4{grid-template-columns:repeat(2,minmax(0,1fr))} .rcols{grid-template-columns:1fr} #fatStati{grid-template-columns:repeat(3,minmax(0,1fr))} }
+  @media (max-width:640px){ .sezt{padding:10px 10px;font-size:13.5px} .sezt svg{display:none} #incStati,#fatStati{grid-template-columns:1fr 1fr} .rhero b{font-size:36px} .rtiles{grid-template-columns:1fr 1fr} .hb{grid-template-columns:1fr auto} .hbt{grid-column:1 / -1;grid-row:2} .pgfl button{grid-template-columns:18px minmax(0,1fr) auto} .pgfl .sdi,.pgfl .paybadge{grid-column:2} }
+  @media (prefers-reduced-motion:reduce){ .rhero,.rt,.rmini{transition:none} .rhero:hover,.rt:hover,.rmini:hover{transform:none} }
+  @media (forced-colors:active){ .hbf i,.vchart path,.vchart rect{forced-color-adjust:none} }
 </style>
 </head>
 <body class="locked">
@@ -1922,23 +2179,28 @@
       </button>
     </div>
     <section class="fin hide" id="finBox" aria-label="Incassi e fatturazione">
-      <div class="finh"><span>Incassi e fatturazione</span><span class="live" title="I numeri si aggiornano da soli"><i aria-hidden="true"></i><span id="finAgg">In tempo reale</span></span></div>
-      <button type="button" class="fincard f-pay" id="payKpi" onclick="openIncassi()">
+      <div class="finh"><span>Incassi e fatturazione</span><span class="finr"><span class="live" title="I numeri si aggiornano da soli"><i aria-hidden="true"></i><span id="finAgg">In tempo reale</span></span><button type="button" class="finrie" onclick="openIncassi(false,'riepilogo')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx="1"/><rect x="12" y="8" width="3" height="10" rx="1"/><rect x="17" y="5" width="3" height="13" rx="1"/></svg><span>Riepilogo</span></button></span></div>
+      <button type="button" class="fincard f-pay" id="payKpi" onclick="openIncassi(false,'pagamenti')">
         <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg></span>
         <span class="ft"><b>Pagamenti</b><small>Incassi dei documenti firmati · Stripe, bonifico, Ri.Ba., SDD</small></span>
         <span class="fk">
           <span class="pk-c"><b id="pkDa">€ 0,00</b><small id="pkDaN">da incassare</small></span>
-          <span class="pk-c"><b id="pkEl">0</b><small>in elaborazione</small></span>
+          <span class="pk-c"><b id="pkEl">0</b><small>addebiti in corso</small></span>
           <span class="pk-c ok"><b id="pkIn">€ 0,00</b><small>incassato</small></span>
           <span class="pk-c warn hide" id="pkKoW"><b id="pkKo">0</b><small>scaduti o da verificare</small></span>
         </span>
         <span class="fgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
       </button>
-      <div class="fincard f-fat soon hide" id="tileFatt" aria-disabled="true">
+      <button type="button" class="fincard f-fat hide" id="tileFatt" onclick="openIncassi(false,'fatture')">
         <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15l-2.5-1.5L15 22l-2.5-1.5L10 22l-2.5-1.5L5 22V3a1 1 0 0 1 1-1z"/><path d="M14 2v6h6"/><path d="M8.5 12h7M8.5 16h5"/></svg></span>
-        <span class="ft"><b>Fatturazione</b><small>Fatture elettroniche emesse via API e inviate allo SDI, collegate ai pagamenti ricevuti</small></span>
-        <span class="soonpill">In arrivo</span>
-      </div>
+        <span class="ft"><b>Fatture</b><small>Fatture elettroniche collegate ai pagamenti · emissione via API (Sibill) in arrivo</small></span>
+        <span class="fk">
+          <span class="pk-c"><b id="fhDe">0</b><small>da emettere</small></span>
+          <span class="pk-c"><b id="fhNp">€ 0,00</b><small>non pagate</small></span>
+          <span class="pk-c warn hide" id="fhKoW"><b id="fhKo">0</b><small>scadute o scartate</small></span>
+        </span>
+        <span class="fgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+      </button>
     </section>
     <div id="cloudPanel" class="cloudpanel hide">
       <div class="cpt">Stato del sistema</div>
@@ -1990,11 +2252,17 @@
   <div class="listwrap">
     <div class="lhead">
       <button class="tb ghost dark" type="button" onclick="goHome()">← Home</button>
-      <div class="lht"><h1 class="ltitle2">Pagamenti</h1><div class="note" id="incAgg"></div></div>
+      <div class="lht"><h1 class="ltitle2">Incassi e fatturazione</h1><div class="note" id="incAgg"></div></div>
       <button class="tb ghost dark hide" type="button" id="incImpBtn" onclick="openImpostazioni()"><span class="stdot" id="incStripeDot"></span>Impostazioni Stripe</button>
       <button class="tb ghost dark" type="button" onclick="openIncassi(true)">Aggiorna</button>
     </div>
+    <div class="sezbar" role="tablist" aria-label="Sezioni">
+      <button type="button" role="tab" class="sezt s-rie" data-sez="riepilogo" onclick="incSezione('riepilogo')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx="1"/><rect x="12" y="8" width="3" height="10" rx="1"/><rect x="17" y="5" width="3" height="13" rx="1"/></svg><span>Riepilogo</span></button>
+      <button type="button" role="tab" class="sezt s-pag" data-sez="pagamenti" onclick="incSezione('pagamenti')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg><span>Pagamenti</span><em class="sezn hide" id="sezNPag"></em></button>
+      <button type="button" role="tab" class="sezt s-fat" data-sez="fatture" onclick="incSezione('fatture')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15l-2.5-1.5L15 22l-2.5-1.5L10 22l-2.5-1.5L5 22V3a1 1 0 0 1 1-1z"/><path d="M14 2v6h6"/><path d="M8.5 12h7M8.5 16h5"/></svg><span>Fatture</span><em class="sezn hide" id="sezNFat"></em></button>
+    </div>
     <div class="impwarn hide" id="incMissing">Lo stato manuale e i solleciti richiedono la patch 2n sul database: per ora vedi solo i pagamenti Stripe.</div>
+    <div class="impwarn hide" id="fatMissing">Per registrare più fatture per documento serve la patch 2q sul database: per ora vedi solo le fatture salvate con la versione precedente.</div>
     <div class="inctools">
       <div class="incseg" role="group" aria-label="Canale di vendita" id="incCanali">
         <button type="button" data-c="tutti" onclick="incCanale('tutti')">Tutti <span></span></button>
@@ -2002,22 +2270,50 @@
         <button type="button" data-c="indiretta" onclick="incCanale('indiretta')">Indiretta <span></span></button>
       </div>
       <div class="msel hide" id="incMittBox" data-ctx="inc"></div>
-      <input id="incSearch" class="lin listsearch" type="search" placeholder="Cerca cliente, numero, referente o venditore" oninput="renderIncassi()">
+      <div class="incseg rieper hide" role="group" aria-label="Periodo" id="riePeriodo">
+        <button type="button" data-p="30g" onclick="riePer('30g')">30 giorni</button>
+        <button type="button" data-p="3m" onclick="riePer('3m')">3 mesi</button>
+        <button type="button" data-p="12m" onclick="riePer('12m')">12 mesi</button>
+        <button type="button" data-p="anno" onclick="riePer('anno')">Anno <b class="no-i18n" id="rieAnno"></b></button>
+        <button type="button" data-p="tutto" onclick="riePer('tutto')">Tutto</button>
+      </div>
+      <input id="incSearch" class="lin listsearch" type="search" placeholder="Cerca cliente, numero o referente" oninput="renderSezione()">
+      <label class="lsort incsort" id="incSortBox"><span>Ordina per</span><select id="incSort" class="lin" onchange="incOrdina(this.value)"></select></label>
+      <label class="grpsw" id="incGrpSw" title="Raggruppa i pagamenti per chi ha venduto"><input type="checkbox" id="incGrp" onchange="incRaggruppa(this.checked)"><span>Per venditore</span></label>
     </div>
-    <div class="inckpi" id="incStati" role="group" aria-label="Filtra per stato">
-      <button type="button" class="ik" data-s="aperti" onclick="incStato('aperti')"><small>Da incassare</small><b id="ikDa">€ 0,00</b><em id="ikDaN"></em></button>
-      <button type="button" class="ik warn" data-s="scaduti" onclick="incStato('scaduti')"><small>Scaduti</small><b id="ikSc">0</b><em id="ikScN"></em></button>
-      <button type="button" class="ik" data-s="elaborazione" onclick="incStato('elaborazione')"><small>In elaborazione</small><b id="ikEl">0</b><em id="ikElN"></em></button>
-      <button type="button" class="ik ok" data-s="incassati" onclick="incStato('incassati')"><small>Incassato</small><b id="ikIn">€ 0,00</b><em id="ikInN"></em></button>
-      <button type="button" class="ik fat" data-s="dafatturare" onclick="incStato('dafatturare')"><small>Da fatturare</small><b id="ikFa">0</b><em id="ikFaN"></em></button>
+    <div class="sez hide" id="sezRiepilogo"></div>
+    <div class="sez hide" id="sezPagamenti">
+      <div class="inckpi" id="incStati" role="group" aria-label="Filtra per stato">
+        <button type="button" class="ik" data-s="aperti" onclick="incStato('aperti')"><small>Da incassare</small><b id="ikDa">€ 0,00</b><em id="ikDaN"></em></button>
+        <button type="button" class="ik warn" data-s="scaduti" onclick="incStato('scaduti')"><small>Scaduti</small><b id="ikSc">0</b><em id="ikScN"></em></button>
+        <button type="button" class="ik corso" data-s="elaborazione" onclick="incStato('elaborazione')" title="Il cliente ha pagato con addebito SEPA: la banca conferma l'incasso in alcuni giorni lavorativi"><small>Addebiti in corso</small><b id="ikEl">0</b><em id="ikElN"></em></button>
+        <button type="button" class="ik ok" data-s="incassati" onclick="incStato('incassati')"><small>Incassato</small><b id="ikIn">€ 0,00</b><em id="ikInN"></em></button>
+      </div>
+      <div class="incsel" id="incSel" aria-live="polite"></div>
+      <div class="tblwrap lcard2 pagcard">
+        <table class="listtbl2 inctbl">
+          <thead id="incHead"></thead>
+          <tbody id="incBody"></tbody>
+        </table>
+        <div id="incEmpty" class="listempty hide">Nessun pagamento con questi filtri. <button class="linkbtn" type="button" onclick="incAzzera()">Azzera i filtri</button></div>
+      </div>
     </div>
-    <div class="incsel" id="incSel" aria-live="polite"></div>
-    <div class="tblwrap lcard2">
-      <table class="listtbl2 inctbl">
-        <thead><tr><th>Documento</th><th>Cliente e referente</th><th class="num">Importo</th><th>Stato</th><th>Scadenza · incasso</th><th>Fattura</th><th class="act"><span class="sr-only">Azioni</span></th></tr></thead>
-        <tbody id="incBody"></tbody>
-      </table>
-      <div id="incEmpty" class="listempty hide">Nessun pagamento con questi filtri. <button class="linkbtn" type="button" onclick="incAzzera()">Azzera i filtri</button></div>
+    <div class="sez hide" id="sezFatture">
+      <div class="inckpi fatkpi" id="fatStati" role="group" aria-label="Filtra le fatture">
+        <button type="button" class="ik fat" data-s="daemettere" onclick="fatStato('daemettere')"><small>Da emettere</small><b id="fkDaE">0</b><em id="fkDaEN"></em></button>
+        <button type="button" class="ik" data-s="nonpagate" onclick="fatStato('nonpagate')"><small>Non pagate</small><b id="fkNp">€ 0,00</b><em id="fkNpN"></em></button>
+        <button type="button" class="ik warn" data-s="scadute" onclick="fatStato('scadute')"><small>Scadute</small><b id="fkSca">0</b><em id="fkScaN"></em></button>
+        <button type="button" class="ik ok" data-s="pagate" onclick="fatStato('pagate')"><small>Pagate</small><b id="fkPa">€ 0,00</b><em id="fkPaN"></em></button>
+        <button type="button" class="ik warn" data-s="scartate" onclick="fatStato('scartate')"><small>Scartate dallo SDI</small><b id="fkSdi">0</b><em id="fkSdiN"></em></button>
+      </div>
+      <div class="incsel" id="fatSel" aria-live="polite"></div>
+      <div class="tblwrap lcard2 fatcard">
+        <table class="listtbl2 inctbl fattbl">
+          <thead id="fatHead"></thead>
+          <tbody id="fatBody"></tbody>
+        </table>
+        <div id="fatEmpty" class="listempty hide">Nessuna fattura con questi filtri. <button class="linkbtn" type="button" onclick="fatAzzera()">Azzera i filtri</button></div>
+      </div>
     </div>
   </div>
 </div>
@@ -2765,6 +3061,36 @@
     </div>
   </div>
 </div>
+<div class="modal hide" id="fatModal" role="dialog" aria-modal="true" aria-labelledby="fmTitle">
+  <div class="mbackdrop" onclick="fatChiudi()"></div>
+  <div class="mcard fmcard">
+    <div class="mhead fmhead"><span class="fmic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15l-2.5-1.5L15 22l-2.5-1.5L10 22l-2.5-1.5L5 22V3a1 1 0 0 1 1-1z"/><path d="M14 2v6h6"/><path d="M8.5 12h7M8.5 16h5"/></svg></span><span id="fmTitle">Fattura</span><button class="mx" type="button" onclick="fatChiudi()" aria-label="Chiudi">&times;</button></div>
+    <div class="mbody">
+      <div class="comctx" id="fmCtx"></div>
+      <div class="fmpag" id="fmPag"></div>
+      <div class="pgform">
+        <label>Numero<input id="fmNum" class="lin no-i18n" type="text" maxlength="40" placeholder="es. 125/2026" autocomplete="off"></label>
+        <label>Data di emissione<input id="fmData" class="lin" type="date"></label>
+        <label>Importo IVA inclusa (€)<input id="fmImp" class="lin no-i18n" type="text" inputmode="decimal" autocomplete="off"></label>
+        <label>Scadenza del pagamento<input id="fmScad" class="lin" type="date"></label>
+        <label>Stato allo SDI<select id="fmStato" class="lin"><option value="emessa">Emessa</option><option value="inviata">Inviata allo SDI</option><option value="consegnata">Consegnata</option><option value="scartata">Scartata dallo SDI</option><option value="annullata">Annullata</option></select></label>
+        <label>Inviata allo SDI il<input id="fmInv" class="lin" type="date"></label>
+        <label class="wide">Descrizione<input id="fmDesc" class="lin no-i18n" type="text" maxlength="200" placeholder="es. Saldo, Acconto, Canone dicembre 2026"></label>
+        <label class="wide">Link al PDF o alla fattura su Sibill<input id="fmLink" class="lin no-i18n" type="url" maxlength="500" placeholder="https://…"></label>
+        <label class="wide">Note<input id="fmNote" class="lin no-i18n" type="text" maxlength="500"></label>
+      </div>
+      <p class="note" id="fmNota"></p>
+    </div>
+    <div class="mfoot fmfoot">
+      <button class="linkbtn del hide" type="button" id="fmDel" onclick="fatElimina()">Elimina fattura</button>
+      <a class="linkbtn hide" id="fmVedi" target="_blank" rel="noopener">Vedi fattura ↗</a>
+      <button class="tb ghost dark" type="button" disabled title="Emissione automatica allo SDI con Sibill: in arrivo">Emetti con Sibill · in arrivo</button>
+      <button class="tb ghost dark" type="button" onclick="fatChiudi()">Annulla</button>
+      <button class="tb solid fatsolid" type="button" id="fmSalva" onclick="fatSalva()">Salva fattura</button>
+    </div>
+  </div>
+</div>
+<div class="vtip hide" id="vTip" role="tooltip"></div>
 <div class="modal hide" id="plModal" role="dialog" aria-modal="true" aria-labelledby="plTitle">
   <div class="mbackdrop" onclick="plRisposta(false)"></div>
   <div class="mcard plcard">
@@ -2772,7 +3098,7 @@
     <div class="mbody" id="plBody"></div>
     <div class="mfoot">
       <button class="tb ghost dark" type="button" onclick="plRisposta(false)">Annulla</button>
-      <button class="tb solid" type="button" onclick="plRisposta(true)">Crea il link</button>
+      <button class="tb solid" type="button" id="plOk" onclick="plRisposta(true)">Crea il link</button>
     </div>
   </div>
 </div>
@@ -5343,7 +5669,7 @@ async function onSignedIn(session){
   if(ME.v42 && !ME.profilo.guida_vista) setTimeout(function(){ openGuida(false); },500);
   loadMittenti();
   loadClienti(true);
-  loadImpostazioni().then(function(){ renderPayKpi(); return loadPagamenti(); }).then(function(){ return loadIncassi(); }).then(function(){ PAY_AT=Date.now(); renderPayKpi(); });
+  loadImpostazioni().then(function(){ renderPayKpi(); return loadPagamenti(); }).then(function(){ return loadIncassi(); }).then(function(){ return loadFatture(); }).then(function(){ PAY_AT=Date.now(); renderPayKpi(); });
   setTimeout(function(){ runHealth(false); },400);
   setSync('Sincronizzazione…');
   try{ await syncDown(); }catch(e){ setSync('Errore di sincronizzazione: '+(e.message||e)); }
@@ -5686,7 +6012,7 @@ function mselPreset(ctx,k){
   mselSet(ctx, !k?[] : k==='miei'?['u:'+USER.id] : (g[k]||[]));
 }
 function mselApplica(ctx){
-  if(ctx==='list') renderList(); else if(ctx==='inc') renderIncassi(); else renderClienti();
+  if(ctx==='list') renderList(); else if(ctx==='inc') renderSezione(); else renderClienti();
   mselTrigger(ctx); mselLista(ctx);
 }
 function mselToggle(ctx){ var b=mselBox(ctx), pop=b&&b.querySelector('.mselpop'); if(!pop) return; if(pop.classList.contains('hide')) mselOpen(ctx); else mselClose(ctx,true); }
@@ -5716,7 +6042,7 @@ function fillMittFiltri(){ mselRender('list'); mselRender('cli'); }
 var IMP={stripe:null, ok:false};
 var PAG={};                       /* doc_id -> riga di pagamenti (solo team) */
 var SEPA_MAX_C=1000000;           /* Stripe: 10.000 € per addebito SEPA */
-var PAG_STATI={da_pagare:'Da pagare',link_aperto:'Link aperto',in_elaborazione:'In elaborazione',pagato:'Pagato',fallito:'Non riuscito',
+var PAG_STATI={da_pagare:'Da pagare',link_aperto:'Link aperto',in_elaborazione:'Addebito in corso',pagato:'Pagato',fallito:'Non riuscito',
   rimborsato:'Rimborsato',contestato:'Contestato',annullato:'Annullato'};
 var PAG_DA_INCASSARE=['da_pagare','link_aperto','in_elaborazione','fallito'];
 async function loadImpostazioni(){
@@ -5868,7 +6194,12 @@ function renderPayKpi(){
   var b=$('payKpi'), box=$('finBox'); if(!b) return;
   var v=incVoci(), vis=stripeOn() || v.length || isAdmin();
   b.classList.toggle('hide',!vis); if(box) box.classList.toggle('hide',!vis);
-  var tf=$('tileFatt'); if(tf) tf.classList.toggle('hide',!isTeam());
+  var tf=$('tileFatt'); if(tf) tf.classList.toggle('hide',!vis);
+  if(tf && vis){ var rf=fatRighe(v), deF=rf.filter(function(q){ return q.t==='de'; }),
+      npF=rf.filter(function(q){ return q.t==='f' && FAT_APERTE.indexOf(q.p.stato)>=0; }),
+      koF=rf.filter(function(q){ return q.t==='f' && (q.p.stato==='scaduta' || q.f.stato==='scartata'); });
+    setKpi('fhDe',deF.length); setKpi('fhNp',eurC(npF.reduce(function(a,q){ return a+(q.p.res||0); },0)));
+    setKpi('fhKo',koF.length); $('fhKoW').classList.toggle('hide',!koF.length); }
   var ap=v.filter(function(x){ return x.stato==='aperto'; });
   setKpi('pkDa',eurC(ap.reduce(function(a,x){ return a+x.dovuto; },0))); setText('pkDaN','da incassare · '+docN(ap.length));
   setKpi('pkEl',v.filter(function(x){ return x.stato==='elaborazione'; }).length);
@@ -5972,7 +6303,9 @@ function incVoce(r){
   var met=x ? ('Stripe'+(x.metodo?' · '+({card:'carta',sepa_debit:'SEPA'}[x.metodo]||x.metodo):''))
             : (r.payMode==='noleggio'||pay.mode==='noleggio' ? 'Noleggio' : (METODI_T[pay.method]||pay.method||'—'));
   var incIl = x ? (x.incassato_il || pagIncassatoIl(x)) : (y.incassato_il || null);
-  return {r:r, p:p, cli:cli, tot:tot, inc:inc, dovuto:dovuto, insoluto:insoluto, x:x, y:y, k:k, lab:lab, stato:stato, scad:scad, incIl:incIl, fat:y.fattura||null,
+  var fl=fatDi(r.id,y);
+  return {r:r, p:p, cli:cli, tot:tot, inc:inc, dovuto:dovuto, insoluto:insoluto, x:x, y:y, k:k, lab:lab, stato:stato, scad:scad, incIl:incIl,
+    fatture:fl, fat:fl.filter(fatValida).slice(-1)[0]||null,
     scaduto:stato==='aperto' && !!scad && scad<oggiIso(), sol:(y.solleciti||[])[0]||null, metodo:met, v:incVenditore(r)};
 }
 function incVoci(){ return Store.list().filter(function(r){ return r.status==='firmato'; }).map(incVoce); }
@@ -5994,15 +6327,17 @@ function stripePianoLink(p,c){
     ricorrenti:[{nome:'Canone di noleggio '+mesi+' mesi', importoC:can, intervallo:'month', periodi:mesi}]};
 }
 var PL_RES=null;
-function plChiedi(html){ $('plBody').innerHTML=html; $('plModal').classList.remove('hide'); return new Promise(function(res){ PL_RES=res; }); }
+function plChiedi(html,o){ o=o||{}; setText('plTitle',o.titolo||'Crea link di pagamento'); setText('plOk',o.ok||'Crea il link'); $('plBody').innerHTML=html; $('plModal').classList.remove('hide'); return new Promise(function(res){ PL_RES=res; }); }
 function plRisposta(ok){ $('plModal').classList.add('hide'); if(PL_RES){ var f=PL_RES; PL_RES=null; f(!!ok); } }
-async function openIncassi(forza){
+async function openIncassi(forza,sez){
+  if(sez){ INC_SEZ=sez; lsSet('lp_inc_sez',sez); if(sez==='pagamenti') INC_DRILL=null; if(sez==='fatture') FAT_DRILL=null; }
   showView('incassi'); renderIncHead();
-  if(forza || INC_OK===null || Date.now()-PAY_AT>PAY_TTL){ await aggiornaPagamenti(true); }
-  $('incMissing').classList.toggle('hide', INC_OK!==false);
   $('incCanali').classList.toggle('hide', !isTeam());
   if(!isTeam()) INC_F.canale='tutti';
-  renderIncassi();
+  renderSezione();
+  if(forza || INC_OK===null || Date.now()-PAY_AT>PAY_TTL){ await aggiornaPagamenti(true); }
+  $('incMissing').classList.toggle('hide', INC_OK!==false);
+  renderSezione();
 }
 function renderIncHead(){
   var b=$('incImpBtn'); if(b) b.classList.toggle('hide',!isAdmin());
@@ -6022,11 +6357,11 @@ async function aggiornaPagamenti(forza){
     try{
       /* stato dei documenti (firme arrivate nel frattempo), mai mentre si modifica un documento */
       if(!$('viewEditor').classList.contains('active')){ try{ await syncDown(); }catch(e){} }
-      await loadImpostazioni(); await loadPagamenti(); await loadIncassi();
+      await loadImpostazioni(); await loadPagamenti(); await loadIncassi(); await loadFatture();
       PAY_AT=Date.now();
     } finally { PAY_BUSY=null; }
     renderPayKpi();
-    if($('viewIncassi').classList.contains('active')){ renderIncHead(); renderIncassi(); }
+    if($('viewIncassi').classList.contains('active')){ renderIncHead(); renderSezione(); }
   })();
   return PAY_BUSY;
 }
@@ -6036,17 +6371,167 @@ if(typeof document!=='undefined'){
     if($('viewHub').classList.contains('active') || $('viewIncassi').classList.contains('active')) aggiornaPagamenti(false);
   });
 }
-function incCanale(c){ INC_F.canale=c; renderIncassi(); }
+function incCanale(c){ INC_F.canale=c; renderSezione(); }
 /* il riquadro attivo, premuto di nuovo, torna a "tutti gli stati" */
 function incStato(s){ INC_F.stato=(INC_F.stato===s && s!=='tutti')?'tutti':s; renderIncassi(); }
-function incAzzera(){ INC_F.stato='aperti'; INC_F.canale='tutti'; MSEL.inc.sel=[]; var q=$('incSearch'); if(q) q.value=''; renderIncassi(); }
+function incAzzera(){ INC_F.stato='aperti'; INC_F.canale='tutti'; INC_DRILL=null; MSEL.inc.sel=[]; var q=$('incSearch'); if(q) q.value=''; renderSezione(); }
 function incCanaleOk(v){ return INC_F.canale==='tutti' || (INC_F.canale==='indiretta')===v.v.ind; }
 function docN(n){ return n+' '+(n===1?'documento':'documenti'); }
-var INC_STATO_T={aperti:'Da incassare',scaduti:'Scaduti',elaborazione:'In elaborazione',incassati:'Incassati',dafatturare:'Da fatturare',tutti:'Tutti gli stati'};
-/* v4.8: fattura elettronica collegata al pagamento */
-var FAT_T={da_emettere:'Da emettere',emessa:'Emessa',inviata:'Inviata allo SDI',consegnata:'Consegnata',scartata:'Scartata dallo SDI'};
-function fatOk(v){ return !!(v.fat && ['emessa','inviata','consegnata'].indexOf(v.fat.stato)>=0); }
-function daFatturare(v){ return (v.stato==='incassato' || v.inc>0) && !fatOk(v) && (!v.v.ind || !isTeam()); }
+var INC_STATO_T={aperti:'Da incassare',scaduti:'Scaduti',elaborazione:'Addebiti in corso',incassati:'Incassati',tutti:'Tutti gli stati'};
+/* ===== v4.10: fatture (patch 2q) =====
+   Più fatture per documento (acconto e saldo, un canone al mese nel noleggio). Lo stato del pagamento
+   di ogni fattura non si registra: si ricava dagli incassi del documento (Stripe o segnati a mano),
+   che coprono le fatture in ordine di data. Al cliente la fattura arriva dallo SDI (cassetto fiscale o PEC):
+   qui restano riferimento, stato allo SDI e link per vederla (Sibill, quando arrivano le API). */
+var FAT_T={emessa:'Emessa',inviata:'Inviata allo SDI',consegnata:'Consegnata',scartata:'Scartata dallo SDI',annullata:'Annullata'};
+var FAT_PAG_T={pagata:'Pagata',parziale:'Pagata in parte',da_pagare:'Da pagare',scaduta:'Scaduta',in_corso:'Addebito in corso',chiuso:'Pagamento chiuso',na:'—',de:'Incassato'};
+var FAT_APERTE=['da_pagare','parziale','scaduta','in_corso'];
+var FAT=[], FAT_OK=null, FAT_DOC={};
+var IC_FAT_S='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15l-2.5-1.5L15 22l-2.5-1.5L10 22l-2.5-1.5L5 22V3a1 1 0 0 1 1-1z"/><path d="M14 2v6h6"/><path d="M8.5 12h7M8.5 16h5"/></svg>';
+async function loadFatture(){
+  if(!(sbConnected&&SB)) return;
+  try{ var r=await SB.from('fatture').select('*');
+    if(r.error){ FAT_OK=false; FAT=[]; FAT_DOC={}; return; }
+    FAT_OK=true; FAT=r.data||[]; FAT_DOC={};
+    FAT.forEach(function(f){ (FAT_DOC[f.doc_id]=FAT_DOC[f.doc_id]||[]).push(f); });
+    Object.keys(FAT_DOC).forEach(function(k){ FAT_DOC[k].sort(fatCmp); });
+  }catch(e){ FAT_OK=false; }
+}
+function fatCmp(a,b){ return (a.data||'9').localeCompare(b.data||'9') || (a.created_at||'').localeCompare(b.created_at||''); }
+/* senza la patch 2q: la fattura salvata dalla v4.8-v4.9 dentro incassi, in sola lettura */
+function fatDi(id,y){
+  if(FAT_OK!==false) return FAT_DOC[id]||[];
+  var f=y&&y.fattura; if(!f || !f.numero || ['emessa','inviata','consegnata','scartata'].indexOf(f.stato)<0) return [];
+  return [{id:'inc:'+id, doc_id:id, numero:f.numero, data:f.data||null, scadenza:null, importo_c:f.importo_c, stato:f.stato, inviata_il:f.inviata_il||null,
+    link:f.link||null, note:f.note||null, fonte:'legacy', sola:true}];
+}
+function fatValida(f){ return !!f && ['emessa','inviata','consegnata'].indexOf(f.stato)>=0; }
+function fatImp(f,v){ return f.importo_c!=null ? (+f.importo_c||0) : v.tot; }
+function fatturatoC(v){ return (v.fatture||[]).filter(fatValida).reduce(function(a,f){ return a+fatImp(f,v); },0); }
+function daFatturareC(v){ return Math.max(0,(v.inc||0)-fatturatoC(v)); }
+function fatOk(v){ return (v.fatture||[]).some(fatValida); }
+function daFatturare(v){ return (v.stato==='incassato' || v.inc>0) && daFatturareC(v)>0 && (!v.v.ind || !isTeam()); }
+function fatN(n){ return n===1?'1 fattura':n+' fatture'; }
+/* stato del pagamento di ogni fattura: gli incassi del documento coprono le fatture in ordine di data */
+function fatPag(v){
+  var inc=v.inc||0, cum=0, oggi=oggiIso(), out={};
+  (v.fatture||[]).forEach(function(f){
+    var p={stato:'na', imp:fatImp(f,v), cop:0, res:0, scad:f.scadenza||null};
+    if(!fatValida(f)){ out[f.id]=p; return; }
+    var cop=Math.max(0,Math.min(p.imp, inc-cum)); cum+=p.imp; p.cop=cop; p.res=p.imp-cop;
+    if(p.res<=0){ p.stato='pagata'; p.il=v.incIl||null; }
+    else if(v.stato==='chiuso') p.stato='chiuso';
+    else if(v.stato==='elaborazione') p.stato='in_corso';
+    else { p.scad=f.scadenza||(v.stato==='aperto'?v.scad:null)||null; p.stato=p.scad && p.scad<oggi ? 'scaduta' : (cop>0?'parziale':'da_pagare'); }
+    out[f.id]=p; });
+  return out;
+}
+/* righe della sezione Fatture: le fatture registrate e, per ogni incasso senza fattura, una riga "da emettere" */
+function fatRighe(voci){
+  var out=[];
+  voci.forEach(function(v){ var pg=fatPag(v);
+    (v.fatture||[]).forEach(function(f){ out.push({t:'f', f:f, v:v, p:pg[f.id]||{stato:'na',imp:0,cop:0,res:0}}); });
+    if(daFatturare(v)) out.push({t:'de', v:v, f:null, imp:daFatturareC(v), p:{stato:'de',imp:daFatturareC(v),cop:0,res:0}}); });
+  return out;
+}
+/* cella Fattura nei Pagamenti: solo il riferimento, in viola come la sezione Fatture */
+function fatCella(v){
+  var fl=(v.fatture||[]).filter(function(f){ return f.stato!=='annullata'; }), de=daFatturare(v);
+  if(!fl.length) return de
+    ? '<button type="button" class="fatchip fc-de" data-a="fatt" title="Registra la fattura">'+IC_FAT_S+'<span><b>Da emettere</b><small>'+eurC(daFatturareC(v))+'</small></span></button>'
+    : '<button type="button" class="fatchip fc-none" data-a="fatt" title="Registra una fattura">'+IC_FAT_S+'<span><small>Non emessa</small></span></button>';
+  var u=fl[fl.length-1], ko=fl.filter(function(f){ return f.stato==='scartata'; }).length;
+  if(fl.length===1) return '<button type="button" class="fatchip fs-'+esc(u.stato)+'" data-a="fatt" title="Dettagli della fattura">'+IC_FAT_S+
+      '<span><b class="no-i18n">'+esc('N. '+u.numero)+'</b><small>'+esc(FAT_T[u.stato]||u.stato)+'</small></span></button>'+
+    (u.link?'<a class="fatvedi" href="'+esc(u.link)+'" target="_blank" rel="noopener">Vedi ↗</a>':'');
+  return '<button type="button" class="fatchip fs-'+(ko?'scartata':esc(u.stato))+'" data-a="fatt" title="Fatture del documento">'+IC_FAT_S+
+    '<span><b>'+fl.length+' fatture</b><small>'+(ko?(ko===1?'una scartata dallo SDI':ko+' scartate dallo SDI'):de?'altre da emettere':esc(FAT_T[u.stato]||u.stato))+'</small></span></button>';
+}
+function incFattura(v){
+  var fl=(v.fatture||[]).filter(function(f){ return f.stato!=='annullata'; });
+  if(!fl.length) return fatApri(v,null,'inc');
+  if(fl.length===1) return fatApri(v,fl[0],'inc');
+  FAT_F.stato='tutte'; FAT_DRILL={t:T('Documento')+' '+(v.r.numero||''), fn:function(rg){ return rg.v.r.id===v.r.id; }}; incSezione('fatture');
+}
+
+/* ===== v4.10: sezioni Riepilogo · Pagamenti · Fatture, ordinamento e raggruppamento (ricordati sul dispositivo) ===== */
+function lsGet(k,d){ try{ var x=localStorage.getItem(k); return x==null?d:x; }catch(e){ return d; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+var INC_SEZ=lsGet('lp_inc_sez','pagamenti'); if(['riepilogo','pagamenti','fatture'].indexOf(INC_SEZ)<0) INC_SEZ='pagamenti';
+var ORD_T={scad_asc:'Scadenza più vicina', scad_desc:'Scadenza più lontana', data_desc:'Emissione più recente', data_asc:'Emissione meno recente',
+  stato:'Stato del pagamento', imp_desc:'Importo più alto', imp_asc:'Importo più basso'};
+var ORD_K={pag:['scad_asc','scad_desc','data_desc','data_asc','stato','imp_desc','imp_asc'], fat:['data_desc','data_asc','scad_asc','scad_desc','stato','imp_desc','imp_asc']};
+var INC_ORD={pag:lsGet('lp_ord_pag','scad_asc'), fat:lsGet('lp_ord_fat','data_desc')};
+if(ORD_K.pag.indexOf(INC_ORD.pag)<0) INC_ORD.pag='scad_asc'; if(ORD_K.fat.indexOf(INC_ORD.fat)<0) INC_ORD.fat='data_desc';
+var INC_GRP=lsGet('lp_inc_grp','1')!=='0';
+var INC_DRILL=null, FAT_DRILL=null, FAT_F={stato:'tutte'};
+var FAT_STATO_T={daemettere:'Da emettere', nonpagate:'Non pagate', scadute:'Scadute', pagate:'Pagate', scartate:'Scartate dallo SDI', tutte:'Tutte le fatture'};
+function incSezione(sz){ INC_SEZ=sz; lsSet('lp_inc_sez',sz); rowMenuChiudi(); vtipVia(); renderSezione(); try{ window.scrollTo(0,0); }catch(e){} }
+function renderSezione(){
+  var sz=INC_SEZ, lista=sz!=='riepilogo', ctx=sz==='fatture'?'fat':'pag';
+  document.querySelectorAll('.sezt').forEach(function(b){ var on=b.getAttribute('data-sez')===sz; b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false'); });
+  [['riepilogo','sezRiepilogo'],['pagamenti','sezPagamenti'],['fatture','sezFatture']].forEach(function(k){ var el=$(k[1]); if(el) el.classList.toggle('hide',k[0]!==sz); });
+  var q=$('incSearch'), sb=$('incSortBox'), gs=$('incGrpSw'), rp=$('riePeriodo');
+  if(q) q.classList.toggle('hide',!lista); if(sb) sb.classList.toggle('hide',!lista); if(gs) gs.classList.toggle('hide',sz!=='pagamenti'); if(rp) rp.classList.toggle('hide',lista);
+  if(lista){ var sel=$('incSort');
+    if(sel && sel.getAttribute('data-ctx')!==ctx){ sel.innerHTML=ORD_K[ctx].map(function(k){ return '<option value="'+k+'">'+esc(ORD_T[k])+'</option>'; }).join(''); sel.setAttribute('data-ctx',ctx); }
+    if(sel) sel.value=INC_ORD[ctx];
+    if(q) q.placeholder=T(sz==='fatture'?'Cerca cliente, fattura o documento':'Cerca cliente, numero o referente'); }
+  var g=$('incGrp'); if(g) g.checked=INC_GRP;
+  var fm=$('fatMissing'); if(fm) fm.classList.toggle('hide', !(sz==='fatture' && FAT_OK===false));
+  if(sz==='riepilogo') renderRiepilogo(); else if(sz==='fatture') renderFatture(); else renderIncassi();
+  sezConteggi();
+}
+function sezConteggi(){
+  var tutte=incFiltrate(incVoci()), sc=tutte.filter(function(v){ return v.scaduto; }).length,
+      nf=fatRighe(tutte).filter(function(q){ return q.t==='de' || q.p.stato==='scaduta' || (q.t==='f' && q.f.stato==='scartata'); }).length;
+  var a=$('sezNPag'), b=$('sezNFat');
+  if(a){ a.textContent=sc; a.classList.toggle('hide',!sc); a.title=T('Pagamenti scaduti'); }
+  if(b){ b.textContent=nf; b.classList.toggle('hide',!nf); b.title=T('Fatture da emettere, scadute o scartate'); }
+}
+function incCanaliRender(tutte){
+  var nc={tutti:tutte.length, diretta:tutte.filter(function(v){ return !v.v.ind; }).length, indiretta:tutte.filter(function(v){ return v.v.ind; }).length};
+  document.querySelectorAll('#incCanali button').forEach(function(t){ var c=t.getAttribute('data-c'), on=c===INC_F.canale;
+    t.classList.toggle('on',on); t.setAttribute('aria-pressed',on?'true':'false'); var n=t.querySelector('span'); if(n) n.textContent=nc[c]; });
+}
+function incFiltrate(tutte){ return tutte.filter(incCanaleOk).filter(function(v){ return mselMatch('inc',v.r.owner); }); }
+function incCerca(){ return ((($('incSearch')||{}).value)||'').toLowerCase().trim(); }
+function incTesto(v){ return [v.r.cliente,v.r.numero,v.cli.referente,v.v.t,v.v.sub,v.cli.email,v.cli.contatti].concat((v.fatture||[]).map(function(f){ return f.numero; })).join(' ').toLowerCase(); }
+/* ordinamento: data di emissione, scadenza, stato o importo; le date mancanti sempre in fondo */
+function ordCmp(k,get){
+  var dt=function(a,b,asc){ if(!a&&!b) return 0; if(!a) return 1; if(!b) return -1; return asc?a.localeCompare(b):b.localeCompare(a); };
+  return function(a,b){ var A=get(a), B=get(b), r;
+    if(k==='data_desc') r=dt(A.data,B.data,false); else if(k==='data_asc') r=dt(A.data,B.data,true);
+    else if(k==='scad_desc') r=dt(A.scad,B.scad,false);
+    else if(k==='stato') r=(A.rank-B.rank) || dt(A.scad,B.scad,true);
+    else if(k==='imp_desc') r=B.imp-A.imp; else if(k==='imp_asc') r=A.imp-B.imp;
+    else r=dt(A.scad,B.scad,true);
+    return r || (''+(A.num||'')).localeCompare(''+(B.num||''),'it',{numeric:true}); };
+}
+function pagChiave(v){
+  return {data:v.r.data||'', scad: v.stato==='aperto' ? (v.scad||'') : ((''+(v.incIl||'')).slice(0,10)||v.scad||''),
+    rank: v.scaduto?0 : (v.insoluto||v.k==='fallito')?1 : v.stato==='aperto'?2 : v.stato==='elaborazione'?3 : v.stato==='incassato'?4 : 5,
+    imp: v.stato==='aperto'?v.dovuto:(v.stato==='incassato'?(v.inc||v.tot):v.tot), num:v.r.numero};
+}
+var TH_AR={asc:'<path d="m7 14 5-5 5 5"/>', desc:'<path d="m7 10 5 5 5-5"/>', no:'<path d="m8 9 4-4 4 4"/><path d="m8 15 4 4 4-4"/>', st:'<path d="M5 8h14M7 12h10M10 16h4"/>'};
+function thSort(ctx,base,label,cls){
+  var o=INC_ORD[ctx], on=o===base || o.indexOf(base+'_')===0, dir=/_asc$/.test(o)?'asc':/_desc$/.test(o)?'desc':'';
+  var ar=on?(dir?TH_AR[dir]:TH_AR.st):TH_AR.no;
+  return '<th class="'+(cls||'')+'" aria-sort="'+(on?(dir==='asc'?'ascending':dir==='desc'?'descending':'other'):'none')+'">'+
+    '<button type="button" class="thsort'+(on?' on':'')+'" onclick="incOrdinaCol(\''+ctx+'\',\''+base+'\')" title="Ordina per questa colonna">'+
+    '<span>'+label+'</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ar+'</svg></button></th>';
+}
+function incOrdinaCol(ctx,base){
+  var o=INC_ORD[ctx], nx;
+  if(base==='stato') nx='stato';
+  else if(o.indexOf(base+'_')===0) nx=base+(/_asc$/.test(o)?'_desc':'_asc');
+  else nx=base+({data:'_desc',scad:'_asc',imp:'_desc'}[base]);
+  INC_ORD[ctx]=nx; lsSet('lp_ord_'+ctx,nx); renderSezione();
+}
+function incOrdina(k){ var ctx=INC_SEZ==='fatture'?'fat':'pag'; if(ORD_K[ctx].indexOf(k)<0) return; INC_ORD[ctx]=k; lsSet('lp_ord_'+ctx,k); renderSezione(); }
+function incRaggruppa(on){ INC_GRP=!!on; lsSet('lp_inc_grp',on?'1':'0'); renderIncassi(); }
+function incDrillVia(){ INC_DRILL=null; renderSezione(); }
+function fatDrillVia(){ FAT_DRILL=null; renderSezione(); }
 function pagIncassatoIl(x){ if(!(+x.incassato_c>0)) return null;
   var e=(x.eventi||[]).filter(function(q){ return ['invoice.paid','checkout.session.async_payment_succeeded','checkout.session.completed'].indexOf(q.tipo)>=0; });
   return e.length ? e[0].at : null; }
@@ -6055,92 +6540,93 @@ function dtFmt(iso,ora){ if(!iso) return '—'; if(/^\d{4}-\d{2}-\d{2}$/.test(is
 function renderIncassi(){
   var body=$('incBody'); if(!body) return;
   var team=isTeam(), tutte=incVoci();
-  mselRender('inc');
-  var nc={tutti:tutte.length, diretta:tutte.filter(function(v){ return !v.v.ind; }).length, indiretta:tutte.filter(function(v){ return v.v.ind; }).length};
-  document.querySelectorAll('#incCanali button').forEach(function(t){ var c=t.getAttribute('data-c'), on=c===INC_F.canale;
-    t.classList.toggle('on',on); t.setAttribute('aria-pressed',on?'true':'false'); var n=t.querySelector('span'); if(n) n.textContent=nc[c]; });
-  var per=tutte.filter(incCanaleOk).filter(function(v){ return mselMatch('inc',v.r.owner); });
+  mselRender('inc'); incCanaliRender(tutte);
+  var per=incFiltrate(tutte);
   var dov=function(a){ return a.reduce(function(x,v){ return x+v.dovuto; },0); };
   var ap=per.filter(function(v){ return v.stato==='aperto'; }), sc=per.filter(function(v){ return v.scaduto; }),
-      el=per.filter(function(v){ return v.stato==='elaborazione'; }), pagati=per.filter(function(v){ return v.inc>0; }),
-      fa=per.filter(daFatturare);
+      el=per.filter(function(v){ return v.stato==='elaborazione'; }), pagati=per.filter(function(v){ return v.inc>0; });
   setText('ikDa',eurC(dov(ap))); setText('ikDaN',ap.length?docN(ap.length):'nessuno');
   setText('ikSc',sc.length); setText('ikScN',sc.length?eurC(dov(sc))+' da sollecitare':'nessuno');
-  setText('ikEl',el.length); setText('ikElN',el.length?'addebiti Stripe in corso':'nessuno');
+  setText('ikEl',el.length); setText('ikElN',el.length?eurC(el.reduce(function(x,v){ return x+v.tot; },0))+' in attesa della banca':'nessuno');
   setText('ikIn',eurC(per.reduce(function(x,v){ return x+v.inc; },0))); setText('ikInN',pagati.length?docN(pagati.length):'nessuno');
-  setText('ikFa',fa.length); setText('ikFaN',fa.length?eurC(fa.reduce(function(x,v){ return x+(v.inc||v.tot); },0))+' incassati senza fattura':'nessuno');
+  if(INC_STATO_T[INC_F.stato]==null) INC_F.stato='aperti';
   document.querySelectorAll('#incStati .ik').forEach(function(t){ var on=t.getAttribute('data-s')===INC_F.stato;
     t.classList.toggle('on',on); t.setAttribute('aria-pressed',on?'true':'false'); });
-  var q=((($('incSearch')||{}).value)||'').toLowerCase().trim(), fs=INC_F.stato;
+  var q=incCerca(), fs=INC_F.stato, dr=INC_DRILL;
   var vis=per.filter(function(v){
     if(fs==='aperti' && v.stato!=='aperto') return false;
     if(fs==='scaduti' && !v.scaduto) return false;
     if(fs==='elaborazione' && v.stato!=='elaborazione') return false;
     if(fs==='incassati' && v.stato!=='incassato') return false;
-    if(fs==='dafatturare' && !daFatturare(v)) return false;
-    return !q || [v.r.cliente,v.r.numero,v.cli.referente,v.v.t,v.v.sub,v.cli.email,v.cli.contatti,v.fat&&v.fat.numero].join(' ').toLowerCase().indexOf(q)>=0; });
+    if(dr && !dr.fn(v)) return false;
+    return !q || incTesto(v).indexOf(q)>=0; });
   var parti=['<b>'+esc(INC_STATO_T[fs]||fs)+'</b>'];
+  if(dr) parti.push('<span class="drill"><b class="no-i18n">'+esc(dr.t)+'</b><button type="button" onclick="incDrillVia()" aria-label="Togli questo filtro" title="Togli questo filtro">×</button></span>');
   if(team && INC_F.canale!=='tutti') parti.push('<b>'+(INC_F.canale==='diretta'?'Diretta':'Indiretta')+'</b>');
   if(MSEL.inc.sel.length) parti.push('<b class="no-i18n">'+esc(mselEtichetta('inc',mittOpzioni()))+'</b>');
   if(q) parti.push('<b class="no-i18n">“'+esc(q)+'”</b>');
-  var base=fs==='aperti' && INC_F.canale==='tutti' && !MSEL.inc.sel.length && !q;
+  var base=fs==='aperti' && INC_F.canale==='tutti' && !MSEL.inc.sel.length && !q && !dr;
   var sel=$('incSel');
   if(sel) sel.innerHTML='<span>Stai vedendo</span> '+parti.join(' · ')+' <span class="isn">'+docN(vis.length)+'</span>'+
     (fs!=='tutti'?'<button type="button" class="linkbtn" onclick="incStato(\'tutti\')">Tutti gli stati</button>':'')+
     (!base?'<button type="button" class="linkbtn" onclick="incAzzera()">Azzera i filtri</button>':'');
-  var G={}, ord=[];
-  vis.forEach(function(v){ if(!G[v.v.k]){ G[v.v.k]={v:v.v, voci:[]}; ord.push(v.v.k); } G[v.v.k].voci.push(v); });
-  ord.sort(function(a,b){ var x=G[a].v, y=G[b].v; return (x.ind-y.ind) || x.t.localeCompare(y.t,'it'); });
+  var hd=$('incHead');
+  if(hd) hd.innerHTML='<tr>'+thSort('pag','data','Documento')+'<th>Cliente e referente</th><th class="c-fat"><span class="thfat">'+IC_FAT_S+'<span>Fattura</span></span></th>'+
+    thSort('pag','imp','Importo','num')+thSort('pag','stato','Pagamento')+thSort('pag','scad','Scadenza · incasso')+'<th class="act">Azioni</th></tr>';
+  var cmp=ordCmp(INC_ORD.pag,pagChiave);
   body.innerHTML='';
-  ord.forEach(function(key){ var g=G[key];
-    g.voci.sort(function(a,b){ return a.stato==='incassato'&&b.stato==='incassato' ? (b.incIl||'').localeCompare(a.incIl||'') : (a.scad||'9').localeCompare(b.scad||'9'); });
-    var apg=g.voci.filter(function(v){ return v.stato==='aperto'; }), da=dov(apg);
-    var gr=document.createElement('tr'); gr.className='incgrp';
-    gr.innerHTML='<td colspan="7"><div class="ig"><span class="igch '+(g.v.ind?'ind':'dir')+'">'+(g.v.ind?'Indiretta':'Diretta')+'</span>'+
-      '<span class="ign"><b class="no-i18n">'+esc(g.v.t)+'</b>'+(g.v.sub?'<small class="no-i18n">'+esc(g.v.sub)+'</small>':'')+'</span>'+
-      '<span class="igt">'+(apg.length?'<b>'+eurC(da)+'</b><small><span>da incassare</span> · '+docN(apg.length)+'</small>':'<small>'+docN(g.voci.length)+'</small>')+'</span></div></td>';
-    body.appendChild(gr);
-    g.voci.forEach(function(v){
-      var r=v.r, tr=document.createElement('tr'); tr.className='lrow'+(v.scaduto?' late':'');
-      var tel=incTel(v.cli), ref=[v.cli.referente, v.cli.contatti, v.cli.email].filter(Boolean).join(' · ');
-      var amt = v.stato==='aperto'
-        ? '<b>'+eurC(v.dovuto)+'</b>'+(v.dovuto!==v.tot?'<small><span>su</span> '+eurC(v.tot)+'</small>':'')+(v.inc?'<small><span>Incassato</span> '+eurC(v.inc)+'</small>':'')
-        : '<b class="'+(v.stato==='incassato'?'paid':'')+'">'+eurC(v.stato==='incassato'?v.inc||v.tot:v.tot)+'</b>'+(v.stato==='incassato'&&v.inc&&v.inc!==v.tot?'<small><span>su</span> '+eurC(v.tot)+'</small>':'');
-      /* quando: scadenza modificabile finché è da incassare, poi la data reale dell'incasso */
-      var quando = v.stato==='incassato' || (v.inc>0 && v.stato!=='aperto')
-        ? '<span class="incil"><small>Incassato il</small><b class="no-i18n">'+esc(dtFmt(v.incIl, !!v.x))+'</b></span>'
-        : v.stato==='elaborazione' ? '<span class="incil"><small>Addebito in corso</small><b class="no-i18n">'+esc(dtFmt(v.x&&v.x.updated_at,true))+'</b></span>'
-        : '<input type="date" class="incdate'+(v.scaduto?' late':'')+'" data-a="scad" value="'+esc(v.scad||'')+'"'+(INC_OK?'':' disabled')+' aria-label="Scadenza">';
-      /* fattura: solo riferimento (al cliente arriva da SDI, cassetto fiscale o PEC); "Vedi" quando c'è il documento */
-      var fat = v.fat
-        ? '<button type="button" class="fatlnk fs-'+esc(v.fat.stato)+'" data-a="fatt" title="Dettagli della fattura"><b class="no-i18n">'+esc(v.fat.numero?'N. '+v.fat.numero:'Senza numero')+'</b><small>'+esc(FAT_T[v.fat.stato]||v.fat.stato)+'</small></button>'+
-          (v.fat.link?'<a class="fatvedi" href="'+esc(v.fat.link)+'" target="_blank" rel="noopener">Vedi ↗</a>':'')
-        : daFatturare(v) ? '<button type="button" class="fatlnk fs-manca" data-a="fatt" title="Registra la fattura"><small>Da emettere</small></button>'
-        : '<span class="fatnone">—</span>';
-      var sol = v.sol ? '<small class="solc">'+esc(COM_TIPO_T[solTipo(v.sol,v.x)])+' · '+(v.sol.canale==='whatsapp'?'WhatsApp':v.sol.canale==='email'?'Email':'altro')+' · '+esc(new Date(v.sol.at).toLocaleDateString('it-IT'))+'</small>' : '';
-      tr.innerHTML=
-        '<td class="c-doc"><button type="button" class="doclink" data-a="open" title="Apri il documento"><b>'+esc(r.numero||'—')+'</b></button><small>'+esc(r.data?isoFmt(r.data):'—')+'</small></td>'+
-        '<td class="c-cli"><b class="no-i18n">'+esc(r.cliente||'—')+'</b><small class="no-i18n">'+esc(ref||'—')+'</small></td>'+
-        '<td class="c-amt">'+amt+'<small class="met">'+esc(v.metodo)+'</small></td>'+
-        '<td class="c-st"><span class="paybadge ps-'+esc(v.k)+'">'+esc(v.lab)+'</span>'+(v.scaduto?' <span class="paybadge ps-scaduto">Scaduto</span>':'')+sol+'</td>'+
-        '<td>'+quando+'</td>'+
-        '<td class="c-fat">'+fat+'</td>'+
-        '<td class="c-act"><div class="incact">'+incAzioni(v).map(azBtn).join('')+
-          '<button type="button" class="azmenu" data-a="menu" aria-haspopup="menu" aria-expanded="false" aria-label="Altre azioni" title="Altre azioni">'+
-          '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div></td>';
-      tr.title='Dettagli del pagamento';
-      tr.addEventListener('click',function(ev){
-        if(ev.target.closest('input,a,select,textarea,label')) return;
-        var b=ev.target.closest('button[data-a]');
-        if(!b){ pagApri(v); return; }
-        var a=b.getAttribute('data-a');
-        if(a==='menu'){ ev.stopPropagation(); rowMenu(v,b); return; }
-        incEsegui(v,a); });
-      tr.addEventListener('change',function(ev){ if(ev.target.getAttribute('data-a')==='scad') incSalva(r.id,{scadenza:ev.target.value||null}); });
-      body.appendChild(tr);
-    });
-  });
+  if(INC_GRP){
+    var G={}, ord=[];
+    vis.forEach(function(v){ if(!G[v.v.k]){ G[v.v.k]={v:v.v, voci:[]}; ord.push(v.v.k); } G[v.v.k].voci.push(v); });
+    ord.sort(function(a,b){ var x=G[a].v, y=G[b].v; return (x.ind-y.ind) || x.t.localeCompare(y.t,'it'); });
+    ord.forEach(function(key){ var g=G[key]; g.voci.sort(cmp); body.appendChild(incGruppo(g)); g.voci.forEach(function(v){ body.appendChild(incRiga(v)); }); });
+  } else vis.slice().sort(cmp).forEach(function(v){ body.appendChild(incRiga(v)); });
   var e=$('incEmpty'); if(e) e.classList.toggle('hide',vis.length>0);
+}
+/* riga del venditore: fascia colorata (diretta verde acqua, indiretta ardesia), nome, totale da incassare */
+function incGruppo(g){
+  var apg=g.voci.filter(function(v){ return v.stato==='aperto'; }), da=apg.reduce(function(x,v){ return x+v.dovuto; },0),
+      scg=apg.filter(function(v){ return v.scaduto; }), sda=scg.reduce(function(x,v){ return x+v.dovuto; },0);
+  var gr=document.createElement('tr'); gr.className='incgrp '+(g.v.ind?'ind':'dir');
+  gr.innerHTML='<td colspan="7"><div class="ig"><span class="igch '+(g.v.ind?'ind':'dir')+'">'+(g.v.ind?'Indiretta':'Diretta')+'</span>'+
+    '<span class="ign"><b class="no-i18n">'+esc(g.v.t)+'</b>'+(g.v.sub?'<small class="no-i18n">'+esc(g.v.sub)+'</small>':'')+'</span>'+
+    '<span class="igt">'+(apg.length
+      ? '<b>'+eurC(da)+'</b><small><span>da incassare</span> · <span>'+docN(apg.length)+'</span>'+(scg.length?' · <span class="igsc">'+eurC(sda)+' scaduti</span>':'')+'</small>'
+      : '<small><span>'+docN(g.voci.length)+'</span></small>')+'</span></div></td>';
+  return gr;
+}
+function incRiga(v){
+  var r=v.r, tr=document.createElement('tr'); tr.className='lrow'+(v.scaduto?' late':'');
+  var ref=[v.cli.referente, v.cli.contatti, v.cli.email].filter(Boolean).join(' · ');
+  var amt = v.stato==='aperto'
+    ? '<b>'+eurC(v.dovuto)+'</b>'+(v.dovuto!==v.tot?'<small><span>su</span> '+eurC(v.tot)+'</small>':'')+(v.inc?'<small><span>Incassato</span> '+eurC(v.inc)+'</small>':'')
+    : '<b class="'+(v.stato==='incassato'?'paid':'')+'">'+eurC(v.stato==='incassato'?v.inc||v.tot:v.tot)+'</b>'+(v.stato==='incassato'&&v.inc&&v.inc!==v.tot?'<small><span>su</span> '+eurC(v.tot)+'</small>':'');
+  /* quando: scadenza modificabile finché è da incassare, poi la data reale dell'incasso */
+  var quando = v.stato==='incassato' || (v.inc>0 && v.stato!=='aperto')
+    ? '<span class="incil"><small>Incassato il</small><b class="no-i18n">'+esc(dtFmt(v.incIl, !!v.x))+'</b></span>'
+    : v.stato==='elaborazione' ? '<span class="incil"><small>Addebito in corso</small><b class="no-i18n">'+esc(dtFmt(v.x&&v.x.updated_at,true))+'</b></span>'
+    : '<input type="date" class="incdate'+(v.scaduto?' late':'')+'" data-a="scad" value="'+esc(v.scad||'')+'"'+(INC_OK?'':' disabled')+' aria-label="Scadenza">';
+  var sol = v.sol ? '<small class="solc">'+esc(COM_TIPO_T[solTipo(v.sol,v.x)])+' · '+(v.sol.canale==='whatsapp'?'WhatsApp':v.sol.canale==='email'?'Email':'altro')+' · '+esc(new Date(v.sol.at).toLocaleDateString('it-IT'))+'</small>' : '';
+  tr.innerHTML=
+    '<td class="c-doc"><button type="button" class="doclink" data-a="open" title="Apri il documento"><b>'+esc(r.numero||'—')+'</b></button><small>'+esc(r.data?isoFmt(r.data):'—')+'</small></td>'+
+    '<td class="c-cli"><b class="no-i18n">'+esc(r.cliente||'—')+'</b><small class="no-i18n">'+esc(ref||'—')+'</small></td>'+
+    '<td class="c-fat">'+fatCella(v)+'</td>'+
+    '<td class="c-amt">'+amt+'<small class="met">'+esc(v.metodo)+'</small></td>'+
+    '<td class="c-st"><span class="paybadge ps-'+esc(v.k)+'">'+esc(v.lab)+'</span>'+(v.scaduto?' <span class="paybadge ps-scaduto">Scaduto</span>':'')+sol+'</td>'+
+    '<td class="c-when">'+quando+'</td>'+
+    '<td class="c-act"><div class="incact">'+incAzioni(v).map(azBtn).join('')+
+      '<button type="button" class="azmenu" data-a="menu" aria-haspopup="menu" aria-expanded="false" aria-label="Altre azioni" title="Altre azioni">'+
+      '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div></td>';
+  tr.title='Dettagli del pagamento';
+  tr.addEventListener('click',function(ev){
+    if(ev.target.closest('input,a,select,textarea,label')) return;
+    var b=ev.target.closest('button[data-a]');
+    if(!b){ pagApri(v); return; }
+    var a=b.getAttribute('data-a');
+    if(a==='menu'){ ev.stopPropagation(); rowMenu(v,b); return; }
+    incEsegui(v,a); });
+  tr.addEventListener('change',function(ev){ if(ev.target.getAttribute('data-a')==='scad') incSalva(r.id,{scadenza:ev.target.value||null}); });
+  return tr;
 }
 
 /* ===== v4.8: dettaglio del pagamento e fattura ===== */
@@ -6150,7 +6636,7 @@ var EV_T={'checkout.session.completed':'Pagamento avviato dal cliente','checkout
   'invoice.paid':'Canone pagato','invoice.payment_failed':'Canone non pagato','customer.subscription.deleted':'Abbonamento chiuso',
   'charge.refunded':'Rimborso','charge.dispute.created':'Contestazione aperta'};
 var VOCE_T={primo:'Primo pagamento',canone:'Canone',unico:'Pagamento unico'};
-var INV_T={paid:'Pagata',open:'In attesa',draft:'In preparazione',uncollectible:'Non riscossa',void:'Annullata',succeeded:'Riuscito',processing:'In elaborazione',requires_payment_method:'Non riuscito',canceled:'Annullato'};
+var INV_T={paid:'Pagata',open:'In attesa',draft:'In preparazione',uncollectible:'Non riscossa',void:'Annullata',succeeded:'Riuscito',processing:'In corso',requires_payment_method:'Non riuscito',canceled:'Annullato'};
 function metodoTesto(m){
   if(!m) return '';
   if(m.tipo==='card') return 'Carta '+(m.marca?m.marca.charAt(0).toUpperCase()+m.marca.slice(1):'')+' •••• '+(m.ultime||'')+(m.scadenza?' · scad. '+m.scadenza:'');
@@ -6191,21 +6677,18 @@ async function pagApri(v,focus){
   }
   h+='</section>';
   if(x) h+='<section class="pgsec"><h4>Movimenti su Stripe</h4><div id="pgMov"><p class="pgload">Carico i dati da Stripe…</p></div></section>';
-  /* fattura */
-  var f=v.fat||{}, fImp=f.importo_c!=null?fmtAmtC(f.importo_c):fmtAmtC(v.inc||v.tot);
-  h+='<section class="pgsec" id="pgFatt"><h4>Fattura <small>riferimento della fattura elettronica</small></h4><div class="pgform">'+
-    '<label>Stato<select id="fatStato" class="lin">'+Object.keys(FAT_T).map(function(k){ return '<option value="'+k+'"'+((f.stato||(daFatturare(v)?'da_emettere':'emessa'))===k?' selected':'')+'>'+FAT_T[k]+'</option>'; }).join('')+'</select></label>'+
-    '<label>Numero<input id="fatNum" class="lin no-i18n" type="text" maxlength="40" value="'+esc(f.numero||'')+'" placeholder="es. 125/2026"></label>'+
-    '<label>Data<input id="fatData" class="lin" type="date" value="'+esc(f.data||'')+'"></label>'+
-    '<label>Importo IVA inclusa (€)<input id="fatImp" class="lin no-i18n" type="text" inputmode="decimal" value="'+esc(fImp)+'"></label>'+
-    '<label>Inviata il<input id="fatInv" class="lin" type="date" value="'+esc(f.inviata_il||'')+'"></label>'+
-    '<label class="wide">Link al PDF o al documento su Sibill<input id="fatLink" class="lin no-i18n" type="url" maxlength="500" value="'+esc(f.link||'')+'" placeholder="https://…"></label>'+
-    '<label class="wide">Note<input id="fatNote" class="lin no-i18n" type="text" maxlength="300" value="'+esc(f.note||'')+'"></label></div>'+
-    '<div class="pgfact"><span class="note no-i18n">'+(f.agg_il?esc('Aggiornata il '+dtFmt(f.agg_il,true)+(f.agg_da?' da '+f.agg_da:'')):'')+'</span>'+
-    (f.link?'<a class="linkbtn" href="'+esc(f.link)+'" target="_blank" rel="noopener">Apri fattura ↗</a>':'')+
-    (v.fat?'<button type="button" class="linkbtn del" onclick="fatSalva(true)">Rimuovi</button>':'')+
-    '<button type="button" class="tb ghost dark" disabled title="Emissione automatica allo SDI: in arrivo">Emetti con Sibill · in arrivo</button>'+
-    '<button type="button" class="tb solid" onclick="fatSalva()">Salva fattura</button></div></section>';
+  /* fatture del documento (v4.10): riferimenti; al cliente arrivano dallo SDI (cassetto fiscale o PEC) */
+  var fl=v.fatture||[], pg=fatPag(v), fatt=fatturatoC(v), daf=daFatturareC(v);
+  h+='<section class="pgsec pgfat" id="pgFatt"><h4>Fatture <small>riferimenti delle fatture elettroniche</small></h4>';
+  h+= fl.length ? '<ul class="pgfl">'+fl.map(function(f){ var p=pg[f.id]||{stato:'na'};
+      return '<li><button type="button" onclick="fatApriDa(\''+esc(v.r.id)+'\',\''+esc(f.id)+'\')">'+IC_FAT_S+
+        '<span class="pfn"><b class="no-i18n">'+esc('N. '+f.numero)+'</b><small class="no-i18n">'+esc([f.data?isoFmt(f.data):'',f.descrizione||''].filter(Boolean).join(' · ')||'—')+'</small></span>'+
+        '<span class="pfi">'+eurC(fatImp(f,v))+'</span><span class="sdi sd-'+esc(f.stato)+'">'+esc(FAT_T[f.stato]||f.stato)+'</span>'+
+        '<span class="paybadge fp-'+esc(p.stato)+'">'+esc(FAT_PAG_T[p.stato]||'')+'</span></button></li>'; }).join('')+'</ul>'
+    : '<p class="note">Nessuna fattura registrata per questo documento.</p>';
+  h+='<div class="pgfact"><span class="note"><span>Fatturato</span> '+eurC(fatt)+' <span>su</span> '+eurC(v.tot)+(daf>0?' · <span>da fatturare</span> '+eurC(daf):'')+'</span>'+
+    '<button type="button" class="tb ghost dark" disabled title="Emissione automatica allo SDI con Sibill: in arrivo">Emetti con Sibill · in arrivo</button>'+
+    (FAT_OK===false?'':'<button type="button" class="tb solid fatsolid" onclick="fatApriDa(\''+esc(v.r.id)+'\',\'\')">Aggiungi fattura</button>')+'</div></section>';
   /* cronologia */
   var cr=[];
   (x&&x.eventi||[]).forEach(function(e){ cr.push({at:e.at, t:EV_T[e.tipo]||e.tipo}); });
@@ -6219,7 +6702,7 @@ async function pagApri(v,focus){
   var az=incAzioni(v)[0], pb=$('pgAct');
   if(pb){ pb.classList.toggle('hide',!az); if(az){ pb.textContent=AZ[az].t; pb.title=AZ[az].tit; pb.className='tb '+(az==='invia'?'solid':'ghost dark')+' '+AZ[az].cls; pb.setAttribute('data-az',az); } }
   $('pagModal').classList.remove('hide');
-  if(focus==='fatt'){ setTimeout(function(){ var el=$('pgFatt'); if(el){ el.scrollIntoView({block:'start'}); var n=$('fatNum'); if(n) try{ n.focus({preventScroll:true}); }catch(e){} } },60); }
+  if(focus==='fatt'){ setTimeout(function(){ var el=$('pgFatt'); if(el) el.scrollIntoView({block:'start'}); },60); }
   if(x && isTeam()) pagCaricaStripe(v);
 }
 async function pagCaricaStripe(v){
@@ -6247,22 +6730,81 @@ async function pagCaricaStripe(v){
 function pagChiudi(){ $('pagModal').classList.add('hide'); PAG_CUR=null; }
 function pgAzione(){ var v=PAG_CUR, az=$('pgAct').getAttribute('data-az'); if(!v||!az) return; pagChiudi(); incEsegui(v,az); }
 function pagApriDoc(){ var v=PAG_CUR; pagChiudi(); if(v) openDoc(v.r.id); }
-async function fatSalva(rimuovi){
-  var v=PAG_CUR; if(!v) return;
-  var val=null;
-  if(!rimuovi){
-    var st=$('fatStato').value, num=$('fatNum').value.trim(), link=$('fatLink').value.trim(), imp=$('fatImp').value.trim();
-    if(st!=='da_emettere' && !num){ toast('Inserisci il numero della fattura'); $('fatNum').focus(); return; }
-    if(link && !/^https:\/\/[^\s]+$/i.test(link)){ toast('Il link deve iniziare con https://'); $('fatLink').focus(); return; }
-    val={stato:st, numero:num||null, data:$('fatData').value||null, importo_c:imp?cents(imp):null,
-      inviata_il:(st==='inviata'||st==='consegnata')?($('fatInv').value||oggiIso()):($('fatInv').value||null),
-      link:link||null, note:$('fatNote').value.trim()||null, agg_da:(USER&&USER.email)||'', agg_il:new Date().toISOString()};
-  }
-  var ok=await incSalva(v.r.id,{fattura:val});
-  if(!ok) return;
-  toast(rimuovi?'Fattura rimossa':'Fattura salvata');
-  var nv=incVoci().filter(function(q){ return q.r.id===v.r.id; })[0];
-  if(nv) pagApri(nv,'fatt'); else pagChiudi();
+var FAT_CUR=null;
+function fatApriDa(id,fid){ var v=incVoci().filter(function(q){ return q.r.id===id; })[0]; if(!v) return;
+  var f=fid?(v.fatture||[]).filter(function(x){ return x.id===fid; })[0]:null; fatApri(v,f||null,'pag'); }
+function fatPagTesto(p,f){
+  if(p.stato==='pagata') return '<span>Coperta dagli incassi del documento</span>'+(p.il?' · <span>incassato il</span> '+esc(dtFmt(p.il)):'');
+  if(p.stato==='parziale') return '<span>Pagati</span> '+eurC(p.cop)+' · <span>restano</span> '+eurC(p.res)+(p.scad?' · <span>scade il</span> '+isoFmt(p.scad):'');
+  if(p.stato==='scaduta') return '<span>Restano</span> '+eurC(p.res)+' · <span>scaduta il</span> '+isoFmt(p.scad);
+  if(p.stato==='da_pagare') return '<span>Restano</span> '+eurC(p.res)+(p.scad?' · <span>scade il</span> '+isoFmt(p.scad):'');
+  if(p.stato==='in_corso') return '<span>Addebito SEPA avviato: la banca conferma l\'incasso in alcuni giorni lavorativi</span>';
+  if(p.stato==='chiuso') return '<span>Pagamento del documento chiuso (rimborso o annullamento)</span>';
+  return f&&f.stato==='scartata' ? '<span>Scartata dallo SDI: correggila e inviala di nuovo; non conta nei pagamenti</span>' : '<span>Annullata: non conta nei pagamenti</span>';
+}
+function fatApri(v,f,da){
+  rowMenuChiudi(); if(!$('pagModal').classList.contains('hide')) $('pagModal').classList.add('hide');
+  FAT_CUR={v:v, f:f||null, da:da||'fat'};
+  var nuovo=!f, sola=!!(f && (f.sola || f.fonte==='sibill')), oggi=oggiIso(), fatt=fatturatoC(v), daf=daFatturareC(v), pg=fatPag(v), p=f?pg[f.id]:null;
+  var nol=((v.p&&v.p.pay)||{}).mode==='noleggio';
+  setText('fmTitle', nuovo ? 'Nuova fattura · '+(v.r.numero||'') : 'Fattura n. '+(f.numero||'—'));
+  $('fmCtx').innerHTML=
+    '<div><small>Cliente</small><b class="no-i18n">'+esc(v.r.cliente||'—')+'</b><span class="no-i18n">'+esc([v.cli.referente,v.cli.email].filter(Boolean).join(' · ')||'—')+'</span></div>'+
+    '<div><small>Documento</small><b class="no-i18n">'+esc((v.r.numero||'')+(v.r.data?' · '+isoFmt(v.r.data):''))+'</b><span><span>Totale</span> '+eurC(v.tot)+' · <span>'+esc(v.metodo)+'</span></span></div>'+
+    '<div class="fmf"><small>Fatturato sul documento</small><b>'+eurC(fatt)+'</b><span><span>Incassato</span> '+eurC(v.inc||0)+(daf>0?' · <span>da fatturare</span> '+eurC(daf):'')+'</span></div>';
+  $('fmPag').innerHTML = nuovo
+    ? '<p class="note">Lo stato del pagamento non si inserisce: si aggiorna da solo con gli incassi del documento (Stripe o segnati a mano), che coprono le fatture in ordine di data.</p>'
+    : '<div class="fmps"><span class="paybadge fp-'+esc(p.stato)+'">'+esc(FAT_PAG_T[p.stato]||'—')+'</span><span class="fmpt">'+fatPagTesto(p,f)+'</span></div>';
+  var impDef = f ? fatImp(f,v) : (daf || Math.max(0,v.tot-fatt) || v.tot);
+  $('fmNum').value=f?(f.numero||''):''; $('fmData').value=f?(f.data||''):oggi; $('fmImp').value=fmtAmtC(impDef);
+  $('fmScad').value=f?(f.scadenza||''):(v.stato==='aperto' && v.scad && v.scad>=oggi ? v.scad : '');
+  $('fmStato').value=f?f.stato:'emessa'; $('fmInv').value=f?(f.inviata_il||''):'';
+  $('fmDesc').value=f?(f.descrizione||''):(nol?'Canone '+new Date().toLocaleDateString('it-IT',{month:'long',year:'numeric'}):(fatt>0?'Saldo':''));
+  $('fmLink').value=f?(f.link||''):''; $('fmNote').value=f?(f.note||''):'';
+  ['fmNum','fmData','fmImp','fmScad','fmStato','fmInv','fmDesc','fmLink','fmNote'].forEach(function(id){ $(id).disabled=sola; });
+  $('fmSalva').classList.toggle('hide',sola); $('fmDel').classList.toggle('hide',nuovo||sola);
+  var a=$('fmVedi'); if(f && f.link){ a.href=f.link; a.classList.remove('hide'); } else { a.classList.add('hide'); a.removeAttribute('href'); }
+  $('fmNota').innerHTML = sola
+    ? (f.fonte==='sibill' ? '<span>Fattura arrivata da Sibill: si modifica su Sibill.</span>' : '<span>Fattura salvata con la versione precedente: per modificarla serve la patch 2q sul database.</span>')
+    : (f && f.updated_at ? '<span>Aggiornata il</span> <span class="no-i18n">'+esc(dtFmt(f.updated_at,true)+(f.updated_by?' · '+f.updated_by:''))+'</span>' : '');
+  $('fatModal').classList.remove('hide');
+  setTimeout(function(){ try{ $(nuovo?'fmNum':'fmStato').focus({preventScroll:true}); }catch(e){} },60);
+}
+function fatChiudi(dopo){
+  var c=FAT_CUR; $('fatModal').classList.add('hide'); FAT_CUR=null;
+  if(c && c.da==='pag' && dopo!==false){ var nv=incVoci().filter(function(q){ return q.r.id===c.v.r.id; })[0]; if(nv) pagApri(nv,'fatt'); }
+}
+async function fatSalva(){
+  var c=FAT_CUR; if(!c) return; var v=c.v, f=c.f;
+  if(FAT_OK===null) await loadFatture();
+  if(FAT_OK!==true){ toast('Serve la patch 2q sul database per salvare le fatture'); return; }
+  var num=$('fmNum').value.trim(), data=$('fmData').value, imp=$('fmImp').value.trim(), st=$('fmStato').value, link=$('fmLink').value.trim();
+  if(!num && st!=='annullata'){ toast('Inserisci il numero della fattura'); $('fmNum').focus(); return; }
+  if(!data){ toast('Inserisci la data di emissione'); $('fmData').focus(); return; }
+  if(!imp || !(cents(imp)>=0)){ toast('Inserisci l\'importo della fattura'); $('fmImp').focus(); return; }
+  if(link && !/^https:\/\/[^\s]+$/i.test(link)){ toast('Il link deve iniziare con https://'); $('fmLink').focus(); return; }
+  /* numero già usato nello stesso anno dallo stesso emittente (Lotus Pecas o lo stesso partner) */
+  if(num){ var mv={}; incVoci().forEach(function(q){ mv[q.r.id]=q; });
+    var dup=FAT.filter(function(o){ var ov=mv[o.doc_id]; if((f && o.id===f.id) || !ov || o.stato==='annullata') return false;
+      return (o.numero||'').trim().toLowerCase()===num.toLowerCase() && (o.data||'').slice(0,4)===data.slice(0,4) && (ov.v.ind ? ov.v.k===v.v.k : !v.v.ind); })[0];
+    if(dup){ toast('Esiste già la fattura n. '+num+' del '+data.slice(0,4)+' ('+((mv[dup.doc_id]||{}).r||{}).numero+')'); $('fmNum').focus(); return; } }
+  var inv=$('fmInv').value||null;
+  var row={doc_id:v.r.id, numero:num||null, data:data, scadenza:$('fmScad').value||null, importo_c:cents(imp), stato:st,
+    inviata_il:(st==='inviata'||st==='consegnata')?(inv||oggiIso()):inv, descrizione:$('fmDesc').value.trim()||null, link:link||null, note:$('fmNote').value.trim()||null};
+  var b=$('fmSalva'); b.disabled=true;
+  try{ var r = f ? await SB.from('fatture').update(row).eq('id',f.id).select().maybeSingle() : await SB.from('fatture').insert(row).select().maybeSingle();
+    if(r.error){ toast('Fattura non salvata: '+r.error.message); return; }
+    await loadFatture(); fatChiudi(); renderSezione(); renderPayKpi(); toast(f?'Fattura aggiornata':'Fattura registrata');
+  } finally { b.disabled=false; }
+}
+async function fatElimina(f,v){
+  var c=FAT_CUR; f=f||(c&&c.f); v=v||(c&&c.v); if(!f||!v) return;
+  var h='<p class="pltxt"><b class="no-i18n">'+esc('N. '+f.numero)+' · '+esc(v.r.cliente||'')+'</b><span class="no-i18n">'+esc(v.r.numero||'')+'</span></p>'+
+    '<p class="note">Togli solo il riferimento dall\'app: la fattura elettronica inviata allo SDI non cambia. Per annullarla serve una nota di credito.</p>';
+  if(!(await plChiedi(h,{titolo:'Eliminare la fattura?', ok:'Elimina'}))) return;
+  var r=await SB.from('fatture').delete().eq('id',f.id);
+  if(r.error){ toast('Non eliminata: '+r.error.message); return; }
+  await loadFatture(); if(FAT_CUR) fatChiudi(); renderSezione(); renderPayKpi(); toast('Fattura eliminata');
 }
 /* numero per wa.me: solo cifre, con prefisso internazionale (Italia se manca) */
 function incTel(cli){
@@ -6278,16 +6820,16 @@ var COM=null;
 var COM_T={link:'Invio del link di pagamento', promemoria:'Promemoria del link di pagamento', sollecito:'Sollecito di pagamento'};
 var COM_TIPO_T={link:'Link inviato', promemoria:'Promemoria del link', sollecito:'Sollecito'};
 function comLinkAttivo(v){ return !!(v.x && v.x.token && ['da_pagare','link_aperto','fallito'].indexOf(v.x.stato)>=0); }
-function comApri(v,tipo,canale){
+function comApri(v,tipo,canale,f){
   var tel=incTel(v.cli), mail=(''+(v.cli.email||'')).trim();
   rowMenuChiudi(); if(!$('pagModal').classList.contains('hide')) pagChiudi();
-  COM={v:v, tipo:tipo||'sollecito', canale:canale||(tel?'whatsapp':mail?'email':'altro')};
+  COM={v:v, tipo:tipo||'sollecito', canale:canale||(tel?'whatsapp':mail?'email':'altro'), f:f||null};
   comRender(true);
   $('comModal').classList.remove('hide');
   setTimeout(function(){ try{ $('comTesto').focus({preventScroll:true}); }catch(e){} },60);
 }
 function comRender(rigenera){
-  var c=COM; if(!c) return; var v=c.v, link=comLinkAttivo(v), x=v.x||{}, f=v.fat;
+  var c=COM; if(!c) return; var v=c.v, link=comLinkAttivo(v), x=v.x||{}, fl=comFatture(v), dov=comDovuto(v), sca=comScad(v);
   if(!link && c.tipo!=='sollecito') c.tipo='sollecito';
   setText('comTitle', COM_T[c.tipo]);
   document.querySelectorAll('#comTipi button').forEach(function(b){ var t=b.getAttribute('data-t'), off=t!=='sollecito' && !link;
@@ -6297,8 +6839,8 @@ function comRender(rigenera){
   $('comCtx').innerHTML=
     '<div><small>Cliente</small><b class="no-i18n">'+esc(v.r.cliente||'—')+'</b><span class="no-i18n">'+esc(ref||'Contatti mancanti')+'</span></div>'+
     '<div><small>Documento</small><b class="no-i18n">'+esc((v.r.numero||'')+(v.r.data?' · '+isoFmt(v.r.data):''))+'</b><span>'+
-      (f&&f.numero?'<span class="no-i18n">'+esc('Fattura n. '+f.numero+(f.data?' del '+isoFmt(f.data):''))+'</span>':'Fattura non registrata')+'</span></div>'+
-    '<div class="'+(v.scaduto?'late':'')+'"><small>Da incassare</small><b>'+eurC(v.dovuto)+'</b><span>'+(v.scad?(v.scaduto?'Scaduto il ':'Scadenza ')+'<span class="no-i18n">'+isoFmt(v.scad)+'</span>':'Senza scadenza')+'</span></div>';
+      (fl.length?'<span class="no-i18n">'+esc(T(comFattTesto(fl,true)))+'</span>':'Fattura non registrata')+'</span></div>'+
+    '<div class="'+(sca&&sca<oggiIso()?'late':'')+'"><small>Da incassare</small><b>'+eurC(dov)+'</b><span>'+(sca?(sca<oggiIso()?'Scaduto il ':'Scadenza ')+'<span class="no-i18n">'+isoFmt(sca)+'</span>':'Senza scadenza')+'</span></div>';
   /* stato del link e messaggi già inviati */
   var inv=linkInvii(v), ult=((v.y||{}).solleciti||[])[0];
   var st=[];
@@ -6331,18 +6873,30 @@ function comRender(rigenera){
 function comTipo(t){ if(!COM) return; COM.tipo=t; comRender(true); }
 function comCanale(ch){ if(!COM) return; var a=$('comA').value; COM.canale=ch; comRender(true); }
 function comChiudi(){ $('comModal').classList.add('hide'); COM=null; }
+/* v4.10: fatture citate nel sollecito: quella scelta, altrimenti le fatture del documento ancora da pagare */
+function comFatture(v){
+  if(COM && COM.v===v && COM.f) return [COM.f];
+  var pg=fatPag(v); return (v.fatture||[]).filter(function(f){ var p=pg[f.id]; return f.numero && p && ['da_pagare','parziale','scaduta'].indexOf(p.stato)>=0; });
+}
+function comDovuto(v){ if(COM && COM.v===v && COM.f){ var p=fatPag(v)[COM.f.id]; if(p && p.res>0) return p.res; } return v.dovuto; }
+function comScad(v){ if(COM && COM.v===v && COM.f){ var p=fatPag(v)[COM.f.id]; if(p && p.scad) return p.scad; } return v.stato==='aperto'?v.scad:null; }
+function comFattTesto(fl,conData){
+  if(fl.length===1){ var f=fl[0]; return 'Fattura n. '+f.numero+(conData&&f.data?' del '+isoFmt(f.data):''); }
+  return 'Fatture n. '+fl.map(function(f){ return f.numero; }).join(', ');
+}
 function comOggetto(v,tipo){
-  var num=v.r.numero||'', f=v.fat&&v.fat.numero?v.fat:null;
+  var num=v.r.numero||'', fl=comFatture(v);
   if(tipo==='link') return 'Link di pagamento · ordine '+num+' · Lotus Pecas Italia';
   if(tipo==='promemoria') return 'Promemoria pagamento · ordine '+num+' · Lotus Pecas Italia';
-  return 'Sollecito di pagamento · '+(f?'fattura n. '+f.numero:'ordine '+num)+' · Lotus Pecas Italia';
+  return 'Sollecito di pagamento · '+(fl.length===1?'fattura n. '+fl[0].numero:fl.length?'fatture n. '+fl.map(function(f){ return f.numero; }).join(', '):'ordine '+num)+' · Lotus Pecas Italia';
 }
 function comTesto(v,tipo,canale){
   var pr=ME.profilo||{}, me=((pr.nome||'')+' '+(pr.cognome||'')).trim()||((USER&&USER.email)||'');
   var ref=(''+(v.cli.referente||'')).trim().split(/\s+/)[0]||'', b=canale==='whatsapp'?'*':'';
   var num=v.r.numero||'', del=v.r.data?' del '+isoFmt(v.r.data):'', link=comLinkAttivo(v)?payUrl(v.x.token):'';
   var pz=(v.x&&v.x.piano)||{}, r0=(pz.ricorrenti||[])[0], can=(pz.ricorrenti||[]).reduce(function(a,q){ return a+(+q.importoC||0); },0);
-  var f=v.fat&&v.fat.numero?v.fat:null, pay=(v.p&&v.p.pay)||{};
+  var fl=comFatture(v), dov=comDovuto(v), sca=comScad(v), pay=(v.p&&v.p.pay)||{};
+  var nf=fl.map(function(f){ return f.numero; }).join(', ');
   var t=['Buongiorno'+(ref?' '+ref:'')+', sono '+me+' di '+b+'Lotus Pecas Italia'+b+'.'];
   if(tipo==='link'){
     t.push('Come concordato, Le invio il link per il pagamento dell\'ordine '+b+num+b+del+'.');
@@ -6354,12 +6908,13 @@ function comTesto(v,tipo,canale){
     t.push('Il link per pagare online, con addebito SEPA o carta, è sempre attivo:\n'+link);
     t.push('Se ha già provveduto, ignori pure questo messaggio.');
   } else {
-    if(v.insoluto) t.push('Le scrivo per l\'ordine '+b+num+b+del+': l\'addebito automatico del canone di '+b+eurC(v.dovuto)+b+' non è andato a buon fine.');
-    else t.push('Dalle nostre verifiche '+(f ? 'la fattura '+b+'n. '+f.numero+b+(f.data?' del '+isoFmt(f.data):'')+', relativa all\'ordine '+num+','
-      : 'l\'ordine '+b+num+b+del)+' risulta ancora da saldare per '+b+eurC(v.dovuto)+b+(v.scad?', con scadenza il '+isoFmt(v.scad):'')+'.');
+    if(v.insoluto && !(COM&&COM.f)) t.push('Le scrivo per l\'ordine '+b+num+b+del+': l\'addebito automatico del canone di '+b+eurC(v.dovuto)+b+' non è andato a buon fine.');
+    else t.push('Dalle nostre verifiche '+(fl.length===1 ? 'la fattura '+b+'n. '+fl[0].numero+b+(fl[0].data?' del '+isoFmt(fl[0].data):'')+', relativa all\'ordine '+num+','
+      : fl.length ? 'le fatture '+b+'n. '+nf+b+', relative all\'ordine '+num+','
+      : 'l\'ordine '+b+num+b+del)+(fl.length>1?' risultano':' risulta')+' ancora da saldare per '+b+eurC(dov)+b+(sca?', con scadenza il '+isoFmt(sca):'')+'.');
     if(link) t.push('Può saldare online, con addebito SEPA o carta, da questo link:\n'+link);
     else { var bk=pay.bank||{};
-      if(pay.method==='bonifico' && bk.iban) t.push('Coordinate per il bonifico: IBAN '+bk.iban+(bk.banca?' ('+bk.banca+')':'')+', intestato a Lotus Pecas Italia Srl, causale "'+(f?'Saldo fattura n. '+f.numero:'Saldo ordine '+num)+'".');
+      if(pay.method==='bonifico' && bk.iban) t.push('Coordinate per il bonifico: IBAN '+bk.iban+(bk.banca?' ('+bk.banca+')':'')+', intestato a Lotus Pecas Italia Srl, causale "'+(fl.length?'Saldo fattur'+(fl.length>1?'e':'a')+' n. '+nf:'Saldo ordine '+num)+'".');
       else if(METODI_T[pay.method] && pay.method!=='stripe') t.push('Metodo di pagamento concordato: '+METODI_T[pay.method]+'.'); }
     t.push('Se ha già provveduto, ignori pure questo messaggio.');
   }
@@ -6383,7 +6938,7 @@ async function comRegistra(v,canale,a,tipo){
   try{ var r=await SB.rpc('incasso_sollecito',{p_doc:v.r.id, p_canale:canale, p_a:a, p_tipo:tipo});
     if(r.error && canale!=='altro') r=await SB.rpc('incasso_sollecito',{p_doc:v.r.id, p_canale:canale, p_a:a}); /* senza patch 2p */
     if(!r.error && r.data) INC[v.r.id]=r.data; }catch(e){}
-  renderIncassi(); renderPayKpi();
+  renderSezione(); renderPayKpi();
 }
 /* ===== v4.9: azioni della riga, distinte per scopo ===== */
 function solTipo(q,x){ return q.tipo || (x && x.created_at && q.at>=x.created_at ? 'link' : 'sollecito'); }
@@ -6421,7 +6976,8 @@ function incEsegui(v,az){
   else if(az==='ok') incSegna(v,'incassato');
   else if(az==='riapri') incSegna(v,'da_incassare');
   else if(az==='det') pagApri(v);
-  else if(az==='fatt') pagApri(v,'fatt');
+  else if(az==='fatt') incFattura(v);
+  else if(az==='fatnew') fatApri(v,null,'inc');
   else if(az==='open') openDoc(v.r.id);
 }
 function incMenuVoci(v){
@@ -6431,17 +6987,20 @@ function incMenuVoci(v){
   if(comLinkAttivo(v)) m.push(['copia','Copia link di pagamento']);
   if(!v.x && incPuoLink(v) && vis.indexOf('crea')<0) m.push(['crea','Crea link di pagamento']);
   if(!v.x && INC_OK){ if(v.stato==='incassato') m.push(['riapri','Riapri: non ancora incassato']); else if(v.stato==='aperto') m.push(['ok','Segna come incassato']); }
-  m.push(['fatt', v.fat?'Fattura':'Registra fattura']);
+  var nfa=(v.fatture||[]).filter(function(f){ return f.stato!=='annullata'; });
+  m.push(['fatt', !nfa.length?'Registra fattura':nfa.length===1?'Fattura n. '+nfa[0].numero:'Fatture del documento']);
+  if(nfa.length && FAT_OK!==false) m.push(['fatnew','Aggiungi fattura']);
   m.push(['open','Apri documento']);
   return m;
 }
 function azBtn(k){ var a=AZ[k]; return '<button type="button" class="azb '+a.cls+'" data-a="'+k+'" title="'+esc(a.tit)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+a.ic+'</svg>'+esc(a.t)+'</button>'; }
 var RM=null;
-function rowMenu(v,btn){
+function rowMenu(v,btn,voci,esegui){
   var m=$('rowMenu'); if(RM && RM.btn===btn){ rowMenuChiudi(); return; }
   rowMenuChiudi();
-  m.innerHTML=incMenuVoci(v).map(function(x){ return '<button type="button" role="menuitem" data-az="'+x[0]+'"'+(x[0]==='ok'?' class="ok"':'')+'>'+esc(x[1])+'</button>'; }).join('');
-  m.classList.remove('hide'); RM={v:v, btn:btn}; btn.setAttribute('aria-expanded','true');
+  voci=voci||incMenuVoci(v); esegui=esegui||function(az){ incEsegui(v,az); };
+  m.innerHTML=voci.map(function(x){ var cl=x[2]||(x[0]==='ok'?'ok':''); return '<button type="button" role="menuitem" data-az="'+x[0]+'"'+(cl?' class="'+cl+'"':'')+'>'+esc(x[1])+'</button>'; }).join('');
+  m.classList.remove('hide'); RM={v:v, btn:btn, esegui:esegui}; btn.setAttribute('aria-expanded','true');
   var r=btn.getBoundingClientRect(), w=m.offsetWidth, h=m.offsetHeight, top=r.bottom+6;
   if(top+h>innerHeight-8) top=Math.max(8,r.top-h-6);
   m.style.top=top+'px'; m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';
@@ -6451,7 +7010,7 @@ function rowMenuChiudi(){ var m=$('rowMenu'); if(!m) return; m.classList.add('hi
 if(typeof document!=='undefined'){
   document.addEventListener('click',function(e){
     var it=e.target.closest && e.target.closest('#rowMenu button[data-az]');
-    if(it && RM){ var v=RM.v, az=it.getAttribute('data-az'); rowMenuChiudi(); incEsegui(v,az); return; }
+    if(it && RM){ var fx=RM.esegui, az=it.getAttribute('data-az'); rowMenuChiudi(); fx(az); return; }
     if(RM && !e.target.closest('#rowMenu') && e.target!==RM.btn && !RM.btn.contains(e.target)) rowMenuChiudi(); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ if(RM){ var b=RM.btn; rowMenuChiudi(); try{ b.focus(); }catch(x){} } else if(COM) comChiudi(); } });
   window.addEventListener('scroll',function(){ if(RM) rowMenuChiudi(); },true);
@@ -6461,7 +7020,7 @@ async function incSalva(id,patch){
   if(!INC_OK){ toast('Serve la patch 2n sul database'); return false; }
   var r=await SB.from('incassi').upsert(Object.assign({doc_id:id},patch),{onConflict:'doc_id'}).select().maybeSingle();
   if(r.error){ toast(/fattura/.test(r.error.message||'')?'Serve la patch 2o sul database per salvare le fatture':'Non salvato: '+r.error.message); return false; }
-  if(r.data) INC[id]=r.data; renderIncassi(); renderPayKpi(); return true;
+  if(r.data) INC[id]=r.data; renderSezione(); renderPayKpi(); return true;
 }
 async function incSegna(v,stato){
   var ok=stato==='incassato';
@@ -6486,10 +7045,365 @@ async function incLink(v){
   if(!(await plChiedi(h))) return;
   var r=await SB.rpc('pagamento_prepara',{p_doc:v.r.id, p_piano:{impC:pi.impC, totaleC:pi.totaleC, unaTantumC:pi.unaTantumC, primoC:pi.primoC, ricorrenti:pi.ricorrenti}});
   if(r.error){ toast('Link non creato: '+r.error.message); return; }
-  await loadPagamenti(); renderIncassi(); renderPayKpi();
+  await loadPagamenti(); renderSezione(); renderPayKpi();
   toast('Link di pagamento creato');
   var nv=incVoci().filter(function(q){ return q.r.id===v.r.id; })[0];
   if(nv) comApri(nv,'link');
+}
+
+/* ===== v4.10: sezione Fatture =====
+   Una riga per fattura registrata, più una riga "da emettere" per ogni incasso ancora senza fattura.
+   Per ogni fattura: stato allo SDI e stato del pagamento (ricavato dagli incassi del documento). */
+AZ.fatreg={t:'Registra fattura', tit:'Registra la fattura elettronica di questo incasso', cls:'az-fat', ic:'<path d="M6 2h9l5 5v15l-2.5-1.5L15 22l-2.5-1.5L10 22l-2.5-1.5L5 22V3a1 1 0 0 1 1-1z"/><path d="M12 10v6M9 13h6"/>'};
+AZ.fsol={t:'Sollecita', tit:'Sollecito di pagamento della fattura (WhatsApp, email o altro)', cls:'az-sol', ic:AZ.sollecita.ic};
+AZ.fvedi={t:'Vedi', tit:'Apri la fattura (PDF o Sibill)', cls:'az-vedi', ic:'<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>'};
+/* fattura per un documento firmato qualsiasi, anche prima dell'incasso (es. bonifico a 30 giorni) */
+async function fatNuova(){
+  var voci=incFiltrate(incVoci()).sort(function(a,b){ return (b.r.data||'').localeCompare(a.r.data||'') || (''+(b.r.numero||'')).localeCompare(''+(a.r.numero||'')); });
+  if(!voci.length){ toast('Nessun documento firmato'); return; }
+  var h='<p class="note">Scegli il documento firmato a cui collegare la fattura.</p><label class="plsel"><span>Documento</span><select id="plDoc" class="lin">'+
+    voci.map(function(v){ return '<option value="'+esc(v.r.id)+'">'+esc((v.r.numero||'—')+' · '+(v.r.cliente||'—')+' · '+eurC(v.tot))+'</option>'; }).join('')+'</select></label>';
+  if(!(await plChiedi(h,{titolo:'Registra fattura', ok:'Continua'}))) return;
+  var id=($('plDoc')||{}).value, v=voci.filter(function(q){ return q.r.id===id; })[0]; if(v) fatApri(v,null,'fat');
+}
+function fatStato(sx){ FAT_F.stato=(FAT_F.stato===sx && sx!=='tutte')?'tutte':sx; renderFatture(); }
+function fatAzzera(){ FAT_F.stato='tutte'; FAT_DRILL=null; INC_F.canale='tutti'; MSEL.inc.sel=[]; var q=$('incSearch'); if(q) q.value=''; renderSezione(); }
+function fatChiave(rg){
+  var f=rg.f, p=rg.p||{};
+  var rank = rg.t==='de' ? 2 : p.stato==='scaduta' ? 0 : f.stato==='scartata' ? 1 : ({parziale:3, da_pagare:4, in_corso:5, pagata:6}[p.stato]!=null ? {parziale:3, da_pagare:4, in_corso:5, pagata:6}[p.stato] : 7);
+  return {data: rg.t==='de' ? '9999-12-31' : (f.data||''), scad: rg.t==='de' ? '' : (p.scad||f.scadenza||''), rank:rank,
+    imp: rg.t==='de' ? rg.imp : (p.imp||0), num: rg.t==='de' ? rg.v.r.numero : f.numero};
+}
+function fatAzioni(rg){ if(rg.t==='de') return ['fatreg']; var a=[]; if(rg.p.stato==='scaduta') a.push('fsol'); if(rg.f.link) a.push('fvedi'); return a; }
+function fatMenuVoci(rg){
+  var v=rg.v, f=rg.f, m=[];
+  if(rg.t==='de') m.push(['fatreg','Registra fattura']);
+  else { m.push(['fdet', (f.sola||f.fonte==='sibill')?'Dettagli della fattura':'Modifica fattura']);
+    if(f.link) m.push(['fvedi','Vedi fattura ↗']);
+    if(FAT_APERTE.indexOf(rg.p.stato)>=0 && rg.p.stato!=='in_corso'){ m.push(['fsol','Sollecita il pagamento']); if(!v.x && INC_OK) m.push(['fpaga','Registra il pagamento','ok']); } }
+  m.push(['det','Dettagli del pagamento']); m.push(['open','Apri documento']);
+  if(rg.t==='f' && !f.sola && f.fonte!=='sibill') m.push(['fdel','Elimina fattura','del']);
+  return m;
+}
+function fatEsegui(rg,az){
+  var v=rg.v, f=rg.f;
+  if(az==='fatreg') fatApri(v,null,'fat');
+  else if(az==='fdet') fatApri(v,f,'fat');
+  else if(az==='fvedi'){ if(f && f.link) window.open(f.link,'_blank','noopener'); }
+  else if(az==='fsol') comApri(v,'sollecito',null,f);
+  else if(az==='fpaga') fatRegistraPagamento(rg);
+  else if(az==='det') pagApri(v);
+  else if(az==='open') openDoc(v.r.id);
+  else if(az==='fdel') fatElimina(f,v);
+}
+/* pagamento di una fattura arrivato fuori da Stripe (bonifico, Ri.Ba., SDD): si aggiunge agli incassi del documento */
+async function fatRegistraPagamento(rg){
+  var v=rg.v, p=rg.p; if(v.x){ toast('Pagamento gestito da Stripe: si aggiorna da solo'); return; }
+  var nuovo=Math.min(v.tot,(v.inc||0)+p.res), tutto=nuovo>=v.tot;
+  var h='<p class="pltxt"><b class="no-i18n">'+esc('N. '+rg.f.numero)+' · '+esc(v.r.cliente||'')+'</b><span class="no-i18n">'+esc(v.r.numero||'')+'</span></p><div class="plrows">'+
+    '<div><span>Pagamento della fattura</span><b>'+eurC(p.res)+'</b><small>registrato con la data di oggi</small></div>'+
+    '<div class="tot"><span>Incassato sul documento</span><b>'+eurC(nuovo)+'</b><small><span>su</span> '+eurC(v.tot)+(tutto?' · <span>documento saldato</span>':'')+'</small></div></div>';
+  if(!(await plChiedi(h,{titolo:'Registra il pagamento', ok:'Registra'}))) return;
+  if(await incSalva(v.r.id,{stato:tutto?'incassato':'parziale', incassato_c:nuovo, incassato_il:oggiIso()})) toast('Pagamento registrato');
+}
+function renderFatture(){
+  var body=$('fatBody'); if(!body) return;
+  var team=isTeam(), tutte=incVoci();
+  mselRender('inc'); incCanaliRender(tutte);
+  var righe=fatRighe(incFiltrate(tutte));
+  var som=function(a,fn){ return a.reduce(function(x,q){ return x+fn(q); },0); };
+  var de=righe.filter(function(q){ return q.t==='de'; }), np=righe.filter(function(q){ return q.t==='f' && FAT_APERTE.indexOf(q.p.stato)>=0; }),
+      sca=righe.filter(function(q){ return q.t==='f' && q.p.stato==='scaduta'; }), pa=righe.filter(function(q){ return q.t==='f' && q.p.stato==='pagata'; }),
+      ko=righe.filter(function(q){ return q.t==='f' && q.f.stato==='scartata'; });
+  setText('fkDaE',eurC(som(de,function(q){ return q.imp; }))); setText('fkDaEN',de.length?(de.length===1?'1 incasso senza fattura':de.length+' incassi senza fattura'):'nessuna');
+  setText('fkNp',eurC(som(np,function(q){ return q.p.res; }))); setText('fkNpN',np.length?fatN(np.length):'nessuna');
+  setText('fkSca',sca.length); setText('fkScaN',sca.length?eurC(som(sca,function(q){ return q.p.res; }))+' da sollecitare':'nessuna');
+  setText('fkPa',eurC(som(pa,function(q){ return q.p.imp; }))); setText('fkPaN',pa.length?fatN(pa.length):'nessuna');
+  setText('fkSdi',ko.length); setText('fkSdiN',ko.length?'da correggere e rinviare':'nessuna');
+  if(FAT_STATO_T[FAT_F.stato]==null) FAT_F.stato='tutte';
+  document.querySelectorAll('#fatStati .ik').forEach(function(t){ var on=t.getAttribute('data-s')===FAT_F.stato; t.classList.toggle('on',on); t.setAttribute('aria-pressed',on?'true':'false'); });
+  var q=incCerca(), fs=FAT_F.stato, dr=FAT_DRILL;
+  var vis=righe.filter(function(rg){
+    if(fs==='daemettere' && rg.t!=='de') return false;
+    if(fs==='nonpagate' && !(rg.t==='f' && FAT_APERTE.indexOf(rg.p.stato)>=0)) return false;
+    if(fs==='scadute' && rg.p.stato!=='scaduta') return false;
+    if(fs==='pagate' && rg.p.stato!=='pagata') return false;
+    if(fs==='scartate' && !(rg.t==='f' && rg.f.stato==='scartata')) return false;
+    if(dr && !dr.fn(rg)) return false;
+    return !q || (incTesto(rg.v)+' '+(rg.f?(rg.f.descrizione||''):'')).toLowerCase().indexOf(q)>=0; });
+  var parti=['<b>'+esc(FAT_STATO_T[fs]||fs)+'</b>'];
+  if(dr) parti.push('<span class="drill"><b class="no-i18n">'+esc(dr.t)+'</b><button type="button" onclick="fatDrillVia()" aria-label="Togli questo filtro" title="Togli questo filtro">×</button></span>');
+  if(team && INC_F.canale!=='tutti') parti.push('<b>'+(INC_F.canale==='diretta'?'Diretta':'Indiretta')+'</b>');
+  if(MSEL.inc.sel.length) parti.push('<b class="no-i18n">'+esc(mselEtichetta('inc',mittOpzioni()))+'</b>');
+  if(q) parti.push('<b class="no-i18n">“'+esc(q)+'”</b>');
+  var base=fs==='tutte' && INC_F.canale==='tutti' && !MSEL.inc.sel.length && !q && !dr;
+  var sel=$('fatSel');
+  if(sel) sel.innerHTML='<span>Stai vedendo</span> '+parti.join(' · ')+' <span class="isn">'+(vis.length===1?'1 riga':vis.length+' righe')+'</span>'+
+    (!base?'<button type="button" class="linkbtn" onclick="fatAzzera()">Azzera i filtri</button>':'')+
+    (FAT_OK===false?'':'<button type="button" class="tb solid fatsolid fnew" onclick="fatNuova()">+ Registra fattura</button>');
+  var hd=$('fatHead');
+  if(hd) hd.innerHTML='<tr>'+thSort('fat','data','Fattura')+'<th>Cliente</th><th>Documento</th>'+thSort('fat','imp','Importo','num')+'<th>SDI</th>'+
+    thSort('fat','stato','Pagamento')+thSort('fat','scad','Scadenza')+'<th class="act">Azioni</th></tr>';
+  body.innerHTML='';
+  vis.sort(ordCmp(INC_ORD.fat,fatChiave)).forEach(function(rg){ body.appendChild(fatRiga(rg)); });
+  var e=$('fatEmpty'); if(e) e.classList.toggle('hide',vis.length>0);
+}
+function fatRiga(rg){
+  var v=rg.v, f=rg.f, p=rg.p, de=rg.t==='de', tr=document.createElement('tr');
+  tr.className='lrow frow'+(p.stato==='scaduta'?' late':'')+(de?' fde':'');
+  var ref=[v.cli.referente, v.cli.email].filter(Boolean).join(' · ');
+  var c1 = de ? '<span class="fatchip fc-de static">'+IC_FAT_S+'<span><b>Da emettere</b><small>incasso senza fattura</small></span></span>'
+    : '<button type="button" class="fnum" data-a="fdet" title="Dettagli della fattura"><b class="no-i18n">'+esc('N. '+(f.numero||'—'))+'</b><small class="no-i18n">'+esc(f.data?isoFmt(f.data):'—')+'</small></button>';
+  var c3='<button type="button" class="doclink" data-a="det" title="Dettagli del pagamento"><b>'+esc(v.r.numero||'—')+'</b></button><small>'+esc(v.metodo)+'</small>'+
+    (!de && f.descrizione?'<small class="no-i18n fdesc">'+esc(f.descrizione)+'</small>':'');
+  var c4 = de ? '<b>'+eurC(rg.imp)+'</b><small>da fatturare</small>'
+    : '<b>'+eurC(p.imp||0)+'</b>'+(p.cop>0 && p.res>0?'<small><span>pagati</span> '+eurC(p.cop)+'</small>':'');
+  var c5 = de ? '<span class="fatnone">—</span>'
+    : '<span class="sdi sd-'+esc(f.stato)+'">'+esc(FAT_T[f.stato]||f.stato)+'</span>'+(f.inviata_il && f.stato!=='emessa'?'<small class="no-i18n">'+esc(isoFmt(f.inviata_il))+'</small>':'');
+  var c6 = '<span class="paybadge fp-'+esc(p.stato)+'">'+esc(FAT_PAG_T[p.stato]||'—')+'</span>';
+  var c7 = de ? '<span class="incil"><small>Incassato il</small><b class="no-i18n">'+esc(dtFmt(v.incIl))+'</b></span>'
+    : p.stato==='pagata' ? '<span class="incil"><small>Pagata il</small><b class="no-i18n">'+esc(dtFmt(p.il))+'</b></span>'
+    : p.scad ? '<span class="incil'+(p.stato==='scaduta'?' late':'')+'"><small>'+(p.stato==='scaduta'?'Scaduta il':'Scade il')+'</small><b class="no-i18n">'+esc(isoFmt(p.scad))+'</b></span>'
+    : '<span class="fatnone">—</span>';
+  tr.innerHTML='<td class="c-fnum">'+c1+'</td><td class="c-cli"><b class="no-i18n">'+esc(v.r.cliente||'—')+'</b><small class="no-i18n">'+esc(ref||'—')+'</small></td>'+
+    '<td class="c-doc">'+c3+'</td><td class="c-amt">'+c4+'</td><td class="c-sdi">'+c5+'</td><td class="c-st">'+c6+'</td><td class="c-when">'+c7+'</td>'+
+    '<td class="c-act"><div class="incact">'+fatAzioni(rg).map(azBtn).join('')+
+      '<button type="button" class="azmenu" data-a="menu" aria-haspopup="menu" aria-expanded="false" aria-label="Altre azioni" title="Altre azioni">'+
+      '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div></td>';
+  tr.title=de?'Registra la fattura':'Dettagli della fattura';
+  tr.addEventListener('click',function(ev){
+    if(ev.target.closest('input,a,select,textarea,label')) return;
+    var b=ev.target.closest('button[data-a]');
+    if(!b){ fatEsegui(rg,de?'fatreg':'fdet'); return; }
+    var a=b.getAttribute('data-a');
+    if(a==='menu'){ ev.stopPropagation(); rowMenu(v,b,fatMenuVoci(rg),function(az){ fatEsegui(rg,az); }); return; }
+    fatEsegui(rg,a); });
+  return tr;
+}
+
+/* ===== v4.10: Riepilogo interattivo =====
+   Numeri ad oggi (da incassare, scaduto, addebiti in corso, fatture) e flussi nel periodo scelto (incassato,
+   fatturato). Ogni numero, barra o mese porta all'elenco già filtrato. Grafici in SVG e HTML senza librerie;
+   colori controllati per daltonismo (stessi significati delle etichette: verde incassato, ambra da incassare,
+   rosso scaduto); i valori si leggono anche senza mouse (etichette e vista a tabella). */
+var RIE_P=lsGet('lp_rie_p','12m'); if(['30g','3m','12m','anno','tutto'].indexOf(RIE_P)<0) RIE_P='12m';
+var RIE_ACT=[], RIE_TAB={};
+var IC_PAG_S='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>';
+var VC={inc:'#119C8E', sca:'#E0472E', att:'#F2A600', age:['#F2A600','#EC8A6E','#DB5C40','#BC3E27','#862513']};
+function riePer(p){ RIE_P=p; lsSet('lp_rie_p',p); renderRiepilogo(); }
+function rieVai(sz,stato,drill){
+  if(sz==='pag'){ INC_F.stato=stato||'tutti'; INC_DRILL=drill||null; } else { FAT_F.stato=stato||'tutte'; FAT_DRILL=drill||null; }
+  incSezione(sz==='pag'?'pagamenti':'fatture');
+}
+function locLang(){ return LANG==='en'?'en-GB':LANG==='tr'?'tr-TR':'it-IT'; }
+function ymAdd(ym,n){ var d=new Date(+ym.slice(0,4), +ym.slice(5,7)-1+n, 1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+function isoAdd(iso,n){ var d=new Date(+iso.slice(0,4), +iso.slice(5,7)-1, +iso.slice(8,10)+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function meseCorto(ym){ return new Date(+ym.slice(0,4), +ym.slice(5,7)-1, 1).toLocaleDateString(locLang(),{month:'short'}).replace('.',''); }
+function meseLungo(ym){ return new Date(+ym.slice(0,4), +ym.slice(5,7)-1, 1).toLocaleDateString(locLang(),{month:'long', year:'numeric'}); }
+function giorniDa(iso){ var a=new Date(oggiIso()+'T12:00:00'), b=new Date(iso+'T12:00:00'); return Math.round((a-b)/86400000); }
+function eurK(c){ var x=c/100, a=Math.abs(x);
+  if(a>=1e6) return '€ '+(x/1e6).toLocaleString('it-IT',{maximumFractionDigits:1})+' M';
+  if(a>=1e3) return '€ '+(x/1e3).toLocaleString('it-IT',{maximumFractionDigits:a>=1e4?0:1})+' k';
+  return '€ '+Math.round(x); }
+function niceMax(v){ if(!(v>0)) return 0; var e=Math.pow(10,Math.floor(Math.log10(v/4))), st=[1,2,2.5,5,10];
+  for(var i=0;i<st.length;i++){ if(st[i]*e*4>=v) return st[i]*e*4; } return 40*e; }
+function incN(n){ return n===1?'1 incasso':n+' incassi'; }
+/* incassi con la loro data: a mano = una data; Stripe = primo pagamento e poi un canone per ogni rata pagata */
+function incEventi(v){
+  var inc=v.inc||0; if(!(inc>0)) return [];
+  var x=v.x, d0=function(s){ return (''+(s||'')).slice(0,10); };
+  if(!x) return [{at:d0(v.incIl)||d0(v.r.data)||oggiIso(), c:inc}];
+  var pz=x.piano||{}, can=(pz.ricorrenti||[]).reduce(function(a,q){ return a+(+q.importoC||0); },0);
+  var ev=(x.eventi||[]).filter(function(e){ return e.tipo==='invoice.paid'; }).map(function(e){ return d0(e.at); }).filter(Boolean).sort();
+  if(!can || ev.length<2) return [{at:d0(v.incIl)||ev[0]||d0(x.updated_at)||oggiIso(), c:inc}];
+  var out=[], rest=inc, primo=Math.min(rest,(+pz.primoC)||can);
+  out.push({at:ev[0], c:primo}); rest-=primo;
+  for(var i=1;i<ev.length && rest>0;i++){ var c=i===ev.length-1?rest:Math.min(rest,can); out.push({at:ev[i], c:c}); rest-=c; }
+  if(rest>0) out[out.length-1].c+=rest;
+  return out;
+}
+function riePeriodo(voci){
+  var oggi=oggiIso(), ym=oggi.slice(0,7), y=+oggi.slice(0,4), p={k:RIE_P};
+  if(RIE_P==='30g'){ p.da=isoAdd(oggi,-29); p.a=oggi; p.prec={da:isoAdd(oggi,-59), a:isoAdd(oggi,-30)}; p.t='ultimi 30 giorni'; p.m0=p.da.slice(0,7); p.m1=ymAdd(ym,2); }
+  else if(RIE_P==='3m'){ p.m0=ymAdd(ym,-2); p.da=p.m0+'-01'; p.a=oggi; p.prec={da:ymAdd(ym,-5)+'-01', a:isoAdd(p.da,-1)}; p.t='ultimi 3 mesi'; p.m1=ymAdd(ym,2); }
+  else if(RIE_P==='anno'){ p.da=y+'-01-01'; p.a=y+'-12-31'; p.prec={da:(y-1)+'-01-01', a:(y-1)+'-12-31'}; p.t='anno '+y; p.m0=y+'-01'; p.m1=y+'-12'; }
+  else if(RIE_P==='tutto'){ var mn=ym, mx=ymAdd(ym,2);
+    voci.forEach(function(v){ [v.r.data, v.scad, (''+(v.incIl||'')).slice(0,10)].forEach(function(d){ if(/^\d{4}-\d{2}/.test(d||'') && d.slice(0,7)<mn) mn=d.slice(0,7); });
+      if(v.stato==='aperto' && v.scad && v.scad.slice(0,7)>mx) mx=v.scad.slice(0,7); });
+    p.da='0000-01-01'; p.a='9999-12-31'; p.prec=null; p.t='da sempre'; p.m1=mx; p.m0=mn<ymAdd(mx,-35)?ymAdd(mx,-35):mn; }
+  else { p.m0=ymAdd(ym,-11); p.da=p.m0+'-01'; p.a=oggi; p.prec={da:ymAdd(ym,-23)+'-01', a:isoAdd(p.da,-1)}; p.t='ultimi 12 mesi'; p.m1=ymAdd(ym,2); }
+  p.mesi=[]; for(var m=p.m0; m<=p.m1 && p.mesi.length<40; m=ymAdd(m,1)) p.mesi.push(m);
+  return p;
+}
+function metodoBreve(v){
+  if(v.x) return v.x.metodo==='card'?'Carta (Stripe)':v.x.metodo==='sepa_debit'?'Addebito SEPA (Stripe)':'Stripe';
+  return v.metodo||'Altro';
+}
+function hbarRiga(lab,sub,segs,tot,max,val,valSub,ra,cls){
+  var w=max>0?tot/max*100:0;
+  var inner=segs.filter(function(q){ return q[0]>0; }).map(function(q){ return '<i style="flex-grow:'+q[0]+';background:'+q[1]+'"></i>'; }).join('');
+  return '<button type="button" class="hb'+(cls?' '+cls:'')+'" data-ra="'+ra+'"><span class="hbn"><b>'+lab+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'+
+    '<span class="hbt"><span class="hbf" style="width:'+(tot>0?Math.max(2,w):0)+'%">'+inner+'</span></span>'+
+    '<span class="hbv"><b>'+val+'</b>'+(valSub?'<small>'+valSub+'</small>':'')+'</span></button>';
+}
+function renderRiepilogo(){
+  var box=$('sezRiepilogo'); if(!box) return;
+  var tutte=incVoci(); mselRender('inc'); incCanaliRender(tutte);
+  var voci=incFiltrate(tutte), oggi=oggiIso(), P=riePeriodo(voci);
+  document.querySelectorAll('#riePeriodo button').forEach(function(b){ var on=b.getAttribute('data-p')===RIE_P; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); });
+  setText('rieAnno', oggi.slice(0,4));
+  RIE_ACT=[]; var act=function(fn){ RIE_ACT.push(fn); return RIE_ACT.length-1; };
+  var inP=function(d){ return !!d && d>=P.da && d<=P.a; };
+  var som=function(a,fn){ return a.reduce(function(x,q){ return x+fn(q); },0); };
+  var ev=[]; voci.forEach(function(v){ incEventi(v).forEach(function(e){ ev.push({v:v, at:e.at, c:e.c}); }); });
+  var evP=ev.filter(function(e){ return inP(e.at); }), incP=som(evP,function(e){ return e.c; });
+  var incPrec=P.prec?som(ev.filter(function(e){ return e.at>=P.prec.da && e.at<=P.prec.a; }),function(e){ return e.c; }):null;
+  var ap=voci.filter(function(v){ return v.stato==='aperto' && v.dovuto>0; }), sc=ap.filter(function(v){ return v.scaduto; }),
+      el=voci.filter(function(v){ return v.stato==='elaborazione'; });
+  var righe=fatRighe(voci), de=righe.filter(function(q){ return q.t==='de'; }),
+      np=righe.filter(function(q){ return q.t==='f' && FAT_APERTE.indexOf(q.p.stato)>=0; }),
+      fsc=righe.filter(function(q){ return q.t==='f' && q.p.stato==='scaduta'; }),
+      fko=righe.filter(function(q){ return q.t==='f' && q.f.stato==='scartata'; }),
+      fP=righe.filter(function(q){ return q.t==='f' && fatValida(q.f) && inP(q.f.data); });
+  var dov=function(a){ return som(a,function(v){ return v.dovuto; }); };
+  if(!voci.length){ box.innerHTML='<div class="rempty"><b>Ancora nessun documento firmato</b><span>Il riepilogo si riempie con le prime offerte firmate, i pagamenti e le fatture.</span></div>'; return; }
+  var h='';
+  /* in alto: incassato nel periodo e numeri ad oggi */
+  var delta='';
+  if(incPrec!=null){
+    if(incPrec>0){ var d=Math.round((incP-incPrec)/incPrec*100);
+      delta='<span class="rdelta '+(d>=0?'up':'down')+'"><b class="no-i18n">'+(d>=0?'▲ +':'▼ ')+d+'%</b> <span>rispetto al periodo precedente</span></span>'; }
+    else if(incP>0) delta='<span class="rdelta"><span>nessun incasso nel periodo precedente</span></span>'; }
+  var drInc={t:T('Incassati')+' · '+T(P.t), fn:function(v){ return incEventi(v).some(function(e){ return inP(e.at); }); }};
+  h+='<div class="rtop"><button type="button" class="rhero" data-ra="'+act(function(){ rieVai('pag','tutti',drInc); })+'">'+
+    '<small><span>Incassato</span> · <span>'+esc(P.t)+'</span></small><b>'+eurC(incP)+'</b>'+delta+'<em><span>'+incN(evP.length)+'</span></em></button>';
+  var tile=function(cls,lab,val,sub,fn,tit){ return '<button type="button" class="rt '+cls+'" data-ra="'+act(fn)+'"'+(tit?' title="'+esc(tit)+'"':'')+'><small>'+lab+'</small><b>'+val+'</b><em>'+sub+'</em></button>'; };
+  var drFat={t:T('Fatture emesse')+' · '+T(P.t), fn:function(rg){ return rg.t==='f' && fatValida(rg.f) && inP(rg.f.data); }};
+  h+='<div class="rgrps"><div class="rgrp rg-pag"><div class="rgh">'+IC_PAG_S+'<span>Pagamenti</span><small>ad oggi</small></div><div class="rtiles">'+
+    tile('', 'Da incassare', eurC(dov(ap)), '<span>'+(ap.length?docN(ap.length):'nessuno')+'</span>', function(){ rieVai('pag','aperti'); })+
+    tile('warn', 'Scaduto', eurC(dov(sc)), '<span>'+(sc.length?docN(sc.length):'nessuno')+'</span>', function(){ rieVai('pag','scaduti'); })+
+    tile('corso', 'Addebiti in corso', String(el.length), el.length?eurC(som(el,function(v){ return v.tot; }))+' <span>in attesa della banca</span>':'<span>nessuno</span>', function(){ rieVai('pag','elaborazione'); },
+      'Addebiti SEPA avviati dal cliente: la banca conferma l\'incasso in alcuni giorni lavorativi')+'</div></div>'+
+    '<div class="rgrp rg-fat"><div class="rgh">'+IC_FAT_S+'<span>Fatture</span></div><div class="rtiles r4">'+
+    tile('fat', '<span>Fatturato</span> · <span>'+esc(P.t)+'</span>', eurC(som(fP,function(q){ return q.p.imp; })), '<span>'+fatN(fP.length)+'</span>', function(){ rieVai('fat','tutte',drFat); })+
+    tile('fat', 'Da emettere', eurC(som(de,function(q){ return q.imp; })), '<span>'+(de.length?(de.length===1?'1 incasso senza fattura':de.length+' incassi senza fattura'):'nessuno')+'</span>', function(){ rieVai('fat','daemettere'); })+
+    tile('fat', 'Non pagate', eurC(som(np,function(q){ return q.p.res; })), '<span>'+(np.length?fatN(np.length):'nessuna')+'</span>'+(fsc.length?' · <span class="rsc">'+fsc.length+' scadute</span>':''), function(){ rieVai('fat','nonpagate'); })+
+    tile('fat'+(fko.length?' warn':''), 'Scartate dallo SDI', String(fko.length), '<span>'+(fko.length?'da correggere e rinviare':'nessuna')+'</span>', function(){ rieVai('fat','scartate'); })+
+  '</div></div></div></div>';
+  /* mese per mese: incassato, scaduto non incassato, in scadenza */
+  var M={}; P.mesi.forEach(function(m){ M[m]={inc:0,sca:0,att:0,ni:0,ns:0,na:0}; });
+  ev.forEach(function(e){ var m=(e.at||'').slice(0,7); if(M[m]){ M[m].inc+=e.c; M[m].ni++; } });
+  ap.forEach(function(v){ var m=(v.scad||'').slice(0,7); if(!M[m]) return; if(v.scaduto){ M[m].sca+=v.dovuto; M[m].ns++; } else { M[m].att+=v.dovuto; M[m].na++; } });
+  h+='<section class="rcard rmesi"><header class="rch"><div><h3>Incassi e scadenze per mese</h3>'+
+    '<p class="rleg"><span><i style="background:'+VC.inc+'"></i><span>Incassato</span></span><span><i style="background:'+VC.sca+'"></i><span>Scaduto, da incassare</span></span><span><i style="background:'+VC.att+'"></i><span>In scadenza</span></span></p></div>'+
+    '<button type="button" class="rtgl" data-ra="'+act(function(){ RIE_TAB.mesi=!RIE_TAB.mesi; renderRiepilogo(); })+'" aria-pressed="'+(RIE_TAB.mesi?'true':'false')+'">'+(RIE_TAB.mesi?'Grafico':'Tabella')+'</button></header>'+
+    '<div class="rchart" id="rieMesi"></div><p class="rnote">Tocca un mese per vedere i suoi pagamenti.</p></section>';
+  /* anzianità dei crediti e venditori */
+  var B=[{t:'Non ancora scaduti',c:VC.age[0],a:-1e9,b:0},{t:'Scaduti da 1–30 giorni',c:VC.age[1],a:1,b:30},{t:'Da 31–60 giorni',c:VC.age[2],a:31,b:60},
+         {t:'Da 61–90 giorni',c:VC.age[3],a:61,b:90},{t:'Da oltre 90 giorni',c:VC.age[4],a:91,b:1e9}];
+  B.forEach(function(b){ b.v=ap.filter(function(v){ var g=v.scad?giorniDa(v.scad):0; return g>=b.a && g<=b.b; }); b.tot=dov(b.v); });
+  var maxB=Math.max.apply(null,B.map(function(b){ return b.tot; }));
+  var Vm={}; ap.forEach(function(v){ var k=v.v.k; if(!Vm[k]) Vm[k]={t:v.v.t, ind:v.v.ind, k:k, da:0, sc:0, n:0}; Vm[k].da+=v.dovuto; Vm[k].n++; if(v.scaduto) Vm[k].sc+=v.dovuto; });
+  var Vl=Object.keys(Vm).map(function(k){ return Vm[k]; }).sort(function(a,b){ return b.da-a.da; });
+  if(Vl.length>6){ var al=Vl.slice(5), o={t:T('Altri venditori'), k:'*altri', ks:al.map(function(x){ return x.k; }), da:0, sc:0, n:0}; al.forEach(function(x){ o.da+=x.da; o.sc+=x.sc; o.n+=x.n; }); Vl=Vl.slice(0,5).concat([o]); }
+  var maxV=Vl.length?Vl[0].da:0; Vl.forEach(function(x){ if(x.da>maxV) maxV=x.da; });
+  h+='<div class="rcols"><section class="rcard"><header class="rch"><div><h3>Crediti per anzianità</h3><p>da incassare ad oggi · giorni dalla scadenza</p></div></header><div class="hbl">'+
+    B.map(function(b,i){ var drill={t:T(b.t), fn:function(v){ var g=v.scad?giorniDa(v.scad):0; return v.stato==='aperto' && v.dovuto>0 && g>=b.a && g<=b.b; }};
+      return hbarRiga('<span>'+b.t+'</span>', '', [[b.tot,b.c]], b.tot, maxB, eurC(b.tot), '<span>'+(b.v.length?docN(b.v.length):'nessuno')+'</span>', act(function(){ rieVai('pag', i?'scaduti':'aperti', drill); }), b.v.length?'':'zero'); }).join('')+
+    '</div></section>';
+  h+='<section class="rcard"><header class="rch"><div><h3>Da incassare per venditore</h3>'+
+    '<p class="rleg"><span><i style="background:'+VC.att+'"></i><span>In scadenza</span></span><span><i style="background:'+VC.sca+'"></i><span>Scaduto</span></span></p></div></header>'+
+    (Vl.length?'<div class="hbl">'+Vl.map(function(x){ var drill={t:T('Venditore')+': '+x.t, fn:function(v){ return x.ks ? x.ks.indexOf(v.v.k)>=0 : v.v.k===x.k; }};
+      return hbarRiga('<span class="no-i18n">'+esc(x.t)+'</span>', x.k==='*altri'?'':'<span>'+(x.ind?'Indiretta':'Diretta')+'</span>', [[x.da-x.sc,VC.att],[x.sc,VC.sca]], x.da, maxV, eurC(x.da),
+        x.sc?'<span class="rsc">'+eurC(x.sc)+' scaduti</span>':'<span>'+docN(x.n)+'</span>', act(function(){ rieVai('pag','aperti',drill); })); }).join('')+'</div>'
+      :'<p class="rvuoto">Niente da incassare.</p>')+'</section></div>';
+  /* scadenze da seguire · fatturazione · incassato per metodo */
+  var vecchi=sc.slice().sort(function(a,b){ return (a.scad||'').localeCompare(b.scad||''); }).slice(0,5);
+  var lim=isoAdd(oggi,30), pross=ap.filter(function(v){ return !v.scaduto && v.scad && v.scad<=lim; }).sort(function(a,b){ return (a.scad||'').localeCompare(b.scad||''); });
+  var rs=function(v,late){ var g=v.scad?Math.abs(giorniDa(v.scad)):0;
+    return '<button type="button" class="rsr" data-ra="'+act(function(){ pagApri(v); })+'"><span class="rsd'+(late?' late':'')+'"><b class="no-i18n">'+g+'</b><small>gg</small></span>'+
+      '<span class="rsn"><b class="no-i18n">'+esc(v.r.cliente||'—')+'</b><small class="no-i18n">'+esc((v.r.numero||'')+' · '+(v.scad?isoFmt(v.scad):'—'))+'</small></span><span class="rsa">'+eurC(v.dovuto)+'</span></button>'; };
+  var drPross={t:T('In scadenza nei prossimi 30 giorni'), fn:function(v){ return v.stato==='aperto' && !v.scaduto && v.scad && v.scad<=lim; }};
+  h+='<div class="rcols"><section class="rcard"><header class="rch"><div><h3>Scadenze da seguire</h3><p>ad oggi</p></div></header>'+
+    '<div class="rsg"><div class="rsh"><b>Scaduti da più tempo</b>'+(sc.length?'<button type="button" class="linkbtn" data-ra="'+act(function(){ rieVai('pag','scaduti'); })+'">Tutti ('+sc.length+')</button>':'')+'</div>'+
+      (vecchi.length?vecchi.map(function(v){ return rs(v,true); }).join(''):'<p class="rvuoto">Nessun pagamento scaduto.</p>')+'</div>'+
+    '<div class="rsg"><div class="rsh"><b>In scadenza nei prossimi 30 giorni</b>'+(pross.length>5?'<button type="button" class="linkbtn" data-ra="'+act(function(){ rieVai('pag','aperti',drPross); })+'">Tutti ('+pross.length+')</button>':'')+'</div>'+
+      (pross.length?pross.slice(0,5).map(function(v){ return rs(v,false); }).join(''):'<p class="rvuoto">Nessuna scadenza nei prossimi 30 giorni.</p>')+'</div></section>';
+  var MT={}; evP.forEach(function(e){ var k=metodoBreve(e.v); MT[k]=(MT[k]||0)+e.c; });
+  var mt=Object.keys(MT).map(function(k){ return {t:k, c:MT[k]}; }).sort(function(a,b){ return b.c-a.c; }), maxM=mt.length?mt[0].c:0;
+  h+='<section class="rcard"><header class="rch"><div><h3>Incassato per metodo</h3><p>'+esc(P.t)+'</p></div></header>'+
+    (mt.length?'<div class="hbl">'+mt.map(function(x){ var drill={t:T('Metodo')+': '+T(x.t)+' · '+T(P.t), fn:function(v){ return metodoBreve(v)===x.t && incEventi(v).some(function(e){ return inP(e.at); }); }};
+      return hbarRiga('<span>'+esc(x.t)+'</span>','',[[x.c,VC.inc]],x.c,maxM,eurC(x.c),'<span>'+(incP?Math.round(x.c/incP*100):0)+'%</span>',act(function(){ rieVai('pag','tutti',drill); })); }).join('')+'</div>'
+      :'<p class="rvuoto">Nessun incasso nel periodo.</p>')+'</section></div>';
+  box.innerHTML=h;
+  rieMesiDisegna(P,M);
+}
+function barTop(x,y,w,h,r){ return 'M'+x+' '+(y+h)+'V'+(y+r)+'Q'+x+' '+y+' '+(x+r)+' '+y+'H'+(x+w-r)+'Q'+(x+w)+' '+y+' '+(x+w)+' '+(y+r)+'V'+(y+h)+'Z'; }
+function rieMesiDisegna(P,M){
+  var el=$('rieMesi'); if(!el) return;
+  if(RIE_TAB.mesi){
+    el.innerHTML='<div class="vtblw"><table class="vtbl"><thead><tr><th>Mese</th><th class="num">Incassato</th><th class="num">Scaduto, da incassare</th><th class="num">In scadenza</th></tr></thead><tbody>'+
+      P.mesi.map(function(m){ var d=M[m]; return '<tr><td class="no-i18n">'+esc(meseLungo(m))+'</td><td class="num">'+eurC(d.inc)+'</td><td class="num">'+eurC(d.sca)+'</td><td class="num">'+eurC(d.att)+'</td></tr>'; }).join('')+'</tbody></table></div>';
+    return; }
+  var W=Math.max(320, Math.round(el.clientWidth||el.getBoundingClientRect().width||720)), H=252, ml=60, mr=8, mt=20, mb=32, pw=W-ml-mr, ph=H-mt-mb;
+  var n=P.mesi.length||1, band=pw/n, bw=Math.max(6,Math.min(24,band*0.56)), cur=oggiIso().slice(0,7), step=band<34?2:1;
+  var max=0; P.mesi.forEach(function(m){ var d=M[m]; max=Math.max(max,d.inc+d.sca+d.att); });
+  var top=niceMax(max);
+  var o='<svg class="vchart" data-noi18n viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="group" aria-label="'+esc(T('Incassi e scadenze per mese'))+'">';
+  var fi=P.mesi.indexOf(ymAdd(cur,1));
+  if(fi>=0) o+='<rect class="vfut" x="'+(ml+fi*band)+'" y="'+mt+'" width="'+((n-fi)*band)+'" height="'+ph+'"/><text class="vft" x="'+(ml+fi*band+6)+'" y="'+(mt-7)+'">'+esc(T('previsione'))+'</text>';
+  for(var t=0;t<=4;t++){ var gy=mt+ph-ph*t/4;
+    o+='<line class="'+(t?'vgr':'vbase')+'" x1="'+ml+'" x2="'+(W-mr)+'" y1="'+gy+'" y2="'+gy+'"/><text class="vtk" x="'+(ml-8)+'" y="'+(gy+4)+'" text-anchor="end">'+esc(top?eurK(top*t/4):(t?'':'€ 0'))+'</text>'; }
+  o+='<rect class="vhl hide" id="vHl" x="0" y="'+mt+'" width="'+band+'" height="'+ph+'"/>';
+  P.mesi.forEach(function(m,i){
+    var d=M[m], x=ml+i*band+(band-bw)/2, y=mt+ph, segs=[['inc',d.inc],['sca',d.sca],['att',d.att]].filter(function(q){ return q[1]>0; });
+    segs.forEach(function(q,j){ var h=top?ph*q[1]/top:0, last=j===segs.length-1; if(h<2) h=2; y-=h;
+      o+= last ? '<path d="'+barTop(x,y,bw,h,Math.min(4,h,bw/2))+'" fill="'+VC[q[0]]+'"/>' : '<rect x="'+x+'" y="'+(y+2)+'" width="'+bw+'" height="'+Math.max(0,h-2)+'" fill="'+VC[q[0]]+'"/>'; });
+    if(i%step===0 || m===cur) o+='<text class="vxl'+(m===cur?' cur':'')+'" x="'+(ml+i*band+band/2)+'" y="'+(H-12)+'" text-anchor="middle">'+esc(meseCorto(m)+(m.slice(5)==='01'||i===0?' '+m.slice(2,4):''))+'</text>';
+  });
+  P.mesi.forEach(function(m,i){ var d=M[m];
+    o+='<rect class="vhit" x="'+(ml+i*band)+'" y="'+mt+'" width="'+band+'" height="'+(ph+mb-4)+'" data-ra="'+RIE_ACT.length+'" data-i="'+i+'" tabindex="0" role="button" aria-label="'+
+      esc(meseLungo(m)+': '+T('Incassato')+' '+eurC(d.inc)+', '+T('Scaduto, da incassare')+' '+eurC(d.sca)+', '+T('In scadenza')+' '+eurC(d.att))+'"/>';
+    RIE_ACT.push(function(){ rieMese(m); }); });
+  o+='</svg>';
+  el.innerHTML=o;
+  var hl=$('vHl');
+  el.querySelectorAll('.vhit').forEach(function(r){
+    var i=+r.getAttribute('data-i'), m=P.mesi[i], d=M[m];
+    var mostra=function(){ if(hl){ hl.setAttribute('x', ml+i*band); hl.classList.remove('hide'); }
+      vtip(r, meseLungo(m), [[T('Incassato'),eurC(d.inc),VC.inc],[T('Scaduto, da incassare'),eurC(d.sca),VC.sca],[T('In scadenza'),eurC(d.att),VC.att]], T('Tocca per vedere i pagamenti')); };
+    var nascondi=function(){ if(hl) hl.classList.add('hide'); vtipVia(); };
+    r.addEventListener('pointerenter',mostra); r.addEventListener('focus',mostra);
+    r.addEventListener('pointerleave',nascondi); r.addEventListener('blur',nascondi);
+    r.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); vtipVia(); rieMese(m); } });
+  });
+}
+function rieMese(m){
+  vtipVia();
+  rieVai('pag','tutti',{t:T('Movimenti di')+' '+meseLungo(m), fn:function(v){
+    return incEventi(v).some(function(e){ return (e.at||'').slice(0,7)===m; }) || (v.stato==='aperto' && (v.scad||'').slice(0,7)===m); }});
+}
+/* suggerimento al passaggio: valori in evidenza, nome della serie dopo; testi inseriti come testo, mai come HTML */
+function vtip(el,titolo,righe,piede){
+  var t=$('vTip'); if(!t) return; t.innerHTML=''; t.setAttribute('data-noi18n','');
+  var h=document.createElement('div'); h.className='vtt'; h.textContent=titolo; t.appendChild(h);
+  righe.forEach(function(r){ var d=document.createElement('div'); d.className='vtr';
+    var k=document.createElement('i'); k.style.background=r[2]; var b=document.createElement('b'); b.textContent=r[1]; var sp=document.createElement('span'); sp.textContent=r[0];
+    d.appendChild(k); d.appendChild(b); d.appendChild(sp); t.appendChild(d); });
+  if(piede){ var f=document.createElement('div'); f.className='vtf'; f.textContent=piede; t.appendChild(f); }
+  t.classList.remove('hide');
+  var rc=el.getBoundingClientRect(), w=t.offsetWidth, hh=t.offsetHeight;
+  var x=Math.max(8,Math.min(innerWidth-w-8, rc.left+rc.width/2-w/2)), y=rc.top-hh-8; if(y<8) y=Math.min(innerHeight-hh-8, rc.top+12);
+  t.style.left=x+'px'; t.style.top=y+'px';
+}
+function vtipVia(){ var t=$('vTip'); if(t) t.classList.add('hide'); }
+if(typeof window!=='undefined'){
+  document.addEventListener('click',function(e){ var box=$('sezRiepilogo'); if(!box) return; var t=e.target.closest && e.target.closest('[data-ra]');
+    if(t && box.contains(t)){ var f=RIE_ACT[+t.getAttribute('data-ra')]; if(f) f(); } });
+  var RIE_RS=null;
+  window.addEventListener('resize',function(){ vtipVia(); var v=$('viewIncassi'); if(!v || !v.classList.contains('active') || INC_SEZ!=='riepilogo') return;
+    clearTimeout(RIE_RS); RIE_RS=setTimeout(renderRiepilogo,160); });
+  window.addEventListener('scroll',vtipVia,true);
 }
 
 /* v4.3.1: offerte (documenti) create dagli account di un partner; con rete=true anche dai suoi sub-partner; '*' = tutti i partner */
@@ -7140,6 +8054,7 @@ function setLang(l,daProfilo){
   if(!daProfilo && typeof USER!=='undefined' && USER && typeof ME!=='undefined' && ME.v42 && SB){ ME.profilo.lingua=l; SB.rpc('profilo_salva',{p:{lingua:l}}).then(function(){},function(){}); }
   if(I18N_OBS){ I18N_OBS.disconnect(); I18N_OBS=null; }
   i18nRestore(); LANG=l; i18nStart();
+  try{ if($('viewIncassi').classList.contains('active')) renderSezione(); }catch(e){}
 }
 function renderLangSwitch(){
   document.querySelectorAll('.langsw').forEach(function(box){
@@ -7156,7 +8071,163 @@ if(typeof window!=='undefined' && window.confirm && !window.__i18nWrapped){
 }
 
 /* dizionario: chiave = testo italiano dell'interfaccia → [English, Türkçe] */
-var I18N={"È disponibile una versione aggiornata":["An updated version is available","Güncel bir sürüm mevcut"],
+var I18N={"Scaduto il":["Overdue since","Vadesi geçti:"],
+"Riepilogo":["Overview", "Özet"],
+"Fatture":["Invoices", "Faturalar"],
+"Per registrare più fatture per documento serve la patch 2q sul database: per ora vedi solo le fatture salvate con la versione precedente.":["To record several invoices per document the database needs patch 2q: for now you only see invoices saved with the previous version.", "Belge başına birden fazla fatura kaydetmek için veritabanında 2q yaması gerekir: şimdilik yalnızca önceki sürümle kaydedilen faturaları görürsünüz."],
+"30 giorni":["30 days", "30 gün"],
+"3 mesi":["3 months", "3 ay"],
+"12 mesi":["12 months", "12 ay"],
+"Anno":["Year", "Yıl"],
+"Tutto":["All time", "Tümü"],
+"Per venditore":["By seller", "Satıcıya göre"],
+"Raggruppa i pagamenti per chi ha venduto":["Group payments by who sold", "Ödemeleri satan kişiye göre grupla"],
+"Addebiti in corso":["Debits in progress", "Süren tahsilatlar"],
+"addebiti in corso":["debits in progress", "süren tahsilatlar"],
+"Il cliente ha pagato con addebito SEPA: la banca conferma l'incasso in alcuni giorni lavorativi":["The customer paid by SEPA debit: the bank confirms the payment within a few business days", "Müşteri SEPA otomatik ödemesiyle ödedi: banka tahsilatı birkaç iş günü içinde onaylar"],
+"Addebiti SEPA avviati dal cliente: la banca conferma l'incasso in alcuni giorni lavorativi":["SEPA debits started by the customer: the bank confirms the payment within a few business days", "Müşterinin başlattığı SEPA tahsilatları: banka tahsilatı birkaç iş günü içinde onaylar"],
+"Filtra le fatture":["Filter invoices", "Faturaları filtrele"],
+"da emettere":["to issue", "kesilecek"],
+"Non pagate":["Unpaid", "Ödenmemiş"],
+"non pagate":["unpaid", "ödenmemiş"],
+"Scadute":["Overdue", "Vadesi geçmiş"],
+"Pagate":["Paid", "Ödenmiş"],
+"Scartate dallo SDI":["Rejected by SDI", "SDI tarafından reddedilen"],
+"Nessuna fattura con questi filtri.":["No invoices with these filters.", "Bu filtrelerle fatura yok."],
+"Fatture elettroniche collegate ai pagamenti · emissione via API (Sibill) in arrivo":["E-invoices linked to payments · issuing via API (Sibill) coming soon", "Ödemelere bağlı e-faturalar · API ile düzenleme (Sibill) yakında"],
+"scadute o scartate":["overdue or rejected", "vadesi geçmiş veya reddedilmiş"],
+"Data di emissione":["Issue date", "Düzenleme tarihi"],
+"Scadenza del pagamento":["Payment due date", "Ödeme vadesi"],
+"Stato allo SDI":["SDI status", "SDI durumu"],
+"Annullata":["Cancelled", "İptal edildi"],
+"Inviata allo SDI il":["Sent to SDI on", "SDI'ye gönderilme tarihi"],
+"Link al PDF o alla fattura su Sibill":["Link to the PDF or to the invoice on Sibill", "PDF'ye veya Sibill'deki faturaya bağlantı"],
+"Elimina fattura":["Delete invoice", "Faturayı sil"],
+"Vedi fattura ↗":["View invoice ↗", "Faturayı gör ↗"],
+"Emissione automatica allo SDI con Sibill: in arrivo":["Automatic issuing to SDI with Sibill: coming soon", "Sibill ile SDI'ye otomatik düzenleme: yakında"],
+"Fatture da emettere, scadute o scartate":["Invoices to issue, overdue or rejected", "Kesilecek, vadesi geçmiş veya reddedilmiş faturalar"],
+"Pagamenti scaduti":["Overdue payments", "Vadesi geçmiş ödemeler"],
+"Sezioni":["Sections", "Bölümler"],
+"Periodo":["Period", "Dönem"],
+"Cerca cliente, fattura o documento":["Search customer, invoice or document", "Müşteri, fatura veya belge ara"],
+"Cerca cliente, numero o referente":["Search customer, number or contact", "Müşteri, numara veya yetkili ara"],
+"Scadenza più vicina":["Nearest due date", "En yakın vade"],
+"Scadenza più lontana":["Furthest due date", "En uzak vade"],
+"Emissione più recente":["Newest issue date", "En yeni düzenleme"],
+"Emissione meno recente":["Oldest issue date", "En eski düzenleme"],
+"Stato del pagamento":["Payment status", "Ödeme durumu"],
+"Importo più alto":["Highest amount", "En yüksek tutar"],
+"Importo più basso":["Lowest amount", "En düşük tutar"],
+"Ordina per questa colonna":["Sort by this column", "Bu sütuna göre sırala"],
+"SDI":["SDI", "SDI"],
+"Togli questo filtro":["Remove this filter", "Bu filtreyi kaldır"],
+"Tutte le fatture":["All invoices", "Tüm faturalar"],
+"Pagata in parte":["Partly paid", "Kısmen ödendi"],
+"Pagamento chiuso":["Payment closed", "Ödeme kapandı"],
+"Non emessa":["Not issued", "Kesilmedi"],
+"Registra una fattura":["Record an invoice", "Fatura kaydet"],
+"Fatture del documento":["Document invoices", "Belgenin faturaları"],
+"una scartata dallo SDI":["one rejected by SDI", "biri SDI tarafından reddedildi"],
+"altre da emettere":["more to issue", "kesilecek başkaları var"],
+"Aggiungi fattura":["Add invoice", "Fatura ekle"],
+"Registra la fattura elettronica di questo incasso":["Record the e-invoice for this payment", "Bu tahsilatın e-faturasını kaydet"],
+"Sollecito di pagamento della fattura (WhatsApp, email o altro)":["Payment reminder for the invoice (WhatsApp, email or other)", "Fatura için ödeme hatırlatması (WhatsApp, e-posta veya diğer)"],
+"Apri la fattura (PDF o Sibill)":["Open the invoice (PDF or Sibill)", "Faturayı aç (PDF veya Sibill)"],
+"Vedi":["View", "Gör"],
+"Modifica fattura":["Edit invoice", "Faturayı düzenle"],
+"Sollecita il pagamento":["Chase the payment", "Ödemeyi hatırlat"],
+"Registra il pagamento":["Record the payment", "Ödemeyi kaydet"],
+"incasso senza fattura":["payment without invoice", "faturasız tahsilat"],
+"da fatturare":["to invoice", "faturalanacak"],
+"pagati":["paid", "ödenen"],
+"Pagata il":["Paid on", "Ödeme tarihi"],
+"Scaduta il":["Overdue since", "Vadesi geçti:"],
+"da correggere e rinviare":["to fix and resend", "düzeltilip yeniden gönderilecek"],
+"nessuna":["none", "yok"],
+"riferimenti delle fatture elettroniche":["e-invoice references", "e-fatura referansları"],
+"Nessuna fattura registrata per questo documento.":["No invoice recorded for this document.", "Bu belge için kayıtlı fatura yok."],
+"Fatturato":["Invoiced", "Faturalanan"],
+"Fatturato sul documento":["Invoiced on the document", "Belgede faturalanan"],
+"Lo stato del pagamento non si inserisce: si aggiorna da solo con gli incassi del documento (Stripe o segnati a mano), che coprono le fatture in ordine di data.":["The payment status is not entered by hand: it updates itself from the document's payments (Stripe or marked by hand), which cover the invoices in date order.", "Ödeme durumu elle girilmez: belgenin tahsilatlarından (Stripe veya elle işaretlenen) kendiliğinden güncellenir ve faturaları tarih sırasına göre karşılar."],
+"Coperta dagli incassi del documento":["Covered by the document's payments", "Belge tahsilatlarıyla karşılandı"],
+"incassato il":["collected on", "tahsil tarihi"],
+"Pagati":["Paid", "Ödenen"],
+"restano":["remaining", "kalan"],
+"Restano":["Remaining", "Kalan"],
+"scaduta il":["overdue since", "vadesi geçti:"],
+"Addebito SEPA avviato: la banca conferma l'incasso in alcuni giorni lavorativi":["SEPA debit started: the bank confirms the payment within a few business days", "SEPA tahsilatı başladı: banka tahsilatı birkaç iş günü içinde onaylar"],
+"Pagamento del documento chiuso (rimborso o annullamento)":["Document payment closed (refund or cancellation)", "Belge ödemesi kapandı (iade veya iptal)"],
+"Scartata dallo SDI: correggila e inviala di nuovo; non conta nei pagamenti":["Rejected by SDI: fix it and send it again; it does not count towards payments", "SDI tarafından reddedildi: düzeltip yeniden gönderin; ödemelere sayılmaz"],
+"Annullata: non conta nei pagamenti":["Cancelled: it does not count towards payments", "İptal edildi: ödemelere sayılmaz"],
+"Fattura arrivata da Sibill: si modifica su Sibill.":["Invoice received from Sibill: edit it on Sibill.", "Sibill'den gelen fatura: Sibill'de düzenlenir."],
+"Fattura salvata con la versione precedente: per modificarla serve la patch 2q sul database.":["Invoice saved with the previous version: editing it needs patch 2q on the database.", "Önceki sürümle kaydedilen fatura: düzenlemek için veritabanında 2q yaması gerekir."],
+"Aggiornata il":["Updated on", "Güncellenme"],
+"Serve la patch 2q sul database per salvare le fatture":["Saving invoices needs patch 2q on the database", "Faturaları kaydetmek için veritabanında 2q yaması gerekir"],
+"Inserisci la data di emissione":["Enter the issue date", "Düzenleme tarihini girin"],
+"Inserisci l'importo della fattura":["Enter the invoice amount", "Fatura tutarını girin"],
+"Fattura aggiornata":["Invoice updated", "Fatura güncellendi"],
+"Fattura registrata":["Invoice recorded", "Fatura kaydedildi"],
+"Fattura eliminata":["Invoice deleted", "Fatura silindi"],
+"Pagamento registrato":["Payment recorded", "Ödeme kaydedildi"],
+"Pagamento gestito da Stripe: si aggiorna da solo":["Payment handled by Stripe: it updates by itself", "Ödeme Stripe tarafından yönetiliyor: kendiliğinden güncellenir"],
+"Nessun documento firmato":["No signed document", "İmzalı belge yok"],
+"Eliminare la fattura?":["Delete the invoice?", "Fatura silinsin mi?"],
+"Continua":["Continue", "Devam"],
+"Pagamento della fattura":["Invoice payment", "Fatura ödemesi"],
+"registrato con la data di oggi":["recorded with today's date", "bugünün tarihiyle kaydedildi"],
+"Incassato sul documento":["Collected on the document", "Belgede tahsil edilen"],
+"documento saldato":["document fully paid", "belge tamamen ödendi"],
+"Togli solo il riferimento dall'app: la fattura elettronica inviata allo SDI non cambia. Per annullarla serve una nota di credito.":["This only removes the reference from the app: the e-invoice sent to SDI does not change. Cancelling it needs a credit note.", "Yalnızca uygulamadaki referansı kaldırır: SDI'ye gönderilen e-fatura değişmez. İptal etmek için alacak dekontu gerekir."],
+"Scegli il documento firmato a cui collegare la fattura.":["Choose the signed document to link the invoice to.", "Faturanın bağlanacağı imzalı belgeyi seçin."],
+"+ Registra fattura":["+ Record invoice", "+ Fatura kaydet"],
+"ultimi 30 giorni":["last 30 days", "son 30 gün"],
+"ultimi 3 mesi":["last 3 months", "son 3 ay"],
+"ultimi 12 mesi":["last 12 months", "son 12 ay"],
+"da sempre":["all time", "tüm zamanlar"],
+"rispetto al periodo precedente":["vs the previous period", "önceki döneme göre"],
+"nessun incasso nel periodo precedente":["no payments in the previous period", "önceki dönemde tahsilat yok"],
+"ad oggi":["as of today", "bugün itibarıyla"],
+"in attesa della banca":["awaiting the bank", "banka bekleniyor"],
+"Incassi e scadenze per mese":["Payments and due dates by month", "Aylara göre tahsilatlar ve vadeler"],
+"Scaduto, da incassare":["Overdue, to collect", "Vadesi geçmiş, tahsil edilecek"],
+"Grafico":["Chart", "Grafik"],
+"Tabella":["Table", "Tablo"],
+"Tocca un mese per vedere i suoi pagamenti.":["Tap a month to see its payments.", "Ödemelerini görmek için bir aya dokunun."],
+"Tocca per vedere i pagamenti":["Tap to see the payments", "Ödemeleri görmek için dokunun"],
+"previsione":["forecast", "tahmin"],
+"Mese":["Month", "Ay"],
+"Non ancora scaduti":["Not yet due", "Vadesi gelmemiş"],
+"Scaduti da 1–30 giorni":["Overdue 1–30 days", "1–30 gün gecikmiş"],
+"Da 31–60 giorni":["31–60 days", "31–60 gün"],
+"Da 61–90 giorni":["61–90 days", "61–90 gün"],
+"Da oltre 90 giorni":["Over 90 days", "90 günden fazla"],
+"Crediti per anzianità":["Receivables by age", "Yaşa göre alacaklar"],
+"da incassare ad oggi · giorni dalla scadenza":["to collect as of today · days past due", "bugün itibarıyla tahsil edilecek · vadeden sonraki gün"],
+"Da incassare per venditore":["To collect by seller", "Satıcıya göre tahsil edilecek"],
+"Altri venditori":["Other sellers", "Diğer satıcılar"],
+"Niente da incassare.":["Nothing to collect.", "Tahsil edilecek bir şey yok."],
+"Scadenze da seguire":["Due dates to follow", "Takip edilecek vadeler"],
+"Scaduti da più tempo":["Overdue the longest", "En uzun süredir gecikmiş"],
+"Nessun pagamento scaduto.":["No overdue payments.", "Vadesi geçmiş ödeme yok."],
+"In scadenza nei prossimi 30 giorni":["Due in the next 30 days", "Önümüzdeki 30 günde vadesi gelen"],
+"Nessuna scadenza nei prossimi 30 giorni.":["Nothing due in the next 30 days.", "Önümüzdeki 30 günde vade yok."],
+"gg":["d", "g"],
+"Incassato per metodo":["Collected by method", "Yönteme göre tahsil edilen"],
+"Nessun incasso nel periodo.":["No payments in the period.", "Dönemde tahsilat yok."],
+"Carta (Stripe)":["Card (Stripe)", "Kart (Stripe)"],
+"Addebito SEPA (Stripe)":["SEPA debit (Stripe)", "SEPA tahsilatı (Stripe)"],
+"Ancora nessun documento firmato":["No signed documents yet", "Henüz imzalı belge yok"],
+"Il riepilogo si riempie con le prime offerte firmate, i pagamenti e le fatture.":["The overview fills up with the first signed offers, payments and invoices.", "Özet, ilk imzalı teklifler, ödemeler ve faturalarla dolar."],
+"Movimenti di":["Activity in", "Hareketler:"],
+"Fatture emesse":["Issued invoices", "Kesilen faturalar"],
+"Noleggio":["Rental", "Kiralama"],
+"Stripe · carta":["Stripe · card", "Stripe · kart"],
+"Stripe · SEPA":["Stripe · SEPA", "Stripe · SEPA"],
+"1 fattura":["1 invoice", "1 fatura"],
+"1 riga":["1 row", "1 satır"],
+"1 incasso":["1 payment", "1 tahsilat"],
+"1 incasso senza fattura":["1 payment without invoice", "1 faturasız tahsilat"],
+"È disponibile una versione aggiornata":["An updated version is available","Güncel bir sürüm mevcut"],
 "Aggiorna ora":["Update now","Şimdi güncelle"],
 "Accesso riservato al team Lotus Pecas e ai Partner":["Restricted access for the Lotus Pecas team and resellers","Lotus Pecas ekibi ve bayilerine özel erişim"],
 "Lingua":["Language","Dil"],
@@ -8525,6 +9596,22 @@ Object.assign(I18N,{
 "Ordine salvato":["Order saved", "Sıralama kaydedildi"],
 "Ordine":["Order", "Sıra"]});
 var I18N_RX=[
+  [/^Fattura n\. (\S+) del (\d{2}\/\d{2}\/\d{4})$/, 'Invoice no. $1 of $2', '$2 tarihli $1 no. fatura'],
+  [/^Fatture n\. (.+)$/, 'Invoices no. $1', 'Fatura no. $1'],
+  [/^Nuova fattura · (.+)$/, 'New invoice · $1', 'Yeni fatura · $1'],
+  [/^Esiste già la fattura n\. (.+) del (\d{4}) \((.*)\)$/, 'Invoice no. $1 of $2 already exists ($3)', '$2 yılına ait $1 no. fatura zaten var ($3)'],
+  [/^Fattura non salvata: (.+)$/, 'Invoice not saved: $1', 'Fatura kaydedilmedi: $1'],
+  [/^Non eliminata: (.+)$/, 'Not deleted: $1', 'Silinmedi: $1'],
+  [/^(\d+) fatture$/, '$1 invoices', '$1 fatura'],
+  [/^(\d+) righe$/, '$1 rows', '$1 satır'],
+  [/^(\d+) incassi$/, '$1 payments', '$1 tahsilat'],
+  [/^(\d+) incassi senza fattura$/, '$1 payments without invoice', '$1 faturasız tahsilat'],
+  [/^(\d+) scadute$/, '$1 overdue', '$1 vadesi geçmiş'],
+  [/^(\d+) scartate dallo SDI$/, '$1 rejected by SDI', '$1 SDI tarafından reddedildi'],
+  [/^(€ [\d.,]+) scaduti$/, '$1 overdue', '$1 vadesi geçmiş'],
+  [/^(€ [\d.,]+) in attesa della banca$/, '$1 awaiting the bank', '$1 banka bekleniyor'],
+  [/^Tutti \((\d+)\)$/, 'All ($1)', 'Tümü ($1)'],
+  [/^anno (\d{4})$/, 'year $1', '$1 yılı'],
   [/^Registrato nella cronologia: (.+)$/, function(m){ return 'Recorded in the history: '+T(m[1]); }, function(m){ return 'Geçmişe kaydedildi: '+T(m[1]); }],
   [/^Fattura n\. (.+)$/, 'Invoice no. $1', 'Fatura no. $1'],
   [/^(Scaduto il|Scadenza) (\d{2}\/\d{2}\/\d{4})$/, function(m){ return (m[1]==='Scadenza'?'Due ':'Overdue since ')+m[2]; }, function(m){ return (m[1]==='Scadenza'?'Vade ':'Vadesi geçti ')+m[2]; }],
@@ -9301,7 +10388,7 @@ async function delAllegato(i){
 }
 
 /* ================= VERSIONE E STATO DEL SISTEMA ================= */
-var APP_VERSION='v4.9.0';
+var APP_VERSION='v4.10.0';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
