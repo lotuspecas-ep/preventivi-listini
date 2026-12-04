@@ -3485,7 +3485,7 @@
       <div class="fgrid two">
         <label class="ff"><span>Referente</span><input class="box" id="ceReferente"></label>
         <label class="ff"><span>Amministrazione</span><input class="box" id="ceReferente2"></label>
-        <label class="ff"><span>Telefono</span><input class="box" id="ceContatti" inputmode="tel"></label>
+        <label class="ff"><span>Telefono</span><input class="box" id="ceContatti" inputmode="tel" oninput="ceFiscRender()"></label>
         <label class="ff"><span>Email</span><input class="box" id="ceEmail" inputmode="email" oninput="ceFiscRender()"></label>
         <div class="ff"><div id="ceTels" class="multi"></div><button type="button" class="lnk addmulti" onclick="multiAdd('ceTels','tel')">+ Aggiungi telefono</button></div>
         <div class="ff"><div id="ceEmails" class="multi" oninput="ceFiscRender()"></div><button type="button" class="lnk addmulti" onclick="multiAdd('ceEmails','email')">+ Aggiungi email</button></div>
@@ -11888,7 +11888,7 @@ function accInvito(email){
 /* ---- v4.13: dati per la fatturazione elettronica nella scheda ---- */
 var CE_FAILS={}, CE_FORZA='';
 var FISC_T={sdipec:'Senza SDI né PEC', email:'Con SDI ma senza email'};
-function fiscEmails(o){ return [o.email].concat(multiList(o.emails)).map(function(x){ return (''+(x||'')).trim(); }).filter(emailValid); }
+function fiscEmails(o){ return [o.email, emailFrom(o.contatti)].concat(multiList(o.emails)).map(function(x){ return (''+(x||'')).trim(); }).filter(emailValid); }
 function fiscCheck(o){
   var sdi=(''+(o.sdi||'')).trim().toUpperCase(), pec=(''+(o.pec||'')).trim();
   if(sdiReale(sdi)) return fiscEmails(o).length ? null : {k:'email', t:'Con il codice SDI serve anche un\'email per le comunicazioni.'};
@@ -11901,7 +11901,7 @@ function fiscForzTxt(f){ if(!f||!f.k) return ''; var d=f.at?new Date(f.at):null,
   return (FISC_T[f.k]||'Dati di fatturazione incompleti')+' — forzato'+(ok?' il '+d.toLocaleDateString('it-IT')+' alle '+d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'')+(f.da?' da '+f.da:''); }
 function ceFiscRender(){
   var box=$('ceFisc'); if(!box) return;
-  var o={sdi:($('ceSdi')||{}).value, pec:($('cePec')||{}).value, email:($('ceEmail')||{}).value, emails:multiRead('ceEmails')};
+  var o={sdi:($('ceSdi')||{}).value, pec:($('cePec')||{}).value, email:($('ceEmail')||{}).value, contatti:($('ceContatti')||{}).value, emails:multiRead('ceEmails')};
   var k=fiscCheck(o), f=fiscForz(CLI.editing), forz=k&&f&&f.k===k.k;
   box.classList.toggle('hide',!k); box.classList.toggle('forz',!!forz);
   if(!k){ box.innerHTML=''; return; }
