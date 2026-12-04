@@ -16,6 +16,13 @@
 // v4.11 (audit sicurezza): chiavi nuove SUPABASE_SECRET_KEYS / SUPABASE_PUBLISHABLE_KEYS con ripiego sulle
 // legacy; CORS solo per l'app (ALLOWED_ORIGINS facoltativo, predefinita https://lotuspecas-ep.github.io);
 // password temporanee sempre con lettere e cifre (regole di Supabase: minimo 12, lettere e cifre).
+//
+// v4.13: azione "conferma_password" per le azioni protette (eliminazione di una voce del listino).
+// Verifica la password di chi chiama con un client separato, senza toccare la sessione del browser
+// (un nuovo accesso dal browser la riporterebbe ad AAL1 e la policy mfa_aal2 bloccherebbe l'app), poi
+// chiude subito la sessione di verifica. Se è giusta scrive in conferme_azioni (patch 2u) una conferma
+// valida 2 minuti per quello scopo; la policy restrittiva listino_elimina_conferma la richiede.
+// Massimo 5 tentativi in 10 minuti per utente (rate_ok, patch 2s); ogni errore resta nelle attività.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const AMMESSE = (Deno.env.get('ALLOWED_ORIGINS') || 'https://lotuspecas-ep.github.io').split(',').map((x) => x.trim().replace(/\/$/, '')).filter(Boolean);
@@ -78,6 +85,27 @@ Deno.serve(async (req) => {
     };
     const evento = (uid: string, az: string, dettaglio: Record<string, unknown> = {}) =>
       admin.from('utenti_eventi').insert({ user_id: uid, azione: az, da: chi, dettaglio });
+
+    // ---- v4.13: CONFERMA CON PASSWORD ------------------------------------------
+    if (azione === 'conferma_password') {
+      const scopo = txt(b.scopo, 120);
+      if (!/^listino_elimina:[A-Za-z0-9_.-]{1,80}$/.test(scopo)) return json({ error: 'SCOPO' }, 400);
+      const pw = String(b.password ?? '');
+      if (!pw || pw.length > 200 || !me.user.email) return json({ error: 'PASSWORD_ERRATA' }, 403);
+      const lim = await admin.rpc('rate_ok', { p_chiave: 'pw:' + me.user.id, p_max: 5, p_sec: 600 });
+      if (!lim.error && lim.data === false) return json({ error: 'TROPPI_TENTATIVI' }, 429);
+      const prova = createClient(url, anon, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
+      const r = await prova.auth.signInWithPassword({ email: me.user.email, password: pw });
+      if (r.error || !r.data?.session) {
+        await evento(me.user.id, 'conferma_password_errata', { scopo });
+        return json({ error: 'PASSWORD_ERRATA' }, 403);
+      }
+      try { await prova.auth.signOut({ scope: 'local' }); } catch (_) { /* la sessione di verifica scade da sola */ }
+      const ins = await admin.from('conferme_azioni').upsert({ user_id: me.user.id, scopo, at: new Date().toISOString() });
+      if (ins.error) return json({ error: 'CONFERME: ' + ins.error.message }, 500);
+      if (Math.random() < 0.05) await admin.from('conferme_azioni').delete().lt('at', new Date(Date.now() - 86400000).toISOString());
+      return json({ ok: true, valida_sec: 120 });
+    }
 
     // compatibilità v4.1: azioni dalla scheda partner per email
     if (!userId && email && ['reset', 'sospendi', 'riattiva', 'crea'].includes(azione)) {

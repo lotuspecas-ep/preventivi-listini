@@ -769,6 +769,28 @@
 
   /* listino */
   .stampbar{font-size:11.5px;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 11px;margin-bottom:14px}
+  /* v4.13: in modifica i comandi restano a portata mentre si scorre il listino */
+  .leditbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:9px 12px;
+    background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px rgba(14,95,93,.14)}
+  .leditbar .lebst{margin-right:auto;font-size:12px;color:var(--muted)}
+  .leditbar .lebst.busy{color:var(--teal-deep)} .leditbar .lebst.ok{color:#1F7A4D} .leditbar .lebst.err{color:var(--danger);font-weight:600}
+  .leditbar button.tb{padding:8px 14px}
+  .leditbar button.tb.ghost.dark{background:#fff}
+  @media(max-width:640px){
+    .leditbar{position:fixed;top:auto;bottom:0;left:0;right:0;margin:0;border-radius:12px 12px 0 0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));z-index:60}
+    .leditbar .lebst{width:100%;margin:0 0 2px}
+    .leditbar button.tb{flex:1;min-height:42px}
+    .listwrap.ledit{padding-bottom:120px}
+  }
+  #listinoBody tr.lnuova td{background:#FFF6D6;transition:background .6s}
+  button.tb.danger{background:var(--danger);color:#fff;border:0}
+  .lpwvoce{margin:0 0 8px;display:flex;flex-direction:column;gap:2px}
+  .lpwvoce small{color:var(--muted);font-size:12px}
+  .logtabs{display:flex;gap:6px;margin:0 0 10px}
+  .logtabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
+  .logtabs button.on{background:var(--teal-deep);border-color:var(--teal-deep);color:#fff}
+  .loglist li .logrip{margin-left:6px;padding:3px 10px;font-size:11.5px}
+  .incsel .ordinv{font-weight:600}
   .lcat{margin-bottom:18px}
   .lcat h3{font-size:15px;margin:0 0 8px;color:var(--teal-deep)}
   .lcat h3 small{font-weight:400;color:var(--muted);font-size:11.5px}
@@ -801,7 +823,7 @@
   .add.fromlist{border-style:solid;border-color:var(--teal);color:var(--teal-deep);background:var(--tint)}
   .lshact{display:flex;gap:8px}.lshact .del{color:var(--danger)}
   .mblist li small{display:block;color:var(--muted);font-size:11px}
-  @media print{ .lhead,.ltools,.tile,.toolbar{display:none !important} .ltbl{border-color:#ccc} }
+  @media print{ .lhead,.ltools,.tile,.toolbar,.leditbar{display:none !important} .ltbl{border-color:#ccc} }
 
   .subblock{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;background:#fff}
   .sublab{font-size:10.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;margin-bottom:6px}
@@ -1446,6 +1468,14 @@
   .uttbl tr.utvuoto td{padding:10px 14px 12px 34px}
   .livtag.ruolo{background:#EEF1FA;color:#3F4AA8}
   .livtag.warnt{background:#FFF4DD;color:#8A5A12}
+  /* v4.13: SDI o PEC */
+  .livtag.fiscf{background:#FDE7E4;color:#9A2B1E}
+  .fiscbox{margin:10px 0 4px;padding:9px 12px;border-radius:9px;background:#FFF8EA;border:1px solid #F0D9A6;color:#7A4E0B;font-size:12.5px;display:flex;flex-direction:column;gap:2px}
+  .fiscbox b{font-weight:600}
+  .fiscbox small{font-size:11.5px;opacity:.9}
+  .fiscbox.forz{background:#FDECEA;border-color:#F2B8B0;color:#8E2A1C}
+  #ceErr .fhint{display:block;font-weight:500;color:var(--muted);margin-top:2px}
+  #ceErr .lnk{margin-left:6px;font-weight:600}
   #utLivF button{display:inline-flex;align-items:center;gap:6px}
   .lvdot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#9AA9A6}
   .lvdot.lv-premium{background:#C98A1C}.lvdot.lv-pro{background:var(--teal)}.lvdot.lv-standard{background:#7C8D8A}
@@ -1601,6 +1631,16 @@
   @media (max-width:640px){ .head img.hlogo{height:38px} .hublogo{height:38px} }
   /* Home: incassi e fatturazione */
   .fin{margin:26px 0 8px}
+  .fin.fintop{margin:22px 0 4px}   /* v4.13: in Home subito dopo i documenti */
+  /* v4.13: Home divisa per macrovoci, con la stessa intestazione di "Incassi e fatturazione" */
+  .hubsec{margin:22px 2px 10px;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  #secDoc{margin-top:18px}
+  .hubgrp{margin-top:22px}
+  .hubgrp > .hubsec{margin-top:0}
+  .hubgrp .hubsplit{margin:0 0 12px}
+  .hubgrp:not(:has(> .hubsplit:not(.hide))){display:none}
+  .qlab{display:block;font-size:11px;color:var(--muted);margin-bottom:3px;white-space:nowrap}
+  .qlab.late{color:var(--danger);font-weight:600}
   .finh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 10px;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
   .live{display:inline-flex;align-items:center;gap:7px;text-transform:none;letter-spacing:0;font-weight:500;font-size:12px;color:#1F7A48}
   .live i{position:relative;width:8px;height:8px;border-radius:50%;background:#22A05A}
@@ -2186,6 +2226,7 @@
         </div>
       </div>
     </div>
+    <div class="hubsec" id="secDoc">Documenti</div>
     <div class="cards">
       <button class="card2 primary" type="button" onclick="newDoc()">
         <div class="c2ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></div><div class="c2t">Crea nuovo documento</div>
@@ -2197,28 +2238,7 @@
         <div class="c2ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div><div class="c2t">Bozze</div>
         <div class="c2d"><b id="cntBozze">0</b> bozze in memoria</div></button>
     </div>
-    <div class="hubsplit" id="tileClienti">
-      <button class="bigtile t-cli" type="button" onclick="openClienti()">
-        <span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><circle cx="12" cy="8.5" r="2.5"/><path d="M16 14.5a4 4 0 0 0-8 0"/></svg></span>
-        <span class="bt"><b>Anagrafica Clienti e Partners</b><small>Clienti finali e Partner · schede riutilizzabili che compilano il documento in un clic</small></span>
-        <span class="bg"><b id="cntClienti">0</b> schede</span>
-      </button>
-    </div>
-    <div class="hubsplit hide" id="tileListino">
-      <button class="bigtile t-lst" type="button" onclick="openListino()">
-        <span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span>
-        <span class="bt"><b>Listino prezzi</b><small>Consulta e aggiorna prezzi, livelli partner e condizioni · condividi con un link</small></span>
-        <span class="bg">Apri</span>
-      </button>
-    </div>
-    <div class="hubsplit hide" id="tileUtenti">
-      <button class="bigtile t-ut" type="button" onclick="openUtenti()">
-        <span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
-        <span class="bt"><b>Gestisci Utenti e Accessi</b><small id="tileUtentiS">Invita utenti, assegna tipologia e ruolo, reimposta password e sospendi accessi</small></span>
-        <span class="bg"><b id="cntUtenti">—</b> utenti</span>
-      </button>
-    </div>
-    <section class="fin hide" id="finBox" aria-label="Incassi e fatturazione">
+    <section class="fin fintop hide" id="finBox" aria-label="Incassi e fatturazione">
       <div class="finh"><span>Incassi e fatturazione</span><span class="finr"><span class="live" title="I numeri si aggiornano da soli"><i aria-hidden="true"></i><span id="finAgg">In tempo reale</span></span><button type="button" class="finrie" onclick="openIncassi(false,'riepilogo')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx="1"/><rect x="12" y="8" width="3" height="10" rx="1"/><rect x="17" y="5" width="3" height="13" rx="1"/></svg><span>Riepilogo</span></button></span></div>
       <button type="button" class="fincard f-pay" id="payKpi" onclick="openIncassi(false,'pagamenti')">
         <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg></span>
@@ -2242,6 +2262,33 @@
         <span class="fgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
       </button>
     </section>
+    <div class="hubgrp" id="grpAna">
+      <div class="hubsec">Clienti e listino</div>
+    <div class="hubsplit" id="tileClienti">
+      <button class="bigtile t-cli" type="button" onclick="openClienti()">
+        <span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><circle cx="12" cy="8.5" r="2.5"/><path d="M16 14.5a4 4 0 0 0-8 0"/></svg></span>
+        <span class="bt"><b>Anagrafica Clienti e Partners</b><small>Clienti finali e Partner · schede riutilizzabili che compilano il documento in un clic</small></span>
+        <span class="bg"><b id="cntClienti">0</b> schede</span>
+      </button>
+    </div>
+    <div class="hubsplit hide" id="tileListino">
+      <button class="bigtile t-lst" type="button" onclick="openListino()">
+        <span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></span>
+        <span class="bt"><b>Listino prezzi</b><small>Consulta e aggiorna prezzi, livelli partner e condizioni · condividi con un link</small></span>
+        <span class="bg">Apri</span>
+      </button>
+    </div>
+    </div>
+    <div class="hubgrp" id="grpAcc">
+      <div class="hubsec">Utenti e accessi</div>
+    <div class="hubsplit hide" id="tileUtenti">
+      <button class="bigtile t-ut" type="button" onclick="openUtenti()">
+        <span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+        <span class="bt"><b>Gestisci Utenti e Accessi</b><small id="tileUtentiS">Invita utenti, assegna tipologia e ruolo, reimposta password e sospendi accessi</small></span>
+        <span class="bg"><b id="cntUtenti">—</b> utenti</span>
+      </button>
+    </div>
+    </div>
     <div id="cloudPanel" class="cloudpanel hide">
       <div class="cpt">Stato del sistema</div>
       <ul class="hlist" id="healthList"></ul>
@@ -2598,6 +2645,12 @@
     <div class="stampbar" id="listStamp">—</div>
     <div class="mvnote hide" id="mvNote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7 4-4 4 4"/><path d="m8 17 4 4 4-4"/><path d="M12 3v18"/></svg><span id="mvNoteT">Trascina la maniglia o usa le frecce per cambiare l'ordine delle voci: si salva subito e vale anche in «Aggiungi dal listino».</span></div>
     <div class="lscbar hide" id="lscBar"></div>
+    <div class="leditbar hide" id="lEditBar" role="toolbar" aria-label="Comandi del listino">
+      <span class="lebst" id="lEditSt" aria-live="polite">Modifica in corso · ogni campo si salva quando passi al successivo</span>
+      <button class="tb ghost dark" type="button" onclick="openListinoLog()">Storico</button>
+      <button class="tb ghost dark" type="button" onclick="toggleEditListino()">Fine modifiche</button>
+      <button class="tb solid" type="button" id="lEditSave" onclick="listinoSalva()">Salva</button>
+    </div>
     <div id="listinoBody"></div>
   </div>
 </div>
@@ -3311,7 +3364,28 @@
   <div class="mbackdrop" onclick="closeLog()"></div>
   <div class="mcard wide">
     <div class="mhead"><span id="lgTitle">Storico modifiche al listino</span><button class="mx" type="button" onclick="closeLog()" aria-label="Chiudi">&times;</button></div>
-    <div class="mbody"><ul class="loglist" id="logList"></ul></div>
+    <div class="mbody">
+      <div class="logtabs" id="logTabs" role="group" aria-label="Filtra lo storico"><button type="button" class="on" data-f="" onclick="logFiltro('')">Tutte le modifiche</button><button type="button" data-f="delete" onclick="logFiltro('delete')">Voci eliminate</button></div>
+      <ul class="loglist" id="logList"></ul>
+    </div>
+  </div>
+</div>
+
+<div class="modal hide" id="lpwModal" role="dialog" aria-modal="true" aria-labelledby="lpwTitle">
+  <div class="mbackdrop" onclick="lpwChiudi()"></div>
+  <div class="mcard">
+    <div class="mhead"><span id="lpwTitle">Elimina voce dal listino</span><button class="mx" type="button" onclick="lpwChiudi()" aria-label="Chiudi">&times;</button></div>
+    <form class="mbody" id="lpwForm" onsubmit="event.preventDefault(); lpwConferma();" autocomplete="on">
+      <p class="lpwvoce" id="lpwVoce"></p>
+      <p class="note">Per eliminare una voce conferma con la password del tuo account. La voce resta nello storico e si può ripristinare.</p>
+      <input type="email" class="hide" autocomplete="username" id="lpwUser" tabindex="-1" aria-hidden="true">
+      <label class="ff"><span>La tua password</span><input class="box" type="password" id="lpwPw" autocomplete="current-password" onkeydown="if(event.key==='Enter'){ event.preventDefault(); lpwConferma(); }"></label>
+      <div class="merr" id="lpwErr" role="alert"></div>
+    </form>
+    <div class="mfoot">
+      <button class="tb ghost dark" type="button" onclick="lpwChiudi()">Annulla</button>
+      <button class="tb danger" type="button" id="lpwOk" onclick="lpwConferma()">Elimina</button>
+    </div>
   </div>
 </div>
 
@@ -3403,9 +3477,10 @@
       <div class="fgrid two">
         <label class="ff"><span>Ragione sociale *</span><input class="box" id="ceRagione"></label>
         <label class="ff"><span>P.IVA / C.F.</span><input class="box" id="cePiva"></label>
-        <label class="ff"><span>Codice SDI</span><input class="box" id="ceSdi" placeholder="7 caratteri"></label>
-        <label class="ff"><span>PEC</span><input class="box" id="cePec" inputmode="email"></label>
+        <label class="ff"><span>Codice SDI</span><input class="box" id="ceSdi" placeholder="7 caratteri" oninput="ceFiscRender()"></label>
+        <label class="ff"><span>PEC</span><input class="box" id="cePec" inputmode="email" oninput="ceFiscRender()"></label>
       </div>
+      <div class="fiscbox hide" id="ceFisc" role="status"></div>
       <div class="cesec">Sede legale</div>
       <div class="fgrid adrgrid">
         <label class="ff via"><span>Via e numero civico</span><input class="box" id="ceSede"></label>
@@ -3426,10 +3501,10 @@
       <div class="fgrid two">
         <label class="ff"><span>Referente</span><input class="box" id="ceReferente"></label>
         <label class="ff"><span>Amministrazione</span><input class="box" id="ceReferente2"></label>
-        <label class="ff"><span>Telefono</span><input class="box" id="ceContatti" inputmode="tel"></label>
-        <label class="ff"><span>Email</span><input class="box" id="ceEmail" inputmode="email"></label>
+        <label class="ff"><span>Telefono</span><input class="box" id="ceContatti" inputmode="tel" oninput="ceFiscRender()"></label>
+        <label class="ff"><span>Email</span><input class="box" id="ceEmail" inputmode="email" oninput="ceFiscRender()"></label>
         <div class="ff"><div id="ceTels" class="multi"></div><button type="button" class="lnk addmulti" onclick="multiAdd('ceTels','tel')">+ Aggiungi telefono</button></div>
-        <div class="ff"><div id="ceEmails" class="multi"></div><button type="button" class="lnk addmulti" onclick="multiAdd('ceEmails','email')">+ Aggiungi email</button></div>
+        <div class="ff"><div id="ceEmails" class="multi" oninput="ceFiscRender()"></div><button type="button" class="lnk addmulti" onclick="multiAdd('ceEmails','email')">+ Aggiungi email</button></div>
       </div>
       <div class="cesec">Condizioni abituali <small>proposte sui nuovi documenti, sempre modificabili</small></div>
       <div class="fgrid two">
@@ -3582,8 +3657,16 @@ function num(v){
   var x=parseFloat(s); return isFinite(x)?x:0;
 }
 function cents(v){ return Math.round(num(v)*100); }
-function eurC(c){ c=isFinite(c)?c:0; return '€ '+(c/100).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+/* v4.13: numeri sempre con il punto per le migliaia e la virgola per i decimali.
+   toLocaleString('it-IT') non raggruppa i numeri di 4 cifre (4240,72 accanto a 31.500,04). */
+function nfIt(x,dec,minDec){ x=+x; if(!isFinite(x)) x=0; dec=dec==null?2:dec; minDec=minDec==null?dec:minDec;
+  var s=Math.abs(x).toFixed(dec), p=s.split('.'), i=p[0], d=p[1]||'';
+  while(d.length>minDec && d.charAt(d.length-1)==='0') d=d.slice(0,-1);
+  return (x<0&&+s!==0?'-':'')+i.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+(d?','+d:''); }
+function eurC(c){ c=isFinite(c)?c:0; return '€ '+nfIt(c/100,2); }
 function eur(n){ return eurC(Math.round((isFinite(n)?n:0)*100)); }
+/* fmtAmtC scrive gli importi DENTRO il documento (rate, voci, prezzi dal listino): resta com'era.
+   syncRate la ricalcola anche sui documenti già emessi, quindi cambiarla cambierebbe l'impronta. */
 function fmtAmtC(c){ return (c/100).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2}); }
 
 /* date ISO yyyy-mm-dd, UTC per evitare problemi di ora legale */
@@ -3626,6 +3709,10 @@ function taxIdValid(v){
 function sdiPecValid(v){ var s=(''+(v||'')).trim();
   return /^[A-Z0-9]{7}$/i.test(s) || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s); }
 function sdiValid(v){ return /^[A-Z0-9]{7}$/i.test((''+(v||'')).trim()); }
+/* v4.13: 0000000 è il codice generico di chi riceve via PEC o cassetto fiscale: vale come SDI assente.
+   XXXXXXX (clienti esteri) resta un codice valido. */
+var SDI_GENERICO='0000000';
+function sdiReale(v){ var s=(''+(v||'')).trim().toUpperCase(); return sdiValid(s) && s!==SDI_GENERICO; }
 function capValid(v){ return /^\d{5}$/.test((''+(v||'')).trim()); }
 function provValid(v){ return /^[A-Za-z]{2}$/.test((''+(v||'')).trim()); }
 
@@ -3907,8 +3994,12 @@ function validateDoc(p,c){
   fmt('cli.cap',p.cli.cap,capValid,'Sede legale: CAP','CAP non valido: cinque cifre','Cliente');
   fmt('cli.prov',p.cli.prov,provValid,'Sede legale: provincia','Provincia: due lettere (es. MI)','Cliente',true);
   fmt('cli.piva',p.cli.piva,taxIdValid,'P.IVA / C.F.','P.IVA / C.F. non valida','Cliente');
-  if(!(''+(p.cli.sdi||'')).trim() && !(''+(p.cli.pec||'')).trim())
-    push('cli.sdi','Codice SDI o PEC: serve almeno uno dei due per la fatturazione','Cliente');
+  /* v4.13: SDI o PEC; 0000000 vale come SDI assente; con un SDI vero serve anche l'email */
+  var sdiT=(''+(p.cli.sdi||'')).trim(), pecT=(''+(p.cli.pec||'')).trim();
+  if((!sdiT || sdiT===SDI_GENERICO) && !pecT)
+    push('cli.sdi',sdiT?'Con il codice SDI 0000000 serve la PEC':'Codice SDI o PEC: serve almeno uno dei due per la fatturazione','Cliente');
+  if(sdiReale(sdiT) && !(''+(p.cli.email||'')).trim() && !(typeof emailFrom==='function' && emailFrom(p.cli.contatti)))
+    push('cli.email','Email: con il codice SDI serve un indirizzo per le comunicazioni','Cliente');
   fmt('cli.sdi',p.cli.sdi,sdiValid,'Codice SDI','Codice SDI: 7 caratteri','Cliente',true);
   fmt('cli.pec',p.cli.pec,emailValid,'PEC','Indirizzo PEC non valido','Cliente',true);
   req('cli.referente',p.cli.referente,'Referente','Cliente');
@@ -4577,7 +4668,7 @@ function applyLock(){
 var activeSlot=null, pad=null, emitPending=false;
 /* Condizioni generali di fornitura (termini.html): la versione si registra nella firma del cliente
    (P.sign.acc / P.sign.vess), che è fuori dall'impronta: HASH_VERSION invariata */
-var TERMINI={url:'termini.html', ver:'1'};
+var TERMINI={url:'termini.html', ver:'2'};
 var FES_NOTE="Firma Elettronica Semplice rinforzata: firma grafica tracciata dal firmatario, dati identificativi dichiarati, marca temporale del dispositivo all'atto della firma, consenso esplicito alle condizioni e alle clausole vessatorie, e impronta crittografica SHA-256 che sigilla l'integrità del contenuto firmato. Non equivale alla firma qualificata (FEQ): efficacia probatoria liberamente valutabile dal giudice ex artt. 20-21 CAD.";
 function toggleFes(){ var n=$('fesNote'); if(!n.textContent) n.textContent=FES_NOTE; n.classList.toggle('hide'); }
 function consentText(slot){
@@ -5428,7 +5519,7 @@ async function cambiaPassword(){
   if(ME.v42) SB.rpc('profilo_evento',{p_azione:'password_cambiata'}).then(function(){ renderAttivita('pfAtt',null); },function(){});
   toast('Password aggiornata');
 }
-var ATT_LAB={account_creato:'Account creato',permessi_modificati:'Tipologia o ruolo modificati',password_reimpostata:'Password temporanea assegnata',
+var ATT_LAB={conferma_password_errata:'Password sbagliata in una conferma (eliminazione dal listino)',account_creato:'Account creato',permessi_modificati:'Tipologia o ruolo modificati',password_reimpostata:'Password temporanea assegnata',
   sospeso:'Accesso sospeso',riattivato:'Accesso riattivato',profilo_aggiornato:'Profilo aggiornato',password_cambiata:'Password cambiata',
   guida_vista:'Guida introduttiva completata',primo_accesso:'Primo accesso',login:'Accesso all\'app',logout:'Uscita dall\'app',
   user_updated_password:'Password cambiata',user_recovery_requested:'Richiesta di reimpostazione password',user_signedup:'Registrazione'};
@@ -6223,12 +6314,12 @@ function renderImpostazioni(){
   $('impMissing').classList.toggle('hide',IMP.ok); $('impStripe').classList.toggle('hide',!IMP.ok);
   var st=IMP.stripe||{on:false,sepa:true,carta:true,carta_max:2000};
   $('impOn').checked=!!st.on; setText('impOnL',st.on?'Attivo':'Spento');
-  $('impSepa').checked=st.sepa!==false; $('impCarta').checked=st.carta!==false; $('impCartaMax').value=st.carta_max!=null?st.carta_max:2000;
+  $('impSepa').checked=st.sepa!==false; $('impCarta').checked=st.carta!==false; $('impCartaMax').value=nfIt(st.carta_max!=null?st.carta_max:2000,0);
   setText('impHook',SB_AUTO.url+'/functions/v1/lp-pagamenti');
   $('impOn').onchange=function(){ setText('impOnL',this.checked?'Attivo':'Spento'); };
 }
 async function salvaImpostazioni(){
-  var v=Object.assign({}, IMP.stripe||{}, {on:$('impOn').checked, sepa:$('impSepa').checked, carta:$('impCarta').checked, carta_max:Math.max(0,parseInt($('impCartaMax').value,10)||0)});
+  var v=Object.assign({}, IMP.stripe||{}, {on:$('impOn').checked, sepa:$('impSepa').checked, carta:$('impCarta').checked, carta_max:Math.max(0,Math.round(num($('impCartaMax').value)))});
   if(v.on && !v.sepa && !v.carta){ toast('Scegli almeno un metodo: SEPA o carta'); return; }
   var r=await SB.from('impostazioni').upsert({chiave:'stripe', valore:v, updated_at:new Date().toISOString(), updated_by:USER.email});
   if(r.error){ toast('Non salvato: '+r.error.message); return; }
@@ -6362,6 +6453,19 @@ function incVenditore(r){
   return {k:'u:'+(r.owner||r.owner_email||'?'), t:nome||(m&&m.email)||r.owner_email||'Team Lotus Pecas', sub:(m&&m.email)||r.owner_email||'', ind:false};
 }
 function incScadenza(r,c){ var d=c&&c.rows&&c.rows[0]&&c.rows[0].date; return /^\d{4}-\d{2}-\d{2}$/.test(d||'')?d:(r.data||''); }
+/* v4.13: la quota da incassare adesso è la prima del piano (anticipo, poi saldo o rate) non ancora coperta
+   dagli incassi registrati. Solo lettura: il documento e la sua impronta non cambiano. */
+function incQuota(c,inc){
+  var s=(c&&c.sched)||[], cum=0;
+  for(var i=0;i<s.length;i++){
+    cum+=(+s[i].amtC||0);
+    if(cum>inc && /^\d{4}-\d{2}-\d{2}$/.test(s[i].date||''))
+      return {date:s[i].date, label:s[i].label||'Quota', i:i, n:s.length, restoC:Math.min(+s[i].amtC||0, cum-inc),
+        nRate:s.filter(function(x){ return /^Rata \d+$/.test(x.label||''); }).length};
+  }
+  return null;
+}
+function quotaTxt(q){ if(!q) return ''; return /^Rata \d+$/.test(q.label) && q.nRate>1 ? q.label+' di '+q.nRate : q.label; }
 function incVoce(r){
   /* v4.11: link Stripe chiuso perché il pagamento è arrivato in altro modo → il documento segue gli incassi registrati */
   var x0=PAG[r.id]||null, xc=(x0 && x0.stato==='annullato')?x0:null;
@@ -6376,12 +6480,14 @@ function incVoce(r){
   if(x){ var pz=x.piano||{}, can=(pz.ricorrenti||[]).reduce(function(a,q){ return a+(+q.importoC||0); },0);
     if(insoluto) dovuto=can; else if(stato==='aperto') dovuto=(+pz.primoC)||Math.max(0,tot-inc); }
   else if(stato==='aperto') dovuto=Math.max(0,tot-inc);
-  var scad=y.scadenza||incScadenza(r,c);
+  var quota=(!x && stato==='aperto' && c) ? incQuota(c,inc) : null;
+  var scad=y.scadenza||(quota?quota.date:incScadenza(r,c));
   var met=x ? ('Stripe'+(x.metodo?' · '+({card:'carta',sepa_debit:'SEPA'}[x.metodo]||x.metodo):''))
             : (r.payMode==='noleggio'||pay.mode==='noleggio' ? 'Noleggio' : (METODI_T[pay.method]||pay.method||'—'));
   var incIl = x ? (x.incassato_il || pagIncassatoIl(x)) : (y.incassato_il || null);
   var fl=fatDi(r.id,y);
   return {r:r, p:p, cli:cli, tot:tot, inc:inc, dovuto:dovuto, insoluto:insoluto, x:x, xc:xc, y:y, k:k, lab:lab, stato:stato, scad:scad, incIl:incIl,
+    quota:quota, quotaMan:!!y.scadenza,
     fatture:fl, fat:fl.filter(fatValida).slice(-1)[0]||null,
     scaduto:stato==='aperto' && !!scad && scad<oggiIso(), sol:(y.solleciti||[])[0]||null, metodo:met, v:incVenditore(r)};
 }
@@ -6450,7 +6556,7 @@ if(typeof document!=='undefined'){
 }
 function incCanale(c){ INC_F.canale=c; renderSezione(); }
 /* il riquadro attivo, premuto di nuovo, torna a "tutti gli stati" */
-function incStato(s){ INC_F.stato=(INC_F.stato===s && s!=='tutti')?'tutti':s; renderIncassi(); }
+function incStato(s){ INC_F.stato=(INC_F.stato===s && s!=='tutti')?'tutti':s; renderSezione(); }
 function incAzzera(){ INC_F.stato='aperti'; INC_F.canale='tutti'; INC_DRILL=null; MSEL.inc.sel=[]; var q=$('incSearch'); if(q) q.value=''; renderSezione(); }
 function incCanaleOk(v){ return INC_F.canale==='tutti' || (INC_F.canale==='indiretta')===v.v.ind; }
 function docN(n){ return n+' '+(n===1?'documento':'documenti'); }
@@ -6537,24 +6643,33 @@ function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 var INC_SEZ=lsGet('lp_inc_sez','pagamenti'); if(['riepilogo','pagamenti','fatture'].indexOf(INC_SEZ)<0) INC_SEZ='pagamenti';
 var ORD_T={scad_asc:'Scadenza più vicina', scad_desc:'Scadenza più lontana', data_desc:'Emissione più recente', data_asc:'Emissione meno recente',
   stato:'Stato del pagamento', imp_desc:'Importo più alto', imp_asc:'Importo più basso'};
-var ORD_K={pag:['scad_asc','scad_desc','data_desc','data_asc','stato','imp_desc','imp_asc'], fat:['data_desc','data_asc','scad_asc','scad_desc','stato','imp_desc','imp_asc']};
-var INC_ORD={pag:lsGet('lp_ord_pag','scad_asc'), fat:lsGet('lp_ord_fat','data_desc')};
-if(ORD_K.pag.indexOf(INC_ORD.pag)<0) INC_ORD.pag='scad_asc'; if(ORD_K.fat.indexOf(INC_ORD.fat)<0) INC_ORD.fat='data_desc';
+var ORD_K={pag:['scad_asc','scad_desc','data_desc','data_asc','stato','imp_desc','imp_asc'], fat:['data_desc','data_asc','scad_asc','scad_desc','stato','imp_desc','imp_asc'],
+  inc:['scad_desc','scad_asc','data_desc','data_asc','imp_desc','imp_asc']};
+/* v4.13: la vista Incassati ha un ordine suo, di default dal più recente (data di incasso), ricordato nel browser */
+var ORD_T_INC={scad_desc:'Incasso più recente', scad_asc:'Incasso meno recente'};
+var INC_ORD={pag:lsGet('lp_ord_pag','scad_asc'), fat:lsGet('lp_ord_fat','data_desc'), inc:lsGet('lp_ord_inc','scad_desc')};
+if(ORD_K.pag.indexOf(INC_ORD.pag)<0) INC_ORD.pag='scad_asc'; if(ORD_K.fat.indexOf(INC_ORD.fat)<0) INC_ORD.fat='data_desc'; if(ORD_K.inc.indexOf(INC_ORD.inc)<0) INC_ORD.inc='scad_desc';
+function incCtx(){ return INC_SEZ==='fatture'?'fat':(INC_F.stato==='incassati'?'inc':'pag'); }
+function incInverti(){ var o=INC_ORD.inc, nx=/_desc$/.test(o)?o.replace(/_desc$/,'_asc'):o.replace(/_asc$/,'_desc');
+  if(ORD_K.inc.indexOf(nx)<0) nx='scad_desc'; INC_ORD.inc=nx; lsSet('lp_ord_inc',nx); renderSezione(); }
 var INC_GRP=lsGet('lp_inc_grp','1')!=='0';
+/* v4.13: negli Incassati l'ordine è cronologico per tutti, senza gruppi per venditore (scelta propria, ricordata) */
+var INC_GRP_INC=lsGet('lp_inc_grp_inc','0')==='1';
+function incGrpOn(){ return INC_F.stato==='incassati' ? INC_GRP_INC : INC_GRP; }
 var INC_DRILL=null, FAT_DRILL=null, FAT_F={stato:'tutte'};
 var FAT_STATO_T={daemettere:'Da emettere', nonpagate:'Non pagate', scadute:'Scadute', pagate:'Pagate', scartate:'Scartate dallo SDI', tutte:'Tutte le fatture'};
 function incSezione(sz){ INC_SEZ=sz; lsSet('lp_inc_sez',sz); rowMenuChiudi(); vtipVia(); renderSezione(); try{ window.scrollTo(0,0); }catch(e){} }
 function renderSezione(){
-  var sz=INC_SEZ, lista=sz!=='riepilogo', ctx=sz==='fatture'?'fat':'pag';
+  var sz=INC_SEZ, lista=sz!=='riepilogo', ctx=incCtx();
   document.querySelectorAll('.sezt').forEach(function(b){ var on=b.getAttribute('data-sez')===sz; b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false'); });
   [['riepilogo','sezRiepilogo'],['pagamenti','sezPagamenti'],['fatture','sezFatture']].forEach(function(k){ var el=$(k[1]); if(el) el.classList.toggle('hide',k[0]!==sz); });
   var q=$('incSearch'), sb=$('incSortBox'), gs=$('incGrpSw'), rp=$('riePeriodo');
   if(q) q.classList.toggle('hide',!lista); if(sb) sb.classList.toggle('hide',!lista); if(gs) gs.classList.toggle('hide',sz!=='pagamenti'); if(rp) rp.classList.toggle('hide',lista);
   if(lista){ var sel=$('incSort');
-    if(sel && sel.getAttribute('data-ctx')!==ctx){ sel.innerHTML=ORD_K[ctx].map(function(k){ return '<option value="'+k+'">'+esc(ORD_T[k])+'</option>'; }).join(''); sel.setAttribute('data-ctx',ctx); }
+    if(sel && sel.getAttribute('data-ctx')!==ctx){ sel.innerHTML=ORD_K[ctx].map(function(k){ return '<option value="'+k+'">'+esc((ctx==='inc'&&ORD_T_INC[k])||ORD_T[k])+'</option>'; }).join(''); sel.setAttribute('data-ctx',ctx); }
     if(sel) sel.value=INC_ORD[ctx];
     if(q) q.placeholder=T(sz==='fatture'?'Cerca cliente, fattura o documento':'Cerca cliente, numero o referente'); }
-  var g=$('incGrp'); if(g) g.checked=INC_GRP;
+  var g=$('incGrp'); if(g) g.checked=incGrpOn();
   var fm=$('fatMissing'); if(fm) fm.classList.toggle('hide', !(sz==='fatture' && FAT_OK===false));
   if(sz==='riepilogo') renderRiepilogo(); else if(sz==='fatture') renderFatture(); else renderIncassi();
   sezConteggi();
@@ -6586,7 +6701,7 @@ function ordCmp(k,get){
     return r || (''+(A.num||'')).localeCompare(''+(B.num||''),'it',{numeric:true}); };
 }
 function pagChiave(v){
-  return {data:v.r.data||'', scad: v.stato==='aperto' ? (v.scad||'') : ((''+(v.incIl||'')).slice(0,10)||v.scad||''),
+  return {data:v.r.data||'', scad: v.stato==='aperto' ? (v.scad||'') : ((''+(v.incIl||''))||v.scad||''),
     rank: v.scaduto?0 : (v.insoluto||v.k==='fallito')?1 : v.stato==='aperto'?2 : v.stato==='elaborazione'?3 : v.stato==='incassato'?4 : 5,
     imp: v.stato==='aperto'?v.dovuto:(v.stato==='incassato'?(v.inc||v.tot):v.tot), num:v.r.numero};
 }
@@ -6602,11 +6717,11 @@ function incOrdinaCol(ctx,base){
   var o=INC_ORD[ctx], nx;
   if(base==='stato') nx='stato';
   else if(o.indexOf(base+'_')===0) nx=base+(/_asc$/.test(o)?'_desc':'_asc');
-  else nx=base+({data:'_desc',scad:'_asc',imp:'_desc'}[base]);
+  else nx=base+({data:'_desc',scad:ctx==='inc'?'_desc':'_asc',imp:'_desc'}[base]);
   INC_ORD[ctx]=nx; lsSet('lp_ord_'+ctx,nx); renderSezione();
 }
-function incOrdina(k){ var ctx=INC_SEZ==='fatture'?'fat':'pag'; if(ORD_K[ctx].indexOf(k)<0) return; INC_ORD[ctx]=k; lsSet('lp_ord_'+ctx,k); renderSezione(); }
-function incRaggruppa(on){ INC_GRP=!!on; lsSet('lp_inc_grp',on?'1':'0'); renderIncassi(); }
+function incOrdina(k){ var ctx=incCtx(); if(ORD_K[ctx].indexOf(k)<0) return; INC_ORD[ctx]=k; lsSet('lp_ord_'+ctx,k); renderSezione(); }
+function incRaggruppa(on){ if(INC_F.stato==='incassati'){ INC_GRP_INC=!!on; lsSet('lp_inc_grp_inc',on?'1':'0'); } else { INC_GRP=!!on; lsSet('lp_inc_grp',on?'1':'0'); } renderIncassi(); }
 function incDrillVia(){ INC_DRILL=null; renderSezione(); }
 function fatDrillVia(){ FAT_DRILL=null; renderSezione(); }
 function pagIncassatoIl(x){ if(!(+x.incassato_c>0)) return null;
@@ -6645,14 +6760,16 @@ function renderIncassi(){
   var base=fs==='aperti' && INC_F.canale==='tutti' && !MSEL.inc.sel.length && !q && !dr;
   var sel=$('incSel');
   if(sel) sel.innerHTML='<span>Stai vedendo</span> '+parti.join(' · ')+' <span class="isn">'+docN(vis.length)+'</span>'+
+    (fs==='incassati'&&/^scad_/.test(INC_ORD.inc)?'<button type="button" class="linkbtn ordinv" id="incInv" onclick="incInverti()" title="Inverti l\'ordine">'+(/_desc$/.test(INC_ORD.inc)?'Dal più recente ↓':'Dal meno recente ↑')+'</button>':'')+
     (fs!=='tutti'?'<button type="button" class="linkbtn" onclick="incStato(\'tutti\')">Tutti gli stati</button>':'')+
     (!base?'<button type="button" class="linkbtn" onclick="incAzzera()">Azzera i filtri</button>':'');
   var hd=$('incHead');
-  if(hd) hd.innerHTML='<tr>'+thSort('pag','data','Documento')+'<th>Cliente e referente</th><th class="c-fat"><span class="thfat">'+IC_FAT_S+'<span>Fattura</span></span></th>'+
-    thSort('pag','imp','Importo','num')+thSort('pag','stato','Pagamento')+thSort('pag','scad','Scadenza · incasso')+'<th class="act">Azioni</th></tr>';
-  var cmp=ordCmp(INC_ORD.pag,pagChiave);
+  var ox=fs==='incassati'?'inc':'pag';
+  if(hd) hd.innerHTML='<tr>'+thSort(ox,'data','Documento')+'<th>Cliente e referente</th><th class="c-fat"><span class="thfat">'+IC_FAT_S+'<span>Fattura</span></span></th>'+
+    thSort(ox,'imp','Importo','num')+(ox==='inc'?'<th>Pagamento</th>':thSort(ox,'stato','Pagamento'))+thSort(ox,'scad',ox==='inc'?'Incassato il':'Scadenza · incasso')+'<th class="act">Azioni</th></tr>';
+  var cmp=ordCmp(INC_ORD[ox],pagChiave);
   body.innerHTML='';
-  if(INC_GRP){
+  if(incGrpOn()){
     var G={}, ord=[];
     vis.forEach(function(v){ if(!G[v.v.k]){ G[v.v.k]={v:v.v, voci:[]}; ord.push(v.v.k); } G[v.v.k].voci.push(v); });
     ord.sort(function(a,b){ var x=G[a].v, y=G[b].v; return (x.ind-y.ind) || x.t.localeCompare(y.t,'it'); });
@@ -6682,7 +6799,8 @@ function incRiga(v){
   var quando = v.stato==='incassato' || (v.inc>0 && v.stato!=='aperto')
     ? '<span class="incil"><small>Incassato il</small><b class="no-i18n">'+esc(dtFmt(v.incIl, !!v.x))+'</b></span>'
     : v.stato==='elaborazione' ? '<span class="incil"><small>Addebito in corso</small><b class="no-i18n">'+esc(dtFmt(v.x&&v.x.updated_at,true))+'</b></span>'
-    : '<input type="date" class="incdate'+(v.scaduto?' late':'')+'" data-a="scad" value="'+esc(v.scad||'')+'"'+(INC_OK?'':' disabled')+' aria-label="Scadenza">';
+    : (v.quota && !v.quotaMan && v.quota.n>1 ? '<small class="qlab'+(v.scaduto?' late':'')+'">'+esc(quotaTxt(v.quota))+' · '+eurC(v.quota.restoC)+'</small>' : '')+
+      '<input type="date" class="incdate'+(v.scaduto?' late':'')+'" data-a="scad" value="'+esc(v.scad||'')+'"'+(INC_OK?'':' disabled')+' aria-label="Scadenza">';
   var sol = v.sol ? '<small class="solc">'+esc(COM_TIPO_T[solTipo(v.sol,v.x)])+' · '+(v.sol.canale==='whatsapp'?'WhatsApp':v.sol.canale==='email'?'Email':'altro')+' · '+esc(new Date(v.sol.at).toLocaleDateString('it-IT'))+'</small>' : '';
   tr.innerHTML=
     '<td class="c-doc"><button type="button" class="doclink" data-a="open" title="Apri il documento"><b>'+esc(r.numero||'—')+'</b></button><small>'+esc(r.data?isoFmt(r.data):'—')+'</small></td>'+
@@ -6748,7 +6866,7 @@ async function pagApri(v,focus){
   } else {
     h+=pgRiga('Metodo', esc(v.metodo||'—'));
     h+=pgRiga('Incassato il', y.incassato_il?esc(isoFmt(y.incassato_il)):'');
-    h+=pgRiga('Scadenza', v.stato==='aperto'&&v.scad?esc(isoFmt(v.scad)):'');
+    h+=pgRiga('Scadenza', v.stato==='aperto'&&v.scad?esc(isoFmt(v.scad))+(v.quota&&!v.quotaMan&&v.quota.n>1?' · '+esc(quotaTxt(v.quota))+' '+eurC(v.quota.restoC):''):'');
     h+=pgRiga('Note', y.note?esc(y.note):'');
     if(v.xc) h+='<p class="note">Link Stripe chiuso: il pagamento è arrivato in altro modo.</p>';
     h+=estremiHtml(y);
@@ -6836,7 +6954,7 @@ function fatApri(v,f,da){
     ? '<p class="note">Lo stato del pagamento non si inserisce: si aggiorna da solo con gli incassi del documento (Stripe o segnati a mano), che coprono le fatture in ordine di data.</p>'
     : '<div class="fmps"><span class="paybadge fp-'+esc(p.stato)+'">'+esc(FAT_PAG_T[p.stato]||'—')+'</span><span class="fmpt">'+fatPagTesto(p,f)+'</span></div>';
   var impDef = f ? fatImp(f,v) : (daf || Math.max(0,v.tot-fatt) || v.tot);
-  $('fmNum').value=f?(f.numero||''):''; $('fmData').value=f?(f.data||''):oggi; $('fmImp').value=fmtAmtC(impDef);
+  $('fmNum').value=f?(f.numero||''):''; $('fmData').value=f?(f.data||''):oggi; $('fmImp').value=centEuro(impDef);
   $('fmScad').value=f?(f.scadenza||''):(v.stato==='aperto' && v.scad && v.scad>=oggi ? v.scad : '');
   $('fmStato').value=f?f.stato:'emessa'; $('fmInv').value=f?(f.inviata_il||''):'';
   $('fmDesc').value=f?(f.descrizione||''):(nol?'Canone '+new Date().toLocaleDateString('it-IT',{month:'long',year:'numeric'}):(fatt>0?'Saldo':''));
@@ -6989,6 +7107,8 @@ function comTesto(v,tipo,canale){
     t.push('Se ha già provveduto, ignori pure questo messaggio.');
   } else {
     if(v.insoluto && !(COM&&COM.f)) t.push('Le scrivo per l\'ordine '+b+num+b+del+': l\'addebito automatico del canone di '+b+eurC(v.dovuto)+b+' non è andato a buon fine.');
+    else if(!fl.length && v.quota && !v.quotaMan && v.quota.n>1 && v.quota.restoC<dov)
+      t.push('Dalle nostre verifiche, per l\'ordine '+b+num+b+del+' risulta ancora da pagare '+(v.quota.label==='Anticipo'?'l\'anticipo':v.quota.label==='Saldo'?'il saldo':'la '+quotaTxt(v.quota).toLowerCase())+' di '+b+eurC(v.quota.restoC)+b+(sca?', con scadenza il '+isoFmt(sca):'')+' (totale ancora da saldare '+eurC(dov)+').');
     else t.push('Dalle nostre verifiche '+(fl.length===1 ? 'la fattura '+b+'n. '+fl[0].numero+b+(fl[0].data?' del '+isoFmt(fl[0].data):'')+', relativa all\'ordine '+num+','
       : fl.length ? 'le fatture '+b+'n. '+nf+b+', relative all\'ordine '+num+','
       : 'l\'ordine '+b+num+b+del)+(fl.length>1?' risultano':' risulta')+' ancora da saldare per '+b+eurC(dov)+b+(sca?', con scadenza il '+isoFmt(sca):'')+'.');
@@ -7282,8 +7402,8 @@ function meseCorto(ym){ return new Date(+ym.slice(0,4), +ym.slice(5,7)-1, 1).toL
 function meseLungo(ym){ return new Date(+ym.slice(0,4), +ym.slice(5,7)-1, 1).toLocaleDateString(locLang(),{month:'long', year:'numeric'}); }
 function giorniDa(iso){ var a=new Date(oggiIso()+'T12:00:00'), b=new Date(iso+'T12:00:00'); return Math.round((a-b)/86400000); }
 function eurK(c){ var x=c/100, a=Math.abs(x);
-  if(a>=1e6) return '€ '+(x/1e6).toLocaleString('it-IT',{maximumFractionDigits:1})+' M';
-  if(a>=1e3) return '€ '+(x/1e3).toLocaleString('it-IT',{maximumFractionDigits:a>=1e4?0:1})+' k';
+  if(a>=1e6) return '€ '+nfIt(x/1e6,1,0)+' M';
+  if(a>=1e3) return '€ '+nfIt(x/1e3,a>=1e4?0:1,0)+' k';
   return '€ '+Math.round(x); }
 function niceMax(v){ if(!(v>0)) return 0; var e=Math.pow(10,Math.floor(Math.log10(v/4))), st=[1,2,2.5,5,10];
   for(var i=0;i<st.length;i++){ if(st[i]*e*4>=v) return st[i]*e*4; } return 40*e; }
@@ -9934,6 +10054,7 @@ function renderListino(){
     var rg=x.k==='cliente'?'':rangeLiv(x.k);
     return '<label class="'+(L.liv.indexOf(x.k)>=0?'on':'')+'"><input type="checkbox" '+(L.liv.indexOf(x.k)>=0?'checked':'')+' onchange="toggleLiv(\''+x.k+'\')"> '+x.t+(rg?' <small class="lpct">'+rg+'</small>':'')+'</label>'; }).join(''); }
   var eb=$('btnEditListino'); if(eb){ eb.classList.toggle('hide',!team); eb.textContent=L.edit?'Fine modifiche':'Modifica listino'; }
+  var lb=$('lEditBar'); if(lb){ lb.classList.toggle('hide',!ed); var lw=lb.closest('.listwrap'); if(lw) lw.classList.toggle('ledit',!!ed); }
   ['btnListShare','btnListLog','btnListUnita'].forEach(function(id){ var b=$(id); if(b) b.classList.toggle('hide',!team); });
   if(L.partnerLiv) setText('listinoSub','Prezzi IVA 22% esclusa · il tuo livello: Partner '+(LIV_T[L.partnerLiv]||'')+(ME.partner?' · '+ME.partner.ragione:''));
   else if(!L.token) setText('listinoSub','Prezzi IVA 22% esclusa · riservato al team Lotus Pecas');
@@ -10042,7 +10163,7 @@ async function applicaScontiTutti(){
   await loadListino(); toast('Sconti applicati');
 }
 function inp(it,f,cls){ var v=it[f]==null?'':it[f];
-  if(cls==='amt') v=(v===''?'':(''+v).replace('.',','));
+  if(cls==='amt') v=(v===''?'':(f==='fee_pct'?(''+v).replace('.',','):nfIt(num(v),2)));
   var ph={gruppo:'Sottogruppo (facoltativo)',contenuto:'Descrizione',specs:'Specifiche',note:'Nota interna'}[f];
   return '<input class="box '+(cls==='amt'?'amt':cls==='sub'?'sub':'')+'" data-li="'+it.id+'" data-lf="'+f+'" value="'+esc(v)+'"'+(ph?' placeholder="'+ph+'"':'')+'>'; }
 function sel(it,f,opts){ return '<select class="box" data-li="'+it.id+'" data-lf="'+f+'">'+opts.map(function(o){ return '<option'+(it[f]===o?' selected':'')+'>'+o+'</option>'; }).join('')+'</select>'; }
@@ -10070,7 +10191,31 @@ async function onListinoEdit(e){
   await saveListinoItem(it);
   if(['prezzo','std','pro','prem','sc_std','sc_pro','sc_prem','gruppo'].indexOf(f)>=0) renderListino();
 }
+/* v4.13: stato dei salvataggi per la barra fissa (Salva) */
 async function saveListinoItem(it,quiet){
+  L.saving=(L.saving||0)+1; lEditStato('busy'); var ok=false;
+  try{ ok=await saveListinoItem0(it,quiet); } finally { L.saving--; L.saveErr=!ok; if(ok) L.savedAt=new Date(); lEditStato(); }
+  return ok;
+}
+function lEditStato(s){
+  var el=$('lEditSt'); if(!el) return;
+  s = s || (L.saving>0?'busy':L.saveErr?'err':L.savedAt?'ok':'');
+  el.className='lebst'+(s?' '+s:'');
+  el.textContent = s==='busy' ? 'Salvataggio in corso…'
+    : s==='err' ? 'Ultima modifica non salvata: controlla il campo e riprova'
+    : s==='ok' ? 'Tutto salvato alle '+L.savedAt.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})
+    : 'Modifica in corso · ogni campo si salva quando passi al successivo';
+}
+async function listinoSalva(){
+  var a=document.activeElement;
+  if(a && a.closest && a.closest('#listinoBody') && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) a.blur();
+  await new Promise(function(r){ setTimeout(r,40); });
+  var t0=Date.now(); while(L.saving>0 && Date.now()-t0<15000) await new Promise(function(r){ setTimeout(r,80); });
+  if(!L.savedAt && !L.saveErr) L.savedAt=new Date();
+  lEditStato();
+  toast(L.saveErr?'Una modifica non è stata salvata: controlla il campo e riprova':'Listino salvato');
+}
+async function saveListinoItem0(it,quiet){
   var row={id:it.id,cat:it.cat,nome:it.nome,contenuto:it.contenuto||'',specs:it.specs||'',unita:it.unita,model:it.model,
     prezzo:num(it.prezzo),std:it.std,pro:it.pro,prem:it.prem,fee_pct:it.fee_pct,note:it.note||'',ord:it.ord||100,active:it.active!==false};
   if(L.hasGruppo) row.gruppo=(it.gruppo||'').trim();
@@ -10089,30 +10234,101 @@ async function addListinoItem(cat){
   var it={id:'it_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),cat:cat,nome:'Nuova voce',contenuto:'',specs:'',
     unita:fee?'mensile':'una tantum',model:fee?'fee':'sconto',prezzo:0,std:0,pro:0,prem:0,fee_pct:fee?30:null,note:'',active:true,
     ord:L.items.filter(function(x){ return x.cat===cat && !(x.gruppo||'').trim(); }).reduce(function(m,x){ return Math.max(m,+x.ord<999?+x.ord:0); },0)+10};
-  if(await saveListinoItem(it)){ L.items.push(it); renderListino(); toast('Voce aggiunta'); }
+  if(L.q){ L.q=''; var sq=document.querySelector('#viewListino input.listsearch'); if(sq) sq.value=''; }
+  if(await saveListinoItem(it)){ L.items.push(it); renderListino(); listinoVaiA(it.id,true); toast('Voce aggiunta: compila nome e prezzi'); }
 }
-async function delListinoItem(id){
+/* v4.13: porta in vista una voce (centrata) e, se serve, mette il cursore nel nome */
+function listinoVaiA(id,focus){
+  var tr=null; document.querySelectorAll('#listinoBody tr[data-id]').forEach(function(x){ if(x.getAttribute('data-id')===id) tr=x; });
+  if(!tr) return false;
+  tr.classList.add('lnuova'); setTimeout(function(){ tr.classList.remove('lnuova'); },2600);
+  try{ tr.scrollIntoView({block:'center'}); }catch(e){ tr.scrollIntoView(); }
+  if(focus){ var i=tr.querySelector('input[data-lf="nome"]'); if(i){ try{ i.focus({preventScroll:true}); }catch(e){ i.focus(); } i.select(); } }
+  return true;
+}
+/* v4.13: eliminazione con la password dell'utente. La verifica la fa lp-accessi (azione conferma_password),
+   senza toccare la sessione del browser; il database (patch 2u) ammette l'eliminazione solo con una
+   conferma recente per quella voce. */
+var LPW={id:null, busy:false};
+var LPW_ERR={PASSWORD_ERRATA:'Password non corretta.', TROPPI_TENTATIVI:'Troppi tentativi: riprova fra 10 minuti.',
+  NON_AUTENTICATO:'Sessione scaduta: esci e rientra.', SCOPO:'Voce non valida.'};
+function delListinoItem(id){
   var it=L.items.filter(function(x){return x.id===id;})[0]; if(!it) return;
-  if(!confirm('Eliminare "'+it.nome+'" dal listino? Resta tracciata nello storico.')) return;
-  var r=await SB.from('listino_items').delete().eq('id',id);
-  if(r.error){ toast(r.error.message); return; }
-  L.items=L.items.filter(function(x){return x.id!==id;}); renderListino(); toast('Voce eliminata');
+  LPW.id=id; LPW.busy=false;
+  $('lpwVoce').innerHTML='<b class="no-i18n">'+esc(it.nome||'Voce senza nome')+'</b><small>'+esc(catLabel(it.cat)||it.cat)+(it.gruppo?' · '+esc(it.gruppo):'')+' · '+eurC(Math.round(num(it.prezzo)*100))+'</small>';
+  $('lpwUser').value=(USER&&USER.email)||''; $('lpwPw').value=''; setText('lpwErr',''); $('lpwOk').disabled=false;
+  $('lpwModal').classList.remove('hide'); document.documentElement.classList.add('modal-open');
+  setTimeout(function(){ $('lpwPw').focus(); },60);
+}
+function lpwChiudi(){ $('lpwModal').classList.add('hide'); $('lpwPw').value=''; LPW.id=null;
+  if(!document.querySelector('.modal:not(.hide)')) document.documentElement.classList.remove('modal-open'); }
+async function lpwConferma(){
+  var id=LPW.id, it=L.items.filter(function(x){return x.id===id;})[0], pw=$('lpwPw').value;
+  if(!it || LPW.busy) return;
+  if(!pw){ setText('lpwErr','Inserisci la password.'); $('lpwPw').focus(); return; }
+  LPW.busy=true; $('lpwOk').disabled=true; setText('lpwErr','Verifica in corso…');
+  var c=await lpAccessi({azione:'conferma_password', password:pw, scopo:'listino_elimina:'+id});
+  if(c.nofn || c.error==='AZIONE'){ LPW.busy=false; $('lpwOk').disabled=false; setText('lpwErr','Su Supabase manca l\'aggiornamento della funzione lp-accessi: la voce non è stata eliminata.'); return; }
+  if(c.error){ LPW.busy=false; $('lpwOk').disabled=false; setText('lpwErr',LPW_ERR[c.error]||('Verifica non riuscita: '+c.error)); $('lpwPw').select(); return; }
+  var r=await SB.from('listino_items').delete().eq('id',id).select('id');
+  LPW.busy=false; $('lpwOk').disabled=false;
+  if(r.error){ setText('lpwErr','Eliminazione non riuscita: '+r.error.message); return; }
+  if(Array.isArray(r.data) && !r.data.length){ setText('lpwErr','Il database non ha confermato l\'eliminazione: riprova.'); return; }
+  lpwChiudi();
+  L.items=L.items.filter(function(x){return x.id!==id;}); renderListino(); toast('«'+(it.nome||'Voce')+'» eliminata: la trovi nello Storico, da cui si può ripristinare');
 }
 
 /* storico */
+var LOG={rows:[], f:''};
+function logFiltro(f){ LOG.f=f; document.querySelectorAll('#logTabs button').forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-f')===f); }); renderListinoLog(); }
 async function openListinoLog(){
   $('logModal').classList.remove('hide'); document.documentElement.classList.add('modal-open');
   var ul=$('logList'); ul.innerHTML='<li class="note">Caricamento…</li>';
   var r=await SB.from('listino_log').select('*');
   if(r.error){ ul.innerHTML='<li class="note">'+esc(r.error.message)+'</li>'; return; }
-  var rows=(r.data||[]).sort(function(a,b){ return (''+b.at).localeCompare(''+a.at); }).slice(0,120);
+  LOG.rows=(r.data||[]).sort(function(a,b){ return (''+b.at).localeCompare(''+a.at); });
+  renderListinoLog();
+}
+function logVal(f,v){ if(v==null||v==='') return '—'; return ['prezzo','std','pro','prem'].indexOf(f)>=0 ? eurC(Math.round(num(v)*100)) : ''+v; }
+function renderListinoLog(){
+  var ul=$('logList'); if(!ul) return;
+  var adm=listinoCanEdit(), visti={};
+  var rows=LOG.rows.filter(function(x){ return !LOG.f || x.action===LOG.f; }).slice(0,LOG.f?300:120);
   ul.innerHTML=rows.map(function(x){
     var d={insert:'aggiunta',update:'modifica',delete:'eliminazione'}[x.action]||x.action;
-    var det='';
+    var det='', azione='';
     if(x.action==='update'&&x.before&&x.after){ det=['nome','prezzo','std','pro','prem','fee_pct','unita'].filter(function(f){ return ''+x.before[f]!==''+x.after[f]; })
-      .map(function(f){ return f+': '+(x.before[f]==null?'—':x.before[f])+' → '+(x.after[f]==null?'—':x.after[f]); }).join(' · '); }
-    return '<li><b>'+esc(d)+'</b><span>'+esc(x.nome||x.item_id)+(det?' — '+esc(det):'')+'</span><small>'+new Date(x.at).toLocaleString('it-IT')+' · '+esc(x.by_email||'')+'</small></li>';
-  }).join('')||'<li class="note">Nessuna modifica registrata.</li>';
+      .map(function(f){ return f+': '+logVal(f,x.before[f])+' → '+logVal(f,x.after[f]); }).join(' · '); }
+    if(x.action==='delete'&&x.before){
+      det=(catLabel(x.before.cat)||x.before.cat||'')+(x.before.gruppo?' · '+x.before.gruppo:'')+' · '+logVal('prezzo',x.before.prezzo);
+      /* v4.13: ripristino dell'ultima eliminazione di una voce che oggi non c'è */
+      if(adm && !visti[x.item_id] && !L.items.some(function(i){ return i.id===x.item_id; }))
+        azione='<button type="button" class="abtn primary logrip" data-rip="'+esc(''+x.id)+'">Ripristina</button>';
+      visti[x.item_id]=1;
+    }
+    return '<li class="lg-'+esc(x.action)+'"><b>'+esc(d)+'</b><span>'+esc(x.nome||x.item_id)+(det?' — '+esc(det):'')+'</span>'+azione+'<small>'+new Date(x.at).toLocaleString('it-IT')+' · '+esc(x.by_email||'')+'</small></li>';
+  }).join('')||'<li class="note">'+(LOG.f?'Nessuna voce eliminata.':'Nessuna modifica registrata.')+'</li>';
+  ul.querySelectorAll('button[data-rip]').forEach(function(b){ b.onclick=function(){ ripristinaVoce(b.getAttribute('data-rip'), b); }; });
+}
+/* v4.13: reinserisce una voce eliminata con i dati salvati nello storico (stesso id, stesso ordine) */
+var VOCE_COLS=['id','cat','nome','contenuto','specs','unita','model','prezzo','std','pro','prem','fee_pct','note','ord','active'];
+async function ripristinaVoce(logId,btn){
+  var x=LOG.rows.filter(function(r){ return ''+r.id===''+logId; })[0];
+  if(!x || !x.before || !x.before.id){ toast('Dati della voce non disponibili nello storico'); return; }
+  if(L.items.some(function(i){ return i.id===x.before.id; })){ toast('La voce è già nel listino'); return; }
+  var b=x.before, row={};
+  VOCE_COLS.forEach(function(k){ if(k in b) row[k]=b[k]; });
+  if(L.hasGruppo && 'gruppo' in b) row.gruppo=b.gruppo||'';
+  if(L.hasSc) ['sc_std','sc_pro','sc_prem'].forEach(function(k){ if(k in b) row[k]=b[k]; });
+  if(!CATS.some(function(c){ return c.k===row.cat; })){ toast('La categoria «'+row.cat+'» non esiste più: voce non ripristinata'); return; }
+  if(btn) btn.disabled=true;
+  var r=await SB.from('listino_items').insert(row).select();
+  if(r.error){ if(btn) btn.disabled=false; toast('Ripristino non riuscito: '+r.error.message); return; }
+  var back=(r.data||[])[0]||row; L.items.push(back);
+  closeLog(); if(back.active===false) L.edit=true;
+  if(L.q){ L.q=''; var sq=document.querySelector('#viewListino input.listsearch'); if(sq) sq.value=''; }
+  renderListino(); listinoVaiA(back.id,false);
+  toast('«'+(back.nome||'Voce')+'» ripristinata');
 }
 function closeLog(){ $('logModal').classList.add('hide'); document.documentElement.classList.remove('modal-open'); }
 
@@ -10629,9 +10845,10 @@ function regPuo(v){
 function euroC(s){
   s=(''+(s||'')).replace(/[€\s]/g,''); if(!s) return NaN;
   if(s.indexOf(',')>=0) s=s.replace(/\./g,'').replace(',','.');
+  else if(/^-?\d{1,3}(\.\d{3})+$/.test(s)) s=s.replace(/\./g,'');   /* v4.13: 2.000 = duemila */
   var n=Number(s); return isFinite(n)?Math.round(n*100):NaN;
 }
-function centEuro(c){ return ((+c||0)/100).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function centEuro(c){ return nfIt((+c||0)/100,2); }
 function regHtml(v,o,val,err){
   var can=!!o.canone, res=can?v.dovuto:Math.max(0,v.tot-(v.inc||0));
   var h='<p class="pltxt"><b class="no-i18n">'+esc((v.r.numero||'')+' · '+(v.r.cliente||''))+'</b><span>'+(can?'Canone non riuscito su Stripe':o.fattura?'Fattura n. '+esc(o.fattura.numero):'Documento firmato')+'</span></p>';
@@ -10790,6 +11007,22 @@ if(typeof EVT_LAB!=='undefined') Object.assign(EVT_LAB,{
 "Serve la patch 2s sul database":["The 2s database patch is required","Veritabanında 2s yaması gerekli"],
 "Pagamento registrato: documento saldato":["Payment recorded: document fully paid","Ödeme kaydedildi: belge tamamen ödendi"],
 "Pagamento parziale registrato":["Partial payment recorded","Kısmi ödeme kaydedildi"],
+"Incasso più recente":["Most recent collection","En son tahsilat"],
+"Incasso meno recente":["Oldest collection","En eski tahsilat"],
+"Dal più recente ↓":["Newest first ↓","En yeniden ↓"],
+"Dal meno recente ↑":["Oldest first ↑","En eskiden ↑"],
+"Incassato il":["Collected on","Tahsil tarihi"],
+"Tutte le modifiche":["All changes","Tüm değişiklikler"],
+"Voci eliminate":["Deleted items","Silinen kalemler"],
+"Ripristina":["Restore","Geri yükle"],
+"Elimina voce dal listino":["Delete price list item","Fiyat listesi kalemini sil"],
+"La tua password":["Your password","Şifreniz"],
+"Senza SDI né PEC":["No SDI code or PEC","SDI kodu veya PEC yok"],
+"Con SDI ma senza email":["SDI code but no email","SDI kodu var, e-posta yok"],
+"Salva senza SDI né PEC":["Save without SDI or PEC","SDI veya PEC olmadan kaydet"],
+"Salva senza email":["Save without email","E-posta olmadan kaydet"],
+"Clienti e listino":["Customers & price list","Müşteriler ve fiyat listesi"],
+"Utenti e accessi":["Users & access","Kullanıcılar ve erişim"],
 "Pagamento già gestito da Stripe":["Payment already handled by Stripe","Ödeme zaten Stripe tarafından yönetiliyor"],
 "Link Stripe chiuso: il pagamento è arrivato in altro modo.":["Stripe link closed: the payment arrived another way.","Stripe bağlantısı kapatıldı: ödeme başka bir yoldan geldi."],
 "Pagamenti registrati":["Recorded payments","Kaydedilen ödemeler"],
@@ -10819,11 +11052,11 @@ if(typeof EVT_LAB!=='undefined') Object.assign(EVT_LAB,{
   I18N_FRAG=null;
 })();
 
-var APP_VERSION='v4.12.1';
+var APP_VERSION='v4.13.0';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
-var APP_BUILD='2026-12-02';
+var APP_BUILD='2026-12-04';
 var APP_PUBBLICATA='';
 /* Regole di calcolo con cui viene sigillato il documento. Si incrementa
    ogni volta che cambiano struttura o calcoli: i documenti emessi con una
@@ -11190,7 +11423,11 @@ function emailCliente(){
 async function upsertCliente(rec){
   var row=cliToRow(rec);
   if(CLI.hasMulti===false){ delete row.emails; delete row.telefoni; }
+  if(CLI.hasForz===false) delete row.fisc_forzato;
   var r=await SB.from('clienti').upsert(row);
+  if(r.error && /fisc_forzato/.test(r.error.message||'')){   /* patch 2u non ancora applicata */
+    CLI.hasForz=false; delete row.fisc_forzato; r=await SB.from('clienti').upsert(row);
+  }
   if(r.error && /emails|telefoni/.test(r.error.message||'')){
     CLI.hasMulti=false; delete row.emails; delete row.telefoni; r=await SB.from('clienti').upsert(row);
   }
@@ -11212,6 +11449,7 @@ async function autoSaveCliente(){
       ['metodo','intest','cf','iban','bic','banca'].forEach(function(f){ var v=(pref[f]||'').trim(); if(v && !(''+(es[f]||'')).trim()){ rec[f]=v; n++; } });
       var em=(P.cli.email||'').trim().toLowerCase(), lista=multiList(es.emails);
       if(em && emailValid(em) && (es.email||'').trim().toLowerCase()!==em && lista.map(function(x){return x.toLowerCase();}).indexOf(em)<0 && (es.email||'').trim()){ lista.push(P.cli.email.trim()); rec.emails=lista; n++; }
+      if(n && ('fisc_forzato' in rec) && !fiscCheck(rec)) rec.fisc_forzato=null;
       if(n){ delete rec.created_at; delete rec.updated_at; delete rec.created_by; delete rec.created_email; delete rec.updated_email; delete rec.piva_norm;
         var r=await upsertCliente(rec); if(!r.error){ await loadClienti(true); es=cliFind(rag,P.cli.piva)||rec; } }
       return {cli:es, nuovo:false};
@@ -11360,6 +11598,8 @@ function renderClienti(){
       var di=cliDi(c), dl=di&&!di.team&&di.partner_id&&(!ME.partner||di.partner_id!==ME.partner.id)?mittPartnerLabel(di):'';
       if(dl) extra+='<span class="livtag lv-'+esc(di.livello||'')+'">di '+esc(dl)+'</span>';
     }
+    var fst=fiscStato(c);
+    if(fst) extra+='<span class="livtag '+(fst.forz?'fiscf':'warnt')+'" title="'+esc(fst.forz?fiscForzTxt(fst.forz):fst.t)+'">'+esc(FISC_T[fst.k]+(fst.forz?' · forzato':''))+'</span>';
     var tel=[c.contatti].concat(multiList(c.telefoni)).filter(Boolean)[0]||'';
     var mail=[c.email].concat(multiList(c.emails)).filter(Boolean)[0]||'';
     tr.innerHTML='<td class="c-cli"><b>'+esc(c.ragione)+'</b><small>'+esc(cliAddr(c))+'</small>'+
@@ -11532,7 +11772,8 @@ function openCliEdit(c){
   fillListinoOptions(tipo, c?(c.listino||''):'');
   multiRender('ceEmails', c?multiList(c.emails):[], 'email');
   multiRender('ceTels', c?multiList(c.telefoni):[], 'tel');
-  setText('ceErr','');
+  setText('ceErr',''); CE_FAILS={}; CE_FORZA='';
+  ceFiscRender();
   setText('ceMeta', c&&c.updated_at ? ('Ultima modifica '+new Date(c.updated_at).toLocaleString('it-IT')+(c.updated_email?' · '+c.updated_email:'')+(c.created_email?' · creata da '+c.created_email:'')) : '');
   var puo=cliPuoModificare(c);
   $('ceDel').classList.toggle('hide',!c||!puo);
@@ -11680,6 +11921,38 @@ function accInvito(email){
     'Indirizzo: '+url+'\nEmail: '+email+'\n\nLa password temporanea le viene comunicata separatamente. Al primo accesso le chiederemo di sceglierne una personale.\n\nCordiali saluti';
   location.href='mailto:'+encodeURIComponent(email)+'?subject='+encodeURIComponent('Accesso a Copia Commissioni · Lotus Pecas Italia')+'&body='+encodeURIComponent(testo);
 }
+/* ---- v4.13: dati per la fatturazione elettronica nella scheda ---- */
+var CE_FAILS={}, CE_FORZA='';
+var FISC_T={sdipec:'Senza SDI né PEC', email:'Con SDI ma senza email'};
+function fiscEmails(o){ return [o.email, emailFrom(o.contatti)].concat(multiList(o.emails)).map(function(x){ return (''+(x||'')).trim(); }).filter(emailValid); }
+function fiscCheck(o){
+  var sdi=(''+(o.sdi||'')).trim().toUpperCase(), pec=(''+(o.pec||'')).trim();
+  if(sdiReale(sdi)) return fiscEmails(o).length ? null : {k:'email', t:'Con il codice SDI serve anche un\'email per le comunicazioni.'};
+  if(pec && emailValid(pec)) return null;
+  return {k:'sdipec', t: sdi===SDI_GENERICO ? 'Con il codice SDI 0000000 serve la PEC.' : 'Serve il codice SDI o la PEC per la fatturazione elettronica.'};
+}
+function fiscForz(c){ var f=c&&c.fisc_forzato; if(typeof f==='string'){ try{ f=JSON.parse(f); }catch(e){ f=null; } } return f&&f.k?f:null; }
+function fiscStato(c){ var k=fiscCheck(c||{}); if(!k) return null; var f=fiscForz(c); return {k:k.k, t:k.t, forz:(f&&f.k===k.k)?f:null}; }
+function fiscForzTxt(f){ if(!f||!f.k) return ''; var d=f.at?new Date(f.at):null, ok=d&&!isNaN(d);
+  return (FISC_T[f.k]||'Dati di fatturazione incompleti')+' — forzato'+(ok?' il '+d.toLocaleDateString('it-IT')+' alle '+d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'')+(f.da?' da '+f.da:''); }
+function ceFiscRender(){
+  var box=$('ceFisc'); if(!box) return;
+  var o={sdi:($('ceSdi')||{}).value, pec:($('cePec')||{}).value, email:($('ceEmail')||{}).value, contatti:($('ceContatti')||{}).value, emails:multiRead('ceEmails')};
+  var k=fiscCheck(o), f=fiscForz(CLI.editing), forz=k&&f&&f.k===k.k;
+  box.classList.toggle('hide',!k); box.classList.toggle('forz',!!forz);
+  if(!k){ box.innerHTML=''; return; }
+  box.innerHTML='<b>'+esc(forz?fiscForzTxt(f):k.t)+'</b><small>'+(forz
+    ? 'Completa il dato appena lo ricevi: il segno sparisce al primo salvataggio con i dati completi.'
+    : 'Il salvataggio è bloccato: al terzo tentativo potrai salvare comunque e la scheda resterà segnata.')+'</small>';
+}
+function ceFiscErr(fk,n,fkey){
+  var e=$('ceErr'); if(!e) return;
+  e.innerHTML=esc(fk.t)+(n<FORCE_AFTER
+    ? ' <small class="fhint">Tentativo '+n+' di '+FORCE_AFTER+': al terzo potrai salvare comunque.</small>'
+    : ' <button type="button" class="lnk" id="ceForzaBtn" onclick="ceForza(\''+esc(fkey)+'\')">'+(fk.k==='email'?'Salva senza email':'Salva senza SDI né PEC')+'</button>');
+  var f=$(fk.k==='email'?'ceEmail':'ceSdi'); if(f) f.focus();
+}
+function ceForza(fkey){ CE_FORZA=fkey; saveCliEdit(); }
 function closeCliEdit(){ $('cliEditModal').classList.add('hide'); document.documentElement.classList.remove('modal-open'); CLI.editing=null; }
 async function saveCliEdit(){
   var rec={ id:(CLI.editing&&CLI.editing.id)||('cli_'+Date.now()+'_'+Math.random().toString(36).slice(2,6)), active:true };
@@ -11716,6 +11989,15 @@ async function saveCliEdit(){
   rec.emails=multiRead('ceEmails'); rec.telefoni=multiRead('ceTels');
   var emKo=rec.emails.filter(function(e){ return !emailValid(e); })[0];
   if(emKo){ setText('ceErr','Email non valida: '+emKo); return; }
+  /* v4.13: SDI o PEC (0000000 vale come assente); con un SDI vero serve un'email. Al terzo tentativo
+     si può salvare comunque: il segno resta nella scheda con data e autore. */
+  var fk=fiscCheck(rec), fkey=((CLI.editing&&CLI.editing.id)||'nuova')+':'+(fk?fk.k:''), prima=CLI.editing?fiscStato(CLI.editing):null;
+  if(fk){
+    if(prima && prima.forz && prima.k===fk.k) rec.fisc_forzato=prima.forz;
+    else if(CE_FORZA===fkey) rec.fisc_forzato={k:fk.k, at:new Date().toISOString(), da:(USER&&USER.email)||''};
+    else { CE_FAILS[fkey]=(CE_FAILS[fkey]||0)+1; ceFiscErr(fk,CE_FAILS[fkey],fkey); return; }
+  } else rec.fisc_forzato=null;
+  CE_FORZA='';
   var nuovaP=!CLI.editing && rec.tipo==='partner' && ME.v41;
   var r=await upsertCliente(rec);
   if(r.error){ setText('ceErr',cliErr(r.error.message)); return; }
