@@ -3041,7 +3041,7 @@
         <button class="padclear" type="button" onclick="clearPad()">Cancella</button>
       </div>
       <label class="mconsent"><input type="checkbox" id="sfConsent"><span id="sfConsentText" data-noi18n></span></label>
-      <div class="mterms hide" id="sfTermini" data-noi18n>Testo completo delle <a id="sfTerminiLink" href="termini.html" target="_blank" rel="noopener">condizioni generali di fornitura</a>, <span id="sfTerminiVer"></span>.</div>
+      <div class="mterms hide" id="sfTermini" data-noi18n><span id="sfTerminiPart">Testo completo delle <a id="sfTerminiLink" href="termini.html" target="_blank" rel="noopener">condizioni generali di fornitura</a>, <span id="sfTerminiVer"></span>. </span><a id="sfPrivacyLink" href="privacy.html" target="_blank" rel="noopener">Informativa privacy</a>.</div>
       <label class="mconsent hide" id="sfMandatoRow"><input type="checkbox" id="sfMandato"><span data-noi18n>Sottoscrivo il mandato SEPA Direct Debit e autorizzo l'addebito sul conto indicato nel documento, alle scadenze del piano.</span></label>
       <div class="merr" id="sfErr"></div>
     </div>
@@ -4618,7 +4618,8 @@ function openSign(slot, keepConsent){
   setText('mTitle', slot==='lp'?'Firma per emettere':slot==='vess'?'Firma cliente — clausole vessatorie':slot==='mand'?('Firma cliente — '+modNome()):'Firma cliente — accettazione');
   setText('sfDocLab', slot==='mand'&&P.pay.method==='sdd' ? 'Codice fiscale del firmatario (opz.)' : 'N° documento (opz.)');
   setText('sfConsentText',consentText(slot));
-  $('sfTermini').classList.toggle('hide', !(slot==='acc'||slot==='vess'));
+  $('sfTermini').classList.toggle('hide', slot==='lp');   /* v4.12.1: informativa privacy in tutte le firme del cliente */
+  $('sfTerminiPart').classList.toggle('hide', !(slot==='acc'||slot==='vess'));
   $('sfTerminiLink').href=TERMINI.url; setText('sfTerminiVer','versione '+TERMINI.ver);
   setText('sfOk', slot==='lp'?'Firma ed emetti':'Conferma firma');
   $('sfErr').textContent='';
@@ -10818,7 +10819,7 @@ if(typeof EVT_LAB!=='undefined') Object.assign(EVT_LAB,{
   I18N_FRAG=null;
 })();
 
-var APP_VERSION='v4.12.0';
+var APP_VERSION='v4.12.1';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
