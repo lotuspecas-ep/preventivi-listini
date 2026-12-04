@@ -216,6 +216,8 @@
   .padclear:hover{color:var(--danger);border-color:var(--danger)}
   .mconsent{display:flex;gap:9px;align-items:flex-start;font-size:11.5px;color:var(--ink);line-height:1.45;
     background:var(--tint2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer}
+  .mterms{margin:6px 0 0 2px;font-size:11.5px;color:var(--muted);line-height:1.45}
+  .mterms a{color:var(--teal-deep);font-weight:600}
   .mconsent input{width:16px;height:16px;accent-color:var(--teal);margin-top:1px;flex:0 0 auto}
   .merr{font-size:11.5px;color:var(--danger);font-weight:600;min-height:16px}
   .mfoot{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--line)}
@@ -3039,6 +3041,7 @@
         <button class="padclear" type="button" onclick="clearPad()">Cancella</button>
       </div>
       <label class="mconsent"><input type="checkbox" id="sfConsent"><span id="sfConsentText" data-noi18n></span></label>
+      <div class="mterms hide" id="sfTermini" data-noi18n>Testo completo delle <a id="sfTerminiLink" href="termini.html" target="_blank" rel="noopener">condizioni generali di fornitura</a>, <span id="sfTerminiVer"></span>.</div>
       <label class="mconsent hide" id="sfMandatoRow"><input type="checkbox" id="sfMandato"><span data-noi18n>Sottoscrivo il mandato SEPA Direct Debit e autorizzo l'addebito sul conto indicato nel documento, alle scadenze del piano.</span></label>
       <div class="merr" id="sfErr"></div>
     </div>
@@ -4572,6 +4575,9 @@ function applyLock(){
 
 /* ================= FIRME ================= */
 var activeSlot=null, pad=null, emitPending=false;
+/* Condizioni generali di fornitura (termini.html): la versione si registra nella firma del cliente
+   (P.sign.acc / P.sign.vess), che è fuori dall'impronta: HASH_VERSION invariata */
+var TERMINI={url:'termini.html', ver:'1'};
 var FES_NOTE="Firma Elettronica Semplice rinforzata: firma grafica tracciata dal firmatario, dati identificativi dichiarati, marca temporale del dispositivo all'atto della firma, consenso esplicito alle condizioni e alle clausole vessatorie, e impronta crittografica SHA-256 che sigilla l'integrità del contenuto firmato. Non equivale alla firma qualificata (FEQ): efficacia probatoria liberamente valutabile dal giudice ex artt. 20-21 CAD.";
 function toggleFes(){ var n=$('fesNote'); if(!n.textContent) n.textContent=FES_NOTE; n.classList.toggle('hide'); }
 function consentText(slot){
@@ -4612,6 +4618,8 @@ function openSign(slot, keepConsent){
   setText('mTitle', slot==='lp'?'Firma per emettere':slot==='vess'?'Firma cliente — clausole vessatorie':slot==='mand'?('Firma cliente — '+modNome()):'Firma cliente — accettazione');
   setText('sfDocLab', slot==='mand'&&P.pay.method==='sdd' ? 'Codice fiscale del firmatario (opz.)' : 'N° documento (opz.)');
   setText('sfConsentText',consentText(slot));
+  $('sfTermini').classList.toggle('hide', !(slot==='acc'||slot==='vess'));
+  $('sfTerminiLink').href=TERMINI.url; setText('sfTerminiVer','versione '+TERMINI.ver);
   setText('sfOk', slot==='lp'?'Firma ed emetti':'Conferma firma');
   $('sfErr').textContent='';
   var cur=P.sign[slot];
@@ -4654,6 +4662,7 @@ async function confirmSign(){
   var err=validateSign(d); if(err){ $('sfErr').textContent=err; return; }
   d.ts=new Date().toLocaleString('it-IT'); d.tsIso=new Date().toISOString(); d.img=pad?pad.dataURL():''; delete d.empty;
   if(!d.serveMandato) delete d.mandatoSdd;
+  if(activeSlot==='acc'||activeSlot==='vess') d.termini=TERMINI.ver;
   delete d.serveMandato;
   LAST_SIGNER.luogo=d.luogo;
   var slot=activeSlot, wasEmit=emitPending;
@@ -10809,7 +10818,7 @@ if(typeof EVT_LAB!=='undefined') Object.assign(EVT_LAB,{
   I18N_FRAG=null;
 })();
 
-var APP_VERSION='v4.11.0';
+var APP_VERSION='v4.12.0';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
