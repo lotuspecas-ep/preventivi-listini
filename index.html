@@ -1799,6 +1799,13 @@
   #pgStripe{margin-right:auto}
   .pltxt{display:flex;justify-content:space-between;gap:10px;margin:0;font-size:14px}
   .pltxt span{color:var(--muted)}
+  /* v4.13.1: vendita con più scadenze */
+  .plwarn{margin-top:12px;padding:11px 13px;border-radius:10px;background:#FFF8EA;border:1px solid #F0D9A6;color:#6B4A0F;font-size:12.5px}
+  .plwarn ul{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:3px}
+  .plwarn li{display:grid;grid-template-columns:1fr auto auto;gap:12px;font-variant-numeric:tabular-nums}
+  .plwarn small{display:block;margin-bottom:8px}
+  .plchk{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink);cursor:pointer}
+  .plchk input{width:18px;height:18px}
   .plrows{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}
   .plrows>div{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 14px;border-top:1px solid #EEF3F2}
   .plrows>div:first-child{border-top:0}
@@ -6511,7 +6518,10 @@ function stripePianoLink(p,c){
 }
 var PL_RES=null;
 function plChiedi(html,o){ o=o||{}; setText('plTitle',o.titolo||'Crea link di pagamento'); setText('plOk',o.ok||'Crea il link'); $('plBody').innerHTML=html; $('plModal').classList.remove('hide'); return new Promise(function(res){ PL_RES=res; }); }
-function plRisposta(ok){ $('plModal').classList.add('hide'); if(PL_RES){ var f=PL_RES; PL_RES=null; f(!!ok); } }
+function plRisposta(ok){
+  /* v4.13.1: sulle vendite con più scadenze il link sull'intero importo richiede una conferma esplicita */
+  var chk=$('plTutto'); if(ok && chk && !chk.checked){ setText('plErr','Spunta la conferma: il link chiede subito l\'intero importo, non la prossima scadenza.'); chk.focus(); return; }
+  $('plModal').classList.add('hide'); if(PL_RES){ var f=PL_RES; PL_RES=null; f(!!ok); } }
 async function openIncassi(forza,sez){
   if(sez){ INC_SEZ=sez; lsSet('lp_inc_sez',sez); if(sez==='pagamenti') INC_DRILL=null; if(sez==='fatture') FAT_DRILL=null; }
   showView('incassi'); renderIncHead();
@@ -7246,6 +7256,14 @@ async function incLink(v){
   h+='<div class="tot"><span>Totale</span><b>'+eurC(pi.totaleC)+'</b><small>uguale al totale del documento</small></div></div>';
   h+='<p class="note">Il cliente sceglie addebito SEPA'+(carta?' o carta'+(max?' (carta fino a '+eurC(max*100)+' al primo pagamento)':''):'')+'.'+(r0?' I canoni partono dal giorno del pagamento.':'')+'</p>';
   if(met && met!=='stripe') h+='<p class="note">Nell\'offerta il metodo è '+esc(METODI_T[met]||met)+': il link è un\'alternativa e il documento firmato non cambia.</p>';
+  /* v4.13.1: vendita classica con scadenze in date diverse (anticipo + saldo, rate): il link incassa tutto ora.
+     Si crea solo se il cliente ha chiesto di pagare tutto subito; il link per singola quota arriverà con il brief dedicato. */
+  var sch=(!nol && c.sched)||[], dateDiverse=sch.map(function(s){ return s.date; }).filter(function(d,i,a){ return d && a.indexOf(d)===i; }).length>1;
+  if(dateDiverse){
+    h+='<div class="plwarn"><b>Il documento firmato prevede '+sch.length+' scadenze</b><ul>'+sch.map(function(s){ return '<li><span>'+esc(s.label)+'</span><span>'+(isoOk(s.date)?esc(isoFmt(s.date)):'—')+'</span><b>'+eurC(s.amtC)+'</b></li>'; }).join('')+'</ul>'+
+      '<small>Il link chiede subito tutto l\'importo ('+eurC(pi.primoC)+'). Crealo solo se il cliente vuole pagare tutto ora; altrimenti registra i pagamenti alle scadenze.</small>'+
+      '<label class="plchk"><input type="checkbox" id="plTutto" onchange="setText(\'plErr\',\'\')"> Il cliente vuole pagare tutto ora</label><div class="merr" id="plErr" role="alert"></div></div>';
+  }
   if(!(await plChiedi(h))) return;
   var r=await SB.rpc('pagamento_prepara',{p_doc:v.r.id, p_piano:{impC:pi.impC, totaleC:pi.totaleC, unaTantumC:pi.unaTantumC, primoC:pi.primoC, ricorrenti:pi.ricorrenti}});
   if(r.error){ toast('Link non creato: '+r.error.message); return; }
@@ -11022,6 +11040,7 @@ if(typeof EVT_LAB!=='undefined') Object.assign(EVT_LAB,{
 "Salva senza SDI né PEC":["Save without SDI or PEC","SDI veya PEC olmadan kaydet"],
 "Salva senza email":["Save without email","E-posta olmadan kaydet"],
 "Clienti e listino":["Customers & price list","Müşteriler ve fiyat listesi"],
+"Il cliente vuole pagare tutto ora":["The customer wants to pay everything now","Müşteri şimdi tamamını ödemek istiyor"],
 "Utenti e accessi":["Users & access","Kullanıcılar ve erişim"],
 "Pagamento già gestito da Stripe":["Payment already handled by Stripe","Ödeme zaten Stripe tarafından yönetiliyor"],
 "Link Stripe chiuso: il pagamento è arrivato in altro modo.":["Stripe link closed: the payment arrived another way.","Stripe bağlantısı kapatıldı: ödeme başka bir yoldan geldi."],
@@ -11052,7 +11071,7 @@ if(typeof EVT_LAB!=='undefined') Object.assign(EVT_LAB,{
   I18N_FRAG=null;
 })();
 
-var APP_VERSION='v4.13.0';
+var APP_VERSION='v4.13.1';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
