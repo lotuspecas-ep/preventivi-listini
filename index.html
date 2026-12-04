@@ -1632,6 +1632,15 @@
   /* Home: incassi e fatturazione */
   .fin{margin:26px 0 8px}
   .fin.fintop{margin:22px 0 4px}   /* v4.13: in Home subito dopo i documenti */
+  /* v4.13: Home divisa per macrovoci, con la stessa intestazione di "Incassi e fatturazione" */
+  .hubsec{margin:22px 2px 10px;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  #secDoc{margin-top:18px}
+  .hubgrp{margin-top:22px}
+  .hubgrp > .hubsec{margin-top:0}
+  .hubgrp .hubsplit{margin:0 0 12px}
+  .hubgrp:not(:has(> .hubsplit:not(.hide))){display:none}
+  .qlab{display:block;font-size:11px;color:var(--muted);margin-bottom:3px;white-space:nowrap}
+  .qlab.late{color:var(--danger);font-weight:600}
   .finh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 10px;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
   .live{display:inline-flex;align-items:center;gap:7px;text-transform:none;letter-spacing:0;font-weight:500;font-size:12px;color:#1F7A48}
   .live i{position:relative;width:8px;height:8px;border-radius:50%;background:#22A05A}
@@ -2217,6 +2226,7 @@
         </div>
       </div>
     </div>
+    <div class="hubsec" id="secDoc">Documenti</div>
     <div class="cards">
       <button class="card2 primary" type="button" onclick="newDoc()">
         <div class="c2ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></div><div class="c2t">Crea nuovo documento</div>
@@ -2252,6 +2262,8 @@
         <span class="fgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
       </button>
     </section>
+    <div class="hubgrp" id="grpAna">
+      <div class="hubsec">Clienti e listino</div>
     <div class="hubsplit" id="tileClienti">
       <button class="bigtile t-cli" type="button" onclick="openClienti()">
         <span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><circle cx="12" cy="8.5" r="2.5"/><path d="M16 14.5a4 4 0 0 0-8 0"/></svg></span>
@@ -2266,12 +2278,16 @@
         <span class="bg">Apri</span>
       </button>
     </div>
+    </div>
+    <div class="hubgrp" id="grpAcc">
+      <div class="hubsec">Utenti e accessi</div>
     <div class="hubsplit hide" id="tileUtenti">
       <button class="bigtile t-ut" type="button" onclick="openUtenti()">
         <span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
         <span class="bt"><b>Gestisci Utenti e Accessi</b><small id="tileUtentiS">Invita utenti, assegna tipologia e ruolo, reimposta password e sospendi accessi</small></span>
         <span class="bg"><b id="cntUtenti">—</b> utenti</span>
       </button>
+    </div>
     </div>
     <div id="cloudPanel" class="cloudpanel hide">
       <div class="cpt">Stato del sistema</div>
@@ -6437,6 +6453,19 @@ function incVenditore(r){
   return {k:'u:'+(r.owner||r.owner_email||'?'), t:nome||(m&&m.email)||r.owner_email||'Team Lotus Pecas', sub:(m&&m.email)||r.owner_email||'', ind:false};
 }
 function incScadenza(r,c){ var d=c&&c.rows&&c.rows[0]&&c.rows[0].date; return /^\d{4}-\d{2}-\d{2}$/.test(d||'')?d:(r.data||''); }
+/* v4.13: la quota da incassare adesso è la prima del piano (anticipo, poi saldo o rate) non ancora coperta
+   dagli incassi registrati. Solo lettura: il documento e la sua impronta non cambiano. */
+function incQuota(c,inc){
+  var s=(c&&c.sched)||[], cum=0;
+  for(var i=0;i<s.length;i++){
+    cum+=(+s[i].amtC||0);
+    if(cum>inc && /^\d{4}-\d{2}-\d{2}$/.test(s[i].date||''))
+      return {date:s[i].date, label:s[i].label||'Quota', i:i, n:s.length, restoC:Math.min(+s[i].amtC||0, cum-inc),
+        nRate:s.filter(function(x){ return /^Rata \d+$/.test(x.label||''); }).length};
+  }
+  return null;
+}
+function quotaTxt(q){ if(!q) return ''; return /^Rata \d+$/.test(q.label) && q.nRate>1 ? q.label+' di '+q.nRate : q.label; }
 function incVoce(r){
   /* v4.11: link Stripe chiuso perché il pagamento è arrivato in altro modo → il documento segue gli incassi registrati */
   var x0=PAG[r.id]||null, xc=(x0 && x0.stato==='annullato')?x0:null;
@@ -6451,12 +6480,14 @@ function incVoce(r){
   if(x){ var pz=x.piano||{}, can=(pz.ricorrenti||[]).reduce(function(a,q){ return a+(+q.importoC||0); },0);
     if(insoluto) dovuto=can; else if(stato==='aperto') dovuto=(+pz.primoC)||Math.max(0,tot-inc); }
   else if(stato==='aperto') dovuto=Math.max(0,tot-inc);
-  var scad=y.scadenza||incScadenza(r,c);
+  var quota=(!x && stato==='aperto' && c) ? incQuota(c,inc) : null;
+  var scad=y.scadenza||(quota?quota.date:incScadenza(r,c));
   var met=x ? ('Stripe'+(x.metodo?' · '+({card:'carta',sepa_debit:'SEPA'}[x.metodo]||x.metodo):''))
             : (r.payMode==='noleggio'||pay.mode==='noleggio' ? 'Noleggio' : (METODI_T[pay.method]||pay.method||'—'));
   var incIl = x ? (x.incassato_il || pagIncassatoIl(x)) : (y.incassato_il || null);
   var fl=fatDi(r.id,y);
   return {r:r, p:p, cli:cli, tot:tot, inc:inc, dovuto:dovuto, insoluto:insoluto, x:x, xc:xc, y:y, k:k, lab:lab, stato:stato, scad:scad, incIl:incIl,
+    quota:quota, quotaMan:!!y.scadenza,
     fatture:fl, fat:fl.filter(fatValida).slice(-1)[0]||null,
     scaduto:stato==='aperto' && !!scad && scad<oggiIso(), sol:(y.solleciti||[])[0]||null, metodo:met, v:incVenditore(r)};
 }
@@ -6768,7 +6799,8 @@ function incRiga(v){
   var quando = v.stato==='incassato' || (v.inc>0 && v.stato!=='aperto')
     ? '<span class="incil"><small>Incassato il</small><b class="no-i18n">'+esc(dtFmt(v.incIl, !!v.x))+'</b></span>'
     : v.stato==='elaborazione' ? '<span class="incil"><small>Addebito in corso</small><b class="no-i18n">'+esc(dtFmt(v.x&&v.x.updated_at,true))+'</b></span>'
-    : '<input type="date" class="incdate'+(v.scaduto?' late':'')+'" data-a="scad" value="'+esc(v.scad||'')+'"'+(INC_OK?'':' disabled')+' aria-label="Scadenza">';
+    : (v.quota && !v.quotaMan && v.quota.n>1 ? '<small class="qlab'+(v.scaduto?' late':'')+'">'+esc(quotaTxt(v.quota))+' · '+eurC(v.quota.restoC)+'</small>' : '')+
+      '<input type="date" class="incdate'+(v.scaduto?' late':'')+'" data-a="scad" value="'+esc(v.scad||'')+'"'+(INC_OK?'':' disabled')+' aria-label="Scadenza">';
   var sol = v.sol ? '<small class="solc">'+esc(COM_TIPO_T[solTipo(v.sol,v.x)])+' · '+(v.sol.canale==='whatsapp'?'WhatsApp':v.sol.canale==='email'?'Email':'altro')+' · '+esc(new Date(v.sol.at).toLocaleDateString('it-IT'))+'</small>' : '';
   tr.innerHTML=
     '<td class="c-doc"><button type="button" class="doclink" data-a="open" title="Apri il documento"><b>'+esc(r.numero||'—')+'</b></button><small>'+esc(r.data?isoFmt(r.data):'—')+'</small></td>'+
@@ -6834,7 +6866,7 @@ async function pagApri(v,focus){
   } else {
     h+=pgRiga('Metodo', esc(v.metodo||'—'));
     h+=pgRiga('Incassato il', y.incassato_il?esc(isoFmt(y.incassato_il)):'');
-    h+=pgRiga('Scadenza', v.stato==='aperto'&&v.scad?esc(isoFmt(v.scad)):'');
+    h+=pgRiga('Scadenza', v.stato==='aperto'&&v.scad?esc(isoFmt(v.scad))+(v.quota&&!v.quotaMan&&v.quota.n>1?' · '+esc(quotaTxt(v.quota))+' '+eurC(v.quota.restoC):''):'');
     h+=pgRiga('Note', y.note?esc(y.note):'');
     if(v.xc) h+='<p class="note">Link Stripe chiuso: il pagamento è arrivato in altro modo.</p>';
     h+=estremiHtml(y);
@@ -7075,6 +7107,8 @@ function comTesto(v,tipo,canale){
     t.push('Se ha già provveduto, ignori pure questo messaggio.');
   } else {
     if(v.insoluto && !(COM&&COM.f)) t.push('Le scrivo per l\'ordine '+b+num+b+del+': l\'addebito automatico del canone di '+b+eurC(v.dovuto)+b+' non è andato a buon fine.');
+    else if(!fl.length && v.quota && !v.quotaMan && v.quota.n>1 && v.quota.restoC<dov)
+      t.push('Dalle nostre verifiche, per l\'ordine '+b+num+b+del+' risulta ancora da pagare '+(v.quota.label==='Anticipo'?'l\'anticipo':v.quota.label==='Saldo'?'il saldo':'la '+quotaTxt(v.quota).toLowerCase())+' di '+b+eurC(v.quota.restoC)+b+(sca?', con scadenza il '+isoFmt(sca):'')+' (totale ancora da saldare '+eurC(dov)+').');
     else t.push('Dalle nostre verifiche '+(fl.length===1 ? 'la fattura '+b+'n. '+fl[0].numero+b+(fl[0].data?' del '+isoFmt(fl[0].data):'')+', relativa all\'ordine '+num+','
       : fl.length ? 'le fatture '+b+'n. '+nf+b+', relative all\'ordine '+num+','
       : 'l\'ordine '+b+num+b+del)+(fl.length>1?' risultano':' risulta')+' ancora da saldare per '+b+eurC(dov)+b+(sca?', con scadenza il '+isoFmt(sca):'')+'.');
@@ -10987,6 +11021,8 @@ if(typeof EVT_LAB!=='undefined') Object.assign(EVT_LAB,{
 "Con SDI ma senza email":["SDI code but no email","SDI kodu var, e-posta yok"],
 "Salva senza SDI né PEC":["Save without SDI or PEC","SDI veya PEC olmadan kaydet"],
 "Salva senza email":["Save without email","E-posta olmadan kaydet"],
+"Clienti e listino":["Customers & price list","Müşteriler ve fiyat listesi"],
+"Utenti e accessi":["Users & access","Kullanıcılar ve erişim"],
 "Pagamento già gestito da Stripe":["Payment already handled by Stripe","Ödeme zaten Stripe tarafından yönetiliyor"],
 "Link Stripe chiuso: il pagamento è arrivato in altro modo.":["Stripe link closed: the payment arrived another way.","Stripe bağlantısı kapatıldı: ödeme başka bir yoldan geldi."],
 "Pagamenti registrati":["Recorded payments","Kaydedilen ödemeler"],
