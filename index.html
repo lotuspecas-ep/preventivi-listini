@@ -959,6 +959,55 @@
   .sigcancel:hover{background:#eef2f1;color:var(--ink)}
   .stbanner.legacy{background:#FFF8E6;border-color:#efd592}
   .stbanner.legacy .pill{background:#B7791F;color:#fff}
+  /* v4.15: preventivi e ordini */
+  .hidep{display:none !important}
+  .docPrev .signrow, .docPrev .vess > :not(#integrityBox){display:none !important}
+  .docPrev .vess{border-top:0;padding-top:0}
+  .docPrev.prevNoPay #paySec{display:none !important}
+  .prevpay{margin:18px 0 6px;padding:10px 14px;border:1px dashed #b9cfc8;border-radius:10px;background:#f6faf8}
+  .prevpay .ck{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+  .prevpay .ck input{margin-top:3px;width:18px;height:18px;accent-color:var(--teal-deep)}
+  .prevpay small{display:block;color:var(--muted);font-weight:400;margin-top:2px}
+  .exporting .prevpay, .exporting #diffBox, .exporting .daprev .lnkw{display:none !important}
+  .daprev{font-size:12px;margin-top:6px;opacity:.92}
+  .daprev .lnkw{margin-left:6px}
+  .diffbox{border:1px solid #d6e3de;border-left:4px solid var(--teal-deep);border-radius:10px;padding:12px 16px;margin:18px 0;background:#f7fbf9;font-size:13px}
+  .diffbox .dfh{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+  .diffbox .dfh small{color:var(--muted);margin-left:auto}
+  .diffbox .dfl{margin:8px 0 6px 18px;padding:0}
+  .diffbox .dfl li{margin:2px 0}
+  .diffbox .dfl li.add{color:#1a7f4b} .diffbox .dfl li.del{color:#b3261e;text-decoration:line-through;text-decoration-thickness:1px}
+  .diffbox .dft{margin-top:6px} .diffbox .dft .up{color:#b3261e} .diffbox .dft .down{color:#1a7f4b}
+  .stbanner.p-bozza .pill{background:#fdf1e2;color:#a5642a}
+  .stbanner.p-inviato .pill{background:#e4eefc;color:#1f4f8a}
+  .stbanner.p-accettato .pill{background:var(--teal-deep);color:#fff}
+  .stbanner.p-rifiutato .pill, .stbanner.annullato .pill{background:#f6e1df;color:#9b2c22}
+  .stbanner.p-scaduto .pill{background:#ececec;color:#555}
+  .tbstate.inviato{background:#e4eefc;color:#1f4f8a} .tbstate.accettato{background:#e2f4ea;color:#1f7a48}
+  .tbstate.rifiutato, .tbstate.annullato{background:#f6e1df;color:#9b2c22} .tbstate.scaduto{background:#ececec;color:#555}
+  .badge.inviato{background:#e4eefc;color:#1f4f8a} .badge.accettato{background:var(--teal-deep);color:#fff}
+  .badge.rifiutato, .badge.annullato{background:#f6e1df;color:#9b2c22} .badge.scaduto{background:#ececec;color:#555}
+  .c-st .pvinfo{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+  .c-doc .dapv{display:block;font-size:10.5px;color:var(--teal-deep);margin-top:2px}
+  .prevconv{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;font-size:12.5px}
+  .prevconv .pcl{color:var(--muted);font-weight:600;margin-right:4px}
+  .prevconv .pcc{background:#f1f6f4;border:1px solid #dbe7e2;border-radius:20px;padding:3px 10px}
+  .prevcli{max-width:980px;margin:14px auto 0;padding:0 16px}
+  .prevcli .pcin{background:#fff;border:1px solid #d6e3de;border-radius:14px;padding:16px 18px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+  .prevcli .pcin.ko{border-color:#e8c2bd}
+  .prevcli .pchead{font-size:15px;margin-bottom:6px}
+  .prevcli .pcact{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+  .prevcli .pcform{display:grid;gap:10px;margin-top:10px;max-width:520px}
+  .prevcli .pcform label{display:grid;gap:4px;font-size:13px}
+  .prevcli .pcform .ck{display:flex;gap:8px;align-items:flex-start}
+  .prevcli .pcok{color:#1a7f4b;font-weight:600} .prevcli .pcko{color:#9b2c22;font-weight:600} .prevcli .pcerr{color:#9b2c22;min-height:1em;margin:0}
+  .prevcli .pclegal{font-size:11.5px;color:var(--muted);margin:12px 0 0}
+  .prevcli{display:block} .prevcli.hide{display:none}
+  #prevEsitoModal select, #prevEsitoModal textarea, #prevEsitoModal input[type=file]{width:100%}
+  #prevEsitoModal label{display:grid;gap:4px;margin:10px 0;font-size:13px}
+  #prevSendModal .psrow{display:flex;gap:8px;margin:10px 0} #prevSendModal .psrow input{flex:1}
+  #prevSendModal .psbtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  @media print{ .prevpay,#diffBox,.prevcli,.daprev .lnkw{display:none !important} }
   #signLog{color:#8A5A12}
   @media print{ .sigacts{display:none !important} }
   #doc.exporting .sigacts{display:none !important}
@@ -2238,16 +2287,28 @@
         </div>
       </div>
     </div>
-    <div class="hubsec" id="secDoc">Documenti</div>
+    <div class="hubsec" id="secPrev">Preventivi</div>
     <div class="cards">
-      <button class="card2 primary" type="button" onclick="newDoc()">
-        <div class="c2ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></div><div class="c2t">Crea nuovo documento</div>
-        <div class="c2d">Compila una nuova Copia Commissioni</div></button>
+      <button class="card2 primary" type="button" onclick="newPreventivo()">
+        <div class="c2ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></div><div class="c2t">Nuovo preventivo</div>
+        <div class="c2d">L'idea dei costi per il prospect · si accetta dal link</div></button>
+      <button class="card2" type="button" onclick="showList('p_all','preventivo')">
+        <div class="c2ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></div><div class="c2t">Preventivi</div>
+        <div class="c2d"><b id="cntPrevInv">0</b> inviati · <b id="cntPrevBoz">0</b> bozze · conversione <b id="cntPrevConv">—</b></div></button>
+      <button class="card2" type="button" onclick="showList('bozza','ordine')">
+        <div class="c2ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></div><div class="c2t">Accettati · da completare</div>
+        <div class="c2d"><b id="cntPrevAcc">0</b> ordini nati da preventivi, in bozza</div></button>
+    </div>
+    <div class="hubsec" id="secDoc">Ordini</div>
+    <div class="cards">
+      <button class="card2" type="button" onclick="newDoc()">
+        <div class="c2ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></div><div class="c2t">Nuovo ordine</div>
+        <div class="c2d">Copia Commissioni senza preventivo · numero all'emissione</div></button>
       <button class="card2" type="button" onclick="showList('emesso')">
-        <div class="c2ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M9 15l2 2 4-4"/></svg></div><div class="c2t">Documenti emessi</div>
-        <div class="c2d"><b id="cntEmessi">0</b> documenti archiviati</div></button>
+        <div class="c2ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M9 15l2 2 4-4"/></svg></div><div class="c2t">Ordini emessi</div>
+        <div class="c2d"><b id="cntEmessi">0</b> da firmare e firmati</div></button>
       <button class="card2" type="button" onclick="showList('bozza')">
-        <div class="c2ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div><div class="c2t">Bozze</div>
+        <div class="c2ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div><div class="c2t">Bozze di ordine</div>
         <div class="c2d"><b id="cntBozze">0</b> bozze in memoria</div></button>
     </div>
     <section class="fin fintop hide" id="finBox" aria-label="Incassi e fatturazione">
@@ -2317,17 +2378,24 @@
   <div class="listwrap">
     <div class="lhead">
       <button class="tb ghost dark" type="button" onclick="goHome()">← Home</button>
-      <h1 class="ltitle2">Documenti</h1>
-      <button class="tb solid" type="button" onclick="newDoc()">+ Nuovo documento</button>
+      <h1 class="ltitle2" id="listTitle">Ordini</h1>
+      <button class="tb solid" type="button" id="listNew" onclick="listNuovo()">+ Nuovo ordine</button>
     </div>
     <div class="ltools">
       <div class="filters" role="tablist">
-        <button class="ftab" data-f="all" type="button" onclick="setFilter('all')">Tutti <span id="fc_all">0</span></button>
-        <button class="ftab" data-f="bozza" type="button" onclick="setFilter('bozza')">Bozze <span id="fc_bozza">0</span></button>
-        <button class="ftab" data-f="emesso" type="button" onclick="setFilter('emesso')">Da firmare <span id="fc_emesso">0</span></button>
-        <button class="ftab" data-f="firmato" type="button" onclick="setFilter('firmato')">Firmati <span id="fc_firmato">0</span></button>
-        <button class="ftab" id="ftAltri" data-f="altri" type="button" onclick="setFilter('altri')">Condivisi con me <span id="fc_altri">0</span></button>
-        <button class="ftab hide" id="ftIncassare" data-f="incassare" type="button" onclick="setFilter('incassare')">Da incassare <span id="fc_incassare">0</span></button>
+        <button class="ftab fto" data-f="all" type="button" onclick="setFilter('all')">Tutti <span id="fc_all">0</span></button>
+        <button class="ftab fto" data-f="bozza" type="button" onclick="setFilter('bozza')">Bozze <span id="fc_bozza">0</span></button>
+        <button class="ftab fto" data-f="emesso" type="button" onclick="setFilter('emesso')">Da firmare <span id="fc_emesso">0</span></button>
+        <button class="ftab fto" data-f="firmato" type="button" onclick="setFilter('firmato')">Firmati <span id="fc_firmato">0</span></button>
+        <button class="ftab fto" id="ftAltri" data-f="altri" type="button" onclick="setFilter('altri')">Condivisi con me <span id="fc_altri">0</span></button>
+        <button class="ftab fto hide" id="ftIncassare" data-f="incassare" type="button" onclick="setFilter('incassare')">Da incassare <span id="fc_incassare">0</span></button>
+        <button class="ftab ftp hidep" data-f="p_all" type="button" onclick="setFilter('p_all')">Tutti <span id="fc_p_all">0</span></button>
+        <button class="ftab ftp hidep" data-f="p_bozza" type="button" onclick="setFilter('p_bozza')">Bozze <span id="fc_p_bozza">0</span></button>
+        <button class="ftab ftp hidep" data-f="p_inviato" type="button" onclick="setFilter('p_inviato')">Inviati <span id="fc_p_inviato">0</span></button>
+        <button class="ftab ftp hidep" data-f="p_accettato" type="button" onclick="setFilter('p_accettato')">Accettati <span id="fc_p_accettato">0</span></button>
+        <button class="ftab ftp hidep" data-f="p_rifiutato" type="button" onclick="setFilter('p_rifiutato')">Rifiutati <span id="fc_p_rifiutato">0</span></button>
+        <button class="ftab ftp hidep" data-f="p_scaduto" type="button" onclick="setFilter('p_scaduto')">Scaduti <span id="fc_p_scaduto">0</span></button>
+        <button class="ftab ftp hidep" data-f="p_altri" type="button" onclick="setFilter('p_altri')">Altri mittenti <span id="fc_p_altri">0</span></button>
       </div>
       <div class="msel hide" id="listMittBox" data-ctx="list"></div>
       <input id="listSearch" class="lin listsearch" type="search" placeholder="Cerca cliente, numero o mittente" oninput="renderList()">
@@ -2336,6 +2404,7 @@
         <option value="stato">Stato (bozze, da firmare, firmati)</option><option value="cliente">Cliente A–Z</option><option value="numero">Numero</option><option value="importo">Importo · più alto</option>
       </select></label>
     </div>
+    <div class="prevconv hide" id="prevConv"></div>
     <div class="tblwrap lcard2">
       <table class="listtbl2">
         <thead><tr><th>Documento</th><th>Cliente</th><th>Mittente</th><th class="num">Totale</th><th>Stato e firme</th><th class="act"><span class="sr-only">Azioni</span></th></tr></thead>
@@ -2683,22 +2752,31 @@
     <span class="tbsep"></span>
     <button class="tb ghost" type="button" onclick="exportPDF()">PDF</button>
     <button class="tb ghost" type="button" onclick="printDoc()">Stampa</button>
+    <button class="tb ghost hide" type="button" id="btnOrdAnn" onclick="ordineAnnulla()">Annulla ordine</button>
+    <button class="tb ghost hide" type="button" id="btnPrevOrd" onclick="prevApriOrdine()">Apri l'ordine</button>
+    <button class="tb ghost hide" type="button" id="btnPrevLog" onclick="prevStoricoOpen()">Storico</button>
+    <button class="tb warn hide" type="button" id="btnPrevRev" onclick="prevRevisione()">Nuova revisione</button>
+    <button class="tb ghost hide" type="button" id="btnPrevRif" onclick="prevEsitoOpen('rifiutato')">Segna come rifiutato</button>
+    <button class="tb ghost hide" type="button" id="btnPrevAcc" onclick="prevEsitoOpen('accettato')">Segna come accettato</button>
+    <button class="tb primary hide" type="button" id="btnPrevInvia" onclick="prevInvia()">Invia al cliente</button>
     <button class="tb primary hide" type="button" id="btnShare" onclick="openShare(false)">Condividi e invia</button>
     <button class="tb primary" type="button" id="btnEmit" onclick="emitDoc()">Firma per emettere</button>
   </div>
   <div class="tb-note ownonly"><span class="langsw" aria-label="Lingua"></span> <span>Utente <button class="lnkw no-i18n" type="button" id="whoami" onclick="openProfilo()">—</button></span> · <button class="lnkw" type="button" onclick="newDoc()">Nuovo documento</button> · <button class="lnkw" type="button" onclick="logout()">Esci</button> · File: <span id="fnamePreview">—</span></div>
 </div>
 
+<div class="prevcli hide" id="prevCli" aria-live="polite"></div>
 <div class="page">
 <div id="doc">
 
   <div class="head">
     <img class="hlogo" alt="Lotus Pecas · Your Commerce System" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 422.8 98.4' width='1268' height='295' role='img' aria-label='Lotus Pecas %C2%B7 Your Commerce System'%3E%3Cpath fill='%23FFFFFF' d='M28.04 1.65C24.87 1.99 23.85 2.11 22.94 2.33C22.38 2.56 21.47 2.79 20.79 3.01C18.07 3.81 14.78 5.96 12.97 8.11C12.07 9.36 11.16 9.93 10.03 10.27C6.97 11.17 4.59 13.55 3.45 16.72C3.23 17.4 2.89 18.2 2.89 18.42C2.55 19.1 1.98 22.05 1.64 24.09C1.3 26.02 1.41 34.29 1.64 36.89C2.09 40.41 2.77 44.6 3.23 46.41C3.34 46.86 3.45 47.66 3.57 48.22C3.68 48.68 3.91 49.7 4.02 50.38C4.25 51.06 4.59 52.08 4.7 52.64C4.93 53.66 5.49 55.7 6.29 57.86C6.4 58.31 6.74 59.22 6.97 59.89C7.19 60.57 7.53 61.48 7.65 61.82C7.87 62.27 8.21 63.07 8.33 63.41C8.89 64.77 11.27 69.41 11.73 70.09C13.31 72.47 14.67 73.83 16.26 74.85C17.5 75.65 17.73 75.65 20.68 76.1C23.4 76.44 23.4 76.44 24.64 76.32C25.32 76.21 26.23 76.1 26.68 75.99C28.5 75.87 30.65 75.53 31.89 75.19C32.69 74.97 33.71 74.63 34.27 74.51C34.84 74.51 35.75 74.17 36.31 73.95C36.88 73.72 37.79 73.38 38.13 73.27C38.58 73.27 39.03 73.04 39.37 72.93C39.71 72.7 40.39 72.47 41.07 72.25C41.64 72.02 42.43 71.68 42.89 71.45C43.23 71.23 43.79 71 44.25 71C44.59 70.89 45.27 70.55 45.72 70.32C46.17 70.09 46.85 69.87 47.08 69.75C47.98 69.53 52.97 67.03 54.9 65.9C58.52 63.86 63.17 60.46 66.45 57.63C66.91 57.18 67.81 56.38 68.61 55.82C69.85 54.68 72.91 51.51 73.93 50.49C74.16 50.04 74.95 49.24 75.52 48.56C78.35 45.39 81.07 41.2 82.09 38.37C82.43 37.57 82.66 35.53 82.54 34.74C82.32 32.81 80.39 28.96 78.13 25.9C74.73 21.48 67.81 15.14 63.05 12.19C62.37 11.85 61.47 11.28 61.13 10.94C59.88 10.27 58.3 9.36 57.5 9.02C57.05 8.91 56.48 8.57 56.14 8.34C55.69 8.11 55.35 7.89 55.35 7.89C55.24 7.89 54.67 7.66 53.99 7.32C52.4 6.53 51.04 6.07 49.46 5.51C48.78 5.28 47.87 4.94 47.53 4.83C47.19 4.6 46.62 4.49 46.28 4.37C45.94 4.26 45.04 4.03 44.36 3.81C43.68 3.58 42.32 3.24 41.53 3.01C40.62 2.9 39.26 2.67 38.58 2.45C37.79 2.22 36.54 2.11 35.86 1.99C35.18 1.88 34.05 1.88 33.48 1.77C32.12 1.65 29.06 1.54 28.04 1.65ZM36.31 6.64C37.45 6.75 38.35 6.98 39.03 7.21C39.49 7.43 40.62 7.66 41.41 7.77C42.43 7.89 43.23 8.11 43.79 8.34C44.36 8.57 45.27 8.91 45.94 9.02C46.62 9.13 47.53 9.36 47.98 9.59C48.44 9.81 49.23 10.04 49.8 10.27C50.36 10.38 51.04 10.6 51.27 10.72C51.61 10.94 52.06 11.17 52.52 11.28C53.76 11.74 58.3 14.12 59.43 14.91C65.43 19.22 69.63 24.2 70.99 28.85C71.21 29.53 71.44 30.43 71.67 31C72.35 32.93 72.46 34.74 72.12 37.69C71.78 40.29 71.78 40.63 71.21 41.65C70.99 42.22 70.76 42.9 70.65 43.24C70.19 44.26 69.63 45.5 69.06 46.41C68.72 46.86 68.15 47.66 67.81 48.34C66.68 50.15 65.32 52.08 64.41 53.1C63.96 53.55 63.17 54.46 62.71 54.91C61.58 56.27 58.75 58.76 56.82 60.23C56.37 60.57 55.8 61.03 55.46 61.37C54.78 61.82 52.63 63.18 51.95 63.52C49.68 64.65 46.28 66.24 45.72 66.35C45.38 66.47 44.81 66.58 44.47 66.81C43.57 67.26 43.23 67.37 41.75 67.49C41.07 67.6 40.05 67.83 39.49 67.94C38.58 68.17 38.35 68.17 34.73 68.17C30.99 68.17 30.99 68.17 28.95 67.71C22.49 66.13 16.37 61.59 13.2 56.16C12.41 54.8 10.93 51.62 10.71 50.94C10.71 50.6 10.37 49.81 10.14 49.13C9.8 48.11 9.57 46.64 9.23 44.14C9.23 43.8 9.12 43.13 9.01 42.79C8.89 42.56 8.89 41.77 8.78 40.97C8.78 40.29 8.67 39.39 8.55 38.82C8.33 36.89 8.44 28.73 8.78 27.71C9.12 26.47 9.35 25.45 9.46 23.98C9.57 23.07 9.69 22.39 9.91 21.71C10.14 21.14 10.48 20.24 10.59 19.56C11.84 15.82 15.01 11.06 17.28 9.59C21.58 6.98 24.53 6.3 31.21 6.41C33.48 6.41 35.07 6.53 36.31 6.64ZM27.7 22.84C26.68 23.3 26.46 23.75 26 27.26C25.78 28.62 25.55 30.21 25.32 30.89C25.21 31.57 24.98 32.7 24.87 33.38C24.53 35.42 24.08 37.91 23.96 38.71C23.85 39.16 23.62 40.63 23.4 41.99C23.06 45.28 23.17 46.07 24.53 46.86C25.32 47.32 25.89 47.43 28.27 47.32C30.19 47.2 30.65 47.09 31.67 46.75C32.46 46.41 32.69 47.32 32.23 49.13C32.12 49.47 31.89 50.6 31.89 51.4C31.78 52.19 31.55 53.44 31.44 53.89C30.87 55.7 31.1 56.5 32.01 56.84C32.46 57.06 36.77 56.95 37.11 56.84C38.01 56.27 38.47 55.25 38.69 53.21C38.81 52.53 39.03 51.51 39.15 50.94C39.26 49.92 39.26 49.92 39.03 49.02C38.58 47.66 38.92 47.32 41.19 47.32C41.87 47.32 42.89 47.2 43.45 47.09C44.02 47.09 44.93 46.98 45.49 46.98C48.89 46.98 50.48 45.5 50.93 41.99C51.04 41.54 51.16 40.52 51.38 39.84C51.61 39.16 51.84 37.91 51.95 37.12C52.29 35.08 52.74 32.47 52.97 31.34C53.31 30.09 53.54 27.6 53.54 27.03C53.31 25.34 51.95 24.09 50.36 24.09C50.14 24.09 47.53 24.09 44.7 24.2C39.6 24.32 39.6 24.32 38.92 24.54C36.88 25.56 35.97 27.6 35.29 33.04C35.18 33.83 34.95 35.08 34.73 35.76C34.5 36.44 34.39 37.35 34.39 37.69C34.05 40.63 33.71 40.97 32.46 40.52C31.1 39.84 30.87 39.27 31.33 37.46C31.55 36.89 31.67 35.87 31.78 35.08C31.78 34.4 32.01 33.61 32.12 33.15C32.46 31.79 32.8 29.87 33.03 28.39C33.03 27.6 33.25 26.47 33.37 25.9C33.93 22.84 33.71 22.62 30.19 22.62C28.5 22.62 28.16 22.62 27.7 22.84ZM44.81 31.11C45.6 31.45 45.72 32.13 45.38 33.38C45.27 33.83 45.04 34.74 44.93 35.53C44.59 38.93 43.91 40.29 42.66 40.29C41.41 40.29 41.19 39.16 41.75 35.99C41.87 35.31 42.09 34.29 42.21 33.72C42.32 32.47 42.55 32.02 42.77 31.57C43.23 31 44.13 30.89 44.81 31.11Z'/%3E%3Cpath fill='%23FFFFFF' d='M167.88 10.91C165.05 11.85 165.05 11.85 164.96 15.24C164.86 18.54 164.77 18.72 163.07 19.38C161.75 19.95 161.28 20.61 161.19 22.12C161.09 24.28 161.57 25.13 163.17 25.79C164.96 26.54 164.86 26.17 164.96 33.14C165.05 41.9 165.24 42.84 168.16 45.57C170.04 47.36 172.68 49.06 173.81 49.15C174.85 49.15 175.22 48.96 176.17 47.46C177.58 45.1 177.49 44.44 175.51 43.12C171.83 40.67 171.55 39.73 171.55 32.01C171.46 25.98 171.55 25.98 174 25.7C176.07 25.51 176.64 24.85 176.64 22.49C176.64 20.33 176.07 19.67 173.91 19.48C171.74 19.2 171.46 18.72 171.46 14.39C171.46 11.94 171.46 11.66 171.17 11.09C170.7 10.15 170.04 10.15 167.88 10.91ZM97.79 10.72C95.53 11 95.72 9.68 95.72 29.93C95.72 49.34 95.62 48.12 96.85 48.78C97.51 49.06 123.22 49.15 123.79 48.87C125.11 48.12 125.11 48.12 125.01 40.3C124.92 32.86 125.01 33.04 122 32.95C118.14 32.86 117.86 33.14 117.76 37.47C117.67 42.37 118.23 41.99 110.41 41.99C104.01 41.99 104.29 42.09 103.63 41.43C103.07 40.77 103.16 41.8 103.07 26.54C103.07 11.09 103.16 12.04 102.5 11.38C101.75 10.72 99.86 10.43 97.79 10.72ZM257.18 10.72C256.24 10.91 255.58 11.38 255.3 12.13C255.01 13.07 255.11 47.08 255.39 47.74C255.96 48.87 256.52 49.06 258.97 49.06C262.46 49.06 262.46 48.96 262.46 42.93C262.55 36.53 261.89 37 270.18 36.91C276.02 36.81 276.02 36.81 277.15 36.62C284.12 35.02 288.27 28.9 287.14 21.36C286.38 15.99 282.05 11.85 276.4 10.91C275.17 10.72 258.31 10.53 257.18 10.72ZM272.82 17.59C279.13 17.88 282.14 23.91 278 28.05C276.4 29.65 275.36 29.93 269.8 30.03C262.08 30.12 262.55 30.5 262.55 23.72C262.55 17.03 262.08 17.31 272.82 17.59ZM141.12 18.72C125.77 20.8 122.94 42.56 137.36 48.49C146.68 52.36 157.7 47.36 159.87 38.22C160.72 34.74 160.72 33.7 160.06 30.5C158.74 24.75 154.31 20.42 148.28 18.82C147.53 18.63 142.16 18.63 141.12 18.72ZM146.4 25.13C154.12 27.67 155.91 36.72 149.6 41.52C147.34 43.22 144.14 43.97 142.07 43.22C136.7 41.43 134.25 37.38 135.09 32.2C136.04 27.3 141.78 23.72 146.4 25.13ZM220.54 18.72C216.77 19.29 213.19 22.3 212.25 25.51C210.55 31.25 213.57 35.02 221.1 36.53C228.07 37.85 229.86 38.98 228.92 41.33C227.6 44.82 222.23 44.91 217.14 41.62C215.07 40.2 214.51 40.3 212.72 41.99C210.55 44.07 210.64 45.1 213.19 46.7C217.24 49.15 221.76 50.09 226.66 49.53C235.7 48.4 239.75 37.09 232.5 33.14C230.52 32.1 230.99 32.2 223.08 30.59C219.12 29.84 217.99 28.43 219.5 26.26C221.2 23.91 224.87 23.72 228.54 25.79C231.28 27.3 232.22 27.11 233.91 24.57C235.33 22.4 233.44 20.7 227.41 18.91C226.57 18.72 221.76 18.54 220.54 18.72ZM301.64 18.72C295.8 19.48 290.15 24.66 288.74 30.5C288.36 32.29 288.46 37.19 289.02 38.7C292.22 48.87 304.57 52.92 313.7 46.89C318.6 43.59 318.98 42.28 315.4 40.49C313.33 39.45 312.86 39.45 311.35 40.77C307.01 44.72 301.74 44.72 297.97 40.77C296.46 39.07 295.99 37.85 296.75 37.09C297.22 36.53 296.84 36.53 307.86 36.53C318.13 36.43 318.13 36.43 318.6 36.25C319.83 35.68 320.2 34.36 319.73 31.91C318.7 25.51 314.55 20.8 308.05 18.91C307.3 18.72 302.96 18.54 301.64 18.72ZM305.88 24.75C309.37 25.51 312.76 29.84 310.69 30.88C310.03 31.16 297.88 31.16 297.31 30.88C295.33 29.84 298.16 26.07 301.74 24.85C302.68 24.47 304.66 24.47 305.88 24.75ZM335.18 18.72C334.24 18.82 333.77 19.01 331.79 19.76C325.57 22.21 321.71 28.14 321.99 34.93C322.75 48.59 339.61 54.8 349.5 45.1C351.76 42.84 351.29 41.52 347.43 39.64C346.3 39.17 345.45 39.45 344.13 40.67C339.61 44.82 334.24 44.25 330.85 39.36C324.63 30.59 336.5 19.76 343.94 27.39C345.83 29.28 346.2 29.37 349.03 27.67C350.54 26.73 350.91 26.26 350.91 25.41C350.91 23.34 345.07 19.2 341.49 18.72C340.55 18.63 336.22 18.63 335.18 18.72ZM365.61 18.72C363.82 18.91 360.99 20.23 359.2 21.55C354.21 25.32 351.57 32.38 353.08 37.75C355.25 45.38 360.43 49.53 367.96 49.53C371.26 49.53 372.3 49.34 374.28 48.21C376.82 46.8 376.91 46.8 378.04 48.02C378.7 48.96 378.89 48.96 380.49 49.06C382.75 49.06 383.51 48.78 383.98 47.83C384.26 47.17 384.36 21.93 383.98 20.99C383.41 19.1 379.74 18.72 377.95 20.33C377.01 21.27 376.63 21.27 375.41 20.51C372.58 18.82 369.47 18.25 365.61 18.72ZM370.88 25.32C379.74 28.43 379.93 39.92 371.07 42.84C365.23 44.91 358.92 38.79 360.05 32.48C360.99 27.58 366.74 23.81 370.88 25.32ZM397.45 18.72C394.25 19.2 390.67 21.74 389.54 24.47C387.09 30.41 390.29 35.21 397.64 36.43C398.39 36.53 399.52 36.72 399.99 36.91C400.46 37 401.5 37.28 402.35 37.47C406.12 38.41 407.15 40.3 405.08 42.56C402.82 44.91 398.2 44.54 394.06 41.52C391.99 40.11 391.33 40.2 389.54 41.99C387.46 44.07 387.56 45.01 390.2 46.61C399.43 52.36 411.39 49.72 412.8 41.71C413.75 35.96 411.58 32.95 405.83 31.82C404.99 31.63 403.48 31.35 402.63 31.16C401.69 30.97 400.28 30.69 399.43 30.5C396.41 29.93 395.19 28.52 396.13 26.73C397.45 24 401.88 23.53 405.55 25.7C408.28 27.3 408.75 27.3 410.36 25.41C412.43 22.68 411.67 21.55 406.4 19.57C404.14 18.72 400.09 18.35 397.45 18.72ZM182.2 19.48C181.25 19.57 180.69 20.04 180.41 21.08C180.22 22.02 180.31 39.07 180.5 39.92C183.99 52.45 202.64 53.11 206.59 40.86C207.35 38.6 207.35 39.07 207.35 29.56C207.35 19.01 207.44 19.48 203.96 19.48C200.66 19.38 200.85 19.1 200.75 28.8C200.66 35.4 200.66 36.53 200.57 37.09C199.06 43.22 192.28 45.1 188.51 40.39C186.91 38.41 186.81 37.38 186.81 28.24C186.81 21.64 186.81 21.27 186.53 20.61C185.96 19.67 184.27 19.2 182.2 19.48Z'/%3E%3Cg stroke='%23FFFFFF'%3E%3Ccircle cx='419.00' cy='16.60' r='3.05' fill='none' stroke-width='.5'/%3E%3Cpath fill='none' stroke-width='.55' stroke-linecap='round' stroke-linejoin='round' d='M417.95 18.35V14.85H419.35a.95 .95 0 0 1 0 1.9H417.95M419.20 16.75l1.05 1.6'/%3E%3C/g%3E%3Cpath fill='%23DCEFF1' d='M326.06 64C325.56 64.06 325.25 64.19 324.5 64.5C324.12 64.62 323.5 64.81 323.06 64.94C322.62 65.06 321.94 65.31 321.5 65.44C321.06 65.62 320.5 65.88 320.19 65.94C317.94 66.69 314.69 69.69 314.12 71.62C313.88 72.5 314.25 73.12 315.5 74.12C316.56 74.88 316.69 74.94 318 75.06C318.56 75.12 318.81 75.19 319.38 75.38C320.38 75.75 321.06 75.94 321.94 76C325.69 76.5 325.94 79.75 322.38 81.56C321.88 81.81 320.75 82.31 319.62 82.81C319.19 83 318.56 83.31 318.25 83.5C317.94 83.69 317.38 83.94 317.06 84.06C316.75 84.12 316.31 84.31 316.19 84.44C316 84.5 315.56 84.75 315.25 84.88C312.44 86.06 314.38 87.69 317.25 86.56C317.62 86.38 318.25 86.19 318.62 86.12C319.44 85.88 321.25 85 322.44 84.25C322.88 83.94 323.5 83.56 323.81 83.38C324.06 83.19 324.56 82.88 324.81 82.75C325.06 82.56 325.62 82.25 326.06 82.06C326.5 81.88 327.12 81.56 327.38 81.44C328.12 81 329.12 80.69 329.56 80.69C330.12 80.69 330.31 80.88 330.56 81.75C330.94 83.38 332.06 83.56 334.5 82.38C335 82.06 335.62 81.75 335.81 81.62C336 81.5 336.44 81.19 336.75 81C339.06 79.44 340 79.5 339.31 81.19C339.19 81.5 339 82.06 338.94 82.44C338.62 84.06 337.69 85.56 336.56 86.31C335.25 87.19 334.94 87.81 335.38 88.62C335.69 89.06 335.62 89.38 335.31 90C334.94 90.69 334.19 92.19 333.81 92.94C333.06 94.5 331.94 95.56 331.44 95.19C331.12 94.94 331.12 94.62 331.5 93.62C331.94 92.44 331.94 92.5 332.69 91.69C333.81 90.62 334.31 89.44 333.62 89.44C333.06 89.44 332.19 90.31 331.69 91.5C331.56 91.88 331.25 92.31 331 92.69C329.12 95.19 329.31 97.94 331.38 97.94C332.5 97.94 334.12 96.69 334.94 95.19C335.06 94.94 335.38 94.44 335.62 94.06C336.31 92.94 336.69 92.31 337 91.44C337.19 90.94 337.5 90.31 337.62 90C337.81 89.69 338 89.25 338.12 89C338.69 87.75 339.31 86.81 340 86.06C340.81 85.31 340.88 85.12 340.88 84.44C340.88 83.88 341.06 82.06 341.19 81.56C341.25 81.44 341.44 81 341.62 80.56C343.44 76.94 341.94 75 339.12 77.31C338.75 77.62 338.12 78.06 337.81 78.25C337.5 78.5 336.81 78.94 336.38 79.25C334 80.81 333.25 80.62 333.88 78.69C334.75 76 333.69 75.5 331.38 77.44C329.12 79.38 328.31 79.5 328.12 77.81C327.94 76.25 327.44 75.69 325.69 75C325.31 74.81 324.75 74.56 324.44 74.44C323.44 74 323.38 74 321.44 73.94C319.5 73.88 319.5 73.88 318.62 73.5C318.31 73.38 317.88 73.19 317.56 73.12C315.12 72.31 316.38 70.75 321.44 68.25C323.5 67.25 323.62 67.19 324.75 67.06C325.38 66.94 325.69 66.88 326.12 66.69C327.56 66.19 327.56 66.19 328.31 66.19C329.12 66.12 329.38 66.25 330.69 66.81C331.88 67.44 332 67.56 332.19 68.56C332.5 70.38 333.94 70.12 334 68.25C334.12 65.12 330.75 63.38 326.06 64ZM204.5 64.19C203.56 64.38 200.94 66.06 200 67C197.62 69.38 196.56 70.69 195.56 72.38C195.44 72.69 195.12 73.19 194.88 73.44C194.38 74.19 194.19 74.44 193.94 75.06C193.88 75.31 193.62 75.81 193.5 76.12C193.19 76.81 193.06 77.19 192.94 77.81C192.88 78.06 192.75 78.56 192.62 79C191.88 81.75 193.38 84.56 195.69 84.94C197.31 85.19 199.81 83.69 202.88 80.62C204 79.5 205.19 78.38 205.5 78.06C206.5 77.19 206.81 76.5 206.56 76.12C206.25 75.62 205.88 75.88 204.62 77.12C204.06 77.62 203.38 78.31 203 78.62C202.62 78.94 202 79.56 201.5 80C197.56 83.81 195.06 84.12 195.12 80.88C195.12 79.88 195.12 79.81 195.56 78.88C195.69 78.5 195.88 77.88 196 77.5C196.19 76.69 197.06 74.88 197.81 73.62C198.06 73.25 198.38 72.75 198.5 72.5C198.62 72.25 199.06 71.69 199.38 71.25C199.69 70.81 200.19 70.12 200.44 69.62C202 67.06 204.31 65.38 205.44 66C206.56 66.62 205.81 68.62 203.5 71.06C202.25 72.31 202.06 72.75 202.31 73.38C202.75 74.19 203.75 73.88 204.44 72.56C204.56 72.31 204.88 71.81 205.12 71.44C205.38 71.06 205.62 70.56 205.75 70.31C205.88 70.06 206.12 69.5 206.38 69.06C207.25 67.38 207.38 65.12 206.62 64.44C206.19 64.06 205.31 63.94 204.5 64.19ZM133 65.06C132.25 65.31 132.19 65.62 132.62 66.38C133.19 67.5 133.06 68.06 131.81 69.56C131.06 70.56 129.75 72.69 128.81 74.5C128.19 75.62 128.12 75.88 127.94 77C127.88 77.25 127.75 77.75 127.56 78.06C126.81 79.94 126.75 81.19 127.31 82.44C128.62 85.12 130.94 84.94 133.56 81.88C133.81 81.56 134.19 81.12 134.38 80.88C134.56 80.69 134.88 80.31 135 80.06C135.81 78.69 136.56 78.38 136.75 79.31C136.94 80.19 136.56 80.81 134.94 82.5C134.25 83.25 133.94 83.62 133.75 84C133.25 84.88 132.81 85.44 132.12 86.12C130.81 87.5 130.5 88 129.31 90.31C128.19 92.38 129.44 95.06 131.5 94.94C132.31 94.88 132.81 94.44 133.94 92.88C134.75 91.62 134.81 91.56 135.06 91C135.19 90.69 135.38 90.25 135.5 89.94C135.69 89.62 135.94 89.06 136.06 88.62C136.12 88.25 136.38 87.62 136.56 87.19C136.75 86.81 136.94 86.19 137.06 85.69C137.19 85.25 137.44 84.62 137.56 84.25C137.75 83.88 137.94 83.31 138.06 82.88C138.69 80.75 141.31 78.5 142.25 79.31C143.19 80 143.44 80.56 143.38 81.62C143.25 84.38 146.38 85.38 149.62 83.56C151.75 82.38 152.81 78.19 151.38 76.62C150 75.12 148.75 75 146.19 76.31C145.31 76.75 145.25 76.75 144.12 76.81C143.12 76.88 143 76.88 142 77.12C140 77.69 139.69 77.25 140.62 75.12C140.81 74.75 141 74.19 141.06 73.88C141.31 73.25 142.12 71.44 142.75 70.25C143.69 68.5 141.75 66.88 140.56 68.38C140.06 69 139.25 70.5 138.88 71.38C138.56 72.06 138.06 73.06 137.44 74C137.12 74.44 136.69 75.12 136.5 75.5C136.06 76.31 135.88 76.56 135.12 77.44C134.81 77.88 134.44 78.38 134.19 78.88C133.12 80.69 131.31 82.44 130.38 82.44C129.25 82.44 128.88 81.25 129.56 79.75C129.75 79.25 129.94 78.75 130.06 78.25C130.25 77.25 130.38 76.94 131.19 75.44C131.5 74.75 131.94 73.88 132.12 73.38C132.44 72.56 132.75 72.06 133.56 70.94C134.5 69.69 135.81 67.06 135.81 66.5C135.81 65.38 134.38 64.69 133 65.06ZM149.5 78.12C150.56 79.12 149.69 81.5 147.69 83.06C146.38 84.12 145.06 83.12 145.56 81.44C145.81 80.69 146.25 79.56 146.44 79.31C147.12 78.19 148.88 77.5 149.5 78.12ZM133.75 86.62C133.88 86.88 133.75 87.44 133.38 88.5C133.19 88.94 133 89.56 132.88 89.94C132.5 91.69 131.56 92.56 131.25 91.5C131.06 90.88 131.25 90.12 131.81 89.19C132 88.81 132.38 88.19 132.62 87.75C133.19 86.62 133.5 86.31 133.75 86.62ZM361.62 67.44C361.5 67.56 361.19 67.94 360.94 68.25C360.06 69.5 359.62 69.75 358.25 69.94C357.62 70.06 357.19 70.19 356.25 70.56C355.81 70.75 355.5 70.88 354.62 71C353.44 71.12 353.31 71.19 352.44 71.5C352.06 71.62 351.5 71.81 351.12 71.94C350.06 72.25 349.62 72.5 349.5 73.06C349.38 73.94 350.31 74.25 351.62 73.75C353.31 73.12 353.38 73.12 354.19 73.06C355.19 73 355.44 72.94 356.12 72.62C358.12 71.75 358.75 72.56 357.38 74.25C356.38 75.5 356.12 75.81 355.81 76.31C355.5 76.69 355.25 77 354.69 77.44C354.25 77.75 353.62 78.31 353.25 78.62C351.75 79.94 351.19 79.88 350.81 78.44C350.75 78.19 350.56 77.69 350.44 77.44C350.31 77.12 350.12 76.62 350 76.19C349.38 74.31 348.38 74.44 347 76.5C346.5 77.31 346.25 77.56 345.31 78.38C343.81 79.62 343.44 80.25 344.06 80.62C344.5 80.81 344.81 80.62 346.12 79.31C348.19 77.31 349.25 77.88 348.12 80.38C347.44 82 347.12 82.25 345.69 82.06C344.5 81.94 344.5 81.94 343 84C342.19 85 342.25 85.25 343.31 86C344 86.5 345 86.5 345 86C345 85.88 345.75 85.25 346.38 84.88C346.75 84.69 347.69 84.19 348.44 83.81C349.12 83.38 349.94 83 350.19 82.88C350.81 82.5 351.38 82.12 352.25 81.25C352.81 80.75 353.25 80.44 353.75 80.12C354.25 79.81 354.62 79.5 355.06 79.06C355.94 78.19 356.19 78.12 356.62 78.38C356.94 78.62 357.06 79.06 357 79.69C356.75 82.56 357.12 84.06 358.12 83.88C359.12 83.69 359.25 82.44 358.44 81C357.81 79.88 357.81 79.44 358.31 78.31C358.62 77.75 358.75 77.38 358.94 76.69C359.19 75.62 359.25 75.44 360 74.56C360.44 74.06 360.69 73.69 361 73.12C361.81 71.5 362.38 71.12 364.44 70.94C366.25 70.69 366.44 70.62 366.81 70.19C367.81 69.12 367.12 68.25 365.56 68.69C364.19 69 363.62 68.81 363.06 67.94C362.62 67.19 362.19 67.06 361.62 67.44ZM174.69 74.94C174.38 75.12 174.12 75.38 172.81 76.5C172 77.25 171.69 77.44 170.62 78.12C170.31 78.31 169.75 78.81 168.81 79.75C167.06 81.44 167.06 81.44 166.56 81.19C166.06 80.94 166 80.31 166.5 79.25C167.19 77.88 167.12 76.88 166.25 76.38C165.25 75.75 164.56 76.19 161.56 79.06C159.44 81.06 159 81.38 158.69 81C158.44 80.75 158.56 80.38 159.06 79.56C160.88 76.56 158.38 75.25 155.62 77.75C154.81 78.5 154.75 78.88 155.25 79.62C155.62 80.12 155.62 80.19 155.56 81.56C155.44 82.94 156.25 83.94 157.44 83.94C158.31 83.94 158.81 83.62 160.56 81.94C162.56 80 163.12 79.81 163.31 81.12C163.44 82.19 163.5 82.44 163.69 82.81C164 83.5 164.44 83.81 165.06 83.81C165.62 83.81 165.88 83.62 167.06 82.62C167.25 82.44 167.69 82.19 167.94 82C168.69 81.56 169.31 81.12 170.38 80.12C171.94 78.62 172.5 78.25 173.44 78.06C174.38 77.81 174.56 78.25 173.88 79.44C173.12 80.94 173 81.25 173 82.25C173 84.38 174.75 85.19 177.12 84.06C178.19 83.56 180.44 81.19 180.44 80.56C180.44 79.81 179.81 80 178.5 81.06C177.25 82.06 175.94 82.56 175.5 82.12C175.25 81.81 175.44 81.31 176.12 80.25C177.88 77.69 176.88 73.88 174.69 74.94ZM274.06 74.94C273.69 75.06 273.19 75.44 272.5 76.06C271.12 77.31 270.75 77.56 269.88 78.06C269.12 78.38 268.94 78.56 267.75 79.69C266.56 80.88 265.88 81.38 265 81.75C262.44 82.88 262.19 82.94 261.81 82.62C261.06 82.12 261.25 81.44 262.31 80.75C262.88 80.38 263.44 79.81 263.94 79.12C264.31 78.62 264.38 78.62 265.31 78.31C267 77.75 267.5 76.81 266.56 75.88C265.88 75.12 265.06 75.06 264 75.62C263.75 75.75 263.31 75.94 263.06 76.06C261.94 76.56 260.69 77.75 260.06 78.88C259.88 79.19 259.56 79.81 259.25 80.19C258 82.12 259.56 83.94 262.44 83.94C263.88 83.94 264.19 83.88 265.25 83.19C265.56 83 266.19 82.62 266.69 82.31C267.12 82.06 267.69 81.69 267.94 81.5C268.19 81.31 268.56 81 268.81 80.75C269.12 80.56 269.62 80.19 270.06 79.94C270.5 79.69 271.19 79.25 271.69 78.88C273.62 77.31 273.94 77.56 272.94 79.69C271.56 82.44 271.69 83.44 273.31 84.25C274.94 85.06 275.81 84.75 277.81 82.62C279.81 80.62 278.94 80.12 276.56 81.88C275.56 82.62 275.12 82.75 274.69 82.5C274.12 82.12 274.31 81.56 275.31 80.25C277.06 78 276.19 74.19 274.06 74.94ZM367.75 75.44C366.44 75.88 365.56 76.38 365 76.88C361.5 80.44 362.25 84 366.5 83.94C367.75 83.88 367.81 83.88 370.31 82.19C370.69 81.94 371.25 81.56 371.62 81.31C371.94 81.12 372.5 80.75 372.75 80.5C374.38 79.19 374.81 79.62 373.81 81.5C373.12 82.88 373.12 83.38 373.75 83.69C374.5 84.12 376.06 82.88 377.38 80.94C378.81 78.69 379.56 78.12 380.31 78.5C380.81 78.75 380.88 79 380.94 80.75C381 82.56 381.06 82.88 381.62 83.19C382.19 83.44 382.56 83.19 383.94 81.62C386 79.19 386.75 79.19 386.75 81.62C386.75 84.38 388.56 84.69 390.06 82.25C390.44 81.62 390.44 81.62 390.88 81.38C391.44 81.12 391.75 80.62 391.44 80.56C391.25 80.5 391.06 80.56 390.69 81C389.94 81.81 389.19 81.19 389.06 79.5C388.81 76.81 387.44 76.31 385.31 78.06C383.75 79.44 383.25 79.31 383.06 77.69C382.81 75.75 381.25 75.44 379.31 76.94C378.31 77.75 377.88 77.75 376.94 76.94C375.94 76.12 375 76.44 373.31 78.12C372.69 78.81 372.56 78.88 371.62 79.44C371 79.81 370.19 80.38 369.75 80.69C368.19 81.81 366.06 82.75 365.56 82.56C364.56 82.06 365.31 80.75 367.12 79.81C368.31 79.19 370.25 77.44 370.44 76.88C370.75 75.81 369.12 75 367.75 75.44ZM212.81 75.38C212.75 75.44 212.19 75.62 211.5 75.81C210.44 76.19 210.25 76.25 209.38 76.75C206.75 78.31 206.31 78.94 207 80C207.38 80.56 207.38 80.62 207.38 81.5C207.44 83.44 209.38 85.19 211 84.75C212.69 84.25 214.88 82.81 215.5 81.75C216.25 80.44 216.31 77.94 215.62 76.81C215.12 76.06 213.38 75.19 212.81 75.38ZM213.44 78.06C214.75 78.88 213.5 82.12 211.5 83.19C209.25 84.38 209.12 80.06 211.31 78.56C212.19 77.94 213.06 77.75 213.44 78.06ZM297.25 75.5C294.94 76.44 295 76.38 293.62 77.75C292.62 78.69 292.5 78.75 291.62 78.88C290.88 78.94 290.38 79.19 289.62 79.94C288.69 80.75 287.31 81.56 286.12 81.94C285.81 82.06 285.25 82.31 284.94 82.44C282.75 83.56 282.25 81.31 284.25 79.31C285.44 78.12 286.06 77.81 287.44 77.69C288.75 77.56 289.25 76.94 288.69 76.12C287.62 74.44 284 75.94 282.12 78.75C281.88 79.12 281.56 79.56 281.38 79.81C280.81 80.44 280.69 81.75 281.19 83.06C281.5 84.12 283.31 84.94 284.5 84.56C285.44 84.25 286.56 83.81 287.06 83.5C287.38 83.31 287.75 83.12 288 83.06C288.56 82.81 288.94 82.5 289.69 81.88C290.94 80.69 291.38 80.69 291.88 81.88C292.56 83.62 293.06 83.88 295.44 83.88C297.19 83.94 297.19 83.88 298.44 83C298.81 82.69 299.69 82.12 300.31 81.69C302.19 80.44 302.81 79.62 302.31 79.12C302 78.88 301.75 79 300.81 79.62C300.38 79.88 299.81 80.25 299.56 80.44C299.25 80.62 298.62 81 298.25 81.25C296.88 82.25 295.25 82.88 294.75 82.69C293.75 82.19 294.19 81.25 295.88 80.12C296.5 79.69 296.94 79.31 297.31 79C297.69 78.56 298 78.31 298.44 78.06C300.5 76.88 299.44 74.62 297.25 75.5ZM226.19 76.19C226 76.25 225.62 76.5 225.25 76.69C223.94 77.5 223.69 77.5 222.62 76.81C221.94 76.25 221.12 76.44 220.25 77.31C219.25 78.25 219.06 78.75 219.56 79.06C220.38 79.5 220.38 79.75 219.56 81.44C219 82.75 219 83.38 219.56 83.69C220.19 84.06 220.75 83.62 221.81 82.12C222.81 80.62 224.81 78.62 225.38 78.56C226.25 78.5 226.44 78.81 226.44 80.81C226.44 82.69 226.56 83.06 227.25 83.38C227.94 83.69 228.56 83.19 229.69 81.38C230.5 79.94 230.81 79.69 231.25 79.75C231.69 79.88 231.88 80.19 232 81.38C232.25 83.19 233.5 84.31 234.69 83.69C235.31 83.38 237.81 80.44 237.62 80.19C237.62 80.12 237.19 80.25 236.44 80.69C234.94 81.44 234.44 81.19 234.38 79.56C234.25 77 232.88 76.31 231.06 77.94C229.44 79.31 228.94 79.31 228.69 77.88C228.5 76.38 227.5 75.69 226.19 76.19ZM246.5 76.19C246.31 76.25 245.94 76.5 245.62 76.69C244.31 77.62 243.88 77.69 243 77.06C241.94 76.25 240.75 76.69 238.88 78.5C237.69 79.75 237.62 80.12 238.75 79.88C240.44 79.56 240.69 79.94 239.88 81.38C239.31 82.44 239.25 82.56 239.25 82.94C239.25 84.38 240.75 84.06 242.06 82.25C245.56 77.38 246.75 77.06 246.94 80.94C247.06 83.81 248.56 83.88 250.25 81C251.25 79.31 252.06 79.44 252.38 81.44C252.81 83.88 253.94 84.56 255.5 83.25C255.62 83.06 256.12 82.69 256.5 82.38C257.38 81.62 257.62 81.38 257.62 81.12C257.62 80.75 257.25 80.62 256.62 80.88C255.56 81.31 255.12 81 254.88 79.44C254.44 76.88 252.75 76.38 251.12 78.25C250.06 79.56 249.38 79.44 249.06 77.88C248.75 76.31 247.75 75.69 246.5 76.19Z'/%3E%3C/svg%3E">
     <div class="doctitle">
-      <div class="t">COPIA COMMISSIONI</div>
-      <div class="meta"><label for="ordN">Ordine N.</label><input class="ord" type="text" id="ordN" data-k="head.numero" placeholder="—">
+      <div class="t" id="docT">COPIA COMMISSIONI</div>
+      <div class="meta"><label for="ordN" id="ordNLab">Ordine N.</label><input class="ord" type="text" id="ordN" data-k="head.numero" placeholder="—">
         <label for="docDate">Data</label><input type="date" id="docDate" data-k="head.data"></div>
       <div class="validity">Offerta valida <input class="vd" type="text" inputmode="numeric" id="validDays" data-k="head.validita"> giorni · fino al <b id="validUntil">—</b></div>
+      <div class="daprev hide" id="daPrev"></div>
     </div>
   </div>
   <div class="stbanner bozza" id="stBanner"><span class="pill" id="stPill">Bozza</span><span id="stText">Documento in compilazione. Firma per emettere quando è completo.</span><span class="sh" id="stHash"></span></div>
@@ -2786,6 +2864,7 @@
     </div>
 
     <!-- PAYMENT -->
+    <div class="prevpay hide" id="prevPayBox"><label class="ck"><input type="checkbox" id="prevPayOn" onchange="prevPayToggle(this.checked)"><span><b>Includi modalità di pagamento</b><small>Spente: il preventivo mostra voci e totali. Accese: anche formula, piano e metodo di incasso.</small></span></label></div>
     <div class="sec" id="paySec">
       <div class="h"><span class="num">3</span> Condizioni di pagamento</div>
 
@@ -3034,6 +3113,8 @@
 
     <p class="hidenote">I prezzi unitari delle singole voci non sono esposti in questo documento: fanno fede gli importi complessivi e il piano di pagamento riportati qui sotto.</p>
 
+    <div class="diffbox hide" id="diffBox"></div>
+
     <div class="summary">
       <div class="deliv" id="deliveryNote"></div>
       <div class="totbox" id="totBox"></div>
@@ -3117,6 +3198,46 @@
   </div>
 </div>
 
+<div class="modal hide" id="prevSendModal" role="dialog" aria-modal="true" aria-labelledby="psTitle">
+  <div class="mbackdrop" onclick="prevSendClose()"></div>
+  <div class="mcard">
+    <div class="mhead"><span id="psTitle">Invia il preventivo</span><button class="mx" type="button" onclick="prevSendClose()" aria-label="Chiudi">&times;</button></div>
+    <div class="mbody">
+      <div id="psLink">
+      <p class="note">Il preventivo <b id="psNum" class="no-i18n"></b> è bloccato e si apre da questo link, <b>senza PIN</b>, fino al <b id="psVal" class="no-i18n">—</b>. Il cliente può leggerlo, scaricarlo in PDF e accettarlo o rifiutarlo: lo vedrai qui e nello storico.</p>
+      <div class="psrow"><input class="box mono" id="psUrl" readonly aria-label="Link del preventivo"><button class="tb ghost dark" type="button" onclick="prevSendCopia()">Copia link</button></div>
+      <div class="psbtn">
+        <button class="tb ghost dark" type="button" id="psWa" onclick="prevSendWa()">WhatsApp</button>
+        <button class="tb ghost dark" type="button" id="psMail" onclick="prevSendMail()">Email</button>
+        <button class="tb ghost dark" type="button" onclick="exportPDF()">Scarica PDF</button>
+      </div>
+      <p class="note">Dopo l'accettazione nasce la bozza di ordine: la completi e la mandi da firmare con link e PIN, come oggi.</p>
+      </div>
+      <div class="sublab">Attività</div>
+      <ul class="evlist" id="psLog"></ul>
+    </div>
+    <div class="mfoot"><button class="tb solid" type="button" onclick="prevSendClose()">Fatto</button></div>
+  </div>
+</div>
+<div class="modal hide" id="prevEsitoModal" role="dialog" aria-modal="true" aria-labelledby="peTitle">
+  <div class="mbackdrop" onclick="prevEsitoClose()"></div>
+  <div class="mcard">
+    <div class="mhead"><span id="peTitle">Risposta del cliente</span><button class="mx" type="button" onclick="prevEsitoClose()" aria-label="Chiudi">&times;</button></div>
+    <div class="mbody">
+      <p class="note" id="peIntro"></p>
+      <div id="peAcc">
+        <label>Come ha accettato<select class="in" id="peCome"><option value="">Scegli…</option><option value="telefono">Al telefono</option><option value="email">Via email</option><option value="di_persona">Di persona</option><option value="altro">Altro</option></select></label>
+        <label>Nota (facoltativa)<textarea class="in" id="peNota" rows="2" maxlength="1000" placeholder="Es. confermato dal titolare alle 10:30"></textarea></label>
+        <label>Prova (facoltativa)<input type="file" id="peFile" accept=".pdf,.png,.jpg,.jpeg,.eml,.msg,.txt"></label>
+      </div>
+      <div id="peRif" class="hide">
+        <label>Motivo (facoltativo)<textarea class="in" id="peMotivo" rows="3" maxlength="1000" placeholder="Es. prezzo, tempi, scelta di un altro fornitore"></textarea></label>
+      </div>
+      <p class="err" id="peErr"></p>
+    </div>
+    <div class="mfoot"><button class="tb ghost dark" type="button" onclick="prevEsitoClose()">Annulla</button><button class="tb solid" type="button" id="peOk" onclick="prevEsitoConferma()">Registra</button></div>
+  </div>
+</div>
 <div class="modal hide" id="errModal" role="alertdialog" aria-modal="true" aria-labelledby="eTitle">
   <div class="mbackdrop" onclick="closeErr()"></div>
   <div class="mcard">
@@ -4391,10 +4512,18 @@ function renderDock(c){
   var d=$('dock'); if(!d) return;
   $('dockTot').innerHTML=eurBoth(c.totC);
   var chk=$('dockChk'); chk.className='dchk '+(c.calcOk?'ok':'ko'); chk.textContent=c.calcOk?'Piano coerente':'Piano da sistemare';
-  var lab={bozza:'Bozza',emesso:'Emesso · attesa firma cliente',firmato:'Firmato'}[DOC.status]||DOC.status;
+  var lab=(isPrev()?PREV_STATI:{bozza:'Bozza',emesso:'Emesso · attesa firma cliente',firmato:'Firmato',annullato:'Annullato'})[DOC.status]||DOC.status;
   if(DOC.viewer) lab='Sola consultazione';
   setText('dockState',lab);
   var btn=$('dockCta');
+  if(isPrev()){
+    if(SHARE||DOC.viewer){ btn.textContent='Scarica PDF'; btn.onclick=exportPDF; }
+    else if(DOC.status==='bozza'||DOC.status==='inviato'){ btn.textContent=DOC.status==='bozza'?'Invia al cliente':'Link e invio'; btn.onclick=prevInvia; }
+    else if(DOC.status==='accettato' && DOC.ordineId){ btn.textContent='Apri l\'ordine'; btn.onclick=prevApriOrdine; }
+    else { btn.textContent='Nuova revisione'; btn.onclick=prevRevisione; }
+    return;
+  }
+  if(DOC.status==='annullato'){ btn.textContent='Scarica PDF'; btn.onclick=exportPDF; return; }
   var prossima = (SHARE && SHARE.intact && DOC.status==='emesso') ? slotCliente(P).filter(function(k){ return !(P.sign&&P.sign[k]); })[0] : null;
   if(prossima){
     var tot=slotCliente(P).length, fatte=tot-slotCliente(P).filter(function(k){ return !(P.sign&&P.sign[k]); }).length;
@@ -4423,8 +4552,9 @@ function renderTotals(c){
   if(c.incassoC) h+='<div class="l sub"><span>Spese di incasso ('+c.incassoN+' × '+eurC(c.incassoUnit)+')</span><span>'+eurC(c.incassoC)+'</span></div>';
   h+='<div class="l"><span>Totale imponibile</span><span>'+eurC(c.impC)+'</span></div>';
   h+='<div class="l"><span>IVA (22%)</span><span>'+eurC(c.ivaC)+'</span></div>';
-  h+='<div class="l grand"><span>Totale ordine (IVA incl.)</span><span>'+eurC(c.totC)+'</span></div>';
+  h+='<div class="l grand"><span>'+(isPrev()?'Totale preventivo (IVA incl.)':'Totale ordine (IVA incl.)')+'</span><span>'+eurC(c.totC)+'</span></div>';
   if(c.nol && c.mesi>0) h+='<div class="l sub"><span>Canone mensile ('+c.mesi+' mesi)</span><span>'+eurC(c.canoneC)+' <small class="netto">IVA incl. '+eurC(c.canoneIvaC)+'</small></span></div>';
+  if(isPrev() && !prevPayOn()){ $('totBox').innerHTML=h; renderDiff(); return; }
   h+='<div class="l head2"><span>Piano di pagamento</span><span>imponibile · IVA inclusa</span></div>';
   var sched=c.sched, uguali=sched.length>6 && sched.every(function(r){ return r.amtC===sched[0].amtC; });
   if(uguali){
@@ -4442,6 +4572,7 @@ function renderTotals(c){
   var ok=c.calcOk;
   h+='<div class="l chk '+(ok?'ok':'ko')+'"><span>'+(ok?'Piano = totale':'Piano non coerente')+'</span><span>'+(ok?'✓ '+eurC(c.schedSumC):'Δ '+eurC(c.diffC))+'</span></div>';
   $('totBox').innerHTML=h;
+  renderDiff();
 }
 
 /* ---- eventi delegati ---- */
@@ -4519,7 +4650,7 @@ function slugName(str){
 function filename(){
   var c=LAST.c||computeAll(P);
   var imp=Math.round(c.impC/100);
-  return c.docDate+'_CopiaCommissioni_'+slugName(P.cli.ragione)+(imp>0?('_'+imp+'EUR'):'')+'.pdf';
+  return c.docDate+(isPrev()?'_Preventivo_':'_CopiaCommissioni_')+slugName(P.cli.ragione)+(imp>0?('_'+imp+'EUR'):'')+'.pdf';
 }
 function updateFname(){ setText('fnamePreview',filename()); }
 
@@ -4628,7 +4759,7 @@ if(typeof window!=='undefined'){
   window.addEventListener('beforeprint',function(){ document.body.classList.add('printing'); secNum(); });
   window.addEventListener('afterprint',function(){ document.body.classList.remove('printing'); secNum(); });
 }
-function isLocked(){ return !!SHARE || !!DOC.viewer || DOC.status==='emesso'||DOC.status==='firmato'; }
+function isLocked(){ return !!SHARE || !!DOC.viewer || DOC.status==='emesso'||DOC.status==='firmato'||DOC.status==='annullato'||(DOC.tipo==='preventivo'&&DOC.status!=='bozza'); }
 function hasClientSign(){ return DOC.status==='firmato' || !!(P.sign&&(P.sign.mand||P.sign.acc||P.sign.vess)); }
 function renderMandatoSdd(){
   if(!$('sddStato')) return;
@@ -4682,6 +4813,7 @@ function applyLock(){
   if(LAST.c) renderDock(LAST.c); renderForced(); renderAllegati();
   setText('hashTs', P.sign&&P.sign.lp?P.sign.lp.ts:'—');
   renderModulo();
+  applyTipo();
 }
 
 /* ================= FIRME ================= */
@@ -4889,6 +5021,7 @@ async function cancelSignature(slot){
 
 /* ================= FLUSSO EMISSIONE ================= */
 async function emitDoc(){
+  if(isPrev()) return prevInvia();
   if(isLocked()) return;
   if(UPDATE_PENDING){
     showErrors('Aggiorna prima di emettere',
@@ -4898,6 +5031,8 @@ async function emitDoc(){
   }
   collect(); var c=computeAll(P); LAST.c=c;
   var errs=validateDoc(P,c);
+  /* v4.15: senza numero va bene, si assegna all'emissione */
+  if(!(''+(P.head.numero||'')).trim()) errs=errs.filter(function(x){ return x.k!=='head.numero'; });
   errs.forEach(function(x){ if(x.forcible) FAILS[x.k]=(FAILS[x.k]||0)+1; });
   if(errs.length){
     markErrors(errs);
@@ -4915,6 +5050,7 @@ async function emitDoc(){
 }
 async function finishEmit(sig){
   collect();
+  if(!(''+(P.head.numero||'')).trim()){ P.head.numero=await nextNumero(); var on=$('ordN'); if(on) on.value=P.head.numero; updateFname(); }
   var hash=await contentHash(P);
   sig.docHash=hash; P.sign.lp=sig; DOC.hash=hash; DOC.hashVer=HASH_VERSION;
   var saved=await persist('emesso');
@@ -5161,7 +5297,7 @@ async function creaPdf(opts){
     affettaPagine(r.canvas.height, utilePX, r.tagli).forEach(function(f){ pagine.push({canvas:r.canvas, da:f[0], alt:f[1], pxPerMM:pxPerMM}); });
   }
   var pdf=new window.jspdf.jsPDF('p','mm','a4');
-  var intestazione=(P.head.numero?('Ordine n. '+P.head.numero):'Copia Commissioni')
+  var intestazione=(isPrev()?(P.head.numero?'Preventivo n. '+P.head.numero:'Preventivo'):(P.head.numero?('Ordine n. '+P.head.numero):'Copia Commissioni'))
     + (P.cli.ragione?(' · '+P.cli.ragione):'');
   var sigillo=DOC.hash?('SHA-256 '+DOC.hash.slice(0,16)+'…'):'';
   var taglio=document.createElement('canvas'); var ctx=taglio.getContext('2d');
@@ -5270,10 +5406,17 @@ function goHome(){ refreshCounts(); showView('hub'); if(typeof aggiornaPagamenti
 function cacheKey(){ return LSKEY+'_'+(USER?USER.id:'anon'); }
 function lsLoad(){ try{ return JSON.parse(localStorage.getItem(cacheKey())||'[]'); }catch(e){ return []; } }
 function lsSaveAll(a){ try{ localStorage.setItem(cacheKey(), JSON.stringify(a)); return true; }catch(e){ return false; } }
-function sbRow(r){ return { id:r.id,status:r.status,created_at:r.created_at,updated_at:r.updated_at,numero:r.numero,data:r.data,cliente:r.cliente,
-  importo:r.importo,pay_mode:r.payMode,plan:r.plan,signed:r.signed,hash:r.hash,hash_ver:r.hashVer||null,role:r.role,creator:r.creator,payload:r.payload }; }
+function sbRow(r){ var o={ id:r.id,status:r.status,created_at:r.created_at,updated_at:r.updated_at,numero:r.numero,data:r.data,cliente:r.cliente,
+  importo:r.importo,pay_mode:r.payMode,plan:r.plan,signed:r.signed,hash:r.hash,hash_ver:r.hashVer||null,role:r.role,creator:r.creator,payload:r.payload };
+  /* v4.15 (patch 2x): tipo sempre presente (l'upsert altrimenti propone quello predefinito); validità solo nei preventivi.
+     Dati di accettazione e collegamenti li scrivono solo le funzioni del database. */
+  if(!NO_2X){ o.tipo=r.tipo||'ordine'; if(o.tipo==='preventivo') o.valido_fino=r.validoFino||null; }
+  return o; }
 function fromSbRow(row){ return { id:row.id,status:row.status,created_at:row.created_at,updated_at:row.updated_at,numero:row.numero,data:row.data,
-  cliente:row.cliente,importo:row.importo,payMode:row.pay_mode,plan:row.plan,signed:row.signed,hash:row.hash,hashVer:row.hash_ver||'',role:row.role,creator:row.creator,payload:row.payload,owner:row.owner,owner_email:row.owner_email }; }
+  cliente:row.cliente,importo:row.importo,payMode:row.pay_mode,plan:row.plan,signed:row.signed,hash:row.hash,hashVer:row.hash_ver||'',role:row.role,creator:row.creator,payload:row.payload,owner:row.owner,owner_email:row.owner_email,
+  tipo:row.tipo||'ordine',validoFino:row.valido_fino||'',preventivoId:row.preventivo_id||'',ordineId:row.ordine_id||'',
+  accettato:row.accettato_at?{at:row.accettato_at,da:row.accettato_da||'',per:row.accettato_per||'',come:row.accettato_come||'',prova:row.accettato_prova||null}:null,
+  rifiutato:row.rifiutato_at?{at:row.rifiutato_at,da:row.rifiutato_da||'',come:row.rifiutato_come||'',motivo:row.rifiuto_motivo||''}:null }; }
 
 function loadSupabase(){ return new Promise(function(res,rej){
   if(window.supabase&&window.supabase.createClient) return res();
@@ -5294,6 +5437,8 @@ var Store={
       rec.pending=false; Store.putLocal(rec); setSync(); return {remote:true}; }
     catch(e){ console.warn('sb upsert',e);
       var msg=e.message||''+e;
+      /* v4.15: database senza la patch 2x (colonna tipo assente): gli ordini si salvano come prima */
+      if(/'(tipo|valido_fino)' column/.test(msg) && (rec.tipo||'ordine')==='ordine' && !NO_2X){ NO_2X=true; return Store.save(rec); }
       /* Rifiuto esplicito del database: non è una mancanza di rete, quindi
          la copia locale va riportata com'era. Altrimenti l'elenco mostra
          come firmato un documento che nell'archivio non lo è. */
@@ -5941,7 +6086,10 @@ async function persist(status, opts){
     numero:P.head.numero, data:c.docDate, cliente:P.cli.ragione, importo:Math.round(c.impC/100),
     payMode:P.pay.mode, plan:P.pay.plan, signed:{lp:!!P.sign.lp,acc:!!P.sign.acc,vess:!!P.sign.vess,mand:!!P.sign.mand},
     hash:DOC.hash||'', hashVer:DOC.hashVer||'',
-    role:CURRENT_ROLE, creator:P.creator, payload:contenutoDaSalvare(remote,status) };
+    role:CURRENT_ROLE, creator:P.creator, payload:contenutoDaSalvare(remote,status),
+    tipo:DOC.tipo||'ordine', validoFino:DOC.tipo==='preventivo'?(c.validUntil||''):'', preventivoId:DOC.preventivoId||'', ordineId:DOC.ordineId||'',
+    accettato:DOC.accettato||null, rifiutato:DOC.rifiutato||null, owner:DOC.owner||(USER?USER.id:''), owner_email:DOC.ownerEmail||(USER?USER.email:'') };
+  if(DOC.tipo==='preventivo') DOC.validoFino=rec.validoFino;
   var r=await Store.save(rec); refreshCounts();
   if(r.error && /revisione|non può essere modificato/.test(r.error.message||'')){
     showErrors('Salvataggio rifiutato dal database', r.error.message, [{k:'tot',sec:'Database',msg:r.error.message}]);
@@ -5999,6 +6147,8 @@ function loadInEditor(rec){
   P=migrate(clone(rec.payload));
   REDO_PRE={};
   DOC={id:rec.id,created:rec.created_at,status:rec.status||'bozza',hash:rec.hash||'',hashVer:rec.hashVer||'',ownerEmail:rec.owner_email||'',
+    tipo:rec.tipo||'ordine', owner:rec.owner||'', validoFino:rec.validoFino||'', preventivoId:rec.preventivoId||'', ordineId:rec.ordineId||'',
+    accettato:rec.accettato||null, rifiutato:rec.rifiutato||null,
     viewer: !!(USER && rec.owner && rec.owner!==USER.id && roleOf(USER)!=='team')};
   FAILS={};
   if(P.meta&&P.meta.migratedFrom&&DOC.status!=='bozza'){ DOC.status='bozza'; DOC.hash=''; P.sign.lp=null; }
@@ -6018,20 +6168,24 @@ async function nextNumero(){
   Store.list().forEach(function(r){ var m=/^LP-(\d{4})-(\d+)$/.exec(r.numero||''); if(m && +m[1]===y){ max=Math.max(max,+m[2]); } });
   return 'LP-'+y+'-'+('000'+(max+1)).slice(-4);
 }
-async function newDoc(){
+async function newDoc(tipo){
+  var tp=tipo==='preventivo'?'preventivo':'ordine';
   var keep=P?P.creator:null;
   P=blankPayload(); P.pay.cal='m'; if(keep) P.creator=clone(keep);
+  if(tp==='preventivo') P.prev={pay:false};
   if(USER&&USER.user_metadata){ var um=USER.user_metadata; if(!P.creator.nome&&um.nome) P.creator.nome=um.nome; if(!P.creator.cognome&&um.cognome) P.creator.cognome=um.cognome; if(!P.creator.societa&&um.societa) P.creator.societa=um.societa; }
   if(!P.creator.societa && roleOf(USER)==='team') P.creator.societa='Lotus Pecas Italia Srl';
   else if(!P.creator.societa && ME.partner && ME.partner.ragione) P.creator.societa=ME.partner.ragione;
-  DOC={id:null,created:null,status:'bozza',hash:'',hashVer:''}; FAILS={}; REDO_PRE={}; PAY_TOCCATO={}; PICK.liv='cliente';
+  DOC={id:null,created:null,status:'bozza',hash:'',hashVer:'',tipo:tp}; FAILS={}; REDO_PRE={}; PAY_TOCCATO={}; PICK.liv='cliente'; DIFF_BASE={id:'',p:null,caricando:false};
   renderStructure(); applyLock(); clearAllErr(); showView('editor');
-  P.head.numero=await nextNumero(); $('ordN').value=P.head.numero; updateFname();
+  /* v4.15: il numero dell'ordine si assegna all'emissione; il preventivo ha subito il suo PV- */
+  P.head.numero = tp==='preventivo' ? await nextNumeroPv() : ''; $('ordN').value=P.head.numero; updateFname();
 }
 async function openDoc(id){ var r=await Store.fetch(id); if(!r) return; loadInEditor(r); toast('Documento aperto'); }
 async function dupDoc(id){ var r=Store.getLocal(id); if(!r) return;
-  loadInEditor({payload:r.payload,status:'bozza'}); P.sign={lp:null,acc:null,vess:null}; if(P.meta){ delete P.meta.revOf; delete P.meta.signedCopy; }
-  DOC={id:null,created:null,status:'bozza',hash:''}; P.head.numero=await nextNumero(); renderStructure(); applyLock(); toast('Duplicato — nuovo documento'); }
+  var tp=tipoRec(r);
+  loadInEditor({payload:r.payload,status:'bozza',tipo:tp}); P.sign={lp:null,acc:null,vess:null}; if(P.meta){ delete P.meta.revOf; delete P.meta.signedCopy; delete P.meta.daPreventivo; delete P.meta.numeroPrecedente; delete P.meta.annullato; }
+  DOC={id:null,created:null,status:'bozza',hash:'',tipo:tp}; P.head.numero = tp==='preventivo' ? await nextNumeroPv() : ''; renderStructure(); applyLock(); toast(tp==='preventivo'?'Duplicato — nuovo preventivo':'Duplicato — nuovo ordine'); }
 async function delDoc(id){ var r=Store.getLocal(id);
   if(r&&r.status!=='bozza'){ if(!confirm('Il documento è '+r.status+'. Eliminarlo definitivamente dall\'archivio?')) return; }
   else if(!confirm('Eliminare questa bozza?')) return;
@@ -6044,12 +6198,19 @@ var FILTERS={
   emesso:function(r){ return r.status==='emesso'; },
   firmato:function(r){ return r.status==='firmato'; },
   altri:function(r){ return !isMine(r); },
-  incassare:function(r){ var x=PAG[r.id]; return !!x && (PAG_DA_INCASSARE.indexOf(x.stato)>=0 || !!(x.abbonamento&&x.abbonamento.stato==='insoluto')); }
+  incassare:function(r){ var x=PAG[r.id]; return !!x && (PAG_DA_INCASSARE.indexOf(x.stato)>=0 || !!(x.abbonamento&&x.abbonamento.stato==='insoluto')); },
+  /* v4.15: preventivi */
+  p_all:function(){ return true; },
+  p_bozza:function(r){ return r.status==='bozza'; }, p_inviato:function(r){ return r.status==='inviato'; },
+  p_accettato:function(r){ return r.status==='accettato'; }, p_rifiutato:function(r){ return r.status==='rifiutato'; },
+  p_scaduto:function(r){ return r.status==='scaduto'; }, p_altri:function(r){ return !isMine(r); }
 };
-function refreshCounts(){ var a=Store.list();
+function refreshCounts(){ var tutti=Store.list();
+  var a=tutti.filter(function(r){ return tipoRec(r)==='ordine'; }), pv=tutti.filter(function(r){ return tipoRec(r)==='preventivo'; });
   setText('cntEmessi',a.filter(function(r){return r.status==='emesso'||r.status==='firmato';}).length);
   setText('cntBozze',a.filter(function(r){return r.status==='bozza';}).length);
-  Object.keys(FILTERS).forEach(function(k){ setText('fc_'+k, a.filter(FILTERS[k]).length); });
+  Object.keys(FILTERS).forEach(function(k){ setText('fc_'+k, (k.indexOf('p_')===0?pv:a).filter(FILTERS[k]).length); });
+  prevHubCounts(pv,a);
   var alt=$('ftAltri'); if(alt){ alt.firstChild.nodeValue = roleOf(USER)==='team' ? 'Altri mittenti ' : (ME.partner && (isPremium()||Object.keys(MITT).length>1) ? 'Della rete ' : 'Condivisi con me '); }
   renderPayKpi();
 }
@@ -7675,7 +7836,8 @@ function openOffertePartner(id,rete){
   MSEL.list.sel=keys; showList('all');
 }
 function setFilter(f){ if(f==='emessi') f='emesso'; currentFilter=f; document.querySelectorAll('#viewList .ftab').forEach(function(t){ t.classList.toggle('active', t.getAttribute('data-f')===f); }); renderList(); }
-function showList(f){ refreshCounts(); setFilter(f==='emesso'?'emesso':f); showView('list'); }
+function showList(f,tipo){ LIST_TIPO=(tipo==='preventivo'||/^p_/.test(f||''))?'preventivo':'ordine'; if(LIST_TIPO==='preventivo' && !/^p_/.test(f||'')) f='p_all';
+  listHeader(); refreshCounts(); setFilter(f==='emesso'?'emesso':f); showView('list'); }
 function recTotals(r){ try{ var c=computeAll(migrate(clone(r.payload))); return c; }catch(e){ return null; } }
 /* v4: ordinamento della lista, ricordato sul dispositivo */
 var LIST_SORT=(function(){ try{ return localStorage.getItem('lp_sort')||'mod'; }catch(e){ return 'mod'; } })();
@@ -7700,7 +7862,10 @@ function renderList(){
   var body=$('listBody'); if(!body) return;
   var q=((($('listSearch')||{}).value)||'').toLowerCase().trim();
   var fn=FILTERS[currentFilter]||FILTERS.all;
-  var recs=Store.list().filter(function(r){
+  var prevL=LIST_TIPO==='preventivo';
+  var tutti=Store.list().filter(function(r){ return tipoRec(r)===LIST_TIPO; });
+  if(prevL) renderPrevConv(tutti.filter(function(r){ return mittMatch(r); })); else renderPrevConv([]);
+  var recs=tutti.filter(function(r){
     if(!fn(r) || !mittMatch(r)) return false; if(!q) return true;
     var cr=r.creator||{}, m=mittOf(r)||{};
     return [r.cliente,r.numero,cr.nome,cr.cognome,cr.societa,r.owner_email,m.ragione,m.parent].join(' ').toLowerCase().indexOf(q)>=0; });
@@ -7713,17 +7878,20 @@ function renderList(){
     var who=((cr.nome||'')+' '+(cr.cognome||'')).trim()||r.owner_email||'—';
     var mm=mittOf(r), pl=mittPartnerLabel(mm);
     var whoSub=[cr.societa && (!mm || cr.societa!==mm.ragione) ? cr.societa : '', r.owner_email && r.owner_email!==who ? r.owner_email : ''].filter(Boolean).join(' · ');
-    var lab={bozza:'Bozza',emesso:'Da firmare',firmato:'Firmato'}[r.status]||r.status;
-    var steps=[['lp','Emittente'],['acc','Cliente'],['vess','Clausole']].map(function(x){ var on=copy?true:!!s[x[0]]; return '<i class="st '+(on?'on':'')+'" title="'+x[1]+(on?' · firmato':' · da firmare')+'"></i>'; }).join('');
+    var lab=(prevL?PREV_STATI:ORD_STATI)[r.status]||r.status;
+    var dapv=!prevL && p.meta && p.meta.daPreventivo && p.meta.daPreventivo.numero;
+    var pvinfo=prevL ? (r.status==='accettato'&&r.accettato ? 'il '+dtFmt(r.accettato.at)+(r.accettato.come==='link_cliente'?' dal link':' · registrato')
+      : r.status==='rifiutato'&&r.rifiutato ? 'il '+dtFmt(r.rifiutato.at) : (r.validoFino ? 'valido fino al '+giornoIt(r.validoFino) : '')) : '';
+    var steps=prevL ? '' : [['lp','Emittente'],['acc','Cliente'],['vess','Clausole']].map(function(x){ var on=copy?true:!!s[x[0]]; return '<i class="st '+(on?'on':'')+'" title="'+x[1]+(on?' · firmato':' · da firmare')+'"></i>'; }).join('');
     var date=r.data?isoFmt(r.data):'—';
     var tr=document.createElement('tr'); tr.className='lrow'; tr.tabIndex=0;
     tr.innerHTML=
-      '<td class="c-doc"><b>'+esc(r.numero||'—')+'</b><small>'+esc(date)+'</small></td>'+
+      '<td class="c-doc"><b>'+esc(r.numero||(prevL?'—':'Ordine'))+'</b><small>'+esc(date)+(!r.numero&&!prevL?' · numero all\'emissione':'')+'</small>'+(dapv?'<span class="dapv">da '+esc(dapv)+'</span>':'')+'</td>'+
       '<td class="c-cli"><b>'+esc(r.cliente||'Cliente non indicato')+'</b><small>'+esc((p.cli&&p.cli.piva)||'')+'</small></td>'+
       '<td class="c-who"><span>'+esc(who)+'</span><small>'+esc(whoSub)+(isMine(r)?'':' <em class="shared">'+(roleOf(USER)==='team'?'altro mittente':mm&&mm.partner_id?'rete':'condiviso')+'</em>')+'</small>'+
         (pl?'<span class="livtag '+(mm.team?'team':'lv-'+esc(mm.livello||''))+'">'+esc(pl)+'</span>':'')+'</td>'+
       '<td class="c-amt"><b>'+(c?eurC(c.totC):'€ '+(r.importo||0))+'</b><small>'+esc(plan)+'</small></td>'+
-      '<td class="c-st"><span class="badge '+esc(r.status)+'">'+esc(lab)+'</span><span class="steps">'+steps+(copy?'<small>PDF</small>':'')+'</span>'+(r.pending?'<small class="pend">non sincronizzato</small>':'')+pagBadge(r.id)+'</td>'+
+      '<td class="c-st"><span class="badge '+esc(r.status)+'">'+esc(lab)+'</span>'+(prevL?(pvinfo?'<small class="pvinfo">'+esc(pvinfo)+'</small>':''):'<span class="steps">'+steps+(copy?'<small>PDF</small>':'')+'</span>')+(r.pending?'<small class="pend">non sincronizzato</small>':'')+pagBadge(r.id)+'</td>'+
       '<td class="c-act"><button type="button" class="abtn primary" data-a="open">Apri</button>'+
         '<button type="button" class="abtn icon" data-a="dup" title="Duplica" aria-label="Duplica"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>'+
         (isMine(r)||roleOf(USER)==='team'?'<button type="button" class="abtn icon del" data-a="del" title="Elimina" aria-label="Elimina"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button>':'')+
@@ -7733,7 +7901,7 @@ function renderList(){
     tr.addEventListener('keydown',function(ev){ if(ev.key==='Enter' && ev.target===tr) openDoc(r.id); });
     body.appendChild(tr);
   });
-  var empty=$('listEmpty'); if(empty){ empty.classList.toggle('hide', recs.length>0); empty.textContent = q?'Nessun documento corrisponde alla ricerca.':'Nessun documento in questa vista.'; }
+  var empty=$('listEmpty'); if(empty){ empty.classList.toggle('hide', recs.length>0); empty.textContent = q?'Nessun documento corrisponde alla ricerca.':(prevL?'Nessun preventivo in questa vista.':'Nessun ordine in questa vista.'); }
 }
 /* ---- Backup (v4) ----
    Esporta documenti, anagrafica clienti e (per il team) il listino.
@@ -7842,8 +8010,8 @@ async function logEvento(azione,canale,a,dettaglio){
   EVT_LOCALI.push({at:new Date().toISOString(),action:azione,channel:canale||'',recipient:a||'',actor:USER?USER.email:'',detail:dettaglio||{},locale:true});
   return false;
 }
-async function caricaStorico(){
-  var ul=$('shLog'); if(!ul) return;
+async function caricaStorico(target){
+  var ul=$(target||'shLog'); if(!ul) return;
   ul.innerHTML='<li class="note">Caricamento…</li>';
   var arr=[], err='';
   if(sbConnected&&SB&&DOC.id){ try{ var r=await SB.rpc('list_doc_events',{p_id:DOC.id}); if(r.error) err=r.error.message; else arr=r.data||[]; }catch(e){ err=e.message; } }
@@ -8181,6 +8349,8 @@ function init(){
   if(ltok){ openListinoToken(ltok); return; }
   var qs=new URLSearchParams(location.search);
   if(qs.get('pagamento')){ mostraEsitoPagamento(qs); return; }
+  var ptok=qs.get('p');
+  if(ptok){ prevShareInit(ptok); return; }
   var tok=new URLSearchParams(location.search).get('t');
   if(tok){
     SHARE={token:tok}; document.body.classList.add('share-mode'); document.body.classList.remove('locked');
@@ -8205,7 +8375,7 @@ var LANG=(function(){
   var n=((typeof navigator!=='undefined'&&navigator.language)||'it').slice(0,2).toLowerCase();
   return (n==='en'||n==='tr')?n:'it';
 })();
-var I18N_DOC_UI='.vuotanote,.pmwhy,.addrow,.redo,.sigbtn,.sigempty,.lnk,.sigwait,.errmsg,#allAdd,.aact,.viewbar,.sigacts,.rowdel,button';
+var I18N_DOC_UI='.vuotanote,.pmwhy,.addrow,.redo,.sigbtn,.sigempty,.lnk,.sigwait,.errmsg,#allAdd,.aact,.viewbar,.sigacts,.rowdel,button,.prevpay,.diffbox .dfh';
 var I18N_SKIP='script,style,textarea,[data-noi18n],.no-i18n';
 var I18N_FRAG=null;
 function i18nIdx(){ return LANG==='en'?0:LANG==='tr'?1:-1; }
@@ -9539,6 +9709,40 @@ var I18N={"Scaduto il":["Overdue since","Vadesi geçti:"],
 "1 mese":["1 month","1 ay"],
 "utenti":["users","kullanıcı"],
 "Doc.":["Docs","Belge"]};
+
+/* v4.15: preventivi e ordini (TR da far rivedere a un madrelingua) */
+Object.assign(I18N,{
+"Preventivi":["Quotes","Teklifler"], "Ordini":["Orders","Siparişler"], "Nuovo preventivo":["New quote","Yeni teklif"], "Nuovo ordine":["New order","Yeni sipariş"],
+"L'idea dei costi per il prospect · si accetta dal link":["A cost estimate for the prospect · accepted from the link","Potansiyel müşteri için maliyet fikri · bağlantıdan kabul edilir"],
+"Accettati · da completare":["Accepted · to complete","Kabul edildi · tamamlanacak"],
+"ordini nati da preventivi, in bozza":["orders from quotes, in draft","tekliflerden doğan taslak siparişler"],
+"Copia Commissioni senza preventivo · numero all'emissione":["Order form without a quote · number on issue","Teklifsiz sipariş formu · numara düzenlemede"],
+"Ordini emessi":["Issued orders","Düzenlenen siparişler"], "Bozze di ordine":["Draft orders","Taslak siparişler"],
+"+ Nuovo preventivo":["+ New quote","+ Yeni teklif"], "+ Nuovo ordine":["+ New order","+ Yeni sipariş"],
+"Inviati":["Sent","Gönderilenler"], "Accettati":["Accepted","Kabul edilenler"], "Rifiutati":["Declined","Reddedilenler"], "Scaduti":["Expired","Süresi dolanlar"],
+"Inviato":["Sent","Gönderildi"], "Accettato":["Accepted","Kabul edildi"], "Rifiutato":["Declined","Reddedildi"], "Scaduto":["Expired","Süresi doldu"], "Annullato":["Cancelled","İptal edildi"],
+"Preventivo":["Quote","Teklif"], "Ordine":["Order","Sipariş"], "Totale preventivo":["Quote total","Teklif toplamı"],
+"Invia al cliente":["Send to customer","Müşteriye gönder"], "Link e invio":["Link and sending","Bağlantı ve gönderim"],
+"Segna come accettato":["Mark as accepted","Kabul edildi olarak işaretle"], "Segna come rifiutato":["Mark as declined","Reddedildi olarak işaretle"],
+"Nuova revisione":["New revision","Yeni revizyon"], "Apri l'ordine":["Open the order","Siparişi aç"], "Annulla ordine":["Cancel order","Siparişi iptal et"],
+"Includi modalità di pagamento":["Include payment terms","Ödeme koşullarını ekle"],
+"Spente: il preventivo mostra voci e totali. Accese: anche formula, piano e metodo di incasso.":["Off: the quote shows items and totals. On: also formula, schedule and collection method.","Kapalı: teklif kalemleri ve toplamları gösterir. Açık: ayrıca formül, plan ve tahsilat yöntemi."],
+"Invia il preventivo":["Send the quote","Teklifi gönder"], "Copia link":["Copy link","Bağlantıyı kopyala"], "Scarica PDF":["Download PDF","PDF indir"], "Fatto":["Done","Tamam"],
+"Risposta del cliente":["Customer response","Müşteri yanıtı"], "Il cliente ha accettato":["The customer accepted","Müşteri kabul etti"], "Il cliente ha rifiutato":["The customer declined","Müşteri reddetti"],
+"Come ha accettato":["How they accepted","Nasıl kabul etti"], "Al telefono":["By phone","Telefonla"], "Via email":["By email","E-postayla"], "Di persona":["In person","Yüz yüze"], "Altro":["Other","Diğer"],
+"Nota (facoltativa)":["Note (optional)","Not (isteğe bağlı)"], "Prova (facoltativa)":["Proof (optional)","Kanıt (isteğe bağlı)"], "Motivo (facoltativo)":["Reason (optional)","Sebep (isteğe bağlı)"],
+"Registra accettazione":["Record acceptance","Kabulü kaydet"], "Registra rifiuto":["Record decline","Reddi kaydet"],
+"Differenze rispetto al preventivo accettato":["Differences from the accepted quote","Kabul edilen tekliften farklar"],
+"non entra nel PDF dell'ordine":["not included in the order PDF","sipariş PDF'ine girmez"],
+"Tasso di conversione":["Conversion rate","Dönüşüm oranı"],
+"Accetta il preventivo":["Accept the quote","Teklifi kabul et"], "Rifiuta":["Decline","Reddet"],
+"Conferma accettazione":["Confirm acceptance","Kabulü onayla"], "Conferma rifiuto":["Confirm decline","Reddi onayla"],
+"Nome e cognome di chi accetta":["Full name of the person accepting","Kabul edenin adı soyadı"],
+"Accetto il preventivo. Riceverò l'ordine da firmare.":["I accept the quote. I will receive the order to sign.","Teklifi kabul ediyorum. İmzalanacak siparişi alacağım."],
+"Condizioni generali di fornitura":["General terms of supply","Genel tedarik koşulları"], "Informativa privacy":["Privacy notice","Gizlilik bildirimi"],
+"Caricamento del preventivo…":["Loading the quote…","Teklif yükleniyor…"], "Preventivo non disponibile":["Quote not available","Teklif mevcut değil"],
+"Preventivo accettato":["Quote accepted","Teklif kabul edildi"], "Risposta registrata":["Response recorded","Yanıt kaydedildi"]
+});
 /* v4.4: modulo pagamenti digitali */
 Object.assign(I18N,{
 "Impostazioni":["Settings", "Ayarlar"],
@@ -10780,6 +10984,452 @@ async function delAllegato(i){
   toast('Allegato rimosso');
 }
 
+/* ================= v4.15: PREVENTIVI E ORDINI (09/12/2026) =================
+   Due tipi di documento (documenti.tipo, patch 2x):
+   - Preventivo (PV-AAAA-NNNN, revisioni /2): dà al prospect l'idea dei costi. Modalità di pagamento spente
+     di default (payload.prev.pay). Si invia con un link senza PIN (?p=<token>, Edge Function lp-preventivi);
+     all'invio il contenuto si sigilla con la stessa impronta degli ordini (contentHash, HASH_VERSION invariata).
+     Lo accetta o rifiuta il cliente dal link, oppure l'autore o un amministratore del team per suo conto.
+   - Ordine (LP-AAAA-NNNN): come prima, ma il numero si assegna all'emissione. L'accettazione di un preventivo
+     crea nel database una bozza di ordine collegata (preventivo_id), con il riquadro delle differenze.
+   L'ordine diventa vincolante solo con la firma del cliente con PIN, come prima. */
+var PREV_STATI={bozza:'Bozza',inviato:'Inviato',accettato:'Accettato',rifiutato:'Rifiutato',scaduto:'Scaduto'};
+var ORD_STATI={bozza:'Bozza',emesso:'Da firmare',firmato:'Firmato',annullato:'Annullato'};
+var LIST_TIPO='ordine', NO_2X=false, PREV_SEND={url:''}, DIFF_BASE={id:'',p:null,caricando:false};
+function isPrev(){ return !!DOC && DOC.tipo==='preventivo'; }
+function tipoRec(r){ return (r&&r.tipo)||'ordine'; }
+function prevPayOn(p){ p=p||P; return !(p && p.prev && p.prev.pay===false); }
+function prevUrl(token){ return location.origin+location.pathname+'?p='+token; }
+function giornoIt(iso){ return iso?isoFmt((''+iso).slice(0,10)):'—'; }
+function venditoreDi(cr){ cr=cr||{}; var n=((cr.nome||'')+' '+(cr.cognome||'')).trim(); return [n,cr.societa].filter(Boolean).join(' · ')||'il tuo referente'; }
+
+async function nextNumeroPv(){
+  if(sbConnected&&SB){ try{ var r=await SB.rpc('next_numero_pv'); if(!r.error&&r.data) return r.data; }catch(e){} }
+  var y=new Date().getFullYear(), max=0;
+  Store.list().forEach(function(r){ var m=/^PV-(\d{4})-(\d+)/.exec(r.numero||''); if(m && +m[1]===y) max=Math.max(max,+m[2]); });
+  return 'PV-'+y+'-'+('000'+(max+1)).slice(-4);
+}
+function newPreventivo(){ return newDoc('preventivo'); }
+
+/* ---- editor: aspetto e comandi per tipo e stato ---- */
+function applyTipo(){
+  var d=$('doc'); if(!d || !DOC) return;
+  var prev=isPrev(), st=DOC.status, owner=!SHARE && !DOC.viewer;
+  d.classList.toggle('docPrev',prev);
+  d.classList.toggle('prevNoPay',prev && !prevPayOn());
+  setText('docT', prev?'PREVENTIVO':'COPIA COMMISSIONI');
+  setText('ordNLab', prev?'Preventivo N.':'Ordine N.');
+  var on=$('ordN'); if(on){ on.readOnly=true; on.placeholder = prev?'—':'all\'emissione'; }
+  var tt=document.querySelector('#toolbar .tb-title'); if(tt) tt.textContent = prev?'Preventivo':'Ordine';
+  var dl=document.querySelector('#dock .dlab'); if(dl) dl.textContent = prev?'Totale preventivo':'Totale ordine';
+  var dc=$('dockChk'); if(dc) dc.classList.toggle('hidep', prev && !prevPayOn());
+  var pb=$('prevPayBox'); if(pb){ pb.classList.toggle('hide',!prev || !!SHARE); var ck=$('prevPayOn'); if(ck){ ck.checked=prevPayOn(); ck.disabled=isLocked(); } }
+  function show(id,v){ var b=$(id); if(b) b.classList.toggle('hide',!v); }
+  var mio = !DOC.owner || !USER || DOC.owner===USER.id;
+  var puoEsito = owner && prev && !!USER && (mio || isAdmin());
+  var aperto = ['bozza','inviato','scaduto'].indexOf(st)>=0;
+  show('btnPrevInvia', owner && prev && !!USER && (st==='bozza'||st==='inviato'));
+  if($('btnPrevInvia')) $('btnPrevInvia').textContent = st==='inviato'?'Link e invio':'Invia al cliente';
+  show('btnPrevAcc', puoEsito && aperto);
+  show('btnPrevRif', puoEsito && aperto);
+  show('btnPrevRev', owner && prev && !!USER && st!=='bozza');
+  show('btnPrevLog', owner && prev && !!USER && !!DOC.id && st!=='inviato');
+  show('btnPrevOrd', prev && st==='accettato' && !!DOC.ordineId && !SHARE);
+  show('btnOrdAnn', owner && !prev && st==='bozza' && !!DOC.preventivoId && !!DOC.id);
+  if(prev || st==='annullato'){ ['btnEmit','btnShare','btnEdit','btnRev','btnUpload'].forEach(function(id){ show(id,false); }); }
+  var lab=(prev?PREV_STATI:ORD_STATI)[st];
+  if(lab && (prev || st==='annullato')){ setText('stPill',lab); setText('tbState',lab); var tb=$('tbState'); if(tb) tb.className='tbstate '+st; }
+  var ban=$('stBanner');
+  if(ban && (prev || st==='annullato') && !docLegacy()) ban.className='stbanner '+(prev?'p-':'')+st;
+  if(prev && !SHARE){
+    var a=DOC.accettato||{}, rf=DOC.rifiutato||{};
+    setText('stText', st==='bozza'?'Preventivo in compilazione. Quando è pronto invialo al cliente: potrà accettarlo o rifiutarlo dal link.'
+      : st==='inviato'?'Inviato e bloccato'+(DOC.validoFino?' · valido fino al '+giornoIt(DOC.validoFino):'')+'. In attesa della risposta del cliente.'
+      : st==='accettato'?'Accettato il '+dtFmt(a.at,true)+(a.da?' da '+a.da:'')+(a.come==='link_cliente'?' dal link':a.prova&&a.prova.come?' ('+({telefono:'al telefono',email:'via email',di_persona:'di persona',altro:'altro'}[a.prova.come]||a.prova.come)+')':'')
+          +'. '+(DOC.ordineId?'Completa l\'ordine e invialo per la firma.':'')
+      : st==='rifiutato'?'Rifiutato il '+dtFmt(rf.at,true)+(rf.da?' da '+rf.da:'')+(rf.motivo?' · motivo: '+rf.motivo:'')+'.'
+      : 'Scaduto il '+giornoIt(DOC.validoFino)+'. Per riproporlo crea una nuova revisione, oppure registra la risposta del cliente.');
+  }
+  if(prev && SHARE){
+    setText('stText', st==='inviato'?(SHARE.intact?'Leggi il preventivo e rispondi dal riquadro in alto.':'Contenuto non verificabile: non accettarlo.')
+      : st==='accettato'?'Preventivo accettato: riceverai l\'ordine da firmare.' : st==='rifiutato'?'Preventivo rifiutato.' : 'Preventivo scaduto.');
+  }
+  if(!prev && st==='annullato'){ var an=(P.meta&&P.meta.annullato)||{};
+    setText('stText','Ordine annullato'+(an.at?' il '+dtFmt(an.at,true):'')+(an.da?' da '+an.da:'')+(an.motivo?' · motivo: '+an.motivo:'')+'. Resta nello storico.'); }
+  renderDaPrev();
+  if(SHARE && SHARE.prev) prevCliRender();
+}
+function prevPayToggle(on){
+  if(!isPrev() || isLocked()) return;
+  P.prev=P.prev||{}; P.prev.pay=!!on;
+  applyTipo(); refresh(); secNum();
+}
+
+/* validazioni leggere del preventivo: cliente, righe, data, validità, calcoli; il pagamento solo se incluso */
+function validatePrev(p,c){
+  var pay=prevPayOn(p);
+  var tieni=function(k){
+    if(/^(head\.data|head\.validita|cli\.ragione|creator\.)/.test(k)) return true;
+    if(/^(sw|hw)\.\d+\./.test(k)) return true;
+    if(pay && /^pay\.(plan|n|nol\.tipo|nol\.mesi|method|custom\.\d+\.voce)$/.test(k)) return true;
+    return false;
+  };
+  return validateDoc(p,c).filter(function(e){ return e.sec==='Calcoli' || tieni(e.k); });
+}
+
+/* ---- invio: sigillo, stato "inviato", link senza PIN ---- */
+async function prevInvia(){
+  if(!isPrev() || SHARE || DOC.viewer) return;
+  if(!(sbConnected&&SB)){ toast('Serve la connessione al database per inviare il preventivo'); return; }
+  if(DOC.status==='bozza'){
+    if(UPDATE_PENDING){
+      showErrors('Aggiorna prima di inviare','Questa pagina esegue la versione '+APP_VERSION+', mentre è pubblicata la '+UPDATE_PENDING+'. Premi "Aggiorna ora" in alto e riprova.',
+        [{k:'tot',sec:'Versione',msg:'Versione in uso non aggiornata'}]);
+      return;
+    }
+    collect(); var c=computeAll(P); LAST.c=c;
+    var errs=validatePrev(P,c);
+    errs.forEach(function(x){ if(x.forcible) FAILS[x.k]=(FAILS[x.k]||0)+1; });
+    if(errs.length){
+      markErrors(errs);
+      showErrors('Prima di inviare il preventivo', errs.length+(errs.length===1?' dato da controllare.':' dati da controllare. I campi sono evidenziati in rosso.'), errs);
+      return;
+    }
+    clearAllErr();
+    if(!confirm('Con l\'invio il preventivo si blocca: per cambiarlo servirà una nuova revisione. Inviare?')) return;
+    DOC.hash=await contentHash(P); DOC.hashVer=HASH_VERSION;
+    var saved=await persist('inviato');
+    if(!saved.remote){
+      DOC.status='bozza'; DOC.hash=''; DOC.hashVer=''; await persist('bozza'); applyLock();
+      showErrors('Preventivo non inviato','Il database non ha registrato l\'invio'+(saved.error?': '+(saved.error.message||saved.error):'.')+' Il preventivo resta in bozza.',
+        [{k:'tot',sec:'Database',msg:'Invio non registrato'}]);
+      return;
+    }
+    var chk=await verifyStored();
+    if(!chk.ok){ showErrors('Controllo dopo l\'invio non riuscito', chk.msg+' Crea una nuova revisione prima di mandare il link.',[{k:'tot',sec:'Integrità',msg:chk.msg}]); applyLock(); return; }
+    applyLock();
+    /* la revisione inviata chiude il link della versione precedente */
+    if(P.meta && P.meta.revOf){ try{ await SB.rpc('prev_link_revoca',{p_id:P.meta.revOf}); }catch(e){} }
+  }
+  var r=await SB.rpc('prev_link_crea',{p_id:DOC.id});
+  if(r.error){ showErrors('Link non creato', r.error.message, [{k:'tot',sec:'Link',msg:r.error.message}]); return; }
+  if(r.data && r.data.valido_fino) DOC.validoFino=r.data.valido_fino;
+  applyLock(); prevSendOpen(prevUrl(r.data.token));
+}
+/* storico del preventivo (stesse attività del documento: link, aperture, risposte) */
+Object.assign(EVT_LAB,{prev_link_creato:'Link del preventivo creato',prev_link_revocato:'Link del preventivo chiuso',prev_inviato:'Preventivo inviato',
+  prev_aperto:'Il cliente ha aperto il preventivo',prev_accettato:'Preventivo accettato',prev_rifiutato:'Preventivo rifiutato',prev_scaduto:'Preventivo scaduto',
+  ordine_da_preventivo:'Ordine nato dal preventivo',ordine_annullato:'Ordine annullato',convertito_in_preventivo:'Bozza convertita in preventivo'});
+function prevStoricoOpen(){
+  if(!isPrev()||SHARE) return;
+  $('psLink').classList.add('hide'); setText('psTitle','Attività del preventivo');
+  $('prevSendModal').classList.remove('hide'); document.documentElement.classList.add('modal-open');
+  caricaStorico('psLog');
+}
+function prevSendOpen(url){
+  PREV_SEND.url=url; $('psLink').classList.remove('hide'); setText('psTitle','Invia il preventivo');
+  $('psUrl').value=url;
+  setText('psNum', P.head.numero||'');
+  setText('psVal', DOC.validoFino?giornoIt(DOC.validoFino):'—');
+  var tel=incTel(P.cli||{}), em=(''+(P.cli.email||'')).trim() || (typeof emailFrom==='function'?emailFrom(P.cli.contatti)||'':'');
+  $('psWa').disabled=false; $('psWa').title=tel?'+'+tel:'Scegli il contatto in WhatsApp';
+  $('psMail').title=em||'Scrivi l\'indirizzo nel programma di posta';
+  $('prevSendModal').classList.remove('hide'); document.documentElement.classList.add('modal-open');
+  caricaStorico('psLog');
+}
+function prevSendClose(){ $('prevSendModal').classList.add('hide'); document.documentElement.classList.remove('modal-open'); }
+function prevSendTesto(){
+  var ref=(''+(P.cli.referente||'')).trim();
+  return 'Buongiorno'+(ref?' '+ref:'')+',\n'+
+    'ecco il preventivo '+(P.head.numero||'')+' di '+(P.creator.societa||'Lotus Pecas Italia Srl')+': '+PREV_SEND.url+'\n'+
+    (DOC.validoFino?'È valido fino al '+giornoIt(DOC.validoFino)+'. ':'')+'Dal link può leggerlo, scaricarlo in PDF e accettarlo o rifiutarlo.\n'+
+    'Dopo l\'accettazione le invierò l\'ordine da firmare.\n'+(((P.creator.nome||'')+' '+(P.creator.cognome||'')).trim());
+}
+function prevSendCopia(){ copiaTesto(PREV_SEND.url); logEvento('link_copiato','link','',{preventivo:true}); }
+function prevSendWa(){
+  var tel=incTel(P.cli||{});
+  window.open('https://wa.me/'+(tel||'')+'?text='+encodeURIComponent(prevSendTesto()),'_blank','noopener');
+  logEvento('prev_inviato','whatsapp',tel?'+'+tel:'',{});
+}
+function prevSendMail(){
+  var em=(''+(P.cli.email||'')).trim() || (typeof emailFrom==='function'?emailFrom(P.cli.contatti)||'':'');
+  var a=document.createElement('a');
+  a.href='mailto:'+encodeURIComponent(em)+'?subject='+encodeURIComponent('Preventivo '+(P.head.numero||'')+' · '+(P.creator.societa||'Lotus Pecas Italia Srl'))+'&body='+encodeURIComponent(prevSendTesto());
+  document.body.appendChild(a); a.click(); a.remove();
+  logEvento('prev_inviato','email',em,{});
+}
+
+/* ---- nuova revisione (/2, /3…): stessi dati, nuova bozza; all'invio chiude il link della precedente ---- */
+async function prevRevisione(){
+  if(!isPrev() || DOC.status==='bozza' || SHARE) return;
+  if(!confirm('Crei una nuova revisione in bozza con gli stessi dati. Questo preventivo resta com\'è; quando invierai la revisione, il suo link verrà chiuso. Continuare?')) return;
+  var m=/^(PV-\d{4}-\d+)(?:\/\d+)?$/.exec(P.head.numero||''), base=m?m[1]:(P.head.numero||'');
+  var n=2; Store.list().forEach(function(r){ var x=new RegExp('^'+base.replace(/[-]/g,'\\-')+'\\/(\\d+)$').exec(r.numero||''); if(x) n=Math.max(n,+x[1]+1); });
+  var orig=DOC.id;
+  P=migrate(clone(P)); P.sign={lp:null,acc:null,vess:null,mand:null}; P.head.numero=base+'/'+n; P.head.data=isoToday(); P.meta={revOf:orig};
+  DOC={id:null,created:null,status:'bozza',hash:'',hashVer:'',tipo:'preventivo'};
+  FAILS={}; renderStructure(); applyLock(); clearAllErr(); showView('editor');
+  toast('Revisione '+P.head.numero+' creata');
+}
+
+/* ---- risposta del cliente registrata dal venditore ---- */
+var PREV_ESITO='';
+function prevEsitoOpen(esito){
+  if(!isPrev() || SHARE) return;
+  PREV_ESITO=esito;
+  var acc=esito==='accettato';
+  setText('peTitle', acc?'Il cliente ha accettato':'Il cliente ha rifiutato');
+  setText('peIntro', acc
+    ? 'Registri l\'accettazione per conto del cliente di '+(P.cli.ragione||'questo preventivo')+'. Il preventivo si chiude e nasce la bozza di ordine: la completi con dati di fatturazione, pagamento ed eventuali modifiche. L\'ordine diventa vincolante solo con la firma del cliente.'
+    : 'Registri il rifiuto per conto del cliente di '+(P.cli.ragione||'questo preventivo')+'. Il preventivo si chiude; potrai sempre crearne una nuova revisione.');
+  $('peAcc').classList.toggle('hide',!acc); $('peRif').classList.toggle('hide',acc);
+  $('peCome').value=''; $('peNota').value=''; $('peMotivo').value=''; $('peFile').value=''; setText('peErr','');
+  $('peOk').textContent=acc?'Registra accettazione':'Registra rifiuto';
+  $('prevEsitoModal').classList.remove('hide'); document.documentElement.classList.add('modal-open');
+  setTimeout(function(){ (acc?$('peCome'):$('peMotivo')).focus(); },50);
+}
+function prevEsitoClose(){ $('prevEsitoModal').classList.add('hide'); document.documentElement.classList.remove('modal-open'); }
+async function prevEsitoConferma(){
+  var acc=PREV_ESITO==='accettato', err=function(t){ setText('peErr',t); };
+  if(!(sbConnected&&SB)) return err('Serve la connessione al database.');
+  var come=$('peCome').value;
+  if(acc && !come) return err('Indica come ha accettato il cliente.');
+  var btn=$('peOk'); btn.disabled=true;
+  try{
+    /* dalla bozza: prima il sigillo del contenuto accettato */
+    if(DOC.status==='bozza'){
+      collect(); var c=computeAll(P); LAST.c=c;
+      var errs=validatePrev(P,c);
+      if(errs.length){ prevEsitoClose(); markErrors(errs); showErrors('Prima di registrare la risposta', 'Completa il preventivo: '+errs.length+(errs.length===1?' dato da controllare.':' dati da controllare.'), errs); return; }
+      DOC.hash=await contentHash(P); DOC.hashVer=HASH_VERSION;
+      var s=await persist('bozza'); if(!s.remote) return err('Il database non ha registrato il preventivo: riprova.');
+    }
+    var path='';
+    var f=($('peFile').files||[])[0];
+    if(acc && f){
+      var bad=controllaFile(f); if(bad) return err(bad.replace(/<[^>]+>/g,''));
+      var up=await caricaFile(f); if(up.error) return err('Prova non caricata: '+allErrText(up.error.message).t);
+      up.rec.label='Prova di accettazione ('+({telefono:'telefono',email:'email',di_persona:'di persona',altro:'altro'}[come]||come)+')';
+      P.meta=P.meta||{}; P.meta.docs=P.meta.docs||[]; P.meta.docs.push(up.rec); path=up.rec.path;
+      await persist(DOC.status);
+    }
+    var r=await SB.rpc('prev_esito',{p_id:DOC.id,p_esito:PREV_ESITO,p_come:acc?come:'',p_nota:acc?$('peNota').value:'',p_allegato:path,
+      p_motivo:acc?'':$('peMotivo').value,p_hash:DOC.hash||''});
+    if(r.error) return err(r.error.message);
+    prevEsitoClose();
+    await prevRicarica();
+    toast(acc?'Accettazione registrata · bozza di ordine creata':'Rifiuto registrato');
+  } finally { btn.disabled=false; }
+}
+/* dopo una risposta: rilettura del preventivo e dei documenti (nuovo ordine) */
+async function prevRicarica(){
+  var id=DOC.id;
+  try{ await syncDown(); }catch(e){}
+  var rec=await Store.fetch(id); if(rec) loadInEditor(rec);
+  refreshCounts();
+}
+async function prevApriOrdine(){ if(DOC.ordineId){ var r=await Store.fetch(DOC.ordineId); if(!r){ toast('Ordine non disponibile su questo dispositivo'); return; } loadInEditor(r); toast('Ordine collegato aperto'); } }
+async function prevApriPreventivo(){ var id=DOC.preventivoId||((P.meta&&P.meta.daPreventivo)||{}).id; if(!id) return; var r=await Store.fetch(id); if(!r){ toast('Preventivo non disponibile su questo dispositivo'); return; } loadInEditor(r); }
+
+/* ---- ordine nato da preventivo: annullamento, riferimento e differenze ---- */
+async function ordineAnnulla(){
+  if(isPrev() || DOC.status!=='bozza' || !DOC.preventivoId) return;
+  if(!(sbConnected&&SB)){ toast('Serve la connessione al database'); return; }
+  var mot=prompt('Annulli la bozza di ordine nata dal preventivo. Resta nello storico e il preventivo resta accettato.\nMotivo (facoltativo):','');
+  if(mot===null) return;
+  var r=await SB.rpc('ordine_annulla',{p_id:DOC.id,p_motivo:mot});
+  if(r.error){ showErrors('Ordine non annullato', r.error.message, [{k:'tot',sec:'Ordine',msg:r.error.message}]); return; }
+  await prevRicarica(); toast('Ordine annullato');
+}
+function renderDaPrev(){
+  var el=$('daPrev'), dp=(P&&P.meta&&P.meta.daPreventivo)||null;
+  var vis=!isPrev() && !!(dp && dp.numero);
+  if(el){ el.classList.toggle('hide',!vis);
+    el.innerHTML = vis ? 'da preventivo <b class="no-i18n">'+esc(dp.numero)+'</b>'+(dp.accettato_at?' accettato il '+esc(dtFmt(dp.accettato_at)):'')
+      +(!SHARE&&!DOC.viewer?' <button type="button" class="lnkw noexp" onclick="prevApriPreventivo()">Apri</button>':'') : ''; }
+  renderDiff();
+}
+function righeDi(p){
+  var out={};
+  [['sw','nome'],['hw','descr']].forEach(function(t){ (p[t[0]]||[]).forEach(function(r){ if(!r) return;
+    var nome=(''+(r[t[1]]||r.codice||'')).trim(); if(!nome && !num(r.qty) && !(''+(r.price||'')).trim()) return;
+    var k=t[0]+'|'+nome.toLowerCase()+'|'+(r.tipo||'')+'|'+(r.mesi||''), i=2; while(out[k]) k=k.replace(/#\d+$/,'')+'#'+(i++);
+    out[k]={nome:nome||'(senza descrizione)',tipo:r.tipo||'',qty:num(r.qty),prezzoC:cents(r.price||'0'),sc:(''+(r.sc==null?'':r.sc)).trim()}; }); });
+  return out;
+}
+function diffPayload(a,b){
+  var ra=righeDi(a), rb=righeDi(b), out=[];
+  Object.keys(rb).forEach(function(k){ var x=rb[k];
+    if(!ra[k]) out.push({t:'add',s:'Aggiunta: '+x.nome+(x.tipo?' ('+x.tipo+')':'')+' · '+x.qty+' × '+eurC(x.prezzoC)});
+    else { var y=ra[k], ch=[];
+      if(y.qty!==x.qty) ch.push('quantità '+y.qty+' → '+x.qty);
+      if(y.prezzoC!==x.prezzoC) ch.push('prezzo '+eurC(y.prezzoC)+' → '+eurC(x.prezzoC));
+      if(y.sc!==x.sc) ch.push('sconto '+(y.sc||'0')+'% → '+(x.sc||'0')+'%');
+      if(ch.length) out.push({t:'mod',s:'Modificata: '+x.nome+' · '+ch.join(', ')}); } });
+  Object.keys(ra).forEach(function(k){ if(!rb[k]){ var y=ra[k]; out.push({t:'del',s:'Tolta: '+y.nome+(y.tipo?' ('+y.tipo+')':'')+' · '+y.qty+' × '+eurC(y.prezzoC)}); } });
+  var sa=JSON.stringify((a.sc&&a.sc.on)?a.sc:null), sb=JSON.stringify((b.sc&&b.sc.on)?b.sc:null);
+  if(sa!==sb) out.push({t:'mod',s:'Sconto aggiuntivo modificato'});
+  if((a.cli&&a.cli.ragione||'')!==(b.cli&&b.cli.ragione||'')) out.push({t:'mod',s:'Cliente: '+(a.cli.ragione||'—')+' → '+(b.cli.ragione||'—')});
+  var ca=computeAll(clone(a)), cb=computeAll(clone(b));
+  return {righe:out, totA:ca.totC, totB:cb.totC};
+}
+function renderDiff(){
+  var box=$('diffBox'); if(!box) return;
+  var dp=(P&&P.meta&&P.meta.daPreventivo)||null, pid=(DOC&&DOC.preventivoId)||(dp&&dp.id)||'';
+  if(isPrev() || !pid || SHARE){ box.classList.add('hide'); return; }
+  if(DIFF_BASE.id!==pid){
+    var loc=Store.getLocal(pid);
+    if(loc){ DIFF_BASE={id:pid,p:migrate(clone(loc.payload)),caricando:false}; }
+    else if(!DIFF_BASE.caricando && sbConnected && SB){ DIFF_BASE={id:pid,p:null,caricando:true};
+      Store.fetch(pid).then(function(r){ DIFF_BASE={id:pid,p:r?migrate(clone(r.payload)):null,caricando:false}; renderDiff(); }); }
+  }
+  box.classList.remove('hide');
+  var h='<div class="dfh"><b>Differenze rispetto al preventivo accettato</b> <span class="no-i18n">'+esc((dp&&dp.numero)||'')+'</span><small>non entra nel PDF dell\'ordine</small></div>';
+  if(!DIFF_BASE.p){ box.innerHTML=h+'<p class="note">'+(DIFF_BASE.caricando?'Carico il preventivo…':'Preventivo non disponibile su questo dispositivo.')+'</p>'; return; }
+  var d=diffPayload(DIFF_BASE.p, P);
+  var delta=d.totB-d.totA;
+  h+= d.righe.length ? '<ul class="dfl">'+d.righe.map(function(x){ return '<li class="'+x.t+'">'+esc(x.s)+'</li>'; }).join('')+'</ul>'
+    : '<p class="note">Nessuna differenza nelle voci: l\'ordine corrisponde al preventivo accettato.</p>';
+  h+='<div class="dft">Totale (IVA incl.): '+eurC(d.totA)+' → <b>'+eurC(d.totB)+'</b>'+(delta?' <span class="'+(delta>0?'up':'down')+'">'+(delta>0?'+ ':'− ')+eurC(Math.abs(delta))+'</span>':' · invariato')+'</div>';
+  box.innerHTML=h;
+}
+
+/* ---- elenco: conversione per venditore ---- */
+function prevConversione(recs){
+  var g={};
+  recs.forEach(function(r){ if(['accettato','rifiutato','scaduto'].indexOf(r.status)<0) return;
+    var m=mittOf(r), cr=r.creator||{}, crn=((cr.nome||'')+' '+(cr.cognome||'')).trim();
+    var k=r.owner||r.owner_email||crn||'?';
+    var nome=(m&&m.email)?nomeUtente(r.owner,m.email):(r.owner_email?nomeUtente(r.owner,r.owner_email):(crn||'—'));
+    g[k]=g[k]||{nome:nome,acc:0,tot:0}; g[k].tot++; if(r.status==='accettato') g[k].acc++; });
+  return Object.keys(g).map(function(k){ return g[k]; }).sort(function(a,b){ return b.tot-a.tot; });
+}
+function renderPrevConv(recs){
+  var el=$('prevConv'); if(!el) return;
+  if(LIST_TIPO!=='preventivo'){ el.classList.add('hide'); return; }
+  var arr=prevConversione(recs);
+  el.classList.remove('hide');
+  el.innerHTML='<span class="pcl">Tasso di conversione</span>'+(arr.length?arr.map(function(x){
+    return '<span class="pcc"><b class="no-i18n">'+esc(x.nome)+'</b> '+x.acc+'/'+x.tot+' · '+Math.round(x.acc/x.tot*100)+'%</span>'; }).join('')
+    :'<span class="pcc">nessun preventivo ancora deciso</span>');
+}
+function listHeader(){
+  var prev=LIST_TIPO==='preventivo';
+  setText('listTitle', prev?'Preventivi':'Ordini');
+  var b=$('listNew'); if(b){ b.textContent=prev?'+ Nuovo preventivo':'+ Nuovo ordine'; }
+  document.querySelectorAll('#viewList .fto').forEach(function(t){ t.classList.toggle('hidep',prev); });
+  document.querySelectorAll('#viewList .ftp').forEach(function(t){ t.classList.toggle('hidep',!prev); });
+  var ls=$('listSearch'); if(ls) ls.placeholder=prev?'Cerca cliente, numero o venditore':'Cerca cliente, numero o mittente';
+}
+function listNuovo(){ return LIST_TIPO==='preventivo'?newPreventivo():newDoc(); }
+function prevHubCounts(pv, ord){
+  var n=function(s){ return pv.filter(function(r){ return r.status===s; }).length; };
+  setText('cntPrevInv', n('inviato')); setText('cntPrevBoz', n('bozza'));
+  var dec=n('accettato')+n('rifiutato')+n('scaduto');
+  setText('cntPrevConv', dec?Math.round(n('accettato')/dec*100)+'%':'—');
+  setText('cntPrevAcc', ord.filter(function(r){ return r.preventivoId && r.status==='bozza'; }).length);
+}
+
+/* ================= pagina del cliente: ?p=<token> (senza PIN) ================= */
+async function prevChiama(azione, extra){
+  var sb=await sbClient();
+  var res=await sb.functions.invoke('lp-preventivi',{body:Object.assign({azione:azione,token:SHARE.token},extra||{})});
+  if(res.error){ var body=null, st=0; try{ st=res.error.context&&res.error.context.status; body=await res.error.context.json(); }catch(e){}
+    return {error:(body&&body.error)||'SERVIZIO', status:body&&body.status, http:st}; }
+  return res.data||{error:'SERVIZIO'};
+}
+var PREV_CLI={stato:'carico',err:'',form:''};
+async function prevShareInit(token){
+  SHARE={token:token,prev:true,preview:false,intact:false,legacy:false};
+  document.body.classList.add('share-mode','prev-mode'); document.body.classList.remove('locked');
+  var ls=$('loginScreen'); if(ls) ls.style.display='none';
+  DOC.tipo='preventivo'; showView('editor'); PREV_CLI={stato:'carico',err:'',form:''}; prevCliRender();
+  try{
+    var r=await prevChiama('apri');
+    if(r.error){ PREV_CLI.stato='errore'; PREV_CLI.err=r.error; prevCliRender(); return; }
+    P=migrate(r.payload);
+    DOC={id:r.id,created:null,status:r.status,hash:r.hash||'',hashVer:r.hash_ver||'',tipo:'preventivo',validoFino:r.valido_fino||'',
+      accettato:r.accettato_at?{at:r.accettato_at,da:r.accettato_da||'',come:r.accettato_come||''}:null,
+      rifiutato:r.rifiutato_at?{at:r.rifiutato_at}:null, creatorCli:r.creator||P.creator||{}};
+    SHARE.intact=(await contentHash(migrate(clone(r.payload))))===DOC.hash;
+    renderStructure();
+    SHARE.intact=SHARE.intact && (await contentHash(P))===DOC.hash;
+    PREV_CLI.stato='pronto'; applyLock(); showView('editor');
+    if(!SHARE.intact) showErrors('Preventivo non integro','Il contenuto non corrisponde all\'impronta registrata all\'invio. Non accettarlo e contatta chi te l\'ha inviato.',[{k:'tot',sec:'Integrità',msg:'SHA-256 diverso'}]);
+  }catch(e){ PREV_CLI.stato='errore'; PREV_CLI.err='SERVIZIO'; prevCliRender(); }
+}
+function prevCliErrTxt(code){
+  return {LINK_NON_VALIDO:'Link non valido o non più attivo. Contatta chi ti ha inviato il preventivo.',
+    SCADUTO:'Il preventivo è scaduto.', GIA_DECISO:'Hai già risposto a questo preventivo.',
+    HASH_DIVERSO:'Il preventivo è cambiato rispetto a quello che stai leggendo: ricarica la pagina.',
+    NOME:'Scrivi nome e cognome di chi accetta.', TROPPE_RICHIESTE:'Troppi tentativi ravvicinati: riprova tra qualche minuto.',
+    RICHIESTA:'Link non valido.'}[code] || 'Servizio non raggiungibile: riprova tra poco.';
+}
+function prevCliRender(){
+  var el=$('prevCli'); if(!el) return;
+  if(!(SHARE&&SHARE.prev)){ el.classList.add('hide'); return; }
+  el.classList.remove('hide');
+  var h='';
+  if(PREV_CLI.stato==='carico'){ el.innerHTML='<div class="pcin"><p>Caricamento del preventivo…</p></div>'; return; }
+  if(PREV_CLI.stato==='errore'){ el.innerHTML='<div class="pcin ko"><b>Preventivo non disponibile</b><p>'+esc(prevCliErrTxt(PREV_CLI.err))+'</p></div>'; return; }
+  var st=DOC.status, vend=venditoreDi(DOC.creatorCli);
+  h+='<div class="pchead"><b>Preventivo <span class="no-i18n">'+esc(P.head.numero||'')+'</span></b>'+(P.cli&&P.cli.ragione?' per <span class="no-i18n">'+esc(P.cli.ragione)+'</span>':'')
+    +(DOC.validoFino?' · valido fino al '+esc(giornoIt(DOC.validoFino)):'')+'</div>';
+  if(!SHARE.intact && st==='inviato'){
+    h+='<p class="pcko">Il contenuto non corrisponde all\'impronta registrata all\'invio: non accettarlo e contatta '+esc(vend)+'.</p>';
+  } else if(st==='inviato'){
+    h+='<p>Leggi il preventivo qui sotto. Se va bene, accettalo: riceverai da '+esc(vend)+' l\'ordine da firmare. L\'accettazione del preventivo non è ancora un ordine vincolante.</p>';
+    if(PREV_CLI.form==='acc'){
+      h+='<div class="pcform"><label>Nome e cognome di chi accetta<input class="in" id="pcNome" autocomplete="name" maxlength="120"></label>'+
+        '<label class="ck"><input type="checkbox" id="pcCk"> Accetto il preventivo. Riceverò l\'ordine da firmare.</label>'+
+        '<p class="pcerr" id="pcErr">'+esc(PREV_CLI.err||'')+'</p>'+
+        '<div class="pcact"><button class="tb ghost dark" type="button" onclick="prevCliForm(\'\')">Annulla</button><button class="tb solid" type="button" id="pcOk" onclick="prevCliAccetta()">Conferma accettazione</button></div></div>';
+    } else if(PREV_CLI.form==='rif'){
+      h+='<div class="pcform"><label>Motivo (facoltativo)<textarea class="in" id="pcMotivo" rows="3" maxlength="1000"></textarea></label>'+
+        '<p class="pcerr" id="pcErr">'+esc(PREV_CLI.err||'')+'</p>'+
+        '<div class="pcact"><button class="tb ghost dark" type="button" onclick="prevCliForm(\'\')">Annulla</button><button class="tb warn" type="button" id="pcOk" onclick="prevCliRifiuta()">Conferma rifiuto</button></div></div>';
+    } else {
+      h+='<div class="pcact"><button class="tb solid" type="button" onclick="prevCliForm(\'acc\')">Accetta il preventivo</button><button class="tb ghost dark" type="button" onclick="prevCliForm(\'rif\')">Rifiuta</button>'+
+        '<button class="tb ghost dark" type="button" onclick="exportPDF()">Scarica PDF</button></div>';
+    }
+  } else if(st==='accettato'){
+    var a=DOC.accettato||{};
+    h+='<p class="pcok">✓ Accettato il '+esc(dtFmt(a.at,true))+(a.da?' da <span class="no-i18n">'+esc(a.da)+'</span>':'')+' · riceverai l\'ordine da firmare da '+esc(vend)+'.</p>';
+  } else if(st==='rifiutato'){
+    h+='<p>Preventivo rifiutato'+(DOC.rifiutato&&DOC.rifiutato.at?' il '+esc(dtFmt(DOC.rifiutato.at,true)):'')+'. Grazie per la risposta.</p>';
+  } else if(st==='scaduto'){
+    h+='<p class="pcko">Preventivo scaduto'+(DOC.validoFino?' il '+esc(giornoIt(DOC.validoFino)):'')+': contatta '+esc(vend)+' per un preventivo aggiornato.</p>';
+  }
+  h+='<p class="pclegal"><a href="termini.html" target="_blank" rel="noopener">Condizioni generali di fornitura</a> · <a href="privacy.html" target="_blank" rel="noopener">Informativa privacy</a></p>';
+  el.innerHTML='<div class="pcin">'+h+'</div>';
+  if(PREV_CLI.form==='acc'){ var n=$('pcNome'); if(n){ n.value=PREV_CLI.nome||''; setTimeout(function(){ n.focus(); },30); } }
+}
+function prevCliForm(f){ PREV_CLI.form=f; PREV_CLI.err=''; prevCliRender(); }
+async function prevCliAccetta(){
+  var nome=(($('pcNome')||{}).value||'').trim(); PREV_CLI.nome=nome;
+  if(nome.length<3){ PREV_CLI.err=prevCliErrTxt('NOME'); prevCliRender(); return; }
+  if(!$('pcCk').checked){ PREV_CLI.err='Spunta "Accetto il preventivo" per confermare.'; prevCliRender(); return; }
+  var b=$('pcOk'); if(b) b.disabled=true;
+  var hash=await contentHash(P);
+  if(hash!==DOC.hash){ PREV_CLI.err=prevCliErrTxt('HASH_DIVERSO'); prevCliRender(); return; }
+  var r=await prevChiama('accetta',{nome:nome,hash:hash});
+  if(r.error){ return prevCliEsitoErr(r); }
+  DOC.status='accettato'; DOC.accettato={at:new Date().toISOString(),da:nome,come:'link_cliente'}; PREV_CLI.form=''; applyLock();
+  toast('Preventivo accettato');
+}
+async function prevCliRifiuta(){
+  var b=$('pcOk'); if(b) b.disabled=true;
+  var r=await prevChiama('rifiuta',{motivo:(($('pcMotivo')||{}).value||'').trim()});
+  if(r.error){ return prevCliEsitoErr(r); }
+  DOC.status='rifiutato'; DOC.rifiutato={at:new Date().toISOString()}; PREV_CLI.form=''; applyLock();
+  toast('Risposta registrata');
+}
+function prevCliEsitoErr(r){
+  if(r.error==='SCADUTO'){ DOC.status='scaduto'; PREV_CLI.form=''; applyLock(); return; }
+  if(r.error==='GIA_DECISO'){ PREV_CLI.form=''; prevShareInit(SHARE.token); return; }
+  PREV_CLI.err=prevCliErrTxt(r.error); prevCliRender();
+}
+
 /* ================= VERSIONE E STATO DEL SISTEMA ================= */
 /* ================= v4.11: SICUREZZA E PAGAMENTI FUORI STRIPE (audit del 03/12/2026) =================
    - Verifica in due passaggi (app di autenticazione, TOTP): obbligatoria per il team, facoltativa per i partner.
@@ -11134,7 +11784,7 @@ if(typeof EVT_LAB!=='undefined') Object.assign(EVT_LAB,{
   I18N_FRAG=null;
 })();
 
-var APP_VERSION='v4.13.3';
+var APP_VERSION='v4.15.0';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
