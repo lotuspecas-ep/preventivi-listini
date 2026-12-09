@@ -2127,6 +2127,7 @@
   @media (forced-colors:active){ .hbf i,.vchart path,.vchart rect{forced-color-adjust:none} }
   /* v4.11: verifica in due passaggi, costi Stripe, pagamenti fuori Stripe */
   .mfat{margin:0;font-size:13.5px;line-height:1.45;color:var(--ink);text-align:left}
+  .mfahelp{display:block;margin:2px 0 0;font-size:12px;line-height:1.45;color:var(--muted);text-align:left}
   .mfaol{margin:0;padding-left:18px;font-size:12.5px;line-height:1.5;color:var(--muted);text-align:left}
   .mfaqr{display:block;width:176px;height:176px;margin:4px auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px}
   .mfasec{display:block;font-size:12px;word-break:break-all;text-align:center;color:var(--muted);background:var(--tint2);border-radius:8px;padding:6px 8px}
@@ -2181,11 +2182,13 @@
     <div id="authNewPw" class="aform hide">
       <input id="npass" type="password" class="lin" placeholder="Nuova password (min. 12 caratteri, lettere e numeri)" autocomplete="new-password">
       <button class="lbtn" type="button" onclick="doNewPw()">Salva nuova password</button>
+      <button class="linkbtn" type="button" onclick="logout()">Esci</button>
     </div>
     <div id="authMfa" class="aform hide">
       <p class="mfat">Inserisci il codice di 6 cifre che vedi nell'app di autenticazione del telefono.</p>
       <input id="mfaCode" class="lin mfacode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Codice di 6 cifre" onkeydown="if(event.key==='Enter') mfaVerifica()">
       <button class="lbtn" type="button" onclick="mfaVerifica()">Verifica</button>
+      <small class="mfahelp">Non hai più l'app di autenticazione (telefono perso o cambiato)? Chiedi a chi gestisce il tuo accesso, il team Lotus Pecas o il titolare della tua azienda, di azzerare la verifica in due passaggi.</small>
       <button class="linkbtn" type="button" onclick="logout()">Esci</button>
     </div>
     <div id="authMfaSet" class="aform hide">
@@ -3597,6 +3600,7 @@
         <div class="cesec">Accesso</div>
         <div class="utbtns">
           <button class="tb ghost dark" type="button" id="utReset" onclick="utAzione('reset')">Nuova password temporanea</button>
+          <button class="tb ghost dark" type="button" id="utMfa" onclick="utAzione('azzera_mfa')">Azzera verifica in due passaggi</button>
           <button class="tb ghost dark" type="button" id="utSosp" onclick="utAzione('sospendi')">Sospendi accesso</button>
           <button class="tb ghost dark hide" type="button" id="utRiatt" onclick="utAzione('riattiva')">Riattiva accesso</button>
         </div>
@@ -5349,14 +5353,21 @@ async function doReset(){
 async function doNewPw(){
   var pw=$('npass').value||'', pe=pwErrore(pw); if(pe){ authMsg(pe); return; }
   segnaAttivita(true);
-  var upd={password:pw}; if(PW_OBBLIGO) upd.data={cambio_password:false};
-  var r=await SB.auth.updateUser(upd); if(r.error){ authMsg(/different from the old/i.test(r.error.message)?'Scegli una password diversa da quella temporanea.':pwErroreServer(r.error.message)); return; }
+  var upd={password:pw}; if(PW_OBBLIGO || (USER&&USER.user_metadata&&USER.user_metadata.cambio_password)) upd.data={cambio_password:false};
+  var r=await SB.auth.updateUser(upd);
+  /* v4.13.2: verifica in due passaggi attiva e codice non ancora inserito → prima il codice, poi di nuovo qui */
+  if(r.error && /AAL2/i.test(r.error.message||'')){ mfaSchermata('authMfa',MSG_PW_MFA); return; }
+  if(r.error){ authMsg(/different from the old/i.test(r.error.message)?'Scegli una password diversa da quella temporanea.':pwErroreServer(r.error.message)); return; }
   $('npass').value=''; toast('Password aggiornata');
-  if(PW_OBBLIGO){ PW_OBBLIGO=false; var s=await SB.auth.getSession(); var ses=s.data&&s.data.session; if(ses){ if(r.data&&r.data.user) ses.user=r.data.user; USER=null; onSignedIn(ses); return; } }
+  var rec=PW_RECUPERO; PW_RECUPERO=false;
+  if(PW_OBBLIGO || rec){ PW_OBBLIGO=false; var s=await SB.auth.getSession(); var ses=s.data&&s.data.session; if(ses){ if(r.data&&r.data.user) ses.user=r.data.user; USER=null; onSignedIn(ses); return; } }
   authMode('authLogin');
 }
 /* ---- v4.1: profilo (team, partner e livello, rete del Premium) ---- */
 var ME={team:false,partner:null,rete:[],v41:false,v42:false,profilo:null,admin:false}, PW_OBBLIGO=false, MITT={};
+/* v4.13.2: link "password dimenticata" (type=recovery) o link scaduto: letti subito, prima che Supabase pulisca l'indirizzo */
+var PW_RECUPERO=/(^|[#&])type=recovery(&|$)/.test(location.hash||''), RECUPERO_SCADUTO=/(^|[#&])error_code=otp_expired(&|$)/.test(location.hash||'');
+var MSG_PW_MFA='Per scegliere la nuova password inserisci prima il codice di 6 cifre dell\'app di autenticazione.';
 var LIV_T={standard:'Standard',pro:'Pro',premium:'Premium',cliente:'Cliente finale'};
 function isTeam(){ return roleOf(USER)==='team'; }
 function isPremium(){ return !!(ME.partner && ME.partner.livello==='premium' && ME.partner.attivo!==false); }
@@ -5526,7 +5537,7 @@ async function cambiaPassword(){
   if(ME.v42) SB.rpc('profilo_evento',{p_azione:'password_cambiata'}).then(function(){ renderAttivita('pfAtt',null); },function(){});
   toast('Password aggiornata');
 }
-var ATT_LAB={conferma_password_errata:'Password sbagliata in una conferma (eliminazione dal listino)',account_creato:'Account creato',permessi_modificati:'Tipologia o ruolo modificati',password_reimpostata:'Password temporanea assegnata',
+var ATT_LAB={mfa_azzerata:'Verifica in due passaggi azzerata',conferma_password_errata:'Password sbagliata in una conferma (eliminazione dal listino)',account_creato:'Account creato',permessi_modificati:'Tipologia o ruolo modificati',password_reimpostata:'Password temporanea assegnata',
   sospeso:'Accesso sospeso',riattivato:'Accesso riattivato',profilo_aggiornato:'Profilo aggiornato',password_cambiata:'Password cambiata',
   guida_vista:'Guida introduttiva completata',primo_accesso:'Primo accesso',login:'Accesso all\'app',logout:'Uscita dall\'app',
   user_updated_password:'Password cambiata',user_recovery_requested:'Richiesta di reimpostazione password',user_signedup:'Registrazione'};
@@ -5723,6 +5734,7 @@ function openUtente(u,preset){
   $('utNome').value=u?u.nome||'':''; $('utCognome').value=u?u.cognome||'':''; $('utTel').value=u?u.telefono||'':''; $('utLingua').value=LANG;
   ['utNome','utCognome','utTel','utLingua'].forEach(function(id){ $(id).disabled=!nuovo; });
   $('utAzioni').classList.toggle('hide',nuovo);
+  $('utMfa').classList.toggle('hide',!(u&&u.registrato&&!u.io));
   if(u&&u.registrato){ $('utSosp').classList.toggle('hide',!!u.sospeso); $('utRiatt').classList.toggle('hide',!u.sospeso);
     var st=utStato(u); $('utStato').innerHTML='<span class="accst '+(st.k==='ok'?'ok':st.k==='sospesi'?'ko':'wait')+'">'+esc(st.t)+'</span> '+(u.ultimo_accesso?'Ultimo accesso '+esc(new Date(u.ultimo_accesso).toLocaleString('it-IT')):'Mai entrato')+' · account dal '+esc(new Date(u.creato).toLocaleDateString('it-IT'));
     $('utStato').classList.remove('hide'); $('utAttBox').open=false; $('utAtt').innerHTML=''; }
@@ -5734,7 +5746,9 @@ function openUtente(u,preset){
 }
 function closeUtente(){ $('utModal').classList.add('hide'); if(!document.querySelector('.modal:not(.hide)')) document.documentElement.classList.remove('modal-open'); UT.edit=null; }
 var UT_ERR={NON_AUTORIZZATO:'Non hai i permessi per questa operazione.',ACCOUNT_ESISTENTE:'Esiste già un account con questa email: cercalo nell\'elenco e modificane i permessi.',
-  EMAIL_ALTRO_PARTNER:'Questa email è già collegata a un altro partner.',EMAIL_NON_VALIDA:'Email non valida.',ACCOUNT_ASSENTE:'Account non trovato.',EMAIL_NON_ABILITATA:'Email non abilitata per questo partner.'};
+  EMAIL_ALTRO_PARTNER:'Questa email è già collegata a un altro partner.',EMAIL_NON_VALIDA:'Email non valida.',ACCOUNT_ASSENTE:'Account non trovato.',EMAIL_NON_ABILITATA:'Email non abilitata per questo partner.',
+  SERVE_AAL2:'Per questa azione serve una sessione con il codice della verifica in due passaggi: esci e rientra.',NON_SU_SE_STESSI:'Per il tuo account usa Profilo → Verifica in due passaggi.',
+  AZIONE:'La funzione "lp-accessi" su Supabase non è aggiornata: va pubblicata la versione v4.13.2.'};
 /* chiamata alla funzione lp-accessi; se non è pubblicata lo dice chiaramente */
 async function lpAccessi(body){
   try{
@@ -5772,11 +5786,13 @@ async function utAzione(az){
   var u=UT.edit; if(!u) return;
   if(az==='sospendi' && !confirm('Sospendere l\'accesso di '+u.email+'? Non potrà più entrare e perde subito i permessi, finché non lo riattivi.')) return;
   if(az==='reset' && !confirm('Assegnare una nuova password temporanea a '+u.email+'? Quella attuale smette di funzionare.')) return;
+  if(az==='azzera_mfa' && !confirm('Azzerare la verifica in due passaggi di '+u.email+'?\n\nDa usare solo se ha perso o cambiato il telefono e non ha più l\'app di autenticazione. Al prossimo accesso entrerà con la password e collegherà di nuovo l\'app.')) return;
   var r=await lpAccessi({azione:az,user_id:u.user_id});
   if(r.nofn){ utNoFn(); return; }
   if(r.error){ setText('utErr',UT_ERR[r.error]||('Operazione non riuscita: '+r.error)); return; }
   await loadUtenti(true); renderUtentiOvunque();
   if(az==='reset'){ utMostraPw(u.email,r.data.password,u.telefono,u.nome); toast('Nuova password temporanea'); }
+  else if(az==='azzera_mfa'){ toast(r.data.rimossi?'Verifica in due passaggi azzerata: al prossimo accesso la collega di nuovo':'Non aveva la verifica in due passaggi attiva'); }
   else { UT.edit=UT.rows.filter(function(x){ return x.user_id===u.user_id; })[0]||u; $('utSosp').classList.toggle('hide',az==='sospendi'); $('utRiatt').classList.toggle('hide',az!=='sospendi');
     toast(az==='sospendi'?'Accesso sospeso':'Accesso riattivato'); }
 }
@@ -5789,12 +5805,12 @@ function utMostraPw(email,pw,tel,nome){
     saluto+'\n\nè attivo il tuo accesso a Copia Commissioni di Lotus Pecas Italia.\n\nIndirizzo: '+url+'\nEmail: '+email+
     '\n\nLa password temporanea ti arriva separatamente. Al primo accesso ti chiederemo di sceglierne una personale e di completare il profilo.\n\nAssistenza WhatsApp: +39 334 752 1694\n\nCordiali saluti');
   var num=(tel||'').replace(/[^0-9]/g,''); if(num && num.length<=10) num='39'+num;
-  var wa=num?waLink('Password temporanea per Copia Commissioni ('+email+'): '+pw+'\nAl primo accesso sceglierai la tua.',num):'';
+  var wa=num?waLink('Password temporanea per Copia Commissioni ('+email+'): '+pw+'\nAl primo accesso sceglierai la tua. Se hai attivato la verifica in due passaggi, prima ti chiederemo il codice dell\'app di autenticazione.',num):'';
   $('utPw').innerHTML='<b>Password temporanea per '+esc(email)+'</b><div class="pwrow"><code class="mono no-i18n">'+esc(pw)+'</code>'+
     '<button type="button" class="tb ghost dark" onclick="copyText(\''+esc(pw)+'\')">Copia</button></div>'+
     '<div class="pwrow"><a class="tb ghost dark" href="'+esc(mail)+'">Invia invito via email</a>'+
     (wa?'<a class="tb wa" href="'+esc(wa)+'" target="_blank" rel="noopener">Invia password su WhatsApp</a>':'')+'</div>'+
-    '<small>L\'email contiene il link e l\'utente, non la password: mandala su WhatsApp o a voce. Visibile solo adesso; al primo accesso l\'utente ne sceglie una sua.</small>';
+    '<small>L\'email contiene il link e l\'utente, non la password: mandala su WhatsApp o a voce. Visibile solo adesso; al primo accesso l\'utente ne sceglie una sua (se ha la verifica in due passaggi, dopo il codice dell\'app). Se non ha più il telefono usa anche "Azzera verifica in due passaggi".</small>';
   $('utPw').classList.remove('hide');
   try{ $('utPw').scrollIntoView({block:'nearest',behavior:'smooth'}); }catch(e){}
 }
@@ -5820,11 +5836,19 @@ async function logout(motivo){
 function roleOf(u){ var r=(u&&u.app_metadata&&u.app_metadata.role)||''; return r==='team'?'team':'reseller'; }
 async function onSignedIn(session){
   USER=session.user; sbConnected=true;
-  /* v4.1: password temporanea assegnata dal team o dal Premium: va cambiata subito */
-  if(USER.user_metadata && USER.user_metadata.cambio_password){
+  /* v4.1: password temporanea assegnata dal team o dal Premium: va cambiata subito.
+     v4.13.2: lo stesso dopo il link "password dimenticata". Con la verifica in due passaggi attiva Supabase
+     accetta la nuova password solo in una sessione AAL2: prima il codice dell'app, poi la nuova password. */
+  var obbligo=!!(USER.user_metadata && USER.user_metadata.cambio_password);
+  if(obbligo || PW_RECUPERO){
+    PW_OBBLIGO=obbligo; segnaAttivita(true);
+    var a0=await mfaLivello();
+    if(a0 && a0.currentLevel!=='aal2' && a0.nextLevel==='aal2'){ mfaSchermata('authMfa',MSG_PW_MFA); return; }
     document.body.classList.add('locked'); var ls0=$('loginScreen'); if(ls0) ls0.style.display='';
-    authMode('authNewPw'); authMsg('Primo accesso: scegli una password personale (almeno 12 caratteri, lettere e numeri).',true);
-    PW_OBBLIGO=true; return;
+    authMode('authNewPw'); authMsg(obbligo?'Scegli una password personale al posto di quella temporanea (almeno 12 caratteri, lettere e numeri).'
+      :'Scegli la nuova password (almeno 12 caratteri, lettere e numeri).',true);
+    setTimeout(function(){ var n=$('npass'); if(n) try{ n.focus(); }catch(e){} },50);
+    return;
   }
   /* v4.11: sessione ripresa dopo 12 ore di inattività → si esce; poi verifica in due passaggi */
   var ua=ultimaAttivita(); if(ua && Date.now()-ua>INATTIVO_MS){ logout('inattivita'); return; }
@@ -5846,7 +5870,7 @@ async function onSignedIn(session){
   try{ await syncDown(); }catch(e){ setSync('Errore di sincronizzazione: '+(e.message||e)); }
 }
 function onSignedOut(){
-  USER=null; sbConnected=false; CURRENT_ROLE=''; ME={team:false,partner:null,rete:[],v41:false,v42:false,profilo:null,admin:false}; MITT={}; PW_OBBLIGO=false;
+  USER=null; sbConnected=false; CURRENT_ROLE=''; ME={team:false,partner:null,rete:[],v41:false,v42:false,profilo:null,admin:false}; MITT={}; PW_OBBLIGO=false; PW_RECUPERO=false;
   if(typeof UT!=='undefined'){ UT.rows=[]; UT.loaded=false; } ['tileUtenti','payKpi','finBox','tileFatt'].forEach(function(id){ var el=$(id); if(el) el.classList.add('hide'); }); PAG={}; IMP={stripe:null,ok:false}; PAY_AT=0; toggleUserMenu(false);
   L.items=[]; L.sconti=[]; L.partnerLiv=null; CLI.rows=[]; CLI.loaded=false;
   document.body.classList.add('locked'); var ls=$('loginScreen'); if(ls) ls.style.display='';
@@ -5859,12 +5883,16 @@ async function authInit(){
   try{
     var sb=await sbClient();
     sb.auth.onAuthStateChange(function(ev,session){
-      if(ev==='PASSWORD_RECOVERY'){ document.body.classList.add('locked'); $('loginScreen').style.display=''; authMode('authNewPw'); return; }
+      /* v4.13.2: dal link "password dimenticata": stesso percorso della password temporanea (codice, poi password) */
+      if(ev==='PASSWORD_RECOVERY'){ PW_RECUPERO=true; if(session){ USER=null; setTimeout(function(){ onSignedIn(session); },0); } return; }
       if(ev==='SIGNED_OUT'){ onSignedOut(); return; }
       if(session && (ev==='SIGNED_IN'||ev==='INITIAL_SESSION') && (!USER||USER.id!==session.user.id)) setTimeout(function(){ onSignedIn(session); },0);
     });
     var s=await sb.auth.getSession();
     if(s.data&&s.data.session&&!USER) onSignedIn(s.data.session);
+    else if(!(s.data&&s.data.session) && RECUPERO_SCADUTO){
+      RECUPERO_SCADUTO=false; try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+      authMode('authReset'); authMsg('Il link per reimpostare la password è scaduto o è già stato usato: inserisci la tua email e chiedine uno nuovo.'); }
   }catch(e){ authMsg('Servizio non raggiungibile: '+(e.message||e)); }
 }
 
@@ -9366,6 +9394,8 @@ var I18N={"Scaduto il":["Overdue since","Vadesi geçti:"],
 "Cellulare (per l'invio della password su WhatsApp)":["Mobile (to send the password on WhatsApp)","Cep telefonu (şifreyi WhatsApp'tan göndermek için)"],
 "Accesso":["Access","Erişim"],
 "Nuova password temporanea":["New temporary password","Yeni geçici şifre"],
+"Azzera verifica in due passaggi":["Reset two-step verification","İki adımlı doğrulamayı sıfırla"],
+"Non hai più l'app di autenticazione (telefono perso o cambiato)? Chiedi a chi gestisce il tuo accesso, il team Lotus Pecas o il titolare della tua azienda, di azzerare la verifica in due passaggi.":["No longer have your authenticator app (lost or new phone)? Ask whoever manages your access, the Lotus Pecas team or your company owner, to reset two-step verification.","Doğrulama uygulamanız artık yok mu (telefon kayboldu veya değişti)? Erişiminizi yöneten kişiden, Lotus Pecas ekibinden veya şirket sahibinizden iki adımlı doğrulamayı sıfırlamasını isteyin."],
 "Sospendi accesso":["Suspend access","Erişimi askıya al"],
 "Riattiva accesso":["Reactivate access","Erişimi yeniden etkinleştir"],
 "Invita":["Invite","Davet et"],
@@ -10737,6 +10767,7 @@ function pwErroreServer(m){
   m=m||'';
   if(/weak|pwned|leak|known|breach|compromis/i.test(m)) return 'Password troppo debole o già comparsa in violazioni di dati note: scegline un\'altra.';
   if(/at least|characters|should contain|requirement/i.test(m)) return 'Almeno 12 caratteri, con lettere e numeri.';
+  if(/AAL2/i.test(m)) return 'Serve prima il codice della verifica in due passaggi: esci e rientra con il codice.';
   return m;
 }
 /* ---- inattività ---- */
@@ -11071,11 +11102,11 @@ if(typeof EVT_LAB!=='undefined') Object.assign(EVT_LAB,{
   I18N_FRAG=null;
 })();
 
-var APP_VERSION='v4.13.1';
+var APP_VERSION='v4.13.2';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
-var APP_BUILD='2026-12-04';
+var APP_BUILD='2026-12-09';
 var APP_PUBBLICATA='';
 /* Regole di calcolo con cui viene sigillato il documento. Si incrementa
    ogni volta che cambiano struttura o calcoli: i documenti emessi con una

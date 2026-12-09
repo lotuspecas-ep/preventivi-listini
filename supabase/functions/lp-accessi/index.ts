@@ -23,6 +23,11 @@
 // chiude subito la sessione di verifica. Se è giusta scrive in conferme_azioni (patch 2u) una conferma
 // valida 2 minuti per quello scopo; la policy restrittiva listino_elimina_conferma la richiede.
 // Massimo 5 tentativi in 10 minuti per utente (rate_ok, patch 2s); ogni errore resta nelle attività.
+//
+// v4.13.2: azione "azzera_mfa" (telefono perso o cambiato): toglie i fattori della verifica in due passaggi
+// dell'utente, che al prossimo accesso entra con la password e collega di nuovo l'app. Mai sul proprio account.
+// Le azioni su un altro account (modifica, nuova password, sospensione, azzeramento) richiedono a chi le fa,
+// se ha la verifica in due passaggi attiva, una sessione AAL2 (codice inserito), come la policy mfa_aal2.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const AMMESSE = (Deno.env.get('ALLOWED_ORIGINS') || 'https://lotuspecas-ep.github.io').split(',').map((x) => x.trim().replace(/\/$/, '')).filter(Boolean);
@@ -73,6 +78,14 @@ Deno.serve(async (req) => {
     const { data: me } = await asUser.auth.getUser();
     if (!me?.user) return json({ error: 'NON_AUTENTICATO' }, 401);
     const chi = (me.user.email || '').toLowerCase();
+    // livello della sessione di chi chiama (token già verificato da getUser)
+    const aalChi = (() => {
+      try {
+        const p = (authz.split(' ')[1] || '').split('.')[1] || '';
+        const j = JSON.parse(atob(p.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (p.length % 4)) % 4)));
+        return String(j.aal || 'aal1');
+      } catch (_) { return 'aal1'; }
+    })();
 
     const b = await req.json().catch(() => ({}));
     let azione = String(b.azione || '');
@@ -157,6 +170,25 @@ Deno.serve(async (req) => {
     if (g.error || !g.data.user) return json({ error: 'ACCOUNT_ASSENTE' }, 404);
     const u = g.data.user;
     const uEmail = (u.email || '').toLowerCase();
+    if (aalChi !== 'aal2') {
+      const { data: fm } = await admin.auth.admin.mfa.listFactors({ userId: me.user.id });
+      if ((fm?.factors || []).some((f) => f.status === 'verified')) return json({ error: 'SERVE_AAL2' }, 403);
+    }
+
+    // ---- v4.13.2: AZZERA LA VERIFICA IN DUE PASSAGGI ----------------------------
+    if (azione === 'azzera_mfa') {
+      if (userId === me.user.id) return json({ error: 'NON_SU_SE_STESSI' }, 400);
+      const { data: lf, error: le } = await admin.auth.admin.mfa.listFactors({ userId });
+      if (le) return json({ error: le.message }, 400);
+      let n = 0;
+      for (const f of lf?.factors || []) {
+        const { error: de } = await admin.auth.admin.mfa.deleteFactor({ id: f.id, userId });
+        if (de) return json({ error: de.message }, 400);
+        if (f.status === 'verified') n++;
+      }
+      await evento(userId, 'mfa_azzerata', { fattori: n });
+      return json({ ok: true, email: uEmail, rimossi: n });
+    }
 
     // ---- TIPOLOGIA E RUOLO -------------------------------------------------
     if (azione === 'modifica') {
