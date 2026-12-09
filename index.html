@@ -2127,6 +2127,8 @@
   @media (forced-colors:active){ .hbf i,.vchart path,.vchart rect{forced-color-adjust:none} }
   /* v4.11: verifica in due passaggi, costi Stripe, pagamenti fuori Stripe */
   .mfat{margin:0;font-size:13.5px;line-height:1.45;color:var(--ink);text-align:left}
+  .lshteam{margin:0 0 6px}
+  .lshteam .note{margin:4px 0 10px}
   .mfahelp{display:block;margin:2px 0 0;font-size:12px;line-height:1.45;color:var(--muted);text-align:left}
   .mfaol{margin:0;padding-left:18px;font-size:12.5px;line-height:1.5;color:var(--muted);text-align:left}
   .mfaqr{display:block;width:176px;height:176px;margin:4px auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px}
@@ -3404,6 +3406,13 @@
   <div class="mcard">
     <div class="mhead"><span id="lshTitle">Condividi il listino</span><button class="mx" type="button" onclick="closeListinoShare()" aria-label="Chiudi">&times;</button></div>
     <div class="mbody">
+      <div class="sharebox lshteam">
+        <div class="cpt">Per il team interno · tutti i livelli</div>
+        <p class="note">Apre il listino completo (cliente finale, Standard, Pro, Premium e fee) solo a chi entra con un account del team e il codice della verifica in due passaggi. Se lo apre un partner vede solo il suo listino; chi non ha un account non vede nulla.</p>
+        <div class="btnrow"><button class="tb ghost dark" type="button" onclick="copyListinoTeam()">Copia link per il team</button>
+          <button class="tb solid" type="button" onclick="mailListinoTeam()">Invia per email</button></div>
+      </div>
+      <div class="cpt" style="margin-top:14px">Per clienti e partner · link pubblico</div>
       <p class="mintro">Il link mostra il prezzo cliente finale e, se scegli un livello partner, la colonna di quel livello. Gli altri livelli restano nascosti.</p>
       <div class="fgrid">
         <label class="ff"><span>Livello</span><select class="box" id="lshLiv">
@@ -5367,6 +5376,7 @@ async function doNewPw(){
 var ME={team:false,partner:null,rete:[],v41:false,v42:false,profilo:null,admin:false}, PW_OBBLIGO=false, MITT={};
 /* v4.13.2: link "password dimenticata" (type=recovery) o link scaduto: letti subito, prima che Supabase pulisca l'indirizzo */
 var PW_RECUPERO=/(^|[#&])type=recovery(&|$)/.test(location.hash||''), RECUPERO_SCADUTO=/(^|[#&])error_code=otp_expired(&|$)/.test(location.hash||'');
+var APRI_DOPO=(function(){ try{ return new URLSearchParams(location.search).get('apri')||''; }catch(e){ return ''; } })();
 var MSG_PW_MFA='Per scegliere la nuova password inserisci prima il codice di 6 cifre dell\'app di autenticazione.';
 var LIV_T={standard:'Standard',pro:'Pro',premium:'Premium',cliente:'Cliente finale'};
 function isTeam(){ return roleOf(USER)==='team'; }
@@ -5866,6 +5876,7 @@ async function onSignedIn(session){
   loadClienti(true);
   loadImpostazioni().then(function(){ renderPayKpi(); return loadPagamenti(); }).then(function(){ return loadIncassi(); }).then(function(){ return loadFatture(); }).then(function(){ PAY_AT=Date.now(); renderPayKpi(); });
   setTimeout(function(){ runHealth(false); },400);
+  if(APRI_DOPO) apriDaLink();
   setSync('Sincronizzazione…');
   try{ await syncDown(); }catch(e){ setSync('Errore di sincronizzazione: '+(e.message||e)); }
 }
@@ -8703,6 +8714,9 @@ var I18N={"Scaduto il":["Overdue since","Vadesi geçti:"],
 "Fatto":["Done","Tamam"],
 "Storico modifiche al listino":["Price list change history","Fiyat listesi değişiklik geçmişi"],
 "Condividi il listino":["Share the price list","Fiyat listesini paylaş"],
+"Per il team interno · tutti i livelli":["For the internal team · all tiers","İç ekip için · tüm seviyeler"],
+"Copia link per il team":["Copy link for the team","Ekip için bağlantıyı kopyala"],
+"Per clienti e partner · link pubblico":["For customers and partners · public link","Müşteriler ve iş ortakları için · herkese açık bağlantı"],
 "Il link mostra il prezzo cliente finale e, se scegli un livello partner, la colonna di quel livello. Gli altri livelli restano nascosti.":["The link shows the end-customer price and, if you choose a partner tier, that tier's column. Other tiers stay hidden.","Bağlantı son müşteri fiyatını ve bir partner seviyesi seçerseniz o seviyenin sütununu gösterir. Diğer seviyeler gizli kalır."],
 "Livello":["Tier","Seviye"],
 "Etichetta (per ricordarti a chi)":["Label (to remember who it is for)","Etiket (kime gönderildiğini hatırlamak için)"],
@@ -10415,6 +10429,24 @@ async function createListinoShare(){
   await renderListinoShares();
 }
 function copyListinoLink(){ if(LAST_LSHARE) copyText(LAST_LSHARE.url,'Link copiato'); }
+/* v4.13.3: link interno al listino completo. Nessun token: si apre dentro l'app, dopo accesso e verifica in due passaggi;
+   i dati arrivano dalle tabelle con le stesse regole di sempre (il team vede tutto, il partner solo il suo livello). */
+function listinoTeamUrl(){ return location.origin+location.pathname+'?apri=listino'; }
+function copyListinoTeam(){ copyText(listinoTeamUrl(),'Link per il team copiato'); }
+function mailListinoTeam(){
+  var body='Ciao,\n\necco il listino Lotus Pecas Italia completo, con tutti i livelli partner:\n'+listinoTeamUrl()+
+    '\n\nSi apre con il tuo account del team (email, password e codice della verifica in due passaggi). Uso interno: non inoltrarlo a clienti o partner.';
+  location.href='mailto:?subject='+encodeURIComponent('Listino Lotus Pecas Italia · uso interno')+'&body='+encodeURIComponent(body);
+}
+/* dopo l'accesso: apre la vista richiesta dal link (?apri=listino) e pulisce l'indirizzo */
+async function apriDaLink(){
+  var v=APRI_DOPO; APRI_DOPO='';
+  if(v!=='listino') return;
+  try{ var q=new URLSearchParams(location.search); q.delete('apri'); var s=q.toString(); history.replaceState(null,'',location.pathname+(s?'?'+s:'')+location.hash); }catch(e){}
+  if(!(isTeam()||ME.partner)) return;
+  await openListino();
+  if(isTeam()){ L.liv=LIV.map(function(x){ return x.k; }).filter(function(k){ return livVisibili().indexOf(k)>=0; }); renderListino(); }
+}
 function mailListino(){
   if(!LAST_LSHARE) return;
   var sub='Listino Lotus Pecas Italia 2026';
@@ -11102,7 +11134,7 @@ if(typeof EVT_LAB!=='undefined') Object.assign(EVT_LAB,{
   I18N_FRAG=null;
 })();
 
-var APP_VERSION='v4.13.2';
+var APP_VERSION='v4.13.3';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
