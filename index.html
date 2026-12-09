@@ -963,12 +963,18 @@
   .hidep{display:none !important}
   .docPrev .signrow, .docPrev .vess > :not(#integrityBox){display:none !important}
   .docPrev .vess{border-top:0;padding-top:0}
-  .docPrev.prevNoPay #paySec{display:none !important}
-  .prevpay{margin:18px 0 6px;padding:10px 14px;border:1px dashed #b9cfc8;border-radius:10px;background:#f6faf8}
-  .prevpay .ck{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
-  .prevpay .ck input{margin-top:3px;width:18px;height:18px;accent-color:var(--teal-deep)}
-  .prevpay small{display:block;color:var(--muted);font-weight:400;margin-top:2px}
-  .exporting .prevpay, .exporting #diffBox, .exporting .daprev .lnkw{display:none !important}
+  /* v4.15.1: pagamenti del preventivo, interruttore nell'intestazione della sezione */
+  .prevpaysw{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--teal-deep);
+    text-transform:none;letter-spacing:0;cursor:pointer;padding:5px 12px;border:1px solid #b9cfc8;border-radius:999px;background:#f6faf8}
+  .prevpaysw input{width:18px;height:18px;margin:0;accent-color:var(--teal-deep)}
+  .prevpaysw:has(input:disabled){cursor:default;opacity:.7}
+  .prevpayoff,.prevpaynote{display:none;font-size:12.5px;color:var(--muted);margin:-4px 0 12px}
+  .docPrev.prevNoPay #paySec .prevpayoff{display:block}
+  .docPrev:not(.prevNoPay) #paySec .prevpaynote{display:block;padding:8px 12px;border-radius:8px;background:#f6faf8;border:1px dashed #b9cfc8;color:var(--ink)}
+  .docPrev.prevNoPay #paySec > :not(.h):not(.prevpayoff){display:none !important}
+  .docPrev.prevNoPayAll #paySec, #doc.exporting.prevNoPay #paySec{display:none !important}
+  .docPrev #sddMandato, .docPrev #blkMod .modacts, .docPrev.prevNoPay #deliveryNote{display:none !important}
+  .exporting .prevpaysw, .exporting #diffBox, .exporting .daprev .lnkw{display:none !important}
   .daprev{font-size:12px;margin-top:6px;opacity:.92}
   .daprev .lnkw{margin-left:6px}
   .diffbox{border:1px solid #d6e3de;border-left:4px solid var(--teal-deep);border-radius:10px;padding:12px 16px;margin:18px 0;background:#f7fbf9;font-size:13px}
@@ -1007,7 +1013,7 @@
   #prevEsitoModal label{display:grid;gap:4px;margin:10px 0;font-size:13px}
   #prevSendModal .psrow{display:flex;gap:8px;margin:10px 0} #prevSendModal .psrow input{flex:1}
   #prevSendModal .psbtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-  @media print{ .prevpay,#diffBox,.prevcli,.daprev .lnkw{display:none !important} }
+  @media print{ .prevpaysw,#diffBox,.prevcli,.daprev .lnkw{display:none !important} .docPrev.prevNoPay #paySec{display:none !important} }
   #signLog{color:#8A5A12}
   @media print{ .sigacts{display:none !important} }
   #doc.exporting .sigacts{display:none !important}
@@ -2864,9 +2870,10 @@
     </div>
 
     <!-- PAYMENT -->
-    <div class="prevpay hide" id="prevPayBox"><label class="ck"><input type="checkbox" id="prevPayOn" onchange="prevPayToggle(this.checked)"><span><b>Includi modalità di pagamento</b><small>Spente: il preventivo mostra voci e totali. Accese: anche formula, piano e metodo di incasso.</small></span></label></div>
     <div class="sec" id="paySec">
-      <div class="h"><span class="num">3</span> Condizioni di pagamento</div>
+      <div class="h"><span class="num">3</span> Condizioni di pagamento<label class="prevpaysw hide" id="prevPayBox"><input type="checkbox" id="prevPayOn" onchange="prevPayToggle(this.checked)"><span>Mostra nel preventivo</span></label></div>
+      <p class="prevpayoff">Non incluse: il cliente vede solo voci e totali. Attiva l'interruttore per mostrargli formula, piano e metodo di incasso.</p>
+      <p class="prevpaynote">Anteprima delle condizioni di pagamento: diventano definitive con l'ordine. Eventuali link di pagamento e mandato SEPA arrivano con l'ordine da firmare.</p>
 
       <div class="pstep" id="stepMode">
         <div class="ph"><span class="pn">1</span><span class="pt">Formula</span><span class="pv" id="pvMode"></span></div>
@@ -4511,7 +4518,7 @@ function refresh(){
 function renderDock(c){
   var d=$('dock'); if(!d) return;
   $('dockTot').innerHTML=eurBoth(c.totC);
-  var chk=$('dockChk'); chk.className='dchk '+(c.calcOk?'ok':'ko'); chk.textContent=c.calcOk?'Piano coerente':'Piano da sistemare';
+  var chk=$('dockChk'); chk.className='dchk '+(c.calcOk?'ok':'ko')+(isPrev()&&!prevPayOn()?' hidep':''); chk.textContent=c.calcOk?'Piano coerente':'Piano da sistemare';
   var lab=(isPrev()?PREV_STATI:{bozza:'Bozza',emesso:'Emesso · attesa firma cliente',firmato:'Firmato',annullato:'Annullato'})[DOC.status]||DOC.status;
   if(DOC.viewer) lab='Sola consultazione';
   setText('dockState',lab);
@@ -5235,7 +5242,7 @@ function htmlModuloRiba(c){
 }
 function renderModulo(c){
   var host=$('modDoc'); if(!host) return;
-  var on=!!(P && modRichiesto(P));
+  var on=!!(P && modRichiesto(P) && !isPrev());
   host.classList.toggle('hide',!on);
   if(!on){ host.innerHTML=''; return; }
   c=c||LAST.c||computeAll(clone(P));
@@ -5287,7 +5294,7 @@ async function pdfFette(el, scala){
 async function creaPdf(opts){
   opts=opts||{doc:true,mod:true};
   var parti=[]; if(opts.doc) parti.push($('doc'));
-  if(opts.mod && modRichiesto(P) && $('modDoc')) parti.push($('modDoc'));
+  if(opts.mod && !isPrev() && modRichiesto(P) && $('modDoc')) parti.push($('modDoc'));
   var PW=210, PH=297, MX=9, MTOP=9, MBOT=14;      /* margini in mm */
   var utileMM=PH-MTOP-MBOT, larghMM=PW-2*MX, scala=2;
   var pagine=[];
@@ -6172,7 +6179,7 @@ async function newDoc(tipo){
   var tp=tipo==='preventivo'?'preventivo':'ordine';
   var keep=P?P.creator:null;
   P=blankPayload(); P.pay.cal='m'; if(keep) P.creator=clone(keep);
-  if(tp==='preventivo') P.prev={pay:false};
+  if(tp==='preventivo') P.prev={pay:true};
   if(USER&&USER.user_metadata){ var um=USER.user_metadata; if(!P.creator.nome&&um.nome) P.creator.nome=um.nome; if(!P.creator.cognome&&um.cognome) P.creator.cognome=um.cognome; if(!P.creator.societa&&um.societa) P.creator.societa=um.societa; }
   if(!P.creator.societa && roleOf(USER)==='team') P.creator.societa='Lotus Pecas Italia Srl';
   else if(!P.creator.societa && ME.partner && ME.partner.ragione) P.creator.societa=ME.partner.ragione;
@@ -8375,7 +8382,7 @@ var LANG=(function(){
   var n=((typeof navigator!=='undefined'&&navigator.language)||'it').slice(0,2).toLowerCase();
   return (n==='en'||n==='tr')?n:'it';
 })();
-var I18N_DOC_UI='.vuotanote,.pmwhy,.addrow,.redo,.sigbtn,.sigempty,.lnk,.sigwait,.errmsg,#allAdd,.aact,.viewbar,.sigacts,.rowdel,button,.prevpay,.diffbox .dfh';
+var I18N_DOC_UI='.vuotanote,.pmwhy,.addrow,.redo,.sigbtn,.sigempty,.lnk,.sigwait,.errmsg,#allAdd,.aact,.viewbar,.sigacts,.rowdel,button,.prevpaysw,.prevpayoff,.diffbox .dfh';
 var I18N_SKIP='script,style,textarea,[data-noi18n],.no-i18n';
 var I18N_FRAG=null;
 function i18nIdx(){ return LANG==='en'?0:LANG==='tr'?1:-1; }
@@ -9725,8 +9732,8 @@ Object.assign(I18N,{
 "Invia al cliente":["Send to customer","Müşteriye gönder"], "Link e invio":["Link and sending","Bağlantı ve gönderim"],
 "Segna come accettato":["Mark as accepted","Kabul edildi olarak işaretle"], "Segna come rifiutato":["Mark as declined","Reddedildi olarak işaretle"],
 "Nuova revisione":["New revision","Yeni revizyon"], "Apri l'ordine":["Open the order","Siparişi aç"], "Annulla ordine":["Cancel order","Siparişi iptal et"],
-"Includi modalità di pagamento":["Include payment terms","Ödeme koşullarını ekle"],
-"Spente: il preventivo mostra voci e totali. Accese: anche formula, piano e metodo di incasso.":["Off: the quote shows items and totals. On: also formula, schedule and collection method.","Kapalı: teklif kalemleri ve toplamları gösterir. Açık: ayrıca formül, plan ve tahsilat yöntemi."],
+"Mostra nel preventivo":["Show in the quote","Teklifte göster"],
+"Non incluse: il cliente vede solo voci e totali. Attiva l'interruttore per mostrargli formula, piano e metodo di incasso.":["Not included: the customer sees only items and totals. Turn the switch on to show formula, schedule and collection method.","Dahil değil: müşteri yalnızca kalemleri ve toplamları görür. Formül, plan ve tahsilat yöntemini göstermek için anahtarı açın."],
 "Invia il preventivo":["Send the quote","Teklifi gönder"], "Copia link":["Copy link","Bağlantıyı kopyala"], "Scarica PDF":["Download PDF","PDF indir"], "Fatto":["Done","Tamam"],
 "Risposta del cliente":["Customer response","Müşteri yanıtı"], "Il cliente ha accettato":["The customer accepted","Müşteri kabul etti"], "Il cliente ha rifiutato":["The customer declined","Müşteri reddetti"],
 "Come ha accettato":["How they accepted","Nasıl kabul etti"], "Al telefono":["By phone","Telefonla"], "Via email":["By email","E-postayla"], "Di persona":["In person","Yüz yüze"], "Altro":["Other","Diğer"],
@@ -10836,17 +10843,18 @@ function allItemHtml(a,i,ed,kind){
 }
 function renderAllegati(){
   var ul=$('allList'); if(!ul) return;
-  var arr=(P&&P.allegati)||[], ed=!isLocked();
-  $('allAdd').classList.toggle('hide',!ed);
+  var arr=(P&&P.allegati)||[], ed=!isLocked(), prev=isPrev(), add=ed && !prev;
+  var as=$('allSec'); if(as) as.classList.toggle('hide', prev && (!arr.length || !!SHARE));
+  $('allAdd').classList.toggle('hide',!add);
   var fi=$('allFile'); if(fi && !fi._acc){ fi.setAttribute('accept',allAccept()); fi.setAttribute('multiple',''); fi._acc=1; }
-  if(ed) initDropzone(); else allMsg(null);
-  $('allHelp').classList.toggle('hide',!ed && !arr.length);
+  if(add) initDropzone(); else allMsg(null);
+  $('allHelp').classList.toggle('hide',prev || (!ed && !arr.length));
   ul.innerHTML = arr.length ? arr.map(function(a,i){ return allItemHtml(a,i,ed,'all'); }).join('')
     : '<li class="empty">'+(ed?'Nessun allegato. Aggiungi qui contratti, preventivi dei partner, foto, fogli di calcolo: tutto ciò che accompagna il documento.':'Nessun allegato contrattuale.')+'</li>';
   /* documenti aggiuntivi: dopo l'emissione, fuori dal sigillo */
   var xs=$('extraSec'); if(!xs) return;
   var docs=(P&&P.meta&&P.meta.docs)||[], owner=!SHARE && !DOC.viewer && !!USER;
-  var vis=isLocked() && (docs.length || owner);
+  var vis=!prev && isLocked() && (docs.length || owner);
   xs.classList.toggle('hide',!vis);
   var xa=$('extraAdd'); if(xa) xa.classList.toggle('hide',!(isLocked() && owner));
   var xf=$('extraFile'); if(xf && !xf._acc){ xf.setAttribute('accept',allAccept()); xf._acc=1; }
@@ -11017,13 +11025,14 @@ function applyTipo(){
   var prev=isPrev(), st=DOC.status, owner=!SHARE && !DOC.viewer;
   d.classList.toggle('docPrev',prev);
   d.classList.toggle('prevNoPay',prev && !prevPayOn());
+  d.classList.toggle('prevNoPayAll',prev && !prevPayOn() && (!!SHARE || isLocked()));
   setText('docT', prev?'PREVENTIVO':'COPIA COMMISSIONI');
   setText('ordNLab', prev?'Preventivo N.':'Ordine N.');
   var on=$('ordN'); if(on){ on.readOnly=true; on.placeholder = prev?'—':'all\'emissione'; }
   var tt=document.querySelector('#toolbar .tb-title'); if(tt) tt.textContent = prev?'Preventivo':'Ordine';
   var dl=document.querySelector('#dock .dlab'); if(dl) dl.textContent = prev?'Totale preventivo':'Totale ordine';
   var dc=$('dockChk'); if(dc) dc.classList.toggle('hidep', prev && !prevPayOn());
-  var pb=$('prevPayBox'); if(pb){ pb.classList.toggle('hide',!prev || !!SHARE); var ck=$('prevPayOn'); if(ck){ ck.checked=prevPayOn(); ck.disabled=isLocked(); } }
+  var pb=$('prevPayBox'); if(pb){ pb.classList.toggle('hide',!prev || !!SHARE || isLocked()); var ck=$('prevPayOn'); if(ck){ ck.checked=prevPayOn(); ck.disabled=isLocked(); } }
   function show(id,v){ var b=$(id); if(b) b.classList.toggle('hide',!v); }
   var mio = !DOC.owner || !USER || DOC.owner===USER.id;
   var puoEsito = owner && prev && !!USER && (mio || isAdmin());
@@ -11784,7 +11793,7 @@ if(typeof EVT_LAB!=='undefined') Object.assign(EVT_LAB,{
   I18N_FRAG=null;
 })();
 
-var APP_VERSION='v4.15.0';
+var APP_VERSION='v4.15.1';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
