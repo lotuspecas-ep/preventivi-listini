@@ -78,6 +78,8 @@
   .adr input{min-width:0}
   .adr .acap{flex:0 0 54px} .adr .acit{flex:1 1 60px}
   .adr .aprv{flex:0 0 32px;text-transform:uppercase} .adr .anaz{flex:0 1 70px}
+  .adr2{display:flex;gap:6px;min-width:0}.adr2 input{flex:1 1 0;min-width:0}
+  #doc.docLocked .fld.fempty,#doc.exporting .fld.fempty,body.printing #doc .fld.fempty{display:none}
   .sigmeta .fesbadge.alt{background:#F6EFDF;color:#7A5B18;border-color:#C9A64E}
   .adrline{display:none;font-size:13px;color:var(--ink);letter-spacing:.1px;padding:3px 2px}
   .supplier .fld label{flex-basis:96px}
@@ -2210,6 +2212,61 @@
   .pgest li code{font-size:12px;background:var(--tint2);border-radius:6px;padding:1px 6px}
   .pgest li small{grid-column:1 / -1;color:var(--muted);font-size:11.5px}
   @media (max-width:640px){ .regf{grid-template-columns:1fr} .imptab td:first-child{width:auto} }
+  /* v4.16: la tabella Pagamenti resta nella larghezza della pagina (stati, solleciti e rate vanno a capo) */
+  .inctbl td.c-st{white-space:normal;min-width:118px;max-width:200px}
+  .inctbl td.c-st .paybadge{margin-right:4px}
+  .inctbl td.c-st .solc{white-space:normal}
+  .inctbl .qlab{white-space:normal;max-width:150px}
+  .inctbl .c-amt small.met{white-space:normal}
+  .inctbl td.c-cli{max-width:210px}
+  .inctbl td.c-cli .rnw,.inctbl .qlab .rnw{white-space:nowrap}
+  .inctbl td.c-cli .rem{overflow-wrap:anywhere}
+  .inctbl td.c-act{white-space:normal}
+  .inctbl .incact{flex-wrap:wrap;row-gap:6px}
+  @media (max-width:1240px){ .inctbl .azb{padding:6px 9px;font-size:12px} .inctbl .c-fat{min-width:118px} }
+  /* v4.16: voci opzionali (fuori dal totale): fondo pieno, etichetta e importo con il segno */
+  table:not(.opz-on) .opz-col{display:none}
+  #doc.docLocked .opz-col,#doc.exporting .opz-col,body.printing #doc .opz-col{display:none}
+  th.opz-col,td.opz-col{min-width:104px;width:104px}
+  .opzsel{font-weight:600;font-size:12px}
+  tr.lrow2.opz-agg td{background:#FFE08A !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  tr.lrow2.opz-dec td{background:#C6ECD4 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  tr.lrow2.opz-agg td:first-child{box-shadow:inset 4px 0 0 #B07A00}
+  tr.lrow2.opz-dec td:first-child{box-shadow:inset 4px 0 0 #1F7A48}
+  .opzchip{display:inline-block;margin:2px 0 4px;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:2px 9px;color:#fff;background:#8A5F00;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  tr.opz-dec .opzchip{background:#1F7A48}
+  .opzamt{font-weight:700;white-space:nowrap}
+  tr.opz-agg .opzamt{color:#5E4200} tr.opz-dec .opzamt{color:#145533}
+  .totbox .l.opzh{margin-top:2px}
+  .totbox .l.opzl.agg{background:#FFF3CC}.totbox .l.opzl.dec{background:#E3F5EA}
+  .totbox .l.opzl.agg span:last-child{color:#5E4200;font-weight:700}.totbox .l.opzl.dec span:last-child{color:#145533;font-weight:700}
+  .totbox .l.opzl b{font-weight:600}
+  .opzswitch{margin-left:0}
+  #opzNote{flex-basis:100%;order:9}
+  .scblock .scdesc{display:flex;flex-direction:column;gap:4px;flex:1 1 280px;min-width:220px;font-size:12px}
+  .scblock .scdesc span{color:var(--muted)}.scblock .scdesc small{font-size:11px}
+  .totbox .scdtxt{font-weight:600}
+  .totbox .l.disc span:last-child{white-space:nowrap}
+  .ff .ffh{font-size:11px;color:var(--muted);margin-top:3px;font-weight:400}
+  .livtag.forma{background:#EEF2F1;color:#3E5552;border-color:#DCE5E3}
+  /* v4.16: listino, spostamento di categorie e sottogruppi */
+  .mvb.row{flex-direction:row;gap:2px;margin:0 6px 0 0}
+  .lcat h3{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+  .lcat h3 .mvh{padding:4px 2px}
+  .lcat.dragging{opacity:.45}
+  .lcat.drop-before{box-shadow:0 -3px 0 var(--teal)}.lcat.drop-after{box-shadow:0 3px 0 var(--teal)}
+  .lcat h3.drop-into{background:var(--tint);border-radius:8px;outline:2px dashed var(--teal);outline-offset:2px}
+  tr.lsub td{vertical-align:middle}
+  tr.lsub .mvh{padding:2px;margin-right:2px}tr.lsub .mvh svg{width:14px;height:14px}
+  tr.lsub .mvbtn{width:22px;height:18px}
+  tr.lsub.dragging{opacity:.45}
+  tr.lsub.drop-before td{box-shadow:inset 0 3px 0 var(--teal)}tr.lsub.drop-after td{box-shadow:inset 0 -3px 0 var(--teal)}
+  tr.lsub.drop-into td{outline:2px dashed var(--teal);outline-offset:-2px;background:var(--tint) !important}
+  .sgren{font-size:11px;text-transform:none;letter-spacing:0;font-weight:600;margin-left:6px}
+  .grpren{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;text-transform:none;letter-spacing:0}
+  .grpren input{min-width:220px;font-weight:600}
+  .grpedit .posel{font-size:11px;color:var(--teal-deep);margin-bottom:3px;max-width:100%;font-weight:600}
+  code.lcod{font-size:11px;background:var(--tint2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--ink);font-weight:500}
 </style>
 </head>
 <body class="locked">
@@ -2816,13 +2873,18 @@
           </span>
         </div>
         <div class="cb">
-          <div class="fld"><label>Ragione sociale</label><span class="val"><input class="in" id="cliRagione" data-k="cli.ragione" list="cliNomi" autocomplete="off"></span></div>
+          <div class="fld"><label id="cliRagLab">Ragione sociale</label><span class="val"><input class="in" id="cliRagione" data-k="cli.ragione" list="cliNomi" autocomplete="off"></span></div>
+          <div class="fld nf16" id="fldSogg"><label>Tipo di soggetto</label><span class="val"><select class="in" id="cliSogg" data-k="cli.soggetto"><option value="">— da indicare —</option><option value="societa">Società o ente</option><option value="individuale">Impresa individuale o professionista</option><option value="privato">Persona fisica (privato)</option><option value="pa">Pubblica amministrazione</option><option value="estero">Soggetto estero</option></select></span></div>
+          <div class="fld nf16" id="fldForma"><label>Forma giuridica</label><span class="val"><input class="in" id="cliForma" data-k="cli.forma" list="cliForme" autocomplete="off" placeholder="Scegli dall'elenco o scrivi"></span></div>
+          <div class="fld nf16 hide" id="fldPers"><label id="cliPersLab">Titolare</label><span class="val adr2"><input class="in" data-k="cli.nome" placeholder="Nome"><input class="in" data-k="cli.cognome" placeholder="Cognome"></span></div>
+          <datalist id="cliForme"></datalist>
           <div class="fld"><label>Sede legale (fatt.)</label><span class="val"><input class="in" data-k="cli.sede" placeholder="Via e numero civico"></span></div>
           <div class="fld"><label></label><span class="val adr"><input class="in acap" data-k="cli.cap" placeholder="CAP" inputmode="numeric" maxlength="5"><input class="in acit" data-k="cli.citta" placeholder="Città"><input class="in aprv" data-k="cli.prov" placeholder="PR" maxlength="2"><input class="in anaz" data-k="cli.paese" placeholder="Paese"><span class="adrline" id="adrSede"></span></span></div>
           <div class="fld"><label>Destinazione merce</label><span class="val"><input class="in" data-k="cli.dest" placeholder="Via e numero civico · se diversa dalla sede"></span></div>
           <div class="fld destadr"><label></label><span class="val adr"><input class="in acap" data-k="cli.destCap" placeholder="CAP" inputmode="numeric" maxlength="5"><input class="in acit" data-k="cli.destCitta" placeholder="Città"><input class="in aprv" data-k="cli.destProv" placeholder="PR" maxlength="2"><input class="in anaz" data-k="cli.destPaese" placeholder="Paese"><span class="adrline" id="adrDest"></span></span></div>
-          <div class="fld"><label>P.IVA / C.F.</label><span class="val"><input class="in" id="cliPiva" data-k="cli.piva" list="cliPive" autocomplete="off"></span></div>
-          <div class="fld"><label>Codice SDI</label><span class="val"><input class="in" data-k="cli.sdi" placeholder="7 caratteri"></span></div>
+          <div class="fld" id="fldPiva"><label id="cliPivaLab">P.IVA / C.F.</label><span class="val"><input class="in" id="cliPiva" data-k="cli.piva" list="cliPive" autocomplete="off"></span></div>
+          <div class="fld nf16" id="fldCf"><label>Codice fiscale</label><span class="val"><input class="in" id="cliCodFisc" data-k="cli.codFisc" placeholder="se diverso dalla P.IVA" autocomplete="off"></span></div>
+          <div class="fld"><label id="cliSdiLab">Codice SDI</label><span class="val"><input class="in" id="cliSdi" data-k="cli.sdi" placeholder="7 caratteri"></span></div>
           <div class="fld"><label>PEC</label><span class="val"><input class="in" data-k="cli.pec" inputmode="email" autocomplete="off"></span></div>
           <div class="fld"><label>Referente</label><span class="val"><input class="in" data-k="cli.referente"></span></div>
           <div class="fld"><label>Telefono</label><span class="val"><input class="in" data-k="cli.contatti" inputmode="tel"></span></div>
@@ -2837,6 +2899,8 @@
       <span class="vbnote">Il cliente vede descrizioni, quantità e totali; i prezzi unitari restano nel calcolo ma non vengono mostrati né stampati.</span>
       <span class="vbstate" id="pvPrezzi">Prezzi di riga visibili</span>
       <label class="switch scswitch"><input type="checkbox" data-k="sc.on" id="scOnChk"> Sconti in offerta</label>
+      <label class="switch opzswitch"><input type="checkbox" data-k="opz.on" id="opzOnChk"> Voci opzionali</label>
+      <span class="vbnote hide" id="opzNote">Colonna Opzionale: + Aggiuntivo si aggiunge se il cliente lo attiva, − Decurtato si toglie se lo attiva. Restano fuori dal totale.</span>
     </div>
 
     <div class="sec" id="secSw">
@@ -2844,7 +2908,7 @@
       <div class="tblwrap"><table id="tblSw">
         <thead><tr>
           <th style="width:32%">Nome software / servizio</th><th style="width:16%">Tipo licenza</th><th class="num" style="width:14%">Durata (mesi)</th>
-          <th class="num" style="width:9%">Q.tà</th><th class="num price-col" style="width:13%">Prezzo unit.</th><th class="num sc-col price-col" style="width:12%">Sconto</th><th class="num price-col" style="width:14%">Totale (IVA esc.)</th><th class="act"></th>
+          <th class="num" style="width:9%">Q.tà</th><th class="num price-col" style="width:13%">Prezzo unit.</th><th class="num sc-col price-col" style="width:12%">Sconto</th><th class="num price-col" style="width:14%">Totale (IVA esc.)</th><th class="opz-col">Opzionale</th><th class="act"></th>
         </tr></thead><tbody></tbody>
       </table></div>
       <div class="addrow"><button class="add fromlist" type="button" onclick="openPicker('sw')">&#9776; Scegli dal listino</button><button class="add" type="button" onclick="addLine('sw')">+ Aggiungi riga software</button></div>
@@ -2855,7 +2919,7 @@
       <div class="tblwrap"><table id="tblHw">
         <thead><tr>
           <th style="width:24%">Codice / modello</th><th style="width:38%">Descrizione tecnica</th>
-          <th class="num" style="width:9%">Q.tà</th><th class="num price-col" style="width:14%">Prezzo unit.</th><th class="num sc-col price-col" style="width:12%">Sconto</th><th class="num price-col" style="width:15%">Totale (IVA esc.)</th><th class="act"></th>
+          <th class="num" style="width:9%">Q.tà</th><th class="num price-col" style="width:14%">Prezzo unit.</th><th class="num sc-col price-col" style="width:12%">Sconto</th><th class="num price-col" style="width:15%">Totale (IVA esc.)</th><th class="opz-col">Opzionale</th><th class="act"></th>
         </tr></thead><tbody></tbody>
       </table></div>
       <div class="addrow"><button class="add fromlist" type="button" onclick="openPicker('hw')">&#9776; Scegli dal listino</button><button class="add" type="button" onclick="addLine('hw')">+ Aggiungi riga hardware</button></div>
@@ -2865,6 +2929,7 @@
       <div class="sbh"><b>Sconto aggiuntivo</b> <small>sul totale di prodotti e servizi · facoltativo</small></div>
       <div class="sbrow2">
         <span class="scin big"><input class="in amt" data-k="sc.glob" inputmode="decimal" placeholder="0"><select class="in scT" data-k="sc.globT" aria-label="Tipo di sconto"><option value="%">%</option><option value="€">€</option></select></span>
+        <label class="scdesc"><span>Descrizione <small>facoltativa · compare nei totali</small></span><input class="in" data-k="sc.desc" maxlength="120" placeholder="Es. Promozione di lancio, sconto fedeltà"></label>
         <p class="note" id="scNote">Gli sconti di riga si scrivono nella colonna Sconto (in % o in € sul totale di riga). Il cliente vede il prezzo di listino barrato e quanto risparmia.</p>
       </div>
     </div>
@@ -3621,10 +3686,18 @@
           <b>Partner</b><small id="ceTipoPartnerS">Rivende i nostri prodotti · listino Standard, Pro o Premium</small></label>
       </div>
       <div class="ronote hide" id="ceRo"></div>
+      <div class="fgrid two cesogg">
+        <label class="ff"><span>Tipo di soggetto *</span><select class="box" id="ceSoggetto" onchange="ceSoggChanged()"><option value="">— da indicare —</option><option value="societa">Società o ente</option><option value="individuale">Impresa individuale o professionista</option><option value="privato">Persona fisica (privato)</option><option value="pa">Pubblica amministrazione</option><option value="estero">Soggetto estero</option></select><small class="ffh" id="ceSibill"></small></label>
+        <label class="ff" id="ceFormaBox"><span>Forma giuridica *</span><select class="box" id="ceFormaSel" onchange="ceFormaChanged()" data-noi18n></select>
+          <input class="box hide" id="ceFormaAltro" maxlength="120" placeholder="Scrivi la forma giuridica" oninput="ceFormaSync(); ceFiscRender()"><input type="hidden" id="ceForma"></label>
+        <label class="ff cepers hide"><span id="ceNomeLab">Nome del titolare *</span><input class="box" id="ceNome" oninput="ceNomeAuto(); ceFiscRender()"></label>
+        <label class="ff cepers hide"><span id="ceCognomeLab">Cognome del titolare *</span><input class="box" id="ceCognome" oninput="ceNomeAuto(); ceFiscRender()"></label>
+      </div>
       <div class="fgrid two">
-        <label class="ff"><span>Ragione sociale *</span><input class="box" id="ceRagione"></label>
-        <label class="ff"><span>P.IVA / C.F.</span><input class="box" id="cePiva"></label>
-        <label class="ff"><span>Codice SDI</span><input class="box" id="ceSdi" placeholder="7 caratteri" oninput="ceFiscRender()"></label>
+        <label class="ff"><span id="ceRagLab">Ragione sociale *</span><input class="box" id="ceRagione"></label>
+        <label class="ff" id="cePivaBox"><span id="cePivaLab">P.IVA / C.F.</span><input class="box" id="cePiva" oninput="ceFiscRender()"></label>
+        <label class="ff"><span id="ceCfLab">Codice fiscale</span><input class="box" id="ceCodFisc" placeholder="se diverso dalla P.IVA" oninput="ceFiscRender()"></label>
+        <label class="ff"><span id="ceSdiLab">Codice SDI</span><input class="box" id="ceSdi" placeholder="7 caratteri" oninput="ceFiscRender()"></label>
         <label class="ff"><span>PEC</span><input class="box" id="cePec" inputmode="email" oninput="ceFiscRender()"></label>
       </div>
       <div class="fiscbox hide" id="ceFisc" role="status"></div>
@@ -3634,7 +3707,7 @@
         <label class="ff"><span>CAP</span><input class="box" id="ceCap" inputmode="numeric" maxlength="5"></label>
         <label class="ff"><span>Città</span><input class="box" id="ceCitta"></label>
         <label class="ff"><span>Prov.</span><input class="box" id="ceProv" maxlength="2"></label>
-        <label class="ff"><span>Paese</span><input class="box" id="cePaese" placeholder="Italia"></label>
+        <label class="ff"><span>Paese</span><input class="box" id="cePaese" placeholder="Italia" oninput="ceFiscRender()"></label>
       </div>
       <div class="cesec">Destinazione merce <small>se diversa dalla sede</small></div>
       <div class="fgrid adrgrid">
@@ -3864,13 +3937,79 @@ function sdiReale(v){ var s=(''+(v||'')).trim().toUpperCase(); return sdiValid(s
 function capValid(v){ return /^\d{5}$/.test((''+(v||'')).trim()); }
 function provValid(v){ return /^[A-Za-z]{2}$/.test((''+(v||'')).trim()); }
 
+/* ---- v4.16: tipo di soggetto e forma giuridica ----
+   I tipi seguono quelli di Sibill per le controparti (COMPANY, CONTRACTOR, PERSON, PA) più l'estero;
+   la forma giuridica si sceglie dall'elenco del Registro delle imprese o si scrive (Altro).
+   Nel documento e nella scheda la forma si salva come testo leggibile. */
+var SOGG=[
+  {k:'societa', t:'Società o ente', sib:'COMPANY'},
+  {k:'individuale', t:'Impresa individuale o professionista', sib:'CONTRACTOR'},
+  {k:'privato', t:'Persona fisica (privato)', sib:'PERSON'},
+  {k:'pa', t:'Pubblica amministrazione', sib:'PA'},
+  {k:'estero', t:'Soggetto estero', sib:'COMPANY'}];
+var FORME=[
+  {s:'individuale', g:'Imprese individuali e professionisti', f:['Impresa individuale (ditta individuale)','Libero professionista','Impresa familiare','Impresa agricola individuale']},
+  {s:'societa', g:'Società di persone', f:['Società semplice (S.s.)','Società in nome collettivo (S.n.c.)','Società in accomandita semplice (S.a.s.)']},
+  {s:'societa', g:'Società di capitali', f:['Società a responsabilità limitata (S.r.l.)','Società a responsabilità limitata semplificata (S.r.l.s.)','Società a responsabilità limitata unipersonale (S.r.l.u.)',
+    'Società per azioni (S.p.A.)','Società in accomandita per azioni (S.a.p.a.)','Società tra professionisti (S.t.p.)','Società agricola','Società europea (S.E.)']},
+  {s:'societa', g:'Cooperative, consorzi e reti', f:['Società cooperativa (Soc. coop.)','Società cooperativa a responsabilità limitata (Soc. coop. a r.l.)','Società cooperativa sociale (Coop. sociale)',
+    'Consorzio','Società consortile (S.c. a r.l.)','Rete di imprese','GEIE (Gruppo europeo di interesse economico)']},
+  {s:'societa', g:'Enti non commerciali e Terzo settore', f:['Associazione riconosciuta','Associazione non riconosciuta','Associazione sportiva dilettantistica (A.S.D.)','Società sportiva dilettantistica (S.S.D.)',
+    'Associazione di promozione sociale (A.P.S.)','Organizzazione di volontariato (O.D.V.)','Ente del Terzo settore (E.T.S.)','Impresa sociale','Fondazione','Comitato',
+    'Ente religioso o ecclesiastico','Studio associato (associazione professionale)','Condominio']},
+  {s:'pa', g:'Pubblica amministrazione', f:['Amministrazione dello Stato o ministero','Regione, provincia o città metropolitana','Comune o unione di comuni','Azienda sanitaria o ospedaliera',
+    'Scuola o università pubblica','Ente pubblico economico','Altro ente pubblico']},
+  {s:'privato', g:'Privati', f:['Persona fisica (consumatore)']},
+  {s:'estero', g:'Soggetti esteri', f:['Società con sede nell\'Unione europea','Società con sede fuori dall\'Unione europea','Stabile organizzazione in Italia di società estera','Persona fisica residente all\'estero']}];
+/* enti che spesso hanno solo il codice fiscale: la P.IVA non si chiede */
+var FORME_SENZA_IVA=['Associazione riconosciuta','Associazione non riconosciuta','Associazione sportiva dilettantistica (A.S.D.)','Associazione di promozione sociale (A.P.S.)',
+  'Organizzazione di volontariato (O.D.V.)','Ente del Terzo settore (E.T.S.)','Fondazione','Comitato','Ente religioso o ecclesiastico','Condominio'];
+function soggT(k){ var s=SOGG.filter(function(x){ return x.k===k; })[0]; return s?s.t:''; }
+function formaSogg(f){ f=(''+(f||'')).trim(); var g=FORME.filter(function(x){ return x.f.indexOf(f)>=0; })[0]; return g?g.s:''; }
+function formaInElenco(f){ return !!formaSogg(f); }
+function soggPersona(s){ return s==='privato' || s==='individuale'; }
+/* dati che mancano per fatturare, secondo il tipo di soggetto: [{f: campo di cli, m: messaggio}] */
+function idFiscManca(o){
+  o=o||{}; var t=function(v){ return (''+(v==null?'':v)).trim(); }, s=t(o.soggetto), out=[];
+  if(!s) return [{f:'soggetto', m:'Tipo di soggetto e forma giuridica del cliente'}];
+  if(s!=='privato' && !t(o.forma)) out.push({f:'forma', m:'Forma giuridica'});
+  if(s==='societa'){
+    if(FORME_SENZA_IVA.indexOf(t(o.forma))>=0){ if(!t(o.piva) && !t(o.codFisc)) out.push({f:'codFisc', m:'Codice fiscale dell\'ente (o la P.IVA)'}); }
+    else if(!t(o.piva)) out.push({f:'piva', m:'Partita IVA'});
+  } else if(s==='individuale'){
+    if(!t(o.nome) || !t(o.cognome)) out.push({f:t(o.nome)?'cognome':'nome', m:'Nome e cognome del titolare'});
+    if(!t(o.piva)) out.push({f:'piva', m:'Partita IVA'});
+    if(!t(o.codFisc)) out.push({f:'codFisc', m:'Codice fiscale del titolare'});
+  } else if(s==='privato'){
+    if(!t(o.nome) || !t(o.cognome)) out.push({f:t(o.nome)?'cognome':'nome', m:'Nome e cognome'});
+    if(!t(o.codFisc)) out.push({f:'codFisc', m:'Codice fiscale'});
+  } else if(s==='pa'){
+    if(!t(o.codFisc)) out.push({f:'codFisc', m:'Codice fiscale dell\'ente'});
+    if(!/^[A-Z0-9]{6}$/i.test(t(o.sdi))) out.push({f:'sdi', m:'Codice univoco ufficio: 6 caratteri, dall\'Indice PA (IPA)'});
+  } else if(s==='estero'){
+    var pa=t(o.paese).toLowerCase();
+    if(!pa || pa==='italia' || pa==='it') out.push({f:'paese', m:'Paese estero della sede'});
+    if(!t(o.piva) && !t(o.codFisc)) out.push({f:'piva', m:'Partita IVA o identificativo fiscale estero'});
+  }
+  return out;
+}
+/* formato dei codici: [{f, m}] (dopo tre tentativi si procede comunque) */
+function idFiscFormato(o){
+  o=o||{}; var s=(''+(o.soggetto||'')).trim(), out=[], cf=(''+(o.codFisc||'')).replace(/\s+/g,'').toUpperCase();
+  if(cf && s && s!=='estero'){
+    if(soggPersona(s)){ if(!cfValid(cf)) out.push({f:'codFisc', m:'Codice fiscale: 16 caratteri (es. RSSMRA80A01F205X)'}); }
+    else if(!(pivaItValid(cf) || cfValid(cf))) out.push({f:'codFisc', m:'Codice fiscale non valido: 11 cifre per società ed enti'});
+  }
+  return out;
+}
+
 function blankPayload(){
   var today=isoToday();
   return { v:2,
     head:{numero:'',data:today,validita:'30'},
     creator:{nome:'',cognome:'',societa:''},
     cli:{ragione:'',sede:'',cap:'',citta:'',prov:'',paese:'',dest:'',destCap:'',destCitta:'',destProv:'',destPaese:'',
-         piva:'',sdi:'',pec:'',referente:'',referente2:'',contatti:'',email:''},
+         piva:'',sdi:'',pec:'',referente:'',referente2:'',contatti:'',email:'',soggetto:'',forma:'',codFisc:'',nome:'',cognome:''},
     sw:[{},{},{}], hw:[{},{},{}],
     cons:{attivOre:'',tariffaOra:'60',hwGg:'',spese:'incluse',speseAmt:''},
     allegati:[],
@@ -3899,6 +4038,13 @@ function speseIncassoAttive(p){
    p.sc = {on, glob, globT:'%'|'€'} esiste solo se l'operatore li ha attivati.
    Su ogni riga: r.sc (valore) e r.scT ('%' o '€', sul totale di riga). */
 function scontiAttivi(p){ return !!(p && p.sc && p.sc.on); }
+/* ---- Voci opzionali (v4.16) ----
+   p.opz = {on} esiste solo se l'operatore le ha attivate. Su ogni riga r.opz:
+   'agg' = aggiuntivo (si aggiunge all'offerta se il cliente lo attiva),
+   'dec' = decurtato (importo tolto all'offerta se il cliente lo attiva). Entrambi fuori dal totale. */
+function opzAttivi(p){ return !!(p && p.opz && p.opz.on); }
+function opzTipo(r){ var t=r&&r.opz; return t==='agg'||t==='dec'?t:''; }
+function rigaOpz(p,r){ return opzAttivi(p) && !!opzTipo(r); }
 function scontoRigaC(r,t0){
   var v=(''+(r&&r.sc!=null?r.sc:'')).trim(); if(!v || t0<=0) return 0;
   var d = r.scT==='€' ? cents(v) : Math.round(t0*Math.max(0,Math.min(100,num(v)))/100);
@@ -3998,10 +4144,16 @@ function computeAll(p){
   c.docDate=docDate;
   var vd=parseInt(p.head&&p.head.validita,10);
   c.validUntil = vd>0 ? isoAdd(docDate,vd) : '';
-  var imp=0, scOn=scontiAttivi(p);
+  var imp=0, scOn=scontiAttivi(p), opzOn=opzAttivi(p);
   c.scOn=scOn; c.lordoC=0; c.scRigheC=0;
+  /* v4.16: voci opzionali, mostrate al cliente ma fuori dal totale */
+  c.opzOn=opzOn; c.opz=[]; c.opzAggC=0; c.opzDecC=0;
   ['sw','hw'].forEach(function(k){ (p[k]||[]).forEach(function(r,i){
     var q=num(r.qty), pr=cents(r.price), m=lineMesi(r), t0=Math.round(q*pr*m), sc=scOn?scontoRigaC(r,t0):0, t=t0-sc;
+    var oz=opzOn?opzTipo(r):'';
+    if(oz){ var v=oz==='dec'?t0:t; c.opz.push({k:k,i:i,tipo:oz,optC:v,lordoC:t0,scC:oz==='dec'?0:sc,mesi:m});
+      if(oz==='dec') c.opzDecC+=v; else c.opzAggC+=v;
+      c.lines.push({k:k,i:i,totC:0,lordoC:0,scC:0,mesi:m,inclusa:false,opz:oz,optC:v}); return; }
     /* riga compilata ma senza addebito: è inclusa nella fornitura, oppure
        il suo importo è già conteggiato in un'altra voce */
     var descr=(r.nome||r.codice||r.descr||'').trim();
@@ -4141,16 +4293,24 @@ function validateDoc(p,c){
   req('cli.citta',p.cli.citta,'Sede legale: città','Cliente');
   fmt('cli.cap',p.cli.cap,capValid,'Sede legale: CAP','CAP non valido: cinque cifre','Cliente');
   fmt('cli.prov',p.cli.prov,provValid,'Sede legale: provincia','Provincia: due lettere (es. MI)','Cliente',true);
-  fmt('cli.piva',p.cli.piva,taxIdValid,'P.IVA / C.F.','P.IVA / C.F. non valida','Cliente');
-  /* v4.13: SDI o PEC; 0000000 vale come SDI assente; con un SDI vero serve anche l'email */
+  /* v4.16: tipo di soggetto e forma giuridica decidono quali dati servono per la fattura */
+  var sg=(''+(p.cli.soggetto||'')).trim();
+  idFiscManca(p.cli).forEach(function(x){ push('cli.'+x.f,x.m,'Cliente'); });
+  idFiscFormato(p.cli).forEach(function(x){ if(!forced['cli.'+x.f]) e.push({k:'cli.'+x.f,msg:x.m,sec:'Cliente',forcible:true}); });
+  if(!sg) fmt('cli.piva',p.cli.piva,taxIdValid,'P.IVA / C.F.','P.IVA / C.F. non valida','Cliente');
+  else if(sg!=='estero') fmt('cli.piva',p.cli.piva,taxIdValid,'','Partita IVA non valida','Cliente',true);
+  /* v4.13: SDI o PEC; 0000000 vale come SDI assente; con un SDI vero serve anche l'email.
+     v4.16: al privato basta il codice fiscale (0000000), all'estero XXXXXXX; la PA ha il codice ufficio */
   var sdiT=(''+(p.cli.sdi||'')).trim(), pecT=(''+(p.cli.pec||'')).trim();
-  if((!sdiT || sdiT===SDI_GENERICO) && !pecT)
-    push('cli.sdi',sdiT?'Con il codice SDI 0000000 serve la PEC':'Codice SDI o PEC: serve almeno uno dei due per la fatturazione','Cliente');
-  if(sdiReale(sdiT) && !(''+(p.cli.email||'')).trim() && !(typeof emailFrom==='function' && emailFrom(p.cli.contatti)))
-    push('cli.email','Email: con il codice SDI serve un indirizzo per le comunicazioni','Cliente');
-  fmt('cli.sdi',p.cli.sdi,sdiValid,'Codice SDI','Codice SDI: 7 caratteri','Cliente',true);
+  if(!sg || sg==='societa' || sg==='individuale'){
+    if((!sdiT || sdiT===SDI_GENERICO) && !pecT)
+      push('cli.sdi',sdiT?'Con il codice SDI 0000000 serve la PEC':'Codice SDI o PEC: serve almeno uno dei due per la fatturazione','Cliente');
+    if(sdiReale(sdiT) && !(''+(p.cli.email||'')).trim() && !(typeof emailFrom==='function' && emailFrom(p.cli.contatti)))
+      push('cli.email','Email: con il codice SDI serve un indirizzo per le comunicazioni','Cliente');
+  }
+  if(sg!=='pa') fmt('cli.sdi',p.cli.sdi,sdiValid,'Codice SDI','Codice SDI: 7 caratteri','Cliente',true);
   fmt('cli.pec',p.cli.pec,emailValid,'PEC','Indirizzo PEC non valido','Cliente',true);
-  req('cli.referente',p.cli.referente,'Referente','Cliente');
+  if(sg!=='privato') req('cli.referente',p.cli.referente,'Referente','Cliente');
   if(!(''+(p.cli.contatti||'')).trim() && !(''+(p.cli.email||'')).trim())
     push('cli.contatti','Telefono o email: serve almeno un recapito','Cliente');
   fmt('cli.email',p.cli.email,emailValid,'Email','Indirizzo email non valido','Cliente',true);
@@ -4166,6 +4326,7 @@ function validateDoc(p,c){
          importo è già conteggiato altrove. Si segnala solo il campo vuoto. */
       if(!prTxt) push(t[0]+'.'+i+'.price','Riga '+(i+1)+': prezzo unitario (metti 0 se è inclusa)',t[1]);
       else if(pr<0) push(t[0]+'.'+i+'.price','Riga '+(i+1)+': il prezzo non può essere negativo',t[1]);
+      if(rigaOpz(p,r)){ if(hasTxt && !(pr>0)) push(t[0]+'.'+i+'.price','Riga '+(i+1)+': la voce opzionale ha bisogno di un importo',t[1]); return; }
       if(hasTxt&&q>0&&prTxt&&pr>=0) anyLine=true;
     });
   });
@@ -4215,7 +4376,8 @@ function validateDoc(p,c){
 
 /* campi del cliente introdotti dopo che esistevano già documenti firmati:
    se lasciati vuoti non entrano nell'impronta, così i sigilli restano validi */
-var CLI_ADDED=['email','cap','citta','prov','paese','destCap','destCitta','destProv','destPaese','pec','referente2'];
+var CLI_ADDED=['email','cap','citta','prov','paese','destCap','destCitta','destProv','destPaese','pec','referente2',
+  'soggetto','forma','codFisc','nome','cognome'];
 /* contenuto canonico per l'hash (senza firme) */
 function canon(o){
   if(Array.isArray(o)) return '['+o.map(canon).join(',')+']';
@@ -4231,9 +4393,13 @@ function contentString(p){
   /* v4: sconti, modulo di incasso e categoria di listino entrano nell'impronta
      solo se usati, così i documenti emessi prima restano integri */
   if(q.sc && !q.sc.on) delete q.sc;
+  /* v4.16: descrizione dello sconto e voci opzionali solo se usate */
+  if(q.sc && !(''+(q.sc.desc||'')).trim()) delete q.sc.desc;
+  if(q.opz && (!q.opz.on || !['sw','hw'].some(function(k){ return (q[k]||[]).some(function(r){ return r && (r.opz==='agg'||r.opz==='dec'); }); }))) delete q.opz;
   if(q.pay && q.pay.mod && !q.pay.mod.on) delete q.pay.mod;
   ['sw','hw'].forEach(function(k){ (q[k]||[]).forEach(function(r){ if(!r) return;
     if(!q.sc || !(''+(r.sc==null?'':r.sc)).trim()){ delete r.sc; delete r.scT; }
+    if(!q.opz || !(''+(r.opz||'')).trim()) delete r.opz;
     ['cat','lid'].forEach(function(f){ if(r[f]!=null && !(''+r[f]).trim()) delete r[f]; }); }); });
   var c=computeAll(JSON.parse(JSON.stringify(q)));
   return canon({doc:q, calc:{imp:c.impC,iva:c.ivaC,tot:c.totC,base:c.baseC,ant:c.antC,
@@ -4275,22 +4441,28 @@ function setPath(o,path,v){ var ks=path.split('.'); var cur=o;
 /* ---- righe software/hardware ---- */
 function lineRow(kind,i,scOn){
   var tr=document.createElement('tr'); tr.className='lrow2';
+  /* v4.16: voce opzionale (fuori dal totale): riga a fondo pieno, etichetta nel nome, importo con il segno */
+  var opzOn=opzAttivi(P), oz=opzOn?opzTipo((P[kind]||[])[i]):'';
+  if(oz) tr.className+=' opz-'+oz;
+  var chip=oz?'<span class="opzchip" data-opz="'+kind+'.'+i+'">'+(oz==='dec'?'Opzionale · costo decurtato':'Opzionale · costo aggiuntivo')+'</span>':'';
+  var opzCell=opzOn?'<td class="opz-col c-opz" data-lab="Opzionale"><span class="opzin"><select class="in opzsel" data-k="'+kind+'.'+i+'.opz" aria-label="Voce opzionale">'+
+    '<option value="">No</option><option value="agg">+ Aggiuntivo</option><option value="dec">− Decurtato</option></select></span></td>':'';
   var del='<td class="act"><button class="rowdel" type="button" title="Rimuovi" aria-label="Rimuovi riga" onclick="delLine(\''+kind+'\','+i+')">×</button></td>';
   var rr=(P[kind]||[])[i]||{}, scVuoto=!(''+(rr.sc==null?'':rr.sc)).trim();
   var sc=scOn?'<td class="cellnum sc-col price-col c-sc'+(scVuoto?' sc-empty':'')+'" data-lab="Sconto"><span class="scin"><input class="in cellnum" inputmode="decimal" data-k="'+kind+'.'+i+'.sc" placeholder="0"><select class="in scT" data-k="'+kind+'.'+i+'.scT" aria-label="Tipo di sconto"><option value="%">%</option><option value="€">€</option></select></span></td>':'';
   if(kind==='sw') tr.innerHTML=
-    '<td class="c-nome"><input class="in" data-k="sw.'+i+'.nome" aria-label="Nome software o servizio"></td>'+
+    '<td class="c-nome">'+chip+'<input class="in" data-k="sw.'+i+'.nome" aria-label="Nome software o servizio"></td>'+
     '<td class="c-tipo" data-lab="Licenza"><select class="in" data-k="sw.'+i+'.tipo"><option value=""></option><option>Perpetua</option><option>Abbonamento</option><option>Annuale</option></select></td>'+
     '<td class="cellnum c-mesi" data-lab="Mesi"><input class="in cellnum durin" inputmode="numeric" data-k="sw.'+i+'.mesi" placeholder="—"></td>'+
     '<td class="cellnum c-qty" data-lab="Q.tà"><input class="in cellnum" inputmode="decimal" data-k="sw.'+i+'.qty"></td>'+
     '<td class="cellnum price-col c-price" data-lab="Prezzo"><input class="in cellnum" inputmode="decimal" data-k="sw.'+i+'.price"></td>'+sc+
-    '<td class="tot price-col c-tot" data-tot="sw.'+i+'">€ 0,00</td>'+del;
+    '<td class="tot price-col c-tot" data-tot="sw.'+i+'">€ 0,00</td>'+opzCell+del;
   else tr.innerHTML=
     '<td class="c-cod" data-lab="Codice"><input class="in" data-k="hw.'+i+'.codice" aria-label="Codice o modello"></td>'+
-    '<td class="c-nome"><input class="in" data-k="hw.'+i+'.descr" aria-label="Descrizione"></td>'+
+    '<td class="c-nome">'+chip+'<input class="in" data-k="hw.'+i+'.descr" aria-label="Descrizione"></td>'+
     '<td class="cellnum c-qty" data-lab="Q.tà"><input class="in cellnum" inputmode="decimal" data-k="hw.'+i+'.qty"></td>'+
     '<td class="cellnum price-col c-price" data-lab="Prezzo"><input class="in cellnum" inputmode="decimal" data-k="hw.'+i+'.price"></td>'+sc+
-    '<td class="tot price-col c-tot" data-tot="hw.'+i+'">€ 0,00</td>'+del;
+    '<td class="tot price-col c-tot" data-tot="hw.'+i+'">€ 0,00</td>'+opzCell+del;
   return tr;
 }
 function catIdx(k){ for(var i=0;i<CATS.length;i++) if(CATS[i].k===k) return i; return -1; }
@@ -4299,7 +4471,7 @@ function catLabel(k){ var i=catIdx(k); return i>=0?CATS[i].t:''; }
 function renderLines(){
   var scOn=scontiAttivi(P);
   ['sw','hw'].forEach(function(kind){
-    var tbl=$(kind==='sw'?'tblSw':'tblHw'); tbl.classList.toggle('sc-on',scOn);
+    var tbl=$(kind==='sw'?'tblSw':'tblHw'); tbl.classList.toggle('sc-on',scOn); tbl.classList.toggle('opz-on',opzAttivi(P));
     var body=tbl.querySelector('tbody'); body.innerHTML='';
     var rows=P[kind]||[], cats={};
     rows.forEach(function(r){ if(r&&r.cat) cats[r.cat]=1; });
@@ -4315,6 +4487,7 @@ function renderLines(){
     });
   });
   var sb=$('scBlock'); if(sb) sb.classList.toggle('hide',!scOn);
+  var on=$('opzNote'); if(on) on.classList.toggle('hide',!opzAttivi(P));
 }
 function addLine(kind){ if(isLocked()) return; collect(); P[kind].push({}); renderStructure(); }
 function delLine(kind,i){ if(isLocked()) return; collect(); P[kind].splice(i,1); if(!P[kind].length) P[kind].push({}); renderStructure(); }
@@ -4415,10 +4588,14 @@ function refresh(){
   incassoDefault();
   stripeSync();
   var c=computeAll(P); LAST.c=c;
-  secVuote();
+  secVuote(); cliDocSoggRender();
   var pay=P.pay, nol=pay.mode==='noleggio';
   c.lines.forEach(function(l){ var td=document.querySelector('[data-tot="'+l.k+'.'+l.i+'"]');
     if(!td) return;
+    if(l.opz){ td.innerHTML='<span class="opzamt">'+(l.opz==='dec'?'− ':'+ ')+eurC(l.optC)+'</span><small class="mult">se attivato</small>';
+      var ch=document.querySelector('.opzchip[data-opz="'+l.k+'.'+l.i+'"]');
+      if(ch) ch.textContent=(l.opz==='dec'?'Opzionale · costo decurtato':'Opzionale · costo aggiuntivo')+(c.hidePrices?' · '+(l.opz==='dec'?'− ':'+ ')+eurC(l.optC):'');
+      return; }
     td.innerHTML = l.inclusa ? '<span class="incluso">Incluso</span>'
                  : (l.scC ? '<s class="lordo">'+eurC(l.lordoC)+'</s>' : '') + eurC(l.totC) + (l.mesi>1 ? '<small class="mult">'+l.mesi+' mesi</small>' : ''); });
   setText('validUntil',c.validUntil?isoFmt(c.validUntil):'—');
@@ -4543,6 +4720,50 @@ function renderDock(c){
   else { btn.textContent='Scarica PDF'; btn.onclick=exportPDF; }
 }
 
+/* v4.16: tipo di soggetto nella scheda Committente del documento: campi ed etichette secondo il tipo;
+   nei documenti bloccati le righe nuove rimaste vuote non si vedono (documenti emessi prima della v4.16) */
+function cliDocSoggRender(){
+  var sel=$('cliSogg'); if(!sel || !P || !P.cli) return;
+  var s=(P.cli.soggetto||'').trim(), pers=soggPersona(s);
+  var dl=$('cliForme'); if(dl && dl.getAttribute('data-s')!==s){ dl.setAttribute('data-s',s);
+    dl.innerHTML=FORME.filter(function(g){ return !s || g.s===s; }).map(function(g){ return g.f.map(function(f){ return '<option value="'+esc(f)+'">'; }).join(''); }).join(''); }
+  var show=function(id,on){ var e=$(id); if(e) e.classList.toggle('hide',!on); };
+  show('fldPers',pers); show('fldPiva',s!=='privato'); show('fldForma',s!=='privato');
+  setText('cliPersLab', s==='privato'?'Nome e cognome':'Titolare');
+  setText('cliRagLab', s==='privato'?'Intestazione':s==='pa'?'Denominazione ente':'Ragione sociale');
+  setText('cliPivaLab', !s?'P.IVA / C.F.':s==='estero'?'P.IVA / ID fiscale':'Partita IVA');
+  setText('cliSdiLab', s==='pa'?'Codice ufficio (PA)':'Codice SDI');
+  var sdi=$('cliSdi'); if(sdi) sdi.placeholder= s==='pa'?'6 caratteri (IPA)':s==='privato'?'0000000':s==='estero'?'XXXXXXX':'7 caratteri';
+  var cf=$('cliCodFisc'); if(cf) cf.placeholder= pers?'16 caratteri':s==='pa'?'11 cifre':'se diverso dalla P.IVA';
+  document.querySelectorAll('#doc .fld.nf16').forEach(function(f){ var vals=[].map.call(f.querySelectorAll('[data-k]'),function(x){ return (''+(x.value||'')).trim(); });
+    f.classList.toggle('fempty', !vals.some(Boolean)); });
+}
+/* v4.16: scelte che si compilano da sole (solo in compilazione) */
+function cliDocSoggAuto(dk){
+  if(!P || !P.cli || isLocked()) return false;
+  var c=P.cli, ch=false, s=(c.soggetto||'').trim();
+  if(dk==='cli.forma' && !s){ var fs=formaSogg(c.forma); if(fs){ c.soggetto=fs; s=fs; ch=true; } }
+  if(dk==='cli.soggetto' || ch){
+    if(s==='privato'){ if(!(c.forma||'').trim()){ c.forma='Persona fisica (consumatore)'; ch=true; } if(!(c.sdi||'').trim()){ c.sdi=SDI_GENERICO; ch=true; } }
+    if(s==='estero' && !(c.sdi||'').trim()){ c.sdi='XXXXXXX'; ch=true; }
+    if(c.forma && formaInElenco(c.forma) && formaSogg(c.forma)!==s){ c.forma=''; ch=true; }
+  }
+  if((dk==='cli.nome'||dk==='cli.cognome') && s==='privato'){
+    var full=((c.nome||'').trim()+' '+(c.cognome||'').trim()).trim();
+    if(!(c.ragione||'').trim() || c.ragione===CLI_RAG_AUTO){ c.ragione=full; CLI_RAG_AUTO=full; ch=true; }
+  }
+  if(ch) applyValues();
+  return ch;
+}
+var CLI_RAG_AUTO='';
+/* v4.16: voci opzionali sotto il totale, con il segno: non entrano nel totale né nel piano */
+function opzTotHtml(c){
+  if(!c.opz || !c.opz.length) return '';
+  var h='<div class="l head2 opzh"><span>Voci opzionali · non incluse nel totale</span><span>imponibile</span></div>';
+  c.opz.forEach(function(o){ var r=(P[o.k]||[])[o.i]||{}, n=(r.nome||r.descr||r.codice||'Voce opzionale').trim();
+    h+='<div class="l sub opzl '+o.tipo+'"><span>'+(o.tipo==='dec'?'Se attivi':'Se aggiungi')+' <b class="no-i18n">'+esc(n)+'</b></span><span>'+(o.tipo==='dec'?'− ':'+ ')+eurC(o.optC)+'</span></div>'; });
+  return h;
+}
 function renderTotals(c){
   var h='';
   if(c.scOn && c.scTotC>0){
@@ -4550,7 +4771,8 @@ function renderTotals(c){
     h+='<div class="l save"><span>Il tuo risparmio<small>rispetto al prezzo di listino</small></span><span>'+eurC(c.scTotC)+'<small>'+(''+pct).replace('.',',')+'% in meno</small></span></div>';
     h+='<div class="l sub"><span>Prodotti e servizi a prezzo di listino</span><span><s>'+eurC(c.lordoC)+'</s></span></div>';
     if(c.scRigheC) h+='<div class="l sub disc"><span>Sconti sulle singole voci</span><span>− '+eurC(c.scRigheC)+'</span></div>';
-    if(c.scGlobC) h+='<div class="l sub disc"><span>Sconto aggiuntivo'+(c.scGlobPct?' ('+(''+c.scGlobPct).replace('.',',')+'%)':'')+'</span><span>− '+eurC(c.scGlobC)+'</span></div>';
+    var scD=(''+((P&&P.sc&&P.sc.desc)||'')).trim();
+    if(c.scGlobC) h+='<div class="l sub disc"><span>Sconto aggiuntivo'+(c.scGlobPct?' ('+(''+c.scGlobPct).replace('.',',')+'%)':'')+(scD?' · <span class="scdtxt">'+esc(scD)+'</span>':'')+'</span><span>− '+eurC(c.scGlobC)+'</span></div>';
     h+='<div class="l sub"><span>Prodotti e servizi scontati</span><span>'+eurC(c.righeC-c.scGlobC)+'</span></div>';
   } else
   h+='<div class="l sub"><span>Prodotti e servizi</span><span>'+eurC(c.righeC)+'</span></div>';
@@ -4561,6 +4783,7 @@ function renderTotals(c){
   h+='<div class="l"><span>IVA (22%)</span><span>'+eurC(c.ivaC)+'</span></div>';
   h+='<div class="l grand"><span>'+(isPrev()?'Totale preventivo (IVA incl.)':'Totale ordine (IVA incl.)')+'</span><span>'+eurC(c.totC)+'</span></div>';
   if(c.nol && c.mesi>0) h+='<div class="l sub"><span>Canone mensile ('+c.mesi+' mesi)</span><span>'+eurC(c.canoneC)+' <small class="netto">IVA incl. '+eurC(c.canoneIvaC)+'</small></span></div>';
+  h+=opzTotHtml(c);
   if(isPrev() && !prevPayOn()){ $('totBox').innerHTML=h; renderDiff(); return; }
   h+='<div class="l head2"><span>Piano di pagamento</span><span>imponibile · IVA inclusa</span></div>';
   var sched=c.sched, uguali=sched.length>6 && sched.every(function(r){ return r.amtC===sched[0].amtC; });
@@ -4598,8 +4821,10 @@ function onDocInput(e){
   var dk0=t.getAttribute('data-k');
   if(dk0==='pay.incasso.amt') PAY_TOCCATO[dk0]=true;
   if(dk0==='cli.ragione'||dk0==='cli.piva'){ CLI_LAST=''; }
+  if(dk0==='cli.soggetto'||dk0==='cli.forma'||dk0==='cli.nome'||dk0==='cli.cognome'){ collect(); cliDocSoggAuto(dk0); }
   if(t.getAttribute('data-k')==='pay.mode'){ collect(); applyModeDefaults(); return; }
   if(dk0==='sc.on'){ collect(); if(P.sc.on && !P.sc.globT) P.sc.globT='%'; renderStructure(); return; }
+  if(dk0==='opz.on' || /^(sw|hw)\.\d+\.opz$/.test(dk0||'')){ collect(); renderStructure(); return; }
   if(dk0==='pay.mod.on'||dk0==='pay.method'){ collect(); if(P.pay.mod && P.pay.method==='bonifico') P.pay.mod.on=false; if(P.pay.mod&&!P.pay.mod.schema) P.pay.mod.schema='core'; if(P.pay.mod&&!P.pay.mod.tipo) P.pay.mod.tipo='ricorrente'; applyValues(); }
   if((t.getAttribute('data-k')||'').indexOf('pay.nol')===0){ collect(); P.pay.rate=[]; }
   if(t.id==='rateN'||t.id==='rateEvery'){ collect(); P.pay.rate=[]; }
@@ -7008,7 +7233,8 @@ function incGruppo(g){
 }
 function incRiga(v){
   var r=v.r, tr=document.createElement('tr'); tr.className='lrow'+(v.scaduto?' late':'');
-  var ref=[v.cli.referente, v.cli.contatti, v.cli.email].filter(Boolean).join(' · ');
+  /* v4.16: ogni recapito resta intero; va a capo fra un recapito e l'altro (l'email lunga si spezza) */
+  var ref=[v.cli.referente, v.cli.contatti, v.cli.email].filter(Boolean).map(function(x,i,a){ return '<span class="'+(x===v.cli.email?'rem':'rnw')+'">'+esc(x)+'</span>'; }).join(' · ');
   var amt = v.stato==='aperto'
     ? '<b>'+eurC(v.dovuto)+'</b>'+(v.dovuto!==v.tot?'<small><span>su</span> '+eurC(v.tot)+'</small>':'')+(v.inc?'<small><span>Incassato</span> '+eurC(v.inc)+'</small>':'')
     : '<b class="'+(v.stato==='incassato'?'paid':'')+'">'+eurC(v.stato==='incassato'?v.inc||v.tot:v.tot)+'</b>'+(v.stato==='incassato'&&v.inc&&v.inc!==v.tot?'<small><span>su</span> '+eurC(v.tot)+'</small>':'');
@@ -7016,12 +7242,12 @@ function incRiga(v){
   var quando = v.stato==='incassato' || (v.inc>0 && v.stato!=='aperto')
     ? '<span class="incil"><small>Incassato il</small><b class="no-i18n">'+esc(dtFmt(v.incIl, !!v.x))+'</b></span>'
     : v.stato==='elaborazione' ? '<span class="incil"><small>Addebito in corso</small><b class="no-i18n">'+esc(dtFmt(v.x&&v.x.updated_at,true))+'</b></span>'
-    : (v.quota && !v.quotaMan && v.quota.n>1 ? '<small class="qlab'+(v.scaduto?' late':'')+'">'+esc(quotaTxt(v.quota))+' · '+eurC(v.quota.restoC)+'</small>' : '')+
+    : (v.quota && !v.quotaMan && v.quota.n>1 ? '<small class="qlab'+(v.scaduto?' late':'')+'">'+esc(quotaTxt(v.quota))+' · <span class="rnw">'+eurC(v.quota.restoC)+'</span></small>' : '')+
       '<input type="date" class="incdate'+(v.scaduto?' late':'')+'" data-a="scad" value="'+esc(v.scad||'')+'"'+(INC_OK?'':' disabled')+' aria-label="Scadenza">';
   var sol = v.sol ? '<small class="solc">'+esc(COM_TIPO_T[solTipo(v.sol,v.x)])+' · '+(v.sol.canale==='whatsapp'?'WhatsApp':v.sol.canale==='email'?'Email':'altro')+' · '+esc(new Date(v.sol.at).toLocaleDateString('it-IT'))+'</small>' : '';
   tr.innerHTML=
     '<td class="c-doc"><button type="button" class="doclink" data-a="open" title="Apri il documento"><b>'+esc(r.numero||'—')+'</b></button><small>'+esc(r.data?isoFmt(r.data):'—')+'</small></td>'+
-    '<td class="c-cli"><b class="no-i18n">'+esc(r.cliente||'—')+'</b><small class="no-i18n">'+esc(ref||'—')+'</small></td>'+
+    '<td class="c-cli"><b class="no-i18n">'+esc(r.cliente||'—')+'</b><small class="no-i18n">'+(ref||'—')+'</small></td>'+
     '<td class="c-fat">'+fatCella(v)+'</td>'+
     '<td class="c-amt">'+amt+'<small class="met">'+esc(v.metodo)+'</small></td>'+
     '<td class="c-st"><span class="paybadge ps-'+esc(v.k)+'">'+esc(v.lab)+'</span>'+(v.scaduto?' <span class="paybadge ps-scaduto">Scaduto</span>':'')+sol+'</td>'+
@@ -10190,6 +10416,8 @@ async function loadListino(){
   if(r.error){ toast('Listino non caricato: '+r.error.message); return; }
   L.items=(r.data||[]).slice().sort(function(a,b){ return (a.cat+'').localeCompare(b.cat)||a.ord-b.ord||(''+a.nome).localeCompare(b.nome); });
   L.hasGruppo = L.items.some(function(i){ return Object.prototype.hasOwnProperty.call(i,'gruppo'); });
+  L.hasCodice = L.items.some(function(i){ return Object.prototype.hasOwnProperty.call(i,'codice'); });
+  await loadGruppiOrd();
   L.hasSc = L.items.length ? L.items.some(function(i){ return Object.prototype.hasOwnProperty.call(i,'sc_std'); }) : !!L.hasSc;
   var sc=await SB.from('listino_sconti').select('*');
   L.sconti=(!sc.error&&sc.data)||[]; if(!sc.error) L.hasSc=true; else if(!L.items.length) L.hasSc=false;
@@ -10206,6 +10434,8 @@ async function loadListinoPartner(){
   try{ var r=await SB.rpc('listino_partner');
     if(r.error||!r.data||r.data.error) return false;
     L.partnerLiv=r.data.livello; L.items=r.data.items||[]; L.stamp=r.data.stamp||null; L.hasGruppo=true; L.sconti=[];
+    L.hasCodice=L.items.some(function(i){ return Object.prototype.hasOwnProperty.call(i,'codice'); });
+    await loadGruppiOrd();
     L.liv=['cliente',L.partnerLiv];
     return true; }catch(e){ return false; }
 }
@@ -10254,12 +10484,113 @@ function pctTag(it,k,team){
    e si salva solo la colonna ord delle voci cambiate (storico in listino_log). */
 function ordinaVoci(arr){
   return arr.sort(function(a,b){ var ga=(a.gruppo||'').trim(), gb=(b.gruppo||'').trim();
-    return (ga===''?1:0)-(gb===''?1:0) || ga.localeCompare(gb,'it') || (+a.ord||0)-(+b.ord||0) || (''+a.nome).localeCompare(''+b.nome,'it'); });
+    return (ga===''?1:0)-(gb===''?1:0) || grpCmp(a.cat,ga,gb) || (+a.ord||0)-(+b.ord||0) || (''+a.nome).localeCompare(''+b.nome,'it'); });
+}
+/* ---- v4.16: ordine di categorie e sottogruppi (tabella listino_gruppi, patch 2y) ----
+   Riga con gruppo '' = posizione della categoria; le altre = posizione del sottogruppo nella categoria.
+   Senza righe vale l'ordine di sempre: categorie come in CATS, sottogruppi in ordine alfabetico. */
+var CATS_BASE=CATS.map(function(c){ return c.k; });
+function gOrd(cat,g){ var r=(L.gord||[]).filter(function(x){ return x.cat===cat && (x.gruppo||'')===(g||''); })[0]; return r?+r.ord:null; }
+function grpCmp(cat,ga,gb){
+  if(ga===gb) return 0;
+  var oa=gOrd(cat,ga), ob=gOrd(cat,gb);
+  return (oa==null?1:0)-(ob==null?1:0) || (oa!=null&&ob!=null?oa-ob:0) || ga.localeCompare(gb,'it');
+}
+function catOrdina(){
+  CATS.sort(function(a,b){ var oa=gOrd(a.k,''), ob=gOrd(b.k,'');
+    return (oa==null?1:0)-(ob==null?1:0) || (oa!=null&&ob!=null?oa-ob:0) || CATS_BASE.indexOf(a.k)-CATS_BASE.indexOf(b.k); });
+}
+async function loadGruppiOrd(){
+  try{ var g=await SB.from('listino_gruppi').select('cat,gruppo,ord');
+    L.hasGord=!g.error; L.gord=(!g.error&&g.data)||[]; }catch(e){ L.hasGord=false; L.gord=[]; }
+  catOrdina();
+}
+function gruppiDi(cat){
+  var seen={}, out=[];
+  ordinaVoci(L.items.filter(function(x){ return x.cat===cat && (x.gruppo||'').trim(); }).slice())
+    .forEach(function(x){ var g=(x.gruppo||'').trim(); if(!seen[g]){ seen[g]=1; out.push(g); } });
+  return out;
+}
+async function salvaGruppiOrd(rows,msg){
+  if(!L.hasGord){ toast('Per salvare l\'ordine di categorie e sottogruppi serve la patch 2y sul database'); await loadListino(); return false; }
+  rows.forEach(function(r){ var ex=(L.gord||[]).filter(function(x){ return x.cat===r.cat && (x.gruppo||'')===r.gruppo; })[0];
+    if(ex) ex.ord=r.ord; else L.gord.push({cat:r.cat,gruppo:r.gruppo,ord:r.ord}); });
+  catOrdina(); renderListino();
+  var r=await SB.from('listino_gruppi').upsert(rows);
+  if(r.error){ toast('Ordine non salvato: '+r.error.message); await loadListino(); return false; }
+  toast(msg||'Ordine salvato'); return true;
+}
+function catSposta(k,dir){
+  var ks=CATS.map(function(c){ return c.k; }), i=ks.indexOf(k), j=i+dir; if(i<0||j<0||j>=ks.length) return;
+  ks.splice(i,1); ks.splice(j,0,k); catRiordina(ks,k);
+}
+function catRiordina(ks,focus){
+  salvaGruppiOrd(ks.map(function(k,i){ return {cat:k,gruppo:'',ord:(i+1)*10}; }),'Ordine delle categorie salvato').then(function(){
+    var h=document.querySelector('#listinoBody .lcat[data-cat="'+focus+'"] h3'); if(h){ h.classList.add('moved'); } });
+}
+function grpSposta(cat,g,dir){
+  var gs=gruppiDi(cat), i=gs.indexOf(g), j=i+dir; if(i<0||j<0||j>=gs.length) return;
+  gs.splice(i,1); gs.splice(j,0,g); grpRiordina(cat,gs);
+}
+function grpRiordina(cat,gs){ return salvaGruppiOrd(gs.map(function(g,i){ return {cat:cat,gruppo:g,ord:(i+1)*10}; }),'Ordine dei sottogruppi salvato'); }
+/* sposta o rinomina un sottogruppo (con le sue % di sconto): una sola chiamata al database */
+async function grpMuovi(cat,g,cat2,g2){
+  g2=(g2||'').trim(); if(!g2 || (cat===cat2 && g===g2)) return;
+  var n=L.items.filter(function(x){ return x.cat===cat && (x.gruppo||'').trim()===g; }).length;
+  if(cat!==cat2 && !confirm('Spostare il sottogruppo «'+g+'» ('+n+(n===1?' voce':' voci')+') in «'+catLabel(cat2)+'»?\nI prezzi partner si ricalcolano con le % di sconto della nuova categoria (le % del sottogruppo restano).')) { renderListino(); return; }
+  var r=await SB.rpc('listino_gruppo_sposta',{p_cat:cat,p_gruppo:g,p_cat_nuova:cat2,p_gruppo_nuovo:g2});
+  if(r.error && /listino_gruppo_sposta/.test(r.error.message||'')){
+    /* database senza patch 2y: si spostano le voci una per una (le % del sottogruppo restano dove sono) */
+    var vs=L.items.filter(function(x){ return x.cat===cat && (x.gruppo||'').trim()===g; });
+    for(var i=0;i<vs.length;i++){ vs[i].cat=cat2; vs[i].gruppo=g2; if(!(await saveListinoItem(vs[i],true))) break; }
+    r={error:null};
+  }
+  if(r.error){ toast('Sottogruppo non spostato: '+r.error.message); await loadListino(); return; }
+  await loadListino();
+  toast(cat===cat2?'Sottogruppo rinominato in «'+g2+'»':'«'+g2+'» spostato in '+catLabel(cat2));
+}
+function grpRinomina(cat,g){
+  var tr=document.querySelector('#listinoBody tr.lsub[data-sg="'+cssq(cat+'|'+g)+'"]'); if(!tr) return;
+  var td=tr.querySelector('td'), v=g;
+  td.innerHTML='<span class="grpren"><input class="box" value="'+esc(g)+'" maxlength="80" aria-label="Nuovo nome del sottogruppo"><button type="button" class="abtn primary">Rinomina</button><button type="button" class="abtn">Annulla</button></span>';
+  var inp=td.querySelector('input'), bs=td.querySelectorAll('button');
+  inp.focus(); inp.select();
+  bs[0].onclick=function(){ grpMuovi(cat,g,cat,inp.value); };
+  bs[1].onclick=function(){ renderListino(); };
+  inp.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); grpMuovi(cat,g,cat,inp.value); } if(e.key==='Escape') renderListino(); };
+}
+function cssq(s){ return (window.CSS&&CSS.escape)?CSS.escape(s):(''+s).replace(/["\\]/g,'\\$&'); }
+/* sposta una voce in un'altra categoria o sottogruppo (in fondo, o prima/dopo una voce) */
+async function voceMuoviIn(it,cat,g,target,pos){
+  g=(g||'').trim();
+  var same=it.cat===cat && (it.gruppo||'').trim()===g;
+  if(same && target){ muoviVoce(it,target,pos); return; }
+  if(same) return;
+  if(it.cat!==cat && !confirm('Spostare «'+(it.nome||'voce')+'» in «'+catLabel(cat)+(g?' › '+g:'')+'»?\nI prezzi partner si ricalcolano con le % di sconto della nuova posizione.')){ renderListino(); return; }
+  var blk=ordinaVoci(L.items.filter(function(x){ return x!==it && x.cat===cat && (x.gruppo||'').trim()===g; }));
+  var t=target?blk.indexOf(target):-1; blk.splice(t<0?blk.length:(pos==='before'?t:t+1),0,it);
+  it.cat=cat; it.gruppo=g;
+  blk.forEach(function(x,i){ x.ord=(i+1)*10; });
+  if(!(await saveListinoItem(it))){ await loadListino(); return; }
+  for(var i=0;i<blk.length;i++) if(blk[i]!==it) await saveListinoItem(blk[i],true);
+  if(g && gOrd(cat,g)==null && L.hasGord){ var gs=gruppiDi(cat); await salvaGruppiOrd(gs.map(function(x,i){ return {cat:cat,gruppo:x,ord:(i+1)*10}; }),'Spostata in '+catLabel(cat)+' › '+g); }
+  else toast('Spostata in '+catLabel(cat)+(g?' › '+g:''));
+  await loadListino(); listinoVaiA(it.id,false);
+}
+/* menu a tendina della posizione (categoria › sottogruppo) di una voce, in modifica */
+function posSelHtml(it){
+  var cur=it.cat+'|'+(it.gruppo||'').trim();
+  return '<select class="box sub posel" data-li="'+esc(it.id)+'" data-lf="pos" aria-label="Categoria e sottogruppo" title="Categoria e sottogruppo della voce">'+
+    CATS.map(function(c){ return '<optgroup label="'+esc(c.t)+'">'+
+      '<option value="'+esc(c.k+'|')+'"'+(cur===c.k+'|'?' selected':'')+'>'+esc(c.t)+' · senza sottogruppo</option>'+
+      gruppiDi(c.k).map(function(g){ var v=c.k+'|'+g; return '<option value="'+esc(v)+'"'+(cur===v?' selected':'')+'>'+esc(c.t)+' › '+esc(g)+'</option>'; }).join('')+
+      '<option value="'+esc(c.k+'|\u0001nuovo')+'">'+esc(c.t)+' › + nuovo sottogruppo…</option></optgroup>'; }).join('')+'</select>';
 }
 function bloccoVoce(it){ var g=(it.gruppo||'').trim(); return ordinaVoci(L.items.filter(function(x){ return x.cat===it.cat && (x.gruppo||'').trim()===g; })); }
 /* posizione fra le voci visibili dello stesso blocco */
 function visBlk(it,rows){ var g=(it.gruppo||'').trim(); var v=rows.filter(function(x){ return (x.gruppo||'').trim()===g; }); return {i:v.indexOf(it), n:v.length}; }
 var MV_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+var MVH_SVG='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
 function mvCellHtml(it,pos){
   return '<span class="mvh" title="Trascina per spostare"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>'+
     '<span class="mvb"><button type="button" class="mvbtn" data-mv="-1" onclick="spostaVoce(\''+esc(it.id)+'\',-1)" aria-label="'+esc('Sposta su: '+it.nome)+'"'+(pos.i<=0?' disabled':'')+'>'+MV_SVG+'<path d="m18 15-6-6-6 6"/></svg></button>'+
@@ -10292,23 +10623,55 @@ function salvaOrdine(blk,focusId,dir){
     toast('Ordine salvato');
   });
 }
-/* trascinamento (mouse); su touch e da tastiera ci sono le frecce */
+/* trascinamento (mouse); su touch e da tastiera ci sono le frecce e la tendina della posizione.
+   v4.16: si trascinano anche le categorie (titolo) e i sottogruppi (intestazione), e una voce può
+   finire in un altro sottogruppo o in un'altra categoria. */
 function initListinoDnD(){
   var host=$('listinoBody'); if(!host || host.__dnd) return; host.__dnd=true;
-  var drag=null;
-  var pulisci=function(){ [].forEach.call(host.querySelectorAll('.drop-before,.drop-after'),function(x){ x.classList.remove('drop-before','drop-after'); }); };
-  var fine=function(){ pulisci(); if(drag){ drag.classList.remove('dragging'); drag.removeAttribute('draggable'); } drag=null; };
-  host.addEventListener('mousedown',function(e){ var h=e.target.closest&&e.target.closest('.mvh'); if(h) h.closest('tr').setAttribute('draggable','true'); });
-  host.addEventListener('mouseup',function(e){ var h=e.target.closest&&e.target.closest('.mvh'); if(h && !drag) h.closest('tr').removeAttribute('draggable'); });
-  host.addEventListener('dragstart',function(e){ var tr=e.target.closest&&e.target.closest('tr[data-id]');
-    if(!tr || tr.getAttribute('draggable')!=='true') return; drag=tr; tr.classList.add('dragging');
-    e.dataTransfer.effectAllowed='move'; try{ e.dataTransfer.setData('text/plain',tr.getAttribute('data-id')); }catch(x){} });
-  host.addEventListener('dragover',function(e){ if(!drag) return; var tr=e.target.closest&&e.target.closest('tr[data-id]'); pulisci();
-    if(!tr || tr===drag || tr.getAttribute('data-blk')!==drag.getAttribute('data-blk')) return;
-    e.preventDefault(); e.dataTransfer.dropEffect='move'; var r=tr.getBoundingClientRect(); tr.classList.add(e.clientY<r.top+r.height/2?'drop-before':'drop-after'); });
-  host.addEventListener('drop',function(e){ if(!drag) return; var tr=e.target.closest&&e.target.closest('tr[data-id]');
-    var pos=tr&&tr.classList.contains('drop-before')?'before':'after', it=voceById(drag.getAttribute('data-id')), t=tr&&voceById(tr.getAttribute('data-id'));
-    e.preventDefault(); fine(); if(it && t && it!==t && it.cat===t.cat && (it.gruppo||'').trim()===(t.gruppo||'').trim()) muoviVoce(it,t,pos); });
+  var drag=null, tipo='';
+  var pulisci=function(){ [].forEach.call(host.querySelectorAll('.drop-before,.drop-after,.drop-into'),function(x){ x.classList.remove('drop-before','drop-after','drop-into'); }); };
+  var fine=function(){ pulisci(); if(drag){ drag.classList.remove('dragging'); drag.removeAttribute('draggable'); } drag=null; tipo=''; };
+  var elDi=function(h){ return h.classList.contains('cath') ? h.closest('section.lcat') : h.closest('tr'); };
+  host.addEventListener('mousedown',function(e){ var h=e.target.closest&&e.target.closest('.mvh'); if(h){ var el=elDi(h); if(el) el.setAttribute('draggable','true'); } });
+  host.addEventListener('mouseup',function(e){ var h=e.target.closest&&e.target.closest('.mvh'); if(h && !drag){ var el=elDi(h); if(el) el.removeAttribute('draggable'); } });
+  host.addEventListener('dragstart',function(e){
+    var el=e.target.closest&&e.target.closest('[draggable="true"]'); if(!el) return;
+    drag=el; tipo=el.tagName==='SECTION'?'cat':el.classList.contains('lsub')?'grp':'voce'; el.classList.add('dragging');
+    e.dataTransfer.effectAllowed='move'; try{ e.dataTransfer.setData('text/plain',tipo); }catch(x){} });
+  var sopra=function(e,el){ var r=el.getBoundingClientRect(); return e.clientY<r.top+r.height/2; };
+  /* bersaglio del rilascio per il tipo trascinato: {el, modo:'before'|'after'|'into'} */
+  var bersaglio=function(e){
+    var t=e.target.closest?e.target:null; if(!t) return null;
+    if(tipo==='cat'){ var sec=t.closest('section.lcat'); if(!sec || sec===drag) return null; return {el:sec, modo:sopra(e,sec)?'before':'after'}; }
+    if(tipo==='grp'){
+      var sg=t.closest('tr.lsub'); if(sg && sg!==drag){ var g=sg.getAttribute('data-sg'); if(/\|$/.test(g)) return {el:sg, modo:'before'}; return {el:sg, modo:sopra(e,sg)?'before':'after'}; }
+      var sec2=t.closest('section.lcat'); if(sec2 && sec2.getAttribute('data-cat')!==drag.getAttribute('data-sg').split('|')[0]) return {el:sec2.querySelector('h3'), modo:'into'};
+      return null; }
+    var tr=t.closest('tr[data-id]'); if(tr && tr!==drag) return {el:tr, modo:sopra(e,tr)?'before':'after'};
+    var sg2=t.closest('tr.lsub'); if(sg2) return {el:sg2, modo:'into'};
+    var h3=t.closest('section.lcat'); if(h3 && t.closest('h3')) return {el:h3.querySelector('h3'), modo:'into'};
+    return null;
+  };
+  host.addEventListener('dragover',function(e){ if(!drag) return; pulisci(); var b=bersaglio(e); if(!b) return;
+    e.preventDefault(); e.dataTransfer.dropEffect='move'; b.el.classList.add(b.modo==='into'?'drop-into':b.modo==='before'?'drop-before':'drop-after'); });
+  host.addEventListener('drop',function(e){ if(!drag) return; var b=bersaglio(e), d=drag, tp=tipo; e.preventDefault(); fine(); if(!b) return;
+    if(tp==='cat'){
+      var ks=CATS.map(function(c){ return c.k; }), k=d.getAttribute('data-cat'), tk=b.el.getAttribute('data-cat');
+      ks.splice(ks.indexOf(k),1); var ti=ks.indexOf(tk); ks.splice(b.modo==='before'?ti:ti+1,0,k); catRiordina(ks,k); return; }
+    if(tp==='grp'){
+      var src=d.getAttribute('data-sg'), cut=src.indexOf('|'), cat=src.slice(0,cut), g=src.slice(cut+1);
+      if(b.modo==='into'){ var cat2=b.el.closest('section.lcat').getAttribute('data-cat'); grpMuovi(cat,g,cat2,g); return; }
+      var dst=b.el.getAttribute('data-sg'), c2=dst.indexOf('|'), catT=dst.slice(0,c2), gT=dst.slice(c2+1);
+      if(catT!==cat){ grpMuovi(cat,g,catT,g); return; }
+      var gs=gruppiDi(cat); gs.splice(gs.indexOf(g),1);
+      var ti2=gT?gs.indexOf(gT):gs.length; gs.splice(b.modo==='after'&&gT?ti2+1:ti2,0,g); grpRiordina(cat,gs); return; }
+    var it=voceById(d.getAttribute('data-id')); if(!it) return;
+    if(b.modo==='into'){
+      if(b.el.tagName==='H3'){ voceMuoviIn(it,b.el.closest('section.lcat').getAttribute('data-cat'),''); return; }
+      var sg3=b.el.getAttribute('data-sg'), c3=sg3.indexOf('|'); voceMuoviIn(it,sg3.slice(0,c3),sg3.slice(c3+1)); return; }
+    var t=voceById(b.el.getAttribute('data-id')); if(!t || t===it) return;
+    voceMuoviIn(it,t.cat,(t.gruppo||'').trim(),t,b.modo);
+  });
   host.addEventListener('dragend',fine);
 }
 function renderListino(){
@@ -10346,13 +10709,25 @@ function renderListino(){
     var fee=catIsFee(c.k,rows);
     var plv=livs.filter(function(k){return k!=='cliente';});
     var nCol=3+(fee?1:plv.length)+(ed?1:0)+(mv?1:0);
-    html+='<section class="lcat"><h3>'+esc(c.t)+(c.s?' <small>'+esc(c.s)+'</small>':'')+'</h3>'+catPctHtml(c.k,fee,ed,team)+
+    var ci=CATS.indexOf(c);
+    html+='<section class="lcat" data-cat="'+esc(c.k)+'"><h3>'+(mvOn?'<span class="mvh cath" title="Trascina per spostare la categoria">'+MVH_SVG+'</span>'+
+        '<span class="mvb row"><button type="button" class="mvbtn" onclick="catSposta(\''+c.k+'\',-1)" aria-label="'+esc('Sposta su la categoria '+c.t)+'"'+(ci<=0?' disabled':'')+'>'+MV_SVG+'<path d="m18 15-6-6-6 6"/></svg></button>'+
+        '<button type="button" class="mvbtn" onclick="catSposta(\''+c.k+'\',1)" aria-label="'+esc('Sposta giù la categoria '+c.t)+'"'+(ci>=CATS.length-1?' disabled':'')+'>'+MV_SVG+'<path d="m6 9 6 6 6-6"/></svg></button></span>':'')+
+        esc(c.t)+(c.s?' <small>'+esc(c.s)+'</small>':'')+'</h3>'+catPctHtml(c.k,fee,ed,team)+
       '<div class="tblwrap"><table class="ltbl"><thead><tr>'+(mv?'<th class="mv"><span class="sr-only">Ordine</span></th>':'')+'<th>Voce</th><th>Unità</th><th class="num">'+(fee?'Prezzo cliente finale':'Prezzo vendita')+'</th>'+
       (fee?'<th class="num">Fee partner</th>':plv.map(function(k){ return '<th class="num">'+esc(livTit(k))+'</th>'; }).join(''))+
       (ed?'<th class="act"></th>':'')+'</tr></thead><tbody>';
     rows.forEach(function(it){
       var g=(it.gruppo||'').trim();
-      if(usaGruppi && g!==gPrev){ html+='<tr class="lsub"><td colspan="'+nCol+'">'+esc(g||'Altre voci')+(g&&!fee?grpPctHtml(c.k,g,ed,team):'')+'</td></tr>'; }
+      if(usaGruppi && g!==gPrev){
+        var gl=g?gruppiDi(c.k):[], gi=gl.indexOf(g);
+        html+='<tr class="lsub" data-sg="'+esc(c.k+'|'+g)+'"><td colspan="'+nCol+'">'+
+          (mvOn&&g?'<span class="mvh grph" title="Trascina per spostare il sottogruppo, anche in un\'altra categoria">'+MVH_SVG+'</span>'+
+            '<span class="mvb row"><button type="button" class="mvbtn" onclick="grpSposta(\''+esc(c.k)+'\','+esc(JSON.stringify(g)).replace(/'/g,'&#39;')+',-1)" aria-label="'+esc('Sposta su il sottogruppo '+g)+'"'+(gi<=0?' disabled':'')+'>'+MV_SVG+'<path d="m18 15-6-6-6 6"/></svg></button>'+
+            '<button type="button" class="mvbtn" onclick="grpSposta(\''+esc(c.k)+'\','+esc(JSON.stringify(g)).replace(/'/g,'&#39;')+',1)" aria-label="'+esc('Sposta giù il sottogruppo '+g)+'"'+(gi>=gl.length-1?' disabled':'')+'>'+MV_SVG+'<path d="m6 9 6 6 6-6"/></svg></button></span>':'')+
+          '<span class="sgname">'+esc(g||'Altre voci')+'</span>'+
+          (ed&&g?' <button type="button" class="lnk sgren" onclick="grpRinomina(\''+esc(c.k)+'\','+esc(JSON.stringify(g)).replace(/'/g,'&#39;')+')">Rinomina</button>':'')+
+          (g&&!fee?grpPctHtml(c.k,g,ed,team):'')+'</td></tr>'; }
       gPrev=g;
       var cells='';
       if(fee){
@@ -10367,7 +10742,8 @@ function renderListino(){
       var pos=mvOn?visBlk(it,rows):null;
       html+='<tr data-id="'+esc(it.id)+'" data-blk="'+esc(it.cat+'|'+g)+'"'+(it.active===false?' class="off"':'')+'>'+
         (mv?'<td class="mv">'+(mvOn?mvCellHtml(it,pos):'')+'</td>':'')+
-        '<td class="lname">'+(ed&&L.hasGruppo?'<span class="grpedit">'+inp(it,'gruppo','sub')+'</span>':'')+(ed?inp(it,'nome'):'<b>'+esc(it.nome)+'</b>')+
+        '<td class="lname">'+(ed&&L.hasGruppo?'<span class="grpedit">'+posSelHtml(it)+'</span>':'')+(ed?inp(it,'nome'):'<b>'+esc(it.nome)+'</b>'+(L.hasCodice&&it.codice?' <code class="lcod no-i18n">'+esc(it.codice)+'</code>':''))+
+          (ed&&L.hasCodice&&(c.k==='hardware'||(it.codice||'').trim())?inp(it,'codice','sub'):'')+
           (ed?inp(it,'contenuto','sub'):(it.contenuto?'<small>'+esc(it.contenuto)+'</small>':''))+
           (c.k==='hardware'||it.specs?(ed?inp(it,'specs','sub'):(it.specs?'<small class="specs">'+esc(it.specs)+'</small>':'')):'')+
           (ed?'<span class="noteedit">'+inp(it,'note','sub')+'</span>':(it.note&&team?'<small class="warn">'+esc(it.note)+'</small>':''))+'</td>'+
@@ -10437,7 +10813,7 @@ async function applicaScontiTutti(){
 }
 function inp(it,f,cls){ var v=it[f]==null?'':it[f];
   if(cls==='amt') v=(v===''?'':(f==='fee_pct'?(''+v).replace('.',','):nfIt(num(v),2)));
-  var ph={gruppo:'Sottogruppo (facoltativo)',contenuto:'Descrizione',specs:'Specifiche',note:'Nota interna'}[f];
+  var ph={gruppo:'Sottogruppo (facoltativo)',contenuto:'Descrizione',specs:'Specifiche',note:'Nota interna',codice:'Codice / modello (facoltativo · va nel documento)'}[f];
   return '<input class="box '+(cls==='amt'?'amt':cls==='sub'?'sub':'')+'" data-li="'+it.id+'" data-lf="'+f+'" value="'+esc(v)+'"'+(ph?' placeholder="'+ph+'"':'')+'>'; }
 function sel(it,f,opts){ return '<select class="box" data-li="'+it.id+'" data-lf="'+f+'">'+opts.map(function(o){ return '<option'+(it[f]===o?' selected':'')+'>'+o+'</option>'; }).join('')+'</select>'; }
 
@@ -10451,6 +10827,19 @@ async function onListinoEdit(e){
   var id=t.getAttribute&&t.getAttribute('data-li'); if(!id) return;
   var f=t.getAttribute('data-lf'); var it=L.items.filter(function(x){return x.id===id;})[0]; if(!it) return;
   var val=t.value;
+  /* v4.16: categoria e sottogruppo dalla tendina */
+  if(f==='pos'){
+    var cut=val.indexOf('|'), cat=val.slice(0,cut), g=val.slice(cut+1);
+    if(g==='\u0001nuovo'){
+      var span=t.parentNode; span.innerHTML='<span class="grpren"><input class="box sub" maxlength="80" placeholder="Nome del nuovo sottogruppo in '+esc(catLabel(cat))+'"><button type="button" class="abtn primary">Crea</button><button type="button" class="abtn">Annulla</button></span>';
+      var ni=span.querySelector('input'), nb=span.querySelectorAll('button'); ni.focus();
+      var vai=function(){ var nm=(ni.value||'').trim(); if(!nm){ ni.focus(); return; } voceMuoviIn(it,cat,nm); };
+      nb[0].onclick=vai; nb[1].onclick=function(){ renderListino(); };
+      ni.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); vai(); } if(e.key==='Escape') renderListino(); };
+      return;
+    }
+    await voceMuoviIn(it,cat,g); return;
+  }
   if(['prezzo','std','pro','prem','fee_pct','sc_std','sc_pro','sc_prem'].indexOf(f)>=0){ val=val.trim()===''?null:num(val); }
   if(/^sc_/.test(f) && val!=null && (val<0||val>100)){ toast('La % va da 0 a 100'); renderListino(); return; }
   /* prezzo partner scritto in euro: diventa la % personalizzata della voce */
@@ -10492,6 +10881,7 @@ async function saveListinoItem0(it,quiet){
   var row={id:it.id,cat:it.cat,nome:it.nome,contenuto:it.contenuto||'',specs:it.specs||'',unita:it.unita,model:it.model,
     prezzo:num(it.prezzo),std:it.std,pro:it.pro,prem:it.prem,fee_pct:it.fee_pct,note:it.note||'',ord:it.ord||100,active:it.active!==false};
   if(L.hasGruppo) row.gruppo=(it.gruppo||'').trim();
+  if(L.hasCodice) row.codice=(it.codice||'').trim();
   if(L.hasSc){ row.sc_std=pctNum(it.sc_std); row.sc_pro=pctNum(it.sc_pro); row.sc_prem=pctNum(it.sc_prem); }
   var r=await SB.from('listino_items').upsert(row).select();
   if(r.error){ toast('Modifica non salvata: '+r.error.message); return false; }
@@ -10505,7 +10895,7 @@ async function saveListinoItem0(it,quiet){
 async function addListinoItem(cat){
   var fee=(cat==='ios'||cat==='android'||cat==='hardware');
   var it={id:'it_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),cat:cat,nome:'Nuova voce',contenuto:'',specs:'',
-    unita:fee?'mensile':'una tantum',model:fee?'fee':'sconto',prezzo:0,std:0,pro:0,prem:0,fee_pct:fee?30:null,note:'',active:true,
+    unita:fee?'mensile':'una tantum',model:fee?'fee':'sconto',prezzo:0,std:0,pro:0,prem:0,fee_pct:fee?30:null,note:'',active:true,codice:'',
     ord:L.items.filter(function(x){ return x.cat===cat && !(x.gruppo||'').trim(); }).reduce(function(m,x){ return Math.max(m,+x.ord<999?+x.ord:0); },0)+10};
   if(L.q){ L.q=''; var sq=document.querySelector('#viewListino input.listsearch'); if(sq) sq.value=''; }
   if(await saveListinoItem(it)){ L.items.push(it); renderListino(); listinoVaiA(it.id,true); toast('Voce aggiunta: compila nome e prezzi'); }
@@ -10771,7 +11161,7 @@ function addFromListino(id){
   var kind = it.cat==='hardware' ? 'hw' : 'sw';
   var row = kind==='sw'
     ? {nome:it.nome, tipo:(it.unita==='una tantum'?'Perpetua':it.unita==='annuo'?'Annuale':'Abbonamento'), mesi:(it.unita==='mensile'?'1':it.unita==='annuo'?'12':''), qty:'1', price:fmtAmtC(Math.round(pr*100)), cat:it.cat, lid:it.id}
-    : {codice:it.id.toUpperCase(), descr:it.nome+(it.contenuto?' — '+it.contenuto:'')+(it.specs?' · '+it.specs:''), qty:'1', price:fmtAmtC(Math.round(pr*100)), cat:it.cat, lid:it.id};
+    : {codice:(it.codice||'').trim(), descr:it.nome+(it.contenuto?' — '+it.contenuto:'')+(it.specs?' · '+it.specs:''), qty:'1', price:fmtAmtC(Math.round(pr*100)), cat:it.cat, lid:it.id};
   P[kind]=inserisciRiga(P[kind]||[], row);
   PICK.added[id]=(PICK.added[id]||0)+1;
   renderStructure(); var pl=$('pkList'), top=pl?pl.scrollTop:0; renderPicker(); if(pl) pl.scrollTop=top;
@@ -11263,7 +11653,7 @@ function righeDi(p){
   [['sw','nome'],['hw','descr']].forEach(function(t){ (p[t[0]]||[]).forEach(function(r){ if(!r) return;
     var nome=(''+(r[t[1]]||r.codice||'')).trim(); if(!nome && !num(r.qty) && !(''+(r.price||'')).trim()) return;
     var k=t[0]+'|'+nome.toLowerCase()+'|'+(r.tipo||'')+'|'+(r.mesi||''), i=2; while(out[k]) k=k.replace(/#\d+$/,'')+'#'+(i++);
-    out[k]={nome:nome||'(senza descrizione)',tipo:r.tipo||'',qty:num(r.qty),prezzoC:cents(r.price||'0'),sc:(''+(r.sc==null?'':r.sc)).trim()}; }); });
+    out[k]={nome:nome||'(senza descrizione)',tipo:r.tipo||'',qty:num(r.qty),prezzoC:cents(r.price||'0'),sc:(''+(r.sc==null?'':r.sc)).trim(),opz:rigaOpz(p,r)?opzTipo(r):''}; }); });
   return out;
 }
 function diffPayload(a,b){
@@ -11274,6 +11664,9 @@ function diffPayload(a,b){
       if(y.qty!==x.qty) ch.push('quantità '+y.qty+' → '+x.qty);
       if(y.prezzoC!==x.prezzoC) ch.push('prezzo '+eurC(y.prezzoC)+' → '+eurC(x.prezzoC));
       if(y.sc!==x.sc) ch.push('sconto '+(y.sc||'0')+'% → '+(x.sc||'0')+'%');
+      /* v4.16: voce opzionale diventata parte dell'ordine (o il contrario) */
+      var OZ={'':'inclusa nel totale',agg:'opzionale (costo aggiuntivo)',dec:'opzionale (costo decurtato)'};
+      if((y.opz||'')!==(x.opz||'')) ch.push(OZ[y.opz||'']+' → '+OZ[x.opz||'']);
       if(ch.length) out.push({t:'mod',s:'Modificata: '+x.nome+' · '+ch.join(', ')}); } });
   Object.keys(ra).forEach(function(k){ if(!rb[k]){ var y=ra[k]; out.push({t:'del',s:'Tolta: '+y.nome+(y.tipo?' ('+y.tipo+')':'')+' · '+y.qty+' × '+eurC(y.prezzoC)}); } });
   var sa=JSON.stringify((a.sc&&a.sc.on)?a.sc:null), sb=JSON.stringify((b.sc&&b.sc.on)?b.sc:null);
@@ -11792,8 +12185,75 @@ if(typeof EVT_LAB!=='undefined') Object.assign(EVT_LAB,{
   );
   I18N_FRAG=null;
 })();
+/* ---- v4.16: anagrafica (tipo di soggetto, forma giuridica), listino (categorie e sottogruppi), voci opzionali ---- */
+(function(){
+  var N={
+"Tipo di soggetto":["Entity type","Kişi/kurum türü"],
+"Tipo di soggetto *":["Entity type *","Kişi/kurum türü *"],
+"— da indicare —":["— to be specified —","— belirtilecek —"],
+"Società o ente":["Company or organisation","Şirket veya kurum"],
+"Impresa individuale o professionista":["Sole trader or freelancer","Şahıs şirketi veya serbest meslek"],
+"Persona fisica (privato)":["Private individual","Gerçek kişi (bireysel)"],
+"Pubblica amministrazione":["Public administration","Kamu idaresi"],
+"Soggetto estero":["Foreign entity","Yabancı kişi/kurum"],
+"Forma giuridica":["Legal form","Hukuki yapı"],
+"Forma giuridica *":["Legal form *","Hukuki yapı *"],
+"— scegli —":["— choose —","— seçin —"],
+"Altro: scrivi la forma giuridica…":["Other: type the legal form…","Diğer: hukuki yapıyı yazın…"],
+"Scrivi la forma giuridica":["Type the legal form","Hukuki yapıyı yazın"],
+"Nome del titolare *":["Owner's first name *","Sahibinin adı *"],
+"Cognome del titolare *":["Owner's last name *","Sahibinin soyadı *"],
+"Nome *":["First name *","Ad *"],
+"Cognome *":["Last name *","Soyad *"],
+"Intestazione (nome e cognome) *":["Name on documents (first and last name) *","Belgelerdeki ad (ad ve soyad) *"],
+"Denominazione dell'ente *":["Name of the public body *","Kurumun adı *"],
+"Partita IVA":["VAT number","KDV numarası"],
+"Partita IVA *":["VAT number *","KDV numarası *"],
+"P.IVA o ID fiscale estero":["VAT no. or foreign tax ID","KDV no. veya yabancı vergi no."],
+"Partita IVA (se ce l'ha)":["VAT number (if any)","KDV numarası (varsa)"],
+"Codice fiscale":["Tax code","Vergi kodu"],
+"Codice fiscale *":["Tax code *","Vergi kodu *"],
+"Codice fiscale del titolare *":["Owner's tax code *","Sahibinin vergi kodu *"],
+"Codice fiscale dell'ente *":["Tax code of the public body *","Kurumun vergi kodu *"],
+"Codice univoco ufficio (IPA) *":["Office code (IPA) *","Ofis kodu (IPA) *"],
+"se diverso dalla P.IVA":["if different from the VAT no.","KDV no.'dan farklıysa"],
+"16 caratteri":["16 characters","16 karakter"],
+"11 cifre":["11 digits","11 hane"],
+"6 caratteri":["6 characters","6 karakter"],
+"Serve per intestare correttamente la fattura":["Needed to address the invoice correctly","Faturanın doğru düzenlenmesi için gerekli"],
+"Forma giuridica da indicare":["Legal form to be specified","Hukuki yapı belirtilmeli"],
+"Dati fiscali incompleti":["Incomplete tax details","Vergi bilgileri eksik"],
+"Indica il tipo di soggetto e la forma giuridica: servono per intestare la fattura.":["Specify the entity type and legal form: they are needed to address the invoice.","Kişi/kurum türünü ve hukuki yapıyı belirtin: fatura için gereklidir."],
+"Salva senza forma giuridica":["Save without legal form","Hukuki yapı olmadan kaydet"],
+"Salva con i dati incompleti":["Save with incomplete details","Eksik bilgilerle kaydet"],
+"Salvato senza tipo di soggetto e forma giuridica: sul database manca la patch 2y":["Saved without entity type and legal form: patch 2y is missing on the database","Kişi/kurum türü ve hukuki yapı olmadan kaydedildi: veritabanında 2y yaması eksik"],
+"Voci opzionali":["Optional items","İsteğe bağlı kalemler"],
+"Colonna Opzionale: + Aggiuntivo si aggiunge se il cliente lo attiva, − Decurtato si toglie se lo attiva. Restano fuori dal totale.":["Optional column: + Aggiuntivo is added if the customer activates it, − Decurtato is deducted if they activate it. Both stay out of the total.","İsteğe bağlı sütunu: + Aggiuntivo müşteri etkinleştirirse eklenir, − Decurtato etkinleştirirse düşülür. Her ikisi de toplamın dışında kalır."],
+"Trascina per spostare la categoria":["Drag to move the category","Kategoriyi taşımak için sürükleyin"],
+"Trascina per spostare il sottogruppo, anche in un'altra categoria":["Drag to move the subgroup, also to another category","Alt grubu taşımak için sürükleyin (başka kategoriye de)"],
+"Rinomina":["Rename","Yeniden adlandır"],
+"Crea":["Create","Oluştur"],
+"Categoria e sottogruppo":["Category and subgroup","Kategori ve alt grup"],
+"Categoria e sottogruppo della voce":["Category and subgroup of the item","Kalemin kategorisi ve alt grubu"],
+"senza sottogruppo":["no subgroup","alt grup yok"],
+"+ nuovo sottogruppo…":["+ new subgroup…","+ yeni alt grup…"],
+"Nuovo nome del sottogruppo":["New subgroup name","Yeni alt grup adı"],
+"Codice / modello (facoltativo · va nel documento)":["Code / model (optional · goes on the document)","Kod / model (isteğe bağlı · belgeye eklenir)"],
+"Ordine delle categorie salvato":["Category order saved","Kategori sıralaması kaydedildi"],
+"Ordine dei sottogruppi salvato":["Subgroup order saved","Alt grup sıralaması kaydedildi"],
+"Per salvare l'ordine di categorie e sottogruppi serve la patch 2y sul database":["Saving the order of categories and subgroups requires patch 2y on the database","Kategori ve alt grup sıralamasını kaydetmek için veritabanında 2y yaması gerekir"]
+  };
+  for(var k in N) if(!I18N[k]) I18N[k]=N[k];
+  I18N_RX.push(
+    [/^Per la fattura mancano: (.+)\.$/,'Missing for the invoice: $1.','Fatura için eksik: $1.'],
+    [/^In Sibill: (.+)$/,'In Sibill: $1','Sibill\'de: $1'],
+    [/^Sottogruppo rinominato in «(.+)»$/,'Subgroup renamed to «$1»','Alt grup «$1» olarak yeniden adlandırıldı'],
+    [/^Spostata in (.+)$/,'Moved to $1','$1 konumuna taşındı']
+  );
+  I18N_FRAG=null;
+})();
 
-var APP_VERSION='v4.15.1';
+var APP_VERSION='v4.16.0';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
@@ -11936,12 +12396,13 @@ var CLI={rows:[],counts:{},loaded:false,editing:null,q:'',tab:'finale',ptab:'fin
 /* campi che viaggiano uno a uno fra scheda cliente e documento */
 var CLI_FIELDS=['ragione','piva','sede','cap','citta','prov','paese',
                 'dest','destCap','destCitta','destProv','destPaese',
-                'sdi','pec','referente','referente2','contatti','email'];
+                'sdi','pec','referente','referente2','contatti','email',
+                'soggetto','forma','codFisc','nome','cognome'];   /* v4.16 (patch 2y) */
 /* condizioni abituali e coordinate di addebito: stanno solo in scheda e
    vengono riversate nel documento da applyCondizioni() */
 var CLI_PREF=['tipo','listino','metodo','antPct','rateN','rateEvery','intest','cf','iban','bic','banca'];
 /* i nomi delle colonne sul database usano l'underscore */
-var CLI_COL={destCap:'dest_cap',destCitta:'dest_citta',destProv:'dest_prov',destPaese:'dest_paese',
+var CLI_COL={destCap:'dest_cap',destCitta:'dest_citta',destProv:'dest_prov',destPaese:'dest_paese',codFisc:'cod_fisc',
              antPct:'ant_pct',rateN:'rate_n',rateEvery:'rate_every'};
 function cliFromRow(r){ var o={}; for(var k in r) o[k]=r[k];
   for(var f in CLI_COL) if(r[CLI_COL[f]]!==undefined) o[f]=r[CLI_COL[f]];
@@ -11963,6 +12424,7 @@ async function loadClienti(force){
     .sort(function(a,b){ return (''+a.ragione).localeCompare(''+b.ragione,'it'); });
   CLI.loaded=true;
   if((r.data||[]).length) CLI.hasMulti=Object.prototype.hasOwnProperty.call(r.data[0],'emails');
+  if((r.data||[]).length) CLI.has2y=Object.prototype.hasOwnProperty.call(r.data[0],'soggetto');
   try{ var n=await SB.rpc('clienti_conteggi'); if(!n.error&&n.data) CLI.counts=n.data; }catch(e){}
   setText('cntClienti',CLI.rows.length);
   fillCliDatalists();
@@ -12130,7 +12592,7 @@ async function saveCliFromDoc(){
   rec.tipo = old.tipo || (['standard','pro','premium'].indexOf(rec.listino)>=0 ? 'partner' : 'finale');
   if(!tipoListinoOk(rec.tipo,rec.listino)) rec.listino = old.listino||'';
   rec.note=(esistente&&esistente.note)||''; rec.active=true;
-  var r=await SB.from('clienti').upsert(cliToRow(rec));
+  var r=await upsertCliente(rec);
   if(r.error){ toast(cliErr(r.error.message)); return; }
   await loadClienti(true);
   CLI_LAST=rec.id;
@@ -12161,8 +12623,10 @@ function emailCliente(){
     e=(''+(e||'')).trim(); if(e && emailValid(e) && out.map(function(x){return x.toLowerCase();}).indexOf(e.toLowerCase())<0) out.push(e); });
   return out;
 }
+var CLI_2Y=['soggetto','forma','cod_fisc','nome','cognome'];
 async function upsertCliente(rec){
   var row=cliToRow(rec);
+  if(CLI.has2y===false) CLI_2Y.forEach(function(k){ delete row[k]; });
   if(CLI.hasMulti===false){ delete row.emails; delete row.telefoni; }
   if(CLI.hasForz===false) delete row.fisc_forzato;
   var r=await SB.from('clienti').upsert(row);
@@ -12171,6 +12635,10 @@ async function upsertCliente(rec){
   }
   if(r.error && /emails|telefoni/.test(r.error.message||'')){
     CLI.hasMulti=false; delete row.emails; delete row.telefoni; r=await SB.from('clienti').upsert(row);
+  }
+  if(r.error && /'(soggetto|forma|cod_fisc|nome|cognome)' column/.test(r.error.message||'')){   /* patch 2y non ancora applicata */
+    CLI.has2y=false; CLI_2Y.forEach(function(k){ delete row[k]; }); r=await SB.from('clienti').upsert(row);
+    if(!r.error) toast('Salvato senza tipo di soggetto e forma giuridica: sul database manca la patch 2y');
   }
   return r;
 }
@@ -12339,6 +12807,7 @@ function renderClienti(){
       var di=cliDi(c), dl=di&&!di.team&&di.partner_id&&(!ME.partner||di.partner_id!==ME.partner.id)?mittPartnerLabel(di):'';
       if(dl) extra+='<span class="livtag lv-'+esc(di.livello||'')+'">di '+esc(dl)+'</span>';
     }
+    if((c.forma||'').trim()) extra='<span class="livtag forma no-i18n" title="'+esc(c.forma)+'">'+esc(formaBreve(c.forma))+'</span>'+extra;
     var fst=fiscStato(c);
     if(fst) extra+='<span class="livtag '+(fst.forz?'fiscf':'warnt')+'" title="'+esc(fst.forz?fiscForzTxt(fst.forz):fst.t)+'">'+esc(FISC_T[fst.k]+(fst.forz?' · forzato':''))+'</span>';
     var tel=[c.contatti].concat(multiList(c.telefoni)).filter(Boolean)[0]||'';
@@ -12386,7 +12855,7 @@ function coperture(c){
   Store.list().forEach(function(rec){
     if((rec.status!=='firmato' && rec.status!=='emesso') || !docDelCliente(rec,c)) return;
     var p=rec.payload||{}, nol=p.pay&&p.pay.mode==='noleggio'?parseInt(p.pay.nol&&p.pay.nol.mesi,10):0;
-    (p.sw||[]).forEach(function(r){ if(!rigaAssistenza(r)) return;
+    (p.sw||[]).forEach(function(r){ if(!rigaAssistenza(r) || rigaOpz(p,r)) return;   /* v4.16: un'assistenza opzionale non è una copertura */
       var mesi=parseInt(r.mesi,10); if(!(mesi>0)) mesi=nol>0?nol:12;
       var firmato=rec.status==='firmato', dal=firmato?dataFirmaDoc(rec):'';
       out.push({pacchetto:r.nome.trim(), dal:dal, al:dal?isoAdd(isoAddMonths(dal,mesi),-1):'', mesi:mesi,
@@ -12514,6 +12983,9 @@ function openCliEdit(c){
   multiRender('ceEmails', c?multiList(c.emails):[], 'email');
   multiRender('ceTels', c?multiList(c.telefoni):[], 'tel');
   setText('ceErr',''); CE_FAILS={}; CE_FORZA='';
+  /* v4.16: schede vecchie con il codice fiscale nel campo P.IVA */
+  if(c && !(c.codFisc||'').trim() && /^[A-Z]{6}\d{2}[A-Z]\d{2}[A-Z]\d{3}[A-Z]$/i.test((c.piva||'').replace(/\s+/g,''))){ $('ceCodFisc').value=c.piva; }
+  ceSoggRender(true); CE_RAG_AUTO='';
   ceFiscRender();
   setText('ceMeta', c&&c.updated_at ? ('Ultima modifica '+new Date(c.updated_at).toLocaleString('it-IT')+(c.updated_email?' · '+c.updated_email:'')+(c.created_email?' · creata da '+c.created_email:'')) : '');
   var puo=cliPuoModificare(c);
@@ -12528,6 +13000,59 @@ function openCliEdit(c){
   $('cliEditModal').classList.remove('hide'); document.documentElement.classList.add('modal-open');
   setTimeout(function(){ var r=$('ceRagione'); if(r) r.focus(); },60);
 }
+/* ---- v4.16: tipo di soggetto e forma giuridica nella scheda ---- */
+var CE_RAG_AUTO='';
+function ceSogg(){ return ($('ceSoggetto')||{}).value||''; }
+function ceSoggRender(init){
+  var s=ceSogg(), sel=$('ceFormaSel'), hid=$('ceForma'), alt=$('ceFormaAltro'); if(!sel) return;
+  var cur=(hid.value||'').trim(), eraAltro=!init && sel.value==='__altro';
+  var gruppi=FORME.filter(function(g){ return !s || g.s===s; });
+  sel.innerHTML='<option value="">— scegli —</option>'+gruppi.map(function(g){
+    return '<optgroup label="'+esc(g.g)+'">'+g.f.map(function(f){ return '<option>'+esc(f)+'</option>'; }).join('')+'</optgroup>'; }).join('')+
+    '<option value="__altro">Altro: scrivi la forma giuridica…</option>';
+  var inList=gruppi.some(function(g){ return g.f.indexOf(cur)>=0; });
+  if(eraAltro) sel.value='__altro';
+  else if(cur && !inList && (init || !formaInElenco(cur))){ sel.value='__altro'; alt.value=cur; }
+  else { sel.value=inList?cur:''; if(!inList){ hid.value=''; alt.value=''; } }
+  alt.classList.toggle('hide', sel.value!=='__altro');
+  var pers=soggPersona(s);
+  document.querySelectorAll('#cliEditModal .cepers').forEach(function(x){ x.classList.toggle('hide',!pers); });
+  setText('ceNomeLab', s==='privato'?'Nome *':'Nome del titolare *'); setText('ceCognomeLab', s==='privato'?'Cognome *':'Cognome del titolare *');
+  setText('ceRagLab', s==='privato'?'Intestazione (nome e cognome) *':s==='pa'?'Denominazione dell\'ente *':'Ragione sociale *');
+  setText('cePivaLab', !s?'P.IVA / C.F.':s==='estero'?'P.IVA o ID fiscale estero':s==='privato'?'Partita IVA (se ce l\'ha)':'Partita IVA'+(s==='societa'&&FORME_SENZA_IVA.indexOf(cur)<0?' *':s==='individuale'?' *':''));
+  setText('ceCfLab', s==='privato'||s==='individuale'?'Codice fiscale'+(s==='individuale'?' del titolare':'')+' *':s==='pa'?'Codice fiscale dell\'ente *':'Codice fiscale');
+  var cf=$('ceCodFisc'); if(cf) cf.placeholder= pers?'16 caratteri':s==='pa'?'11 cifre':'se diverso dalla P.IVA';
+  setText('ceSdiLab', s==='pa'?'Codice univoco ufficio (IPA) *':'Codice SDI');
+  var sdi=$('ceSdi'); if(sdi) sdi.placeholder= s==='pa'?'6 caratteri':s==='privato'?'0000000':s==='estero'?'XXXXXXX':'7 caratteri';
+  var fb=$('ceFormaBox'); if(fb) fb.classList.toggle('hide', s==='privato');
+  var sb=SOGG.filter(function(x){ return x.k===s; })[0];
+  setText('ceSibill', sb ? 'In Sibill: '+({COMPANY:'Azienda',CONTRACTOR:'Professionista o ditta individuale',PERSON:'Persona fisica',PA:'Pubblica amministrazione'}[sb.sib])+' ('+sb.sib+')'+(s==='estero'?' con paese estero':'') : 'Serve per intestare correttamente la fattura');
+}
+function ceFormaSync(){ var sel=$('ceFormaSel'), alt=$('ceFormaAltro'), hid=$('ceForma'); if(!sel) return;
+  hid.value = sel.value==='__altro' ? (alt.value||'').trim() : sel.value; }
+function ceSoggChanged(){
+  var s=ceSogg();
+  if(s==='privato'){ $('ceForma').value='Persona fisica (consumatore)'; if(!($('ceSdi').value||'').trim()) $('ceSdi').value=SDI_GENERICO; }
+  else if(formaSogg($('ceForma').value) && formaSogg($('ceForma').value)!==s) $('ceForma').value='';
+  if(s==='estero' && !($('ceSdi').value||'').trim()) $('ceSdi').value='XXXXXXX';
+  ceSoggRender(); ceFiscRender();
+}
+function ceFormaChanged(){
+  var sel=$('ceFormaSel'), alt=$('ceFormaAltro');
+  alt.classList.toggle('hide', sel.value!=='__altro'); if(sel.value==='__altro') alt.focus();
+  ceFormaSync();
+  if(!ceSogg() && formaSogg(sel.value)){ $('ceSoggetto').value=formaSogg(sel.value); ceSoggRender(); }
+  else ceSoggRender();
+  ceFiscRender();
+}
+/* privato: l'intestazione segue nome e cognome finché non la si scrive a mano */
+function ceNomeAuto(){
+  if(ceSogg()!=='privato') return;
+  var r=$('ceRagione'), full=(($('ceNome').value||'').trim()+' '+($('ceCognome').value||'').trim()).trim();
+  if(!(r.value||'').trim() || r.value===CE_RAG_AUTO){ r.value=full; CE_RAG_AUTO=full; }
+}
+/* forma breve per gli elenchi: la sigla fra parentesi, se c'è */
+function formaBreve(f){ f=(''+(f||'')).trim(); var m=f.match(/\(([^()]+)\)$/); return m?m[1]:f; }
 /* il tipo decide quali livelli di listino sono ammessi: un cliente finale
    non può stare su un listino partner, e viceversa */
 function cliTipo(){ var r=document.querySelector('#ceTipo input:checked'); return r?r.value:'finale'; }
@@ -12664,9 +13189,16 @@ function accInvito(email){
 }
 /* ---- v4.13: dati per la fatturazione elettronica nella scheda ---- */
 var CE_FAILS={}, CE_FORZA='';
-var FISC_T={sdipec:'Senza SDI né PEC', email:'Con SDI ma senza email'};
+var FISC_T={sdipec:'Senza SDI né PEC', email:'Con SDI ma senza email', sogg:'Forma giuridica da indicare', anag:'Dati fiscali incompleti'};
 function fiscEmails(o){ return [o.email, emailFrom(o.contatti)].concat(multiList(o.emails)).map(function(x){ return (''+(x||'')).trim(); }).filter(emailValid); }
 function fiscCheck(o){
+  /* v4.16: prima tipo di soggetto e dati per intestare la fattura */
+  var man=idFiscManca(o);
+  if(man.length) return man[0].f==='soggetto'
+    ? {k:'sogg', t:'Indica il tipo di soggetto e la forma giuridica: servono per intestare la fattura.', f:'soggetto'}
+    : {k:'anag', t:'Per la fattura mancano: '+man.map(function(x){ var m=x.m.split(':')[0]; return m.charAt(0).toLowerCase()+m.slice(1); }).join(', ')+'.', f:man[0].f};
+  var sg=(''+(o.soggetto||'')).trim();
+  if(sg==='privato' || sg==='estero' || sg==='pa') return null;
   var sdi=(''+(o.sdi||'')).trim().toUpperCase(), pec=(''+(o.pec||'')).trim();
   if(sdiReale(sdi)) return fiscEmails(o).length ? null : {k:'email', t:'Con il codice SDI serve anche un\'email per le comunicazioni.'};
   if(pec && emailValid(pec)) return null;
@@ -12678,7 +13210,10 @@ function fiscForzTxt(f){ if(!f||!f.k) return ''; var d=f.at?new Date(f.at):null,
   return (FISC_T[f.k]||'Dati di fatturazione incompleti')+' — forzato'+(ok?' il '+d.toLocaleDateString('it-IT')+' alle '+d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'')+(f.da?' da '+f.da:''); }
 function ceFiscRender(){
   var box=$('ceFisc'); if(!box) return;
-  var o={sdi:($('ceSdi')||{}).value, pec:($('cePec')||{}).value, email:($('ceEmail')||{}).value, contatti:($('ceContatti')||{}).value, emails:multiRead('ceEmails')};
+  ceFormaSync();
+  var o={sdi:($('ceSdi')||{}).value, pec:($('cePec')||{}).value, email:($('ceEmail')||{}).value, contatti:($('ceContatti')||{}).value, emails:multiRead('ceEmails'),
+    soggetto:ceSogg(), forma:($('ceForma')||{}).value, piva:($('cePiva')||{}).value, codFisc:($('ceCodFisc')||{}).value,
+    nome:($('ceNome')||{}).value, cognome:($('ceCognome')||{}).value, paese:($('cePaese')||{}).value};
   var k=fiscCheck(o), f=fiscForz(CLI.editing), forz=k&&f&&f.k===k.k;
   box.classList.toggle('hide',!k); box.classList.toggle('forz',!!forz);
   if(!k){ box.innerHTML=''; return; }
@@ -12690,12 +13225,14 @@ function ceFiscErr(fk,n,fkey){
   var e=$('ceErr'); if(!e) return;
   e.innerHTML=esc(fk.t)+(n<FORCE_AFTER
     ? ' <small class="fhint">Tentativo '+n+' di '+FORCE_AFTER+': al terzo potrai salvare comunque.</small>'
-    : ' <button type="button" class="lnk" id="ceForzaBtn" onclick="ceForza(\''+esc(fkey)+'\')">'+(fk.k==='email'?'Salva senza email':'Salva senza SDI né PEC')+'</button>');
-  var f=$(fk.k==='email'?'ceEmail':'ceSdi'); if(f) f.focus();
+    : ' <button type="button" class="lnk" id="ceForzaBtn" onclick="ceForza(\''+esc(fkey)+'\')">'+(fk.k==='email'?'Salva senza email':fk.k==='sogg'?'Salva senza forma giuridica':fk.k==='anag'?'Salva con i dati incompleti':'Salva senza SDI né PEC')+'</button>');
+  var fid=fk.k==='email'?'ceEmail':fk.k==='sdipec'?'ceSdi':fk.f==='forma'?'ceFormaSel':fk.f?'ce'+fk.f.charAt(0).toUpperCase()+fk.f.slice(1):'ceSdi';
+  var f=$(fid); if(f && !f.closest('.hide')) f.focus();
 }
 function ceForza(fkey){ CE_FORZA=fkey; saveCliEdit(); }
 function closeCliEdit(){ $('cliEditModal').classList.add('hide'); document.documentElement.classList.remove('modal-open'); CLI.editing=null; }
 async function saveCliEdit(){
+  ceFormaSync();
   var rec={ id:(CLI.editing&&CLI.editing.id)||('cli_'+Date.now()+'_'+Math.random().toString(36).slice(2,6)), active:true };
   CLI_FIELDS.concat(CLI_PREF,['note']).forEach(function(f){
     if(f==='tipo') return;
@@ -12717,10 +13254,12 @@ async function saveCliEdit(){
   }
   rec.prov=rec.prov.toUpperCase(); rec.destProv=rec.destProv.toUpperCase();
   if(!rec.ragione){ setText('ceErr','La ragione sociale è obbligatoria.'); return; }
-  if(rec.piva && !taxIdValid(rec.piva)){ setText('ceErr','P.IVA / C.F. non valida. Lascia il campo vuoto se non la conosci.'); return; }
+  if(rec.piva && rec.soggetto!=='estero' && !taxIdValid(rec.piva)){ setText('ceErr',(rec.soggetto?'Partita IVA':'P.IVA / C.F.')+' non valida. Lascia il campo vuoto se non la conosci.'); return; }
+  rec.codFisc=(rec.codFisc||'').replace(/\s+/g,'').toUpperCase();
+  var cfKo=idFiscFormato(rec)[0]; if(cfKo){ setText('ceErr',cfKo.m+'.'); var cfe=$('ceCodFisc'); if(cfe) cfe.focus(); return; }
+  if(rec.soggetto!=='pa' && rec.sdi && !sdiValid(rec.sdi)){ setText('ceErr','Codice SDI: sono 7 caratteri. Se non lo conosci lascia il campo vuoto e usa la PEC.'); return; }
   if(rec.email && !emailValid(rec.email)){ setText('ceErr','Indirizzo email non valido.'); return; }
   if(rec.pec && !emailValid(rec.pec)){ setText('ceErr','Indirizzo PEC non valido.'); return; }
-  if(rec.sdi && !sdiValid(rec.sdi)){ setText('ceErr','Codice SDI: sono 7 caratteri. Se non lo conosci lascia il campo vuoto e usa la PEC.'); return; }
   var capKo=[['cap','Sede legale'],['destCap','Destinazione merce']].filter(function(p){ return rec[p[0]] && !capValid(rec[p[0]]); })[0];
   if(capKo){ setText('ceErr',capKo[1]+': il CAP deve avere cinque cifre.'); return; }
   var prKo=[['prov','Sede legale'],['destProv','Destinazione merce']].filter(function(p){ return rec[p[0]] && !provValid(rec[p[0]]); })[0];
