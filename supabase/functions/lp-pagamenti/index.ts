@@ -1,4 +1,4 @@
-// Supabase Edge Function "lp-pagamenti" · Copia Commissioni v4.11
+// Supabase Edge Function "lp-pagamenti" · Copia Commissioni v4.11 · v4.17 richieste di pagamento dirette
 // Modulo "Pagamenti digitali (Stripe)": un solo endpoint per più usi.
 //
 //   GET  ?p=<token>            link di pagamento del cliente (dopo la firma). Crea al momento una
@@ -29,6 +29,11 @@
 // Pubblicazione: Edge Functions → Deploy a new function → Via Editor, nome "lp-pagamenti".
 // "Verify JWT" DISATTIVATO: la chiamano il cliente (senza login) e Stripe. La sicurezza sta nel
 // token casuale del pagamento (48 caratteri), nella firma dei webhook e nel controllo del team per 'stato'.
+//
+// v4.17 (patch 2z): il link funziona anche per le richieste di pagamento dirette (tipo 'pagamento', numero PG-)
+// appena inviate, senza firma: nel Checkout il cliente accetta le condizioni generali di fornitura
+// (consent_collection.terms_of_service, serve l'URL delle condizioni in Stripe → Impostazioni → Dettagli pubblici).
+// L'accettazione arriva con checkout.session.completed e si registra tra le attività (condizioni_accettate).
 //
 // Le chiamate a Stripe usano l'API REST con fetch (nessuna libreria): più semplice da testare.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -128,10 +133,11 @@ export function aggiungi(unix: number, intervallo: string, n: number): number {
 }
 
 const eur = (c: number) => (Number(c || 0) / 100).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
-export function testoCanoni(numero: string, ric: any[]): string {
+export function testoCanoni(numero: string, ric: any[], richiesta = false): string {
   const r = ric[0] || {}, n = Math.max(0, Number(r.periodi || 0) - 1), anno = r.intervallo === 'year';
   const can = ric.reduce((a, x) => a + Number(x.importoC || 0), 0);
-  return (`Pagamento previsto dal contratto ${numero} firmato con Lotus Pecas Italia. Dopo questo primo pagamento, ` +
+  return ((richiesta ? `Pagamento previsto dalla richiesta ${numero} di Lotus Pecas Italia, alle condizioni generali di fornitura. Dopo questo primo pagamento, `
+    : `Pagamento previsto dal contratto ${numero} firmato con Lotus Pecas Italia. Dopo questo primo pagamento, `) +
     `${n} ${anno ? (n === 1 ? 'canone annuale' : 'canoni annuali') : (n === 1 ? 'canone mensile' : 'canoni mensili')} da ${eur(can)} ` +
     `addebitati in automatico con lo stesso metodo; alla fine del contratto gli addebiti si fermano da soli.`).slice(0, 1200);
 }
@@ -156,7 +162,9 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
     const imp = (await db.impostazioni('stripe')) || {};
     if (!imp.on) return torna('errore', token, 'modulo');
     const d = await db.documento(p.doc_id);
-    if (!d || d.status !== 'firmato') return torna('errore', token, 'firma');
+    // v4.17: la richiesta di pagamento diretta (PG-) si paga appena inviata; l'ordine solo dopo la firma
+    const richiesta = d?.tipo === 'pagamento';
+    if (!d || (richiesta ? d.status !== 'inviato' : d.status !== 'firmato')) return torna('errore', token, richiesta ? 'richiesta' : 'firma');
     // il metodo non si controlla qui: il pagamento esiste solo se pagamento_prepara l'ha validato
     // (dalla v4.5 anche per documenti firmati con altro metodo: link creato dopo la firma)
     // sessione ancora valida per almeno 10 minuti: si riusa
@@ -165,13 +173,14 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
     const piano = p.piano || {};
     const ric: any[] = Array.isArray(piano.ricorrenti) ? piano.ricorrenti : [];
     const numero = d.numero || d.payload?.head?.numero || p.doc_id;
+    const etichetta = (richiesta ? 'Richiesta di pagamento ' : 'Offerta ') + numero;
     const metodi: string[] = [];
     if (imp.sepa !== false) metodi.push('sepa_debit');
     if (imp.carta !== false && Number(piano.primoC || 0) <= Number(imp.carta_max || 0) * 100) metodi.push('card');
     if (!metodi.length) return torna('errore', token, 'metodi');
     const righe: any[] = [];
     if (Number(piano.unaTantumC) > 0) righe.push({ quantity: 1, price_data: { currency: 'eur', unit_amount: Number(piano.unaTantumC),
-      product_data: { name: `Offerta ${numero} · importo una tantum` } } });
+      product_data: { name: `${etichetta} · importo una tantum` } } });
     ric.forEach((r) => righe.push({ quantity: 1, price_data: { currency: 'eur', unit_amount: Number(r.importoC),
       recurring: { interval: r.intervallo === 'year' ? 'year' : 'month' },
       product_data: { name: `${String(r.nome || 'Canone').slice(0, 200)} · canone ${r.intervallo === 'year' ? 'annuale' : 'mensile'} (${r.periodi})` } } }));
@@ -196,13 +205,30 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
       const cu = await stripeApi(KEY, 'customers', { email: params.customer_email, test_clock: tc.id, metadata: meta }, 'POST', f);
       clock = tc.id; params.customer = cu.id; params.customer_email = undefined;
     }
+    const testi: Record<string, unknown> = {};
     if (ric.length) {
-      params.subscription_data = { metadata: meta, description: `Offerta ${numero}` };
-      // il consenso al riutilizzo del metodo lo mostra Stripe; qui il collegamento al contratto firmato
-      params.custom_text = { submit: { message: testoCanoni(numero, ric) } };
+      params.subscription_data = { metadata: meta, description: etichetta };
+      // il consenso al riutilizzo del metodo lo mostra Stripe; qui il collegamento al contratto firmato (o alla richiesta)
+      testi.submit = { message: testoCanoni(numero, ric, richiesta) };
     }
-    else { if (!params.customer) params.customer_creation = 'always'; params.payment_intent_data = { metadata: meta, description: `Offerta ${numero}` }; }
-    const s = await stripeApi(KEY, 'checkout/sessions', params, 'POST', f, `sess-${token}-${clock}-${Math.floor(Date.now() / 60000)}`);
+    else { if (!params.customer) params.customer_creation = 'always'; params.payment_intent_data = { metadata: meta, description: etichetta }; }
+    // v4.17: senza un contratto firmato, il cliente accetta le condizioni generali nel Checkout
+    if (richiesta) {
+      params.consent_collection = { terms_of_service: 'required' };
+      testi.terms_of_service_acceptance = { message: `Accetto le [condizioni generali di fornitura](${APP}termini.html) di Lotus Pecas Italia per la richiesta ${numero}.` };
+    }
+    if (Object.keys(testi).length) params.custom_text = testi;
+    let s: any;
+    try { s = await stripeApi(KEY, 'checkout/sessions', params, 'POST', f, `sess-${token}-${clock}-${Math.floor(Date.now() / 60000)}`); }
+    catch (e) {
+      const m = String((e as Error).message || e);
+      // URL delle condizioni non impostato su Stripe (Impostazioni → Dettagli pubblici): il cliente vede un messaggio chiaro
+      if (richiesta && /terms of service|terms_of_service/i.test(m)) {
+        await db.evento(p.doc_id, 'pagamento_avviso', { errore: 'Condizioni di vendita non impostate su Stripe (Dettagli pubblici → Termini di servizio): ' + m.slice(0, 300) });
+        return torna('errore', token, 'termini');
+      }
+      throw e;
+    }
     if (clock) await db.evento(p.doc_id, 'pagamento_test_clock', { test_clock: clock });
     await db.aggiorna(p.doc_id, { stato: 'link_aperto', sessione: s.id, sessione_url: s.url,
       sessione_scade: new Date((s.expires_at || Math.floor(Date.now() / 1000) + 86400) * 1000).toISOString() });
@@ -281,6 +307,8 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
         if (p.stato === 'annullato') await db.evento(p.doc_id, 'pagamento_avviso',
           { errore: 'Pagato su Stripe dopo la registrazione di un pagamento fuori Stripe: verificare ed eventualmente rimborsare.' });
         patch.sessione = o.id; patch.stripe_customer = o.customer || null;
+        // v4.17: accettazione delle condizioni nel Checkout (richieste di pagamento dirette)
+        if (o.consent?.terms_of_service) await db.evento(p.doc_id, 'condizioni_accettate', { termini: o.consent.terms_of_service, sessione: o.id });
         if (o.subscription) patch.stripe_sub = o.subscription;
         if (o.payment_intent) patch.stripe_pi = o.payment_intent;
         if (o.payment_status === 'paid' || o.payment_status === 'no_payment_required') {
@@ -431,7 +459,7 @@ function dbSupabase(env: Env): Db {
       else if (by.sub) q = q.eq('stripe_sub', by.sub); else if (by.pi) q = q.eq('stripe_pi', by.pi); else return null;
       const r = await q.maybeSingle(); if (r.error) throw r.error; return r.data;
     },
-    async documento(id) { const r = await sb.from('documenti').select('id,status,numero,payload').eq('id', id).maybeSingle(); if (r.error) throw r.error; return r.data; },
+    async documento(id) { const r = await sb.from('documenti').select('id,status,tipo,numero,payload').eq('id', id).maybeSingle(); if (r.error) throw r.error; return r.data; },
     async impostazioni(chiave) { const r = await sb.from('impostazioni').select('valore').eq('chiave', chiave).maybeSingle(); return r.data?.valore || null; },
     async aggiorna(doc, patch) { const r = await sb.from('pagamenti').update({ ...patch, updated_at: new Date().toISOString() }).eq('doc_id', doc); if (r.error) throw r.error; },
     async evento(doc, azione, dettaglio, attore) {
