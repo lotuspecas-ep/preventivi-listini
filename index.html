@@ -541,6 +541,17 @@
   .spesebank .sbrow.off{display:none}
   .spesebank .clausetxt{margin:9px 0 0;font-size:11.5px;color:var(--ink);line-height:1.5}
   .spesebank .clausetxt.off{display:none}
+  /* v4.20: note interne sulle spese: solo team, mai nella stampa, nel PDF o nella vista del cliente */
+  .spesebank .sbnota{margin:8px 0 2px 26px;padding:8px 11px;border-left:3px solid #C9A227;background:#FFF8E1;border-radius:6px;font-size:11px;line-height:1.55;color:#5B4A12}
+  .spesebank .sbnota b{color:#3F330C}
+  .spesebank .sbnota .sbn-t{display:block;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:#8A6D0B;margin-bottom:2px}
+  .spesebank .sbnota:empty{display:none}
+  body:not(.is-team) .teamnota,body.share-mode .teamnota,body.printing .teamnota,#doc.exporting .teamnota{display:none !important}
+  @media print{ .teamnota{display:none !important} }
+  /* v4.20: uscita con modifiche non salvate */
+  #esModal .mfoot button.tb.esperdi{color:#B4462E;border-color:#F0C4B8}
+  #esModal .mfoot button.tb.esperdi:hover{background:#FCE9E4}
+  .rrow .rc-r small.rcont{color:#0E5F5D;font-weight:600}
   .amtwrap{position:relative;display:block}
   .amtwrap .eur{position:absolute;right:2px;bottom:4px;font-size:11px;color:var(--muted);font-style:normal}
   .amtwrap .in{padding-right:14px;text-align:right}
@@ -2935,21 +2946,34 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
         <div class="impsr"><span>Collegamento con Stripe</span><b id="impConn">da verificare</b><button class="tb ghost dark" type="button" onclick="verificaStripe()">Verifica</button></div>
         <div class="impsr"><span>Indirizzo per il webhook di Stripe</span><code id="impHook">—</code><button class="tb ghost dark" type="button" onclick="copiaTesto($('impHook').textContent)">Copia</button></div>
       </div>
-      <details class="impguide impcosti"><summary>Quanto costa Stripe a Lotus Pecas</summary>
+      <details class="impguide impcosti" open><summary>Quanto costa Stripe a Lotus Pecas</summary>
         <table class="imptab">
           <thead><tr><th>Voce</th><th>Addebito SEPA</th><th>Carta</th></tr></thead>
           <tbody>
-            <tr><td>Pagamento riuscito</td><td>0,35 €</td><td>1,5% + 0,25 € carte standard SEE<br>2,8% + 0,25 € carte premium e aziendali SEE<br>2,5% + 0,25 € carte UK · 3,15% + 0,25 € altre carte (+2% se serve il cambio)</td></tr>
+            <tr><td>Pagamento riuscito</td><td>0,35 € (massimo 10.000 € per addebito)</td><td>1,5% + 0,25 € carte standard SEE<br>2,8% + 0,25 € carte premium SEE (di norma anche le aziendali)<br>2,5% + 0,25 € carte UK · 3,15% + 0,25 € altre carte (+2% se serve il cambio)</td></tr>
             <tr><td>Canoni e abbonamenti</td><td colspan="2">+0,7% su ogni pagamento dell'abbonamento (Stripe Billing), primo pagamento compreso</td></tr>
             <tr><td>Pagamento non riuscito</td><td>3,50 €</td><td>nessuna voce nel listino</td></tr>
-            <tr><td>Contestazione</td><td>15,00 €</td><td>20,00 € · altri 20,00 € se rispondi e perdi (restituiti se vinci)</td></tr>
+            <tr><td>Contestazione</td><td>15,00 €</td><td>20,00 € · altri 20,00 € se rispondi (restituiti se vinci) · 20,00 € per il ricorso, non restituiti</td></tr>
             <tr><td>Rimborso al cliente</td><td colspan="2">nessuna commissione, ma quella del pagamento non viene restituita</td></tr>
-            <tr><td>Accrediti sul conto, canone mensile, attivazione</td><td colspan="2">gratuiti</td></tr>
+            <tr><td>Accrediti sul conto, canone mensile, attivazione</td><td colspan="2">gratuiti · Instant Payouts 1% (minimo 0,50 €), non usati</td></tr>
+            <tr><td>Bonifico tramite Stripe</td><td colspan="2">0,5% fino a 5,00 € · non attivo: l'app usa il bonifico diretto sul conto LP</td></tr>
+            <tr><td>IVA sulle commissioni</td><td colspan="2">dal 1/7/2025 Stripe fattura dall'Irlanda senza IVA italiana; la fattura mensile è nella Dashboard e non è una fattura elettronica: va gestita con il commercialista (inversione contabile)</td></tr>
           </tbody>
         </table>
-        <p class="impes"><b>Esempi.</b> 1.000 € in un'unica soluzione: SEPA 0,35 € · carta standard 15,25 € · carta aziendale 28,25 €.
-          Canone da 50 € al mese: SEPA 0,70 € · carta standard 1,35 € (Billing compreso). Un addebito SEPA non riuscito costa 3,50 € e il cliente deve ripagare.</p>
-        <p class="note">Listino standard di Stripe per l'Italia, verificato il 3 dicembre 2026 su stripe.com/it/pricing. Le tariffe possono cambiare: controllale prima di decidere soglie e sconti. SEPA Core: il cliente può chiedere il rimborso alla sua banca entro 8 settimane.</p>
+        <p class="impes"><b>Esempi.</b> 1.000 € in un'unica soluzione: SEPA 0,35 € · carta standard 15,25 € · carta premium 28,25 €.
+          Canone da 50 € al mese: SEPA 0,70 € · carta standard 1,35 € (Billing compreso). Un addebito SEPA non riuscito costa 3,50 € e il cliente deve ripagare.
+          Rata da 128,22 € con link per rata: SEPA 0,35 € · carta standard 2,17 € · premium 3,84 €.</p>
+        <p class="impes"><b>Spese a carico del cliente (v4.20).</b> 3,00 € di gestione e incasso a scadenza coprono il SEPA e la carta standard fino a 183,33 € a scadenza (premium fino a 98,21 €), non la Ri.Ba. (10–20 € a ricevuta) né l'SDD bancario presentato da solo (circa 3,70 €).
+          5,00 € a insoluto coprono un SEPA non riuscito (3,50 €), non una contestazione (SEPA 15,00 €, carta 20,00–40,00 €).
+          Confronto bancario dai fogli informativi: SDD ING 1,70 € + 2,00 € a distinta, rifiuto 3,50 € · Ri.Ba. illimity 1,5% (minimo 5 €, massimo 15 €) + 5 € a distinta · Banco BPM 4–5 € + 6 € a distinta.</p>
+        <p class="note">Listino standard di Stripe per l'Italia, verificato il 10 dicembre 2026. Le tariffe possono cambiare: controllale prima di decidere soglie e sconti.
+          Stripe accetta solo lo schema SEPA Core (non il B2B): il cliente può chiedere il rimborso alla sua banca entro 8 settimane.</p>
+        <p class="note imprefs">Fonti:
+          <a href="https://stripe.com/it/pricing" target="_blank" rel="noopener noreferrer">Tariffe Stripe Italia</a> ·
+          <a href="https://stripe.com/it/pricing/local-payment-methods" target="_blank" rel="noopener noreferrer">Metodi di pagamento locali (SEPA, bonifico)</a> ·
+          <a href="https://support.stripe.com/questions/stripe-in-italy" target="_blank" rel="noopener noreferrer">Stripe in Italia (IVA)</a> ·
+          <a href="https://docs.stripe.com/payments/sepa-debit" target="_blank" rel="noopener noreferrer">Addebito SEPA: schema Core e limiti</a> ·
+          costi bancari: fogli informativi ING, illimity, Banco BPM (analisi del 03/12/2026).</p>
       </details>
       <details class="impguide"><summary>Come si attiva (una volta sola)</summary>
         <ol>
@@ -3352,16 +3376,18 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
           </div>
 
           <div class="spesebank hide" id="blkSpeseInc">
-            <label class="switch"><input type="checkbox" id="incOn" data-k="pay.incasso.on"> Spese di incasso a carico del cliente</label>
+            <label class="switch"><input type="checkbox" id="incOn" data-k="pay.incasso.on"> <span id="incOnL">Spese di incasso a carico del cliente</span></label>
             <div class="sbrow" id="incRow">
-              <label class="bf"><span>Importo per scadenza</span><span class="amtwrap"><input class="in amt" data-k="pay.incasso.amt" inputmode="decimal" placeholder="0,00"><i class="eur">&euro;</i></span></label>
+              <label class="bf"><span>Importo per scadenza</span><span class="amtwrap"><input class="in amt" data-k="pay.incasso.amt" inputmode="decimal" placeholder="3,00"><i class="eur">&euro;</i></span></label>
               <p class="sbcalc" id="incCalc"></p>
             </div>
+            <div class="sbnota teamnota" id="incNota"></div>
             <label class="switch" style="margin-top:10px"><input type="checkbox" id="insOn" data-k="pay.insoluto.on"> Spese di insoluto a carico del cliente</label>
             <div class="sbrow" id="insRow">
-              <label class="bf"><span>Importo per insoluto</span><span class="amtwrap"><input class="in amt" data-k="pay.insoluto.amt" inputmode="decimal" placeholder="15,00"><i class="eur">&euro;</i></span></label>
-              <p class="sbcalc">Non entra nel totale: è una clausola, si addebita solo se l'addebito viene respinto.</p>
+              <label class="bf"><span>Importo per insoluto</span><span class="amtwrap"><input class="in amt" data-k="pay.insoluto.amt" inputmode="decimal" placeholder="5,00"><i class="eur">&euro;</i></span></label>
+              <p class="sbcalc" id="insCalc">Non entra nel totale: è una clausola, si addebita solo se l'addebito viene respinto.</p>
             </div>
+            <div class="sbnota teamnota" id="insNota"></div>
             <p class="clausetxt" id="insTxt"></p>
           </div>
         </div>
@@ -3671,6 +3697,19 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
     <div class="mfoot">
       <button class="tb ghost dark" type="button" onclick="plRisposta(false)">Annulla</button>
       <button class="tb solid" type="button" id="plOk" onclick="plRisposta(true)">Crea il link</button>
+    </div>
+  </div>
+</div>
+<!-- v4.20: uscita da una bozza con modifiche non salvate -->
+<div class="modal hide" id="esModal" role="dialog" aria-modal="true" aria-labelledby="esTitle">
+  <div class="mbackdrop" onclick="esRisposta('annulla')"></div>
+  <div class="mcard plcard">
+    <div class="mhead"><span id="esTitle">Salvare le modifiche?</span><button class="mx" type="button" onclick="esRisposta('annulla')" aria-label="Chiudi">&times;</button></div>
+    <div class="mbody" id="esBody"></div>
+    <div class="mfoot">
+      <button class="tb ghost dark" type="button" onclick="esRisposta('annulla')">Annulla</button>
+      <button class="tb ghost dark esperdi" type="button" onclick="esRisposta('esci')">Esci senza salvare</button>
+      <button class="tb solid" type="button" id="esSalva" onclick="esRisposta('salva')">Salva bozza</button>
     </div>
   </div>
 </div>
@@ -4275,7 +4314,7 @@ function blankPayload(){
       plan:'unico', unicoDate:'', start:'', fm:false, n:'3', every:'30', rate:[],
       custom:[], method:'bonifico',
       /* spese bancarie riaddebitate: entrano nel totale solo se attivate */
-      incasso:{on:false,amt:''}, insoluto:{on:false,amt:'15,00'},
+      incasso:{on:false,amt:'3,00'}, insoluto:{on:false,amt:'5,00'},
       bank:{banca:LP_BANK.banca,iban:LP_BANK.iban,bic:LP_BANK.bic},
       riba:{intest:'',banca:'',iban:'',bic:''},
       sdd:{intest:'',cf:'',iban:'',bic:'',consent:false} },
@@ -4285,9 +4324,14 @@ function blankPayload(){
 }
 
 /* sincronizza le rate: date a cascata dall'ultima data modificata, importi liberi ripartiti in parti uguali */
-/* Le spese di incasso valgono solo dove le sosteniamo noi */
+/* Le spese di incasso valgono solo dove le sosteniamo noi.
+   v4.20: sui documenti nuovi (pay.incasso.tutti) diventano "spese di gestione e incasso":
+   uguali con qualunque metodo, anticipo compreso, così non sono un sovrapprezzo legato allo
+   strumento di pagamento. I documenti senza il segno restano calcolati come prima (solo SDD e Ri.Ba.). */
+function speseTutti(p){ var pay=p&&p.pay; return !!(pay && pay.incasso && pay.incasso.tutti); }
 function speseIncassoAttive(p){
   var pay=p&&p.pay; if(!pay||!pay.incasso||!pay.incasso.on) return false;
+  if(speseTutti(p)) return true;
   return pay.method==='sdd' || pay.method==='riba';
 }
 /* ---- Sconti (v4) ----
@@ -4318,12 +4362,13 @@ function modRichiesto(p){
 /* firme del cliente che servono perché il documento risulti firmato */
 function slotCliente(p){ return modRichiesto(p)?['acc','vess','mand']:['acc','vess']; }
 function tutteFirmeCliente(p){ var s=(p&&p.sign)||{}; return slotCliente(p).every(function(k){ return !!s[k]; }); }
-/* Numero di scadenze del residuo, anticipo escluso */
+/* Numero di scadenze del residuo, anticipo escluso.
+   v4.20: con le spese di gestione e incasso (pay.incasso.tutti) conta anche l'anticipo. */
 function numeroScadenze(p){
   var pay=p&&p.pay; if(!pay) return 0;
-  if(pay.plan==='unico') return 1;
-  if(pay.plan==='custom') return (pay.custom||[]).length;
-  return rateOffsets(pay).length;
+  var n = pay.plan==='unico' ? 1 : pay.plan==='custom' ? (pay.custom||[]).length : rateOffsets(pay).length;
+  if(speseTutti(p) && pay.ant && pay.ant.on) n++;
+  return n;
 }
 function rateParams(pay){
   if(pay.mode==='noleggio'){ return {n:Math.max(1,parseInt(pay.nol&&pay.nol.mesi,10)||12), every:30, auto:true}; }
@@ -4827,21 +4872,84 @@ function applyValues(){
 function renderStructure(){ renderLines(); renderCustom(); renderAllegati(); applyValues(); refresh(); }
 
 /* ---- ricalcolo e rendering ---- */
-/* L'importo segue il metodo di incasso finché l'operatore non lo scrive
-   di suo pugno: da quel momento resta quello, anche cambiando canale. */
+/* v4.20: importi predefiniti uguali per tutti i metodi (3,00 € a scadenza, 5,00 € a insoluto).
+   Si propongono solo a interruttore spento, o se l'importo è vuoto: un importo già scelto
+   su un documento non viene mai cambiato, e nemmeno uno scritto a mano. */
 function incassoDefault(){
   if(isLocked()) return;
-  var pay=P.pay; if(!pay||!pay.incasso) return;
-  var def=INCASSO_DEF[pay.method]||'';
-  var el=document.querySelector('[data-k="pay.incasso.amt"]');
-  if(el) el.placeholder = def || '0,00';
-  if(!def || PAY_TOCCATO['pay.incasso.amt']) return;
-  if(pay.incasso.amt===def) return;
-  pay.incasso.amt=def;
-  if(el && document.activeElement!==el) el.value=def;
+  var pay=P.pay; if(!pay) return;
+  [['incasso',INCASSO_DEF_TUTTI],['insoluto',INSOLUTO_DEF]].forEach(function(x){
+    var f=x[0], def=x[1], k='pay.'+f+'.amt', o=pay[f]; if(!o) return;
+    var el=document.querySelector('[data-k="'+k+'"]');
+    if(el) el.placeholder=def;
+    if(PAY_TOCCATO[k]) return;
+    var vuoto=!(''+(o.amt||'')).trim();
+    if(o.on && !vuoto) return;
+    if(o.amt===def) return;
+    o.amt=def;
+    if(el && document.activeElement!==el) el.value=def;
+  });
+}
+/* v4.20: note interne (solo team) sotto le spese: quanto costa davvero a LP incassare questo documento
+   e cosa coprono gli importi addebitati. Tariffe standard Stripe Italia e fogli informativi bancari,
+   verificati il 10/12/2026 (fonti in Impostazioni Stripe → "Quanto costa Stripe a Lotus Pecas"). */
+var COSTI_LP={sepa:35, sepaKo:350, sepaCont:1500, cartaPct:1.5, cartaPremPct:2.8, cartaFissa:25, cartaCont:2000,
+  sddBanca:370, sddKo:350, ribaMin:500, ribaMax:1500, ribaPct:1.5, ribaDist:500, bpmMin:1000, bpmMax:1100, verificati:'10/12/2026'};
+function costoCarta(amtC,pct){ return Math.round(amtC*pct/100)+COSTI_LP.cartaFissa; }
+function sogliaCarta(unitC,pct){ return unitC>COSTI_LP.cartaFissa ? Math.floor((unitC-COSTI_LP.cartaFissa)*100/pct) : 0; }
+function speseNote(c,pay){
+  var ni=$('incNota'), ns=$('insNota'); if(!ni||!ns) return;
+  if(!isTeam()){ ni.innerHTML=''; ns.innerHTML=''; return; }
+  var K=COSTI_LP, tit='<span class="sbn-t">Nota interna · solo team, non compare nel documento</span>';
+  var met=pay.method, sched=(c.sched||[]).filter(function(r){ return (r.amtC||0)>0; });
+  var pagate=sched.filter(function(r){ return met==='stripe' || r.label!=='Anticipo'; });
+  var n=pagate.length, unit=c.incassoUnit||0, addeb=c.incassoC||0, stima='';
+  if(met==='stripe'){
+    var cartaOk=!(IMP.stripe && IMP.stripe.carta===false), max=+((IMP.stripe||{}).carta_max||2000)*100;
+    var sepa=n*K.sepa, cs=0, cp=0, nc=0;
+    pagate.forEach(function(r){ if(cartaOk && r.amtC<=max){ cs+=costoCarta(r.amtC,K.cartaPct); cp+=costoCarta(r.amtC,K.cartaPremPct); nc++; } });
+    stima='costo per LP con SEPA <b>'+eurC(sepa)+'</b>'+(nc?' · con carta standard <b>'+eurC(cs)+'</b>, premium <b>'+eurC(cp)+'</b>'+(nc<n?' ('+nc+' scadenze pagabili con carta)':''):'');
+  } else if(met==='sdd'){
+    stima='costo per LP con SDD bancario circa <b>'+eurC(n*K.sddBanca)+'</b> (una disposizione per distinta)';
+  } else if(met==='riba'){
+    var il=0; pagate.forEach(function(r){ il+=Math.max(K.ribaMin,Math.min(K.ribaMax,Math.round(r.amtC*K.ribaPct/100)))+K.ribaDist; });
+    var lo=Math.min(il,n*K.bpmMin), hi=Math.max(il,n*K.bpmMax);
+    stima='costo per LP con Ri.Ba. tra <b>'+eurC(lo)+'</b> e <b>'+eurC(hi)+'</b> (ricevute presentate una per distinta)';
+  } else {
+    stima='nessun costo di incasso per LP: con il bonifico le spese coprono la gestione (riconciliazione, solleciti)';
+  }
+  var h=tit+'Costo reale per scadenza: Stripe SEPA '+eurC(K.sepa)+' · carta SEE 1,5% + '+eurC(K.cartaFissa)+' (premium 2,8% + '+eurC(K.cartaFissa)+') · SDD bancario circa '+eurC(K.sddBanca)+
+    ' · Ri.Ba. da '+eurC(K.ribaMin+K.ribaDist)+' a '+eurC(K.ribaMax+K.ribaDist)+' · bonifico '+eurC(0)+'.<br>'+
+    '<b>Questo documento</b>: '+n+(n===1?' scadenza':' scadenze')+' · '+
+    (pay.incasso&&pay.incasso.on ? 'spese addebitate <b>'+eurC(addeb)+'</b> + IVA' : 'spese spente') +' · '+stima+'.';
+  if(unit>0 && (met==='stripe' || met==='riba' || met==='sdd')){
+    var cop=[];
+    if(met==='stripe'){ cop.push('SEPA sì'); cop.push('carta standard fino a '+eurC(sogliaCarta(unit,K.cartaPct))+' a scadenza'); cop.push('premium fino a '+eurC(sogliaCarta(unit,K.cartaPremPct))); }
+    if(met==='sdd') cop.push(unit>=K.sddBanca?'copre l\'SDD bancario':'non copre l\'SDD bancario ('+eurC(K.sddBanca)+')');
+    if(met==='riba') cop.push(unit>=K.ribaMin+K.ribaDist?'copre la Ri.Ba. sugli importi piccoli':'non copre la Ri.Ba. (almeno '+eurC(K.ribaMin+K.ribaDist)+' a ricevuta)');
+    h+='<br>Con '+eurC(unit)+' a scadenza: '+cop.join(' · ')+'.';
+  }
+  ni.innerHTML=h;
+  var ins=cents((pay.insoluto||{}).amt||0)||cents(INSOLUTO_DEF);
+  function ok(x){ return ins>=x?'✓':'✗'; }
+  ns.innerHTML=tit+'Con '+eurC(ins)+' a insoluto: '+ok(K.sepaKo)+' addebito SEPA non riuscito (Stripe '+eurC(K.sepaKo)+'; SDD bancario respinto '+eurC(K.sddKo)+') · '+
+    ok(K.sepaCont)+' contestazione SEPA via Stripe ('+eurC(K.sepaCont)+') · '+ok(K.cartaCont)+' contestazione carta ('+eurC(K.cartaCont)+', più '+eurC(K.cartaCont)+' se rispondi, restituiti se vinci) · '+
+    'Ri.Ba. insoluta: costo della banca, vedi foglio informativo. La clausola non entra nel totale: se capita, l\'importo si fattura dopo.'+
+    '<br>Tariffe e fonti: Incassi e fatturazione → Impostazioni Stripe → "Quanto costa Stripe a Lotus Pecas" (verificate il '+K.verificati+').';
+}
+/* v4.20: i documenti ancora modificabili passano alle spese di gestione e incasso su tutti i metodi.
+   Le bozze che hanno già le spese accese (regola di prima: solo SDD e Ri.Ba., anticipo escluso)
+   restano come sono, così il loro totale non cambia: passano alla regola nuova solo se le spese
+   vengono spente e riaccese. */
+function speseMarca(){
+  if(isLocked() || !P || !P.pay) return;
+  if(!P.pay.incasso) P.pay.incasso={on:false,amt:INCASSO_DEF_TUTTI};
+  if(!P.pay.insoluto) P.pay.insoluto={on:false,amt:INSOLUTO_DEF};
+  if(!P.pay.incasso.on) P.pay.incasso.tutti=true;
 }
 function refresh(){
   collect();
+  speseMarca();
   incassoDefault();
   stripeSync();
   var c=computeAll(P); LAST.c=c;
@@ -4913,18 +5021,26 @@ function refresh(){
   $('blkBonifico').classList.toggle('hide',!(pay.method==='bonifico'||pay.ant.on));
   $('blkRiba').classList.toggle('hide',!(needRes && pay.method==='riba'));
   $('blkSdd').classList.toggle('hide',!(needRes && pay.method==='sdd'));
-  var mostraSpese = needRes && (pay.method==='sdd' || pay.method==='riba');
+  /* v4.20: con le spese di gestione e incasso il riquadro vale per ogni metodo, anticipo compreso */
+  var tutti=speseTutti(P);
+  var mostraSpese = (needRes || pay.ant.on) && (pay.method==='sdd' || pay.method==='riba' || tutti);
   $('blkSpeseInc').classList.toggle('hide',!mostraSpese);
   $('incRow').classList.toggle('off',!(pay.incasso&&pay.incasso.on));
   $('insRow').classList.toggle('off',!(pay.insoluto&&pay.insoluto.on));
+  setText('incOnL', tutti?'Spese di gestione e incasso a carico del cliente':'Spese di incasso a carico del cliente');
   var insOn=!!(pay.insoluto&&pay.insoluto.on), insC=cents(pay.insoluto?pay.insoluto.amt:0);
   $('insTxt').classList.toggle('off',!insOn);
-  setText('insTxt', insOn
-    ? ('In caso di mancato pagamento alla scadenza, o di storno dell\'addebito, saranno addebitate al Cliente le spese bancarie di '+eurC(insC)+' per ogni disposizione insoluta, oltre agli interessi di mora di legge.')
-    : '');
+  setText('insTxt', !insOn ? '' : tutti
+    ? ('In caso di mancato pagamento di una scadenza, di addebito respinto o stornato, o di contestazione del pagamento, saranno addebitate al Cliente spese di '+eurC(insC)+' per ciascuna scadenza non pagata, oltre agli interessi di mora di legge.')
+    : ('In caso di mancato pagamento alla scadenza, o di storno dell\'addebito, saranno addebitate al Cliente le spese bancarie di '+eurC(insC)+' per ogni disposizione insoluta, oltre agli interessi di mora di legge.'));
+  setText('insCalc', tutti
+    ? 'Non entra nel totale: è una clausola. Se una scadenza non viene pagata, l\'importo si fattura dopo.'
+    : 'Non entra nel totale: è una clausola, si addebita solo se l\'addebito viene respinto.');
   setText('incCalc', c.incassoN
     ? (c.incassoN+(c.incassoN===1?' scadenza':' scadenze')+' × '+eurC(c.incassoUnit)+' = '+eurC(c.incassoC)+' + IVA · importo compreso nel totale e ripartito nel piano')
+    : tutti ? 'Una commissione per ogni scadenza, anticipo compreso, con qualunque metodo di pagamento.'
     : 'Una commissione per ogni scadenza del residuo. L\'anticipo, pagato con bonifico, non ne genera.');
+  speseNote(c, pay);
   renderMandatoSdd();
   var modOk = needRes && (pay.method==='sdd' || pay.method==='riba');
   $('blkMod').classList.toggle('hide',!modOk);
@@ -5041,7 +5157,7 @@ function renderTotals(c){
   h+='<div class="l sub"><span>Prodotti e servizi</span><span>'+eurC(c.righeC)+'</span></div>';
   if(c.attivC) h+='<div class="l sub"><span>Attivazione software ('+(''+c.oreAttiv).replace('.',',')+' h × '+eurC(c.tariffaC)+')</span><span>'+eurC(c.attivC)+'</span></div>';
   if(c.speseC) h+='<div class="l sub"><span>Spese di spedizione e installazione</span><span>'+eurC(c.speseC)+'</span></div>';
-  if(c.incassoC) h+='<div class="l sub"><span>Spese di incasso ('+c.incassoN+' × '+eurC(c.incassoUnit)+')</span><span>'+eurC(c.incassoC)+'</span></div>';
+  if(c.incassoC) h+='<div class="l sub"><span>'+(speseTutti(P)?'Spese di gestione e incasso':'Spese di incasso')+' ('+c.incassoN+' × '+eurC(c.incassoUnit)+')</span><span>'+eurC(c.incassoC)+'</span></div>';
   h+='<div class="l"><span>Totale imponibile</span><span>'+eurC(c.impC)+'</span></div>';
   h+='<div class="l"><span>IVA (22%)</span><span>'+eurC(c.ivaC)+'</span></div>';
   h+='<div class="l grand"><span>'+(isPrev()?'Totale preventivo (IVA incl.)':isPg()?'Totale richiesta (IVA incl.)':'Totale ordine (IVA incl.)')+'</span><span>'+eurC(c.totC)+'</span></div>';
@@ -5082,7 +5198,7 @@ function onDocInput(e){
   if(t.id==='antAmt'){ $('antManual').value='1'; }
   if(t.id==='antPct'){ $('antManual').value=''; }
   var dk0=t.getAttribute('data-k');
-  if(dk0==='pay.incasso.amt') PAY_TOCCATO[dk0]=true;
+  if(dk0==='pay.incasso.amt'||dk0==='pay.insoluto.amt') PAY_TOCCATO[dk0]=true;
   if(dk0==='cli.ragione'||dk0==='cli.piva'){ CLI_LAST=''; }
   if(dk0==='cli.soggetto'||dk0==='cli.forma'||dk0==='cli.nome'||dk0==='cli.cognome'){ collect(); cliDocSoggAuto(dk0); }
   if(t.getAttribute('data-k')==='pay.mode'){ collect(); applyModeDefaults(); return; }
@@ -5116,7 +5232,7 @@ function onDocChange(e){
   }
   var dk=t.getAttribute&&t.getAttribute('data-k');
   /* una scelta fatta a mano non va mai sovrascritta dalle condizioni abituali */
-  if(dk==='pay.method'||dk==='pay.ant.on'||dk==='pay.n'||dk==='pay.every'||dk==='pay.incasso.amt') PAY_TOCCATO[dk]=true;
+  if(dk==='pay.method'||dk==='pay.ant.on'||dk==='pay.n'||dk==='pay.every'||dk==='pay.incasso.amt'||dk==='pay.insoluto.amt') PAY_TOCCATO[dk]=true;
   if(dk==='cli.ragione'||dk==='cli.piva'){ collect(); cliAutofill(); }
   if(t.type==='radio'||t.type==='checkbox'||t.tagName==='SELECT'||t.type==='date') onDocInput(e);
   if(t.classList.contains('amt') && !t.hasAttribute('data-rate')){
@@ -5723,7 +5839,7 @@ function htmlModuloRiba(c){
     'Si impegna a comunicare per iscritto ogni variazione delle coordinate bancarie almeno 30 giorni prima della scadenza successiva. '+
     'Prende atto che la Ri.Ba. non è un addebito automatico: alla scadenza il pagamento richiede fondi disponibili sul conto; le ricevute non pagate risultano insolute'+
     (ins?' e comportano l\'addebito di '+eurC(ins)+' di spese per ciascuna ricevuta insoluta, oltre agli interessi di mora di legge':'')+'.'+
-    (inc?' Le spese di incasso di '+eurC(inc)+' + IVA per ricevuta sono già comprese negli importi del piano.':'')+'</p>';
+    (inc?(speseTutti(P)?' Le spese di gestione e incasso di '+eurC(inc)+' + IVA per scadenza sono già comprese negli importi del piano.':' Le spese di incasso di '+eurC(inc)+' + IVA per ricevuta sono già comprese negli importi del piano.'):'')+'</p>';
   h+='<div class="mfirma">'+mf('Luogo',s?s.luogo:'','w30')+mf('Data',modFirmaData(s),'w30')+
     '<div class="w40">'+sigSlotHtml('mand','Timbro e firma del Cliente *')+'</div></div>';
   h+='<div class="mret"><b>Restituire il modulo firmato a:</b> '+LP_SEPA.rag+' - '+LP_SEPA.via+' - '+LP_SEPA.cap+' '+LP_SEPA.loc+' · PEC: '+LP_SEPA.pec+'</div>';
@@ -7491,6 +7607,8 @@ function rataMenu(q){
   if(comLinkAttivo(v)){ m.push(['invia','Invia il link di pagamento']); m.push(['copia','Copia link di pagamento']); }
   if(rataPuoPagare(q)) m.push(['paga','Segna pagata…','ok']);
   if(q.pagC>0){ m.push(['ricevuta','Invia la ricevuta di pagamento']); m.push(['pdf','Scarica la ricevuta (PDF)']); }
+  /* v4.20: contabili allegate con "Segna pagata…" */
+  var cont=rataContabili(v,q.i); cont.forEach(function(a,k){ m.push(['cont'+k, cont.length>1?'Apri la contabile '+(k+1):'Apri la contabile']); });
   m.push(['det','Dettagli del pagamento']); m.push(['open','Apri documento']);
   return m;
 }
@@ -7509,6 +7627,7 @@ function rataEsegui(q,az){
   else if(az==='copiar'){ if(rataLinkAttivo(q)) copiaTesto(payUrl(q.ql.token)); }
   else if(az==='det') pagApri(v);
   else if(az==='open') openDoc(v.r.id);
+  else if(/^cont\d+$/.test(az)){ var a=rataContabili(v,q.i)[+az.slice(4)]; if(a) apriContabile(a.path); }
 }
 function rataTrova(id,j){ var v=incVoci().filter(function(x){ return x.r.id===id; })[0]; return v ? rateDi(v)[j]||null : null; }
 var RATE_VIS=[];
@@ -7521,7 +7640,8 @@ function rataRiga(q,conDoc){
   return '<div class="rrow rs-'+q.st+(late?' late':'')+'" data-q="'+idx+'">'+
     '<div class="rc-d"><b class="no-i18n">'+esc(isoFmt(q.date))+'</b>'+(q.st==='scadenza'||q.st==='scaduta'?'<small>'+esc(rataQuando(q))+'</small>':'')+'</div>'+
     (conDoc?'<div class="rc-cli"><b class="no-i18n">'+esc(v.r.cliente||'—')+'</b><small><span class="no-i18n">'+esc(v.r.numero||'')+'</span>'+(tipoRec(v.r)==='pagamento'?' · <span>Richiesta diretta</span>':'')+'</small></div>':'')+
-    '<div class="rc-r"><b>'+esc(q.label)+'</b>'+(q.nota?'<small>'+esc(q.nota)+'</small>':'')+'</div>'+
+    '<div class="rc-r"><b>'+esc(q.label)+'</b>'+(q.nota?'<small>'+esc(q.nota)+'</small>':'')+
+      (function(){ var nc=rataContabili(v,q.i).length; return nc?'<small class="rcont">'+(nc===1?'Contabile allegata':nc+' contabili allegate')+'</small>':''; })()+'</div>'+
     '<div class="rc-a">'+amt+'</div>'+
     '<div class="rc-s">'+rataBadge(q)+'</div>'+
     '<div class="rc-m">'+rataMsg(q)+'</div>'+
@@ -12425,11 +12545,11 @@ function allAccept(){ return Object.keys(ALL_TIPI).map(function(e){ return '.'+e
 function allIcon(n){ var e=allExt(n); return e==='pdf'?'PDF':/^(jpe?g|png|webp|heic)$/.test(e)?'IMG':/^(docx?|odt)$/.test(e)?'DOC':/^(xlsx?|ods|csv)$/.test(e)?'XLS':/^(pptx?)$/.test(e)?'PPT':(e||'FILE').toUpperCase().slice(0,4); }
 function allItemHtml(a,i,ed,kind){
   return '<li><span class="ai">'+allIcon(a.name)+'</span><span class="an"><b>'+esc(a.label||a.name)+'</b>'+
-    '<small>'+esc(a.name)+' · '+fmtSize(a.size)+(a.hash?' · SHA-256 '+esc(a.hash.slice(0,10)):'')+(kind==='extra'&&a.ts?' · '+new Date(a.ts).toLocaleDateString('it-IT')+(a.by?' · '+esc(a.by):''):'')+'</small>'+
+    '<small>'+esc(a.name)+' · '+fmtSize(a.size)+(a.hash?' · SHA-256 '+esc(a.hash.slice(0,10)):'')+((kind==='extra'||kind==='cont')&&a.ts?' · '+new Date(a.ts).toLocaleDateString('it-IT')+(a.by?' · '+esc(a.by):''):'')+(kind==='cont'?' · <span>non visibile al cliente</span>':'')+'</small>'+
     (ed&&kind==='all'?'<input class="box" data-k="allegati.'+i+'.label" placeholder="Descrizione (es. Contratto noleggio hardware)" value="'+esc(a.label||'')+'">':'')+
     '</span><span class="aact">'+
     '<button type="button" class="abtn" onclick="openAllegato('+i+',\''+kind+'\')">Apri</button>'+
-    (ed?'<button type="button" class="abtn icon del" onclick="'+(kind==='extra'?'delExtra':'delAllegato')+'('+i+')" aria-label="Rimuovi">×</button>':'')+
+    (ed?'<button type="button" class="abtn icon del" onclick="'+(kind==='extra'?'delExtra':kind==='cont'?'delContabile':'delAllegato')+'('+i+')" aria-label="Rimuovi">×</button>':'')+
     '</span></li>';
 }
 function renderAllegati(){
@@ -12445,11 +12565,14 @@ function renderAllegati(){
   /* documenti aggiuntivi: dopo l'emissione, fuori dal sigillo */
   var xs=$('extraSec'); if(!xs) return;
   var docs=(P&&P.meta&&P.meta.docs)||[], owner=!SHARE && !DOC.viewer && !!USER;
-  var vis=!prev && isLocked() && (docs.length || owner);
+  /* v4.20: contabili dei pagamenti, solo per chi lavora nell'app (mai nella pagina del cliente) */
+  var cont=(!SHARE && USER && P && P.meta && P.meta.contabili)||[];
+  var vis=!prev && isLocked() && (docs.length || cont.length || owner);
   xs.classList.toggle('hide',!vis);
   var xa=$('extraAdd'); if(xa) xa.classList.toggle('hide',!(isLocked() && owner));
   var xf=$('extraFile'); if(xf && !xf._acc){ xf.setAttribute('accept',allAccept()); xf._acc=1; }
-  $('extraList').innerHTML = docs.length ? docs.map(function(a,i){ return allItemHtml(a,i,owner&&isLocked(),'extra'); }).join('')
+  $('extraList').innerHTML = (docs.length||cont.length) ? docs.map(function(a,i){ return allItemHtml(a,i,owner&&isLocked(),'extra'); }).join('')+
+      cont.map(function(a,i){ return allItemHtml(a,i,owner&&isLocked(),'cont'); }).join('')
     : '<li class="empty">Nessun documento aggiuntivo.</li>';
 }
 function initDropzone(){
@@ -12464,7 +12587,7 @@ function initDropzone(){
 /* v4.11: link firmati validi 10 minuti, generati a ogni apertura (bucket privato dal passo 3).
    Team e partner: Storage con i propri permessi. Cliente dal link: Edge Function lp-allegati con token e PIN. */
 async function openAllegato(i,kind){
-  var a=(kind==='extra'?((P.meta&&P.meta.docs)||[]):(P.allegati||[]))[i]; if(!a) return;
+  var a=(kind==='extra'?((P.meta&&P.meta.docs)||[]):kind==='cont'?((P.meta&&P.meta.contabili)||[]):(P.allegati||[]))[i]; if(!a) return;
   var w=null; try{ w=window.open('about:blank','_blank'); if(w) w.opener=null; }catch(e){}
   var u=await allegatoUrl(a.path);
   if(!u){ if(w) try{ w.close(); }catch(e){} toast('Allegato non disponibile: riprova tra poco'); return; }
@@ -12483,9 +12606,9 @@ async function allegatoUrl(path){
   return null;
 }
 var ALL_MAX=10*1024*1024;
-/* Costo tipico della commissione bancaria, diverso per canale: l'SDD
-   costa più della Ri.Ba. È solo il valore di partenza, sempre modificabile. */
-var INCASSO_DEF={riba:'3,50', sdd:'7,00'};
+/* v4.20: spese di gestione e incasso uguali per ogni metodo (decisione del 10/12/2026),
+   spese di insoluto 5,00 €. Sono solo i valori di partenza, sempre modificabili. */
+var INCASSO_DEF_TUTTI='3,00', INSOLUTO_DEF='5,00';
 var FIRM_MAX=3*1024*1024;      /* copia firmata: oltre questo si rifiuta */
 var FIRM_AVVISO=1024*1024;     /* oltre questo si consiglia di comprimere */
 function allMsg(kind,title,body){
@@ -12570,6 +12693,13 @@ async function delExtra(i){
   if(!confirm('Rimuovere "'+(a.label||a.name)+'"?')) return;
   try{ await SB.storage.from('allegati').remove([a.path]); }catch(e){}
   P.meta.docs.splice(i,1); await persist(DOC.status); renderAllegati(); toast('Documento rimosso');
+}
+/* v4.20: contabile caricata per errore */
+async function delContabile(i){
+  var a=((P.meta&&P.meta.contabili)||[])[i]; if(!a) return;
+  if(!confirm('Rimuovere "'+(a.label||a.name)+'"? Il pagamento registrato resta.')) return;
+  try{ await SB.storage.from('allegati').remove([a.path]); }catch(e){}
+  P.meta.contabili.splice(i,1); await persist(DOC.status); renderAllegati(); toast('Contabile rimossa');
 }
 async function delAllegato(i){
   if(isLocked()) return;
@@ -13344,17 +13474,67 @@ function regHtml(v,o,val,err){
     (can?'':'<label class="plsel"><span>Importo ricevuto (€)</span><input id="rgImp" class="lin" inputmode="decimal" value="'+esc(val.imp!=null?val.imp:centEuro(o.importoC||res))+'"></label>')+
     '<label class="plsel"><span>Riferimento</span><input id="rgRif" class="lin" maxlength="80" placeholder="'+esc(RIF_PH[val.met||'bonifico'])+'" value="'+esc(val.rif||'')+'"></label>'+
     (can?'':'<label class="plsel regwide"><span>Note (facoltative)</span><input id="rgNote" class="lin" maxlength="300" value="'+esc(val.note||'')+'"></label>')+
+    /* v4.20: prova del pagamento facoltativa, salvata nei Documenti aggiuntivi e collegata alla rata */
+    '<label class="plsel regwide"><span>Contabile o prova del pagamento (facoltativa)</span>'+
+      '<input id="rgFile" type="file" class="lin" accept="application/pdf,image/*,.pdf,.jpg,.jpeg,.png,.heic,.eml,.msg" onchange="regFile(this)">'+
+      '<small class="note" id="rgFileTxt">'+(REG_FILE?'<span class="no-i18n">'+esc(REG_FILE.name)+' · '+esc(fmtSize(REG_FILE.size))+'</span> · <span>va nei Documenti aggiuntivi</span>':'PDF o foto della contabile · massimo 10 MB · va nei Documenti aggiuntivi, non visibile al cliente')+'</small></label>'+
   '</div>';
   if(err) h+='<p class="regerr">'+esc(err)+'</p>';
   return h;
 }
 function regRif(){ var m=($('rgMet')||{}).value||'bonifico', r=$('rgRif'); if(r) r.setAttribute('placeholder',RIF_PH[m]||''); }
+/* v4.20: contabile del pagamento (facoltativa) */
+var REG_FILE=null;
+function regFile(input){
+  var f=input.files&&input.files[0], t=$('rgFileTxt'); REG_FILE=null;
+  if(!f){ if(t) t.textContent=T('PDF o foto della contabile · massimo 10 MB · va nei Documenti aggiuntivi, non visibile al cliente'); return; }
+  var e=controllaFile(f);
+  if(e){ input.value=''; if(t) t.innerHTML='<span class="regerr">'+e+'</span>'; return; }
+  REG_FILE=f; if(t) t.innerHTML='<span class="no-i18n">'+esc(f.name)+' · '+esc(fmtSize(f.size))+'</span> · <span>'+esc(T('va nei Documenti aggiuntivi'))+'</span>';
+}
+async function contabileAllega(v,o,val,impC){
+  var f=REG_FILE; REG_FILE=null; if(!f) return true;
+  if(!(sbConnected&&SB)){ toast('Pagamento registrato · contabile non allegata: serve la connessione al database'); return false; }
+  var id=v.r.id;
+  try{
+    var path=id+'/'+randHex(8)+'/'+f.name.replace(/[^A-Za-z0-9._ -]/g,'_');
+    var up=await SB.storage.from('allegati').upload(path,f,{contentType:allMime(f),upsert:false});
+    if(up.error) throw up.error;
+    var hash='';
+    try{ var d=await crypto.subtle.digest('SHA-256',await f.arrayBuffer());
+      hash=Array.prototype.map.call(new Uint8Array(d),function(b){ return ('0'+b.toString(16)).slice(-2); }).join(''); }catch(e){}
+    var voce=o.rata?o.rata.label:o.canone?'Canone':o.fattura?'Fattura '+(o.fattura.numero||''):'Pagamento';
+    var rec={name:f.name, path:path, size:f.size, hash:hash, ts:new Date().toISOString(), by:USER?USER.email:'',
+      label:'Contabile · '+voce+' · '+isoFmt(val.data)+(impC>0?' · '+eurC(impC):''),
+      contabile:{rata:o.rata?o.rata.i:null, voce:voce, data:val.data, importo_c:impC>0?impC:null, metodo:val.met, riferimento:val.rif||''}};
+    /* in meta.contabili, non in meta.docs: la contabile (estratto conto di LP) non deve arrivare al cliente,
+       e lp-allegati serve al cliente solo payload.allegati e payload.meta.docs */
+    var r=await Store.fetch(id); if(!r || !r.payload) throw new Error(T('documento non disponibile'));
+    r.payload.meta=r.payload.meta||{}; r.payload.meta.contabili=r.payload.meta.contabili||[]; r.payload.meta.contabili.push(rec);
+    var sv=await Store.save(r);
+    if(!sv.remote){ try{ await SB.storage.from('allegati').remove([path]); }catch(e){} throw (sv.error||new Error(T('documento non salvato'))); }
+    if(DOC && DOC.id===id && P){ P.meta=P.meta||{}; P.meta.contabili=P.meta.contabili||[]; P.meta.contabili.push(clone(rec)); if(editorAttivo()){ renderAllegati(); editBase(); } }
+    toast('Contabile allegata ai Documenti aggiuntivi');
+    return true;
+  }catch(e){ toast('Pagamento registrato · contabile non allegata: '+allErrText(e.message||String(e)).t); return false; }
+}
+/* contabili collegate a una rata (payload.meta.contabili): la rata è la stessa quota dei messaggi (q.i) */
+function rataContabili(v,i){
+  var d=(((v.r||{}).payload||{}).meta||{}).contabili||[];
+  return d.filter(function(a){ return a && a.contabile && a.contabile.rata!=null && a.contabile.rata===i; });
+}
+async function apriContabile(path){
+  var w=null; try{ w=window.open('about:blank','_blank'); if(w) w.opener=null; }catch(e){}
+  var u=await allegatoUrl(path);
+  if(!u){ if(w) try{ w.close(); }catch(e){} toast('Allegato non disponibile: riprova tra poco'); return; }
+  if(w) w.location.href=u; else window.open(u,'_blank','noopener');
+}
 async function incRegistra(v,o){
-  o=o||{}; var can=!!o.canone;
+  o=o||{}; var can=!!o.canone; REG_FILE=null;
   if(!can && !regPuo(v)){ toast('Pagamento già gestito da Stripe'); return; }
   var res=can?v.dovuto:Math.max(0,v.tot-(v.inc||0)), val={met:o.met||'bonifico', data:o.data||''}, err='';
   for(;;){
-    if(!(await plChiedi(regHtml(v,o,val,err),{titolo:can?'Canone pagato fuori da Stripe':'Registra pagamento ricevuto', ok:'Registra'}))) return;
+    if(!(await plChiedi(regHtml(v,o,val,err),{titolo:can?'Canone pagato fuori da Stripe':'Registra pagamento ricevuto', ok:'Registra'}))){ REG_FILE=null; return; }
     val={met:($('rgMet')||{}).value||'bonifico', data:($('rgData')||{}).value||'', imp:($('rgImp')||{}).value, rif:(($('rgRif')||{}).value||'').trim(), note:(($('rgNote')||{}).value||'').trim()};
     var imp=can?res:euroC(val.imp);
     if(!/^\d{4}-\d{2}-\d{2}$/.test(val.data) || val.data>oggiIso()){ err='Indica una data valida, non futura.'; continue; }
@@ -13368,6 +13548,7 @@ async function incRegistra(v,o){
     try{ rc=await SB.functions.invoke('lp-pagamenti',{body:{azione:'canone_fuori_stripe', doc:v.r.id, metodo:val.met, riferimento:val.rif, data:val.data}}); if(rc.error) ec=rc.error.message||'errore'; }catch(e){ ec=e.message||String(e); }
     if(ec){ toast('Non registrato: '+ec); return; }
     toast('Canone registrato: Stripe aggiorna l\'abbonamento in pochi secondi');
+    if(REG_FILE) await contabileAllega(v,o,val,0);
   } else {
     var r=await SB.rpc('pagamento_registra',{p_doc:v.r.id, p_data:val.data, p_importo_c:imp, p_metodo:val.met, p_riferimento:val.rif, p_note:val.note, p_totale_c:v.tot});
     if(r.error){ toast(/pagamento_registra|function|schema cache/i.test(r.error.message||'')?'Serve la patch 2s sul database':'Non registrato: '+r.error.message); return; }
@@ -13375,6 +13556,7 @@ async function incRegistra(v,o){
     if(r.data && r.data.incasso) INC[v.r.id]=r.data.incasso;
     if(PAGQ[v.r.id]){ try{ await SB.functions.invoke('lp-pagamenti',{body:{azione:'chiudi_quote', doc:v.r.id}}); }catch(e){} }
     toast(imp>=res?'Pagamento registrato: documento saldato':o.rata?'Rata registrata':'Pagamento parziale registrato');
+    if(REG_FILE) await contabileAllega(v,o,val,imp);
   }
   try{ await loadPagamenti(); await loadIncassi(); }catch(e){}
   PAY_AT=Date.now(); renderSezione(); renderPayKpi();
@@ -13605,7 +13787,120 @@ if(typeof EVT_LAB!=='undefined') Object.assign(EVT_LAB,{
   I18N_FRAG=null;
 })();
 
-var APP_VERSION='v4.19.0';
+/* ---- v4.20: traduzioni EN/TR (spese, uscita con modifiche non salvate, contabile del pagamento) ---- */
+(function(){
+  var N={
+"Spese di gestione e incasso a carico del cliente":["Handling and collection fees charged to the customer","Müşteriye yansıtılan işlem ve tahsilat masrafları"],
+"Spese di incasso a carico del cliente":["Collection fees charged to the customer","Müşteriye yansıtılan tahsilat masrafları"],
+"Spese di insoluto a carico del cliente":["Unpaid-payment fees charged to the customer","Müşteriye yansıtılan ödenmeme masrafları"],
+"Spese di gestione e incasso":["Handling and collection fees","İşlem ve tahsilat masrafları"],
+"Importo per scadenza":["Amount per instalment","Taksit başına tutar"],
+"Importo per insoluto":["Amount per unpaid instalment","Ödenmeyen taksit başına tutar"],
+"Una commissione per ogni scadenza, anticipo compreso, con qualunque metodo di pagamento.":["One fee per instalment, deposit included, with any payment method.","Peşinat dahil her taksit için, her ödeme yönteminde bir masraf."],
+"Non entra nel totale: è una clausola. Se una scadenza non viene pagata, l'importo si fattura dopo.":["Not included in the total: it is a clause. If an instalment is not paid, the amount is invoiced afterwards.","Toplama dahil değildir: bir maddedir. Bir taksit ödenmezse tutar sonradan faturalanır."],
+"Salvare le modifiche?":["Save your changes?","Değişiklikler kaydedilsin mi?"],
+"Esci senza salvare":["Leave without saving","Kaydetmeden çık"],
+"Ci sono modifiche non salvate. Se esci senza salvare, andranno perse.":["There are unsaved changes. If you leave without saving, they will be lost.","Kaydedilmemiş değişiklikler var. Kaydetmeden çıkarsanız kaybolacaklar."],
+"Ordine in bozza":["Draft order","Taslak sipariş"],
+"Preventivo in bozza":["Draft quote","Taslak teklif"],
+"Richiesta di pagamento in bozza":["Draft payment request","Taslak ödeme talebi"],
+"Nuovo documento":["New document","Yeni belge"],
+"Contabile o prova del pagamento (facoltativa)":["Bank receipt or proof of payment (optional)","Banka dekontu veya ödeme kanıtı (isteğe bağlı)"],
+"PDF o foto della contabile · massimo 10 MB · va nei Documenti aggiuntivi, non visibile al cliente":["PDF or photo of the bank receipt · max 10 MB · saved in Additional documents, not visible to the customer","Dekontun PDF'i veya fotoğrafı · en fazla 10 MB · Ek belgelere kaydedilir, müşteri göremez"],
+"non visibile al cliente":["not visible to the customer","müşteri göremez"],
+"Contabile rimossa":["Bank receipt removed","Dekont kaldırıldı"],
+"va nei Documenti aggiuntivi":["saved in Additional documents","Ek belgelere kaydedilir"],
+"Contabile allegata":["Bank receipt attached","Dekont eklendi"],
+"Apri la contabile":["Open the bank receipt","Dekontu aç"],
+"Contabile allegata ai Documenti aggiuntivi":["Bank receipt added to Additional documents","Dekont Ek belgelere eklendi"],
+"documento non disponibile":["document not available","belge mevcut değil"],
+"documento non salvato":["document not saved","belge kaydedilmedi"],
+"Nota interna · solo team, non compare nel documento":["Internal note · team only, not shown on the document","Dahili not · yalnızca ekip, belgede görünmez"],
+"Bonifico tramite Stripe":["Bank transfer via Stripe","Stripe üzerinden havale"],
+"IVA sulle commissioni":["VAT on fees","Komisyonlarda KDV"],
+"Quanto costa Stripe a Lotus Pecas":["What Stripe costs Lotus Pecas","Stripe'ın Lotus Pecas'a maliyeti"]
+  };
+  for(var k in N) if(!I18N[k]) I18N[k]=N[k];
+  I18N_RX.push(
+    [/^(\d+) contabili allegate$/,'$1 bank receipts attached','$1 dekont eklendi'],
+    [/^Apri la contabile (\d+)$/,'Open bank receipt $1','Dekontu aç ($1)'],
+    [/^Pagamento registrato · contabile non allegata: (.+)$/,'Payment recorded · bank receipt not attached: $1','Ödeme kaydedildi · dekont eklenmedi: $1']
+  );
+  I18N_FRAG=null;
+})();
+/* ================= v4.20: USCITA DA UNA BOZZA CON MODIFICHE NON SALVATE (10/12/2026) =================
+   Richiesta di Edoardo: uscendo da una bozza, o tornando indietro, l'app chiede se salvare.
+   Vale per la freccia dell'editor, la Home, ogni passaggio a un'altra schermata, l'apertura di un altro
+   documento, il nuovo documento, l'uscita dall'account e la chiusura o ricarica della scheda.
+   Non vale per i documenti bloccati (emessi, firmati, inviati) né per l'uscita automatica per inattività. */
+var EDIT_BASE=null, ESCI_OK=false, ES_RES=null;
+function editorAttivo(){ var e=$('viewEditor'); return !!(e && e.classList.contains('active')); }
+function editSnap(){
+  try{ if(!P) return ''; var q=JSON.parse(JSON.stringify(P)); delete q.meta;
+    if(q.pay && q.pay.incasso) delete q.pay.incasso.tutti; return canon(q); }catch(e){ return ''; }
+}
+function editBase(){ try{ if(P && !isLocked()) collect(); }catch(e){} EDIT_BASE=editSnap(); }
+function editModificato(){
+  if(!editorAttivo() || !P || !DOC || EDIT_BASE===null) return false;
+  if(SHARE || DOC.viewer || isLocked()) return false;
+  try{ collect(); }catch(e){}
+  return editSnap()!==EDIT_BASE;
+}
+function esRisposta(x){ $('esModal').classList.add('hide'); if(ES_RES){ var f=ES_RES; ES_RES=null; f(x); } }
+function editChiedi(){
+  return new Promise(function(res){
+    var tipo=isPrev()?'Preventivo in bozza':isPg()?'Richiesta di pagamento in bozza':'Ordine in bozza';
+    var nome=[(P.head||{}).numero,(P.cli||{}).ragione].filter(function(x){ return (''+(x||'')).trim(); }).join(' · ')||T('Nuovo documento');
+    $('esBody').innerHTML='<p class="pltxt"><b class="no-i18n">'+esc(nome)+'</b><span>'+esc(T(tipo))+'</span></p>'+
+      '<p class="note">'+esc(T('Ci sono modifiche non salvate. Se esci senza salvare, andranno perse.'))+'</p>';
+    ES_RES=async function(x){
+      if(x==='salva'){ try{ await saveDraft(); }catch(e){ toast('Bozza non salvata: '+(e.message||e)); res(false); return; } res(true); }
+      else res(x==='esci');
+    };
+    $('esModal').classList.remove('hide');
+    setTimeout(function(){ var b=$('esSalva'); if(b) b.focus(); },30);
+  });
+}
+async function editEsciOk(){ if(ESCI_OK || !editModificato()) return true; return await editChiedi(); }
+(function(){
+  var _showView=showView;
+  showView=function(name){
+    if(name!=='editor' && !ESCI_OK && editModificato()){
+      editChiedi().then(function(ok){ if(!ok) return; ESCI_OK=true; try{ _showView(name); } finally{ ESCI_OK=false; } });
+      return;
+    }
+    _showView(name);
+  };
+  var _load=loadInEditor;
+  loadInEditor=function(rec){ var r=_load(rec); editBase(); return r; };
+  var _new=newDoc;
+  newDoc=async function(tipo){ if(!(await editEsciOk())) return; ESCI_OK=true; try{ await _new(tipo); } finally{ ESCI_OK=false; } editBase(); };
+  var _open=openDoc;
+  openDoc=async function(id){ if(!(await editEsciOk())) return; ESCI_OK=true; try{ return await _open(id); } finally{ ESCI_OK=false; } };
+  ['prevApriOrdine','prevApriPreventivo'].forEach(function(n){
+    var f=window[n]; if(typeof f!=='function') return;
+    window[n]=async function(){ if(!(await editEsciOk())) return; ESCI_OK=true; try{ return await f.apply(this,arguments); } finally{ ESCI_OK=false; } };
+  });
+  var _persist=persist;
+  persist=async function(status,opts){ var r=await _persist(status,opts); if(editorAttivo() && !(r && r.rifiutato)) editBase(); return r; };
+  var _save=saveDraft;
+  saveDraft=async function(){ var r=await _save(); if(editorAttivo()) editBase(); return r; };
+  var _logout=logout;
+  logout=async function(motivo){
+    if(motivo!=='inattivita' && !(await editEsciOk())) return;
+    ESCI_OK=true; try{ return await _logout(motivo); } finally{ ESCI_OK=false; }
+  };
+  window.addEventListener('beforeunload',function(e){
+    if(ESCI_OK || !editModificato()) return;
+    e.preventDefault(); e.returnValue=''; return '';
+  });
+  document.addEventListener('keydown',function(e){
+    var m=$('esModal'); if(!m || m.classList.contains('hide')) return;
+    if(e.key==='Escape'){ e.preventDefault(); esRisposta('annulla'); }
+  });
+})();
+
+var APP_VERSION='v4.20.0';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
