@@ -7615,7 +7615,8 @@ function abbVoci(voci){
       var r=(p.sw||[])[l.i]||{}, mesi=parseInt(r.mesi,10);
       if(!(r.tipo==='Abbonamento'||r.tipo==='Annuale') || !(mesi>0) || !(r.nome||'').trim()) return;
       var al2=dal?isoAdd(isoAddMonths(dal,mesi),-1):'';
-      out.push({v:v, tipo:'servizio', nome:r.nome.trim(), dal:dal, al:al2, meseC:Math.round(l.totC*(1+IVA_RATE)/mesi), canC:Math.round(l.totC*(1+IVA_RATE)), per:r.tipo==='Annuale'?'anno':'mese',
+      var ivaC=Math.round(l.totC*(1+IVA_RATE)), ann=r.tipo==='Annuale';
+      out.push({v:v, tipo:'servizio', nome:r.nome.trim(), dal:dal, al:al2, meseC:Math.round(ivaC/mesi), canC:ann?Math.round(ivaC*12/mesi):Math.round(ivaC/mesi), per:ann?'anno':'mese',
         mesi:mesi, k:st(dal,al2)});
     });
   });
