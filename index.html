@@ -1564,6 +1564,7 @@
   .sp-r:last-child{border-bottom:0}.sp-r.sub{font-size:12px;color:var(--muted);padding-left:12px}
   .sp-r.tot{font-weight:700}.sp-r b{font-variant-numeric:tabular-nums;white-space:nowrap}
   .sp-w{font-size:12px;color:#8A5A12;background:#FFF4DD;border-radius:8px;padding:7px 10px;margin:6px 0}
+  .sp-n{font-size:12px;color:var(--muted);padding:7px 0 4px;line-height:1.4}
   .stripeerr{margin-top:8px;font-size:12.5px;color:#B4462E;background:#FCE9E4;border-radius:8px;padding:8px 10px}
   #stepAnt.stripe-lock{display:none}
   #stepPlan.stripe-lock .pseg,#stepPlan.stripe-lock .addrow,#stepPlan.stripe-lock .rowdel,#stepPlan.stripe-lock button{display:none}
@@ -3299,7 +3300,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
 
           <div class="bankblock hide" id="blkStripe">
             <div class="bankt">Pagamento digitale tramite Stripe</div>
-            <p class="phelp">Dopo la firma il Cliente paga online dal link ricevuto, con addebito diretto SEPA o con carta, sulla piattaforma di pagamento Stripe. Il mandato SEPA è raccolto da Stripe al momento del pagamento. I canoni ricorrenti sono addebitati automaticamente alle scadenze, con lo stesso metodo, fino al termine indicato.</p>
+            <p class="phelp" id="stripeHelp">Dopo la firma il Cliente paga online dal link ricevuto, con addebito diretto SEPA o con carta, sulla piattaforma di pagamento Stripe. Il mandato SEPA è raccolto da Stripe al momento del pagamento. I canoni ricorrenti sono addebitati automaticamente alle scadenze, con lo stesso metodo, fino al termine indicato.</p>
             <div class="stripeplan" id="stripePlan"></div>
             <div class="stripeerr hide" id="stripeErr"></div>
           </div>
@@ -4523,10 +4524,12 @@ function validateDoc(p,c){
   }
   /* v4.4: pagamento digitale */
   if(p.pay.method==='stripe'){
-    var spi=stripePianoLink(p,c);
+    var spi=stripePianoLink(p,c), smod=stripeModello(p,c);
     if(!stripeOn()) e.push({k:'pay.method',sec:'Pagamento',msg:'Il modulo Stripe è spento: scegli un altro metodo o fallo attivare da Pagamenti → Impostazioni Stripe.'});
-    if(spi.err) e.push({k:'pay.method',sec:'Pagamento',msg:spi.err});
-    if(spi.primoC>SEPA_MAX_C) push('pay.stripe.sepa','Alla firma più di 10.000 €: oltre il limite di un addebito SEPA','Pagamento');
+    if(smod==='link'){
+      if(spi.err) e.push({k:'pay.method',sec:'Pagamento',msg:spi.err});
+      if(spi.primoC>SEPA_MAX_C) push('pay.stripe.sepa','Alla firma più di 10.000 €: oltre il limite di un addebito SEPA','Pagamento');
+    } else if(stripeQuote(c).some(function(x){ return x.amtC>SEPA_MAX_C; })) push('pay.stripe.sepa','Una scadenza supera 10.000 €: oltre il limite di un addebito SEPA','Pagamento');
   }
   /* campo mancante: obbligatorio, ma forzabile se non è del nucleo */
   function req(k,v,msg,sec){ if(!(''+(v==null?'':v)).trim()) push(k,msg,sec); }
@@ -6637,7 +6640,7 @@ function deepMerge(a,b){ Object.keys(b||{}).forEach(function(k){
   if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k])) deepMerge(a[k],b[k]); else a[k]=b[k]; }); return a; }
 
 function loadInEditor(rec){
-  P=migrate(clone(rec.payload));
+  P=migrate(clone(rec.payload)); stripeAutoReset();
   REDO_PRE={};
   DOC={id:rec.id,created:rec.created_at,status:rec.status||'bozza',hash:rec.hash||'',hashVer:rec.hashVer||'',ownerEmail:rec.owner_email||'',
     tipo:rec.tipo||'ordine', owner:rec.owner||'', validoFino:rec.validoFino||'', preventivoId:rec.preventivoId||'', ordineId:rec.ordineId||'',
@@ -6665,7 +6668,7 @@ async function newDoc(tipo){
  var tp=tipo==='preventivo'?'preventivo':tipo==='pagamento'?'pagamento':'ordine';
  if(tp==='pagamento' && !isTeam()){ toast('Le richieste di pagamento dirette sono riservate al team Lotus Pecas'); return; }
   var keep=P?P.creator:null;
-  P=blankPayload(); P.pay.cal='m'; if(keep) P.creator=clone(keep);
+  P=blankPayload(); P.pay.cal='m'; if(keep) P.creator=clone(keep); stripeAutoReset(); STRIPE_PREV='nuovo';
   if(tp==='preventivo') P.prev={pay:true};
   if(USER&&USER.user_metadata){ var um=USER.user_metadata; if(!P.creator.nome&&um.nome) P.creator.nome=um.nome; if(!P.creator.cognome&&um.cognome) P.creator.cognome=um.cognome; if(!P.creator.societa&&um.societa) P.creator.societa=um.societa; }
   if(!P.creator.societa && roleOf(USER)==='team') P.creator.societa='Lotus Pecas Italia Srl';
@@ -6964,25 +6967,84 @@ function stripeRighe(pi,docDate){
   }
   return rows;
 }
-/* chiamata da refresh(): allinea anticipo e piano al metodo digitale */
-var STRIPE_PREV=null;
+/* chiamata da refresh(): allinea anticipo e piano al metodo digitale.
+   v4.19: solo se il piano non è stato scelto a mano. Le rate modificate (importi o date), l'anticipo, le rate
+   della vendita classica e le voci libere restano come sono, con qualunque metodo: con il pagamento digitale
+   il cliente paga ogni rata dal suo link (stripeModello 'rate'). Il piano automatico (subito online + canoni
+   automatici) si genera solo scegliendo il pagamento digitale su un piano non toccato, e si aggiorna da solo
+   finché nessuno modifica le sue voci. */
+var STRIPE_PREV=null, STRIPE_AUTO_SIG=null, STRIPE_ATTESA=false;
+function stripeAutoReset(){ STRIPE_PREV=null; STRIPE_AUTO_SIG=null; STRIPE_ATTESA=false; }
+function stripeVoceAuto(v){ return /^(Alla firma|Subito), online$/.test(''+(v||'')); }
+function pianoAMano(p){
+  var pay=p.pay||{};
+  if(pay.ant && pay.ant.on) return true;
+  if(pay.plan==='rateale'){
+    if(pay.mode!=='noleggio' || pay.fm) return true;
+    if(pay.start && isoOk(pay.start) && p.head && isoOk(p.head.data) && pay.start!==p.head.data) return true;
+    return (pay.rate||[]).some(function(r){ return r.mAmt || r.mDate; });
+  }
+  if(pay.plan==='custom') return (pay.custom||[]).length>0 && !stripeVoceAuto(((pay.custom||[])[0]||{}).voce);
+  return false;
+}
+/* voci del piano uguali a quelle automatiche del link (la prima voce vale per ordini e richieste) */
+function stripeVociUguali(a,b){
+  var n=function(r){ return (r||[]).map(function(x){ return {voce:stripeVoceAuto(x.voce)?'*':(''+(x.voce||'')), date:x.date||'', amt:x.amt||''}; }); };
+  return JSON.stringify(n(a))===JSON.stringify(n(b));
+}
+/* v4.19: come incassa Stripe il documento.
+   'link' = un solo link (pagamento unico, oppure primo pagamento + canoni automatici uguali): piano automatico;
+   'rate' = un link per ogni rata del piano (importi e date liberi), il cliente paga ogni volta;
+   '' = il documento non prevede il pagamento digitale */
+function stripeModello(p,c){
+  var pay=(p&&p.pay)||{}; if(pay.method!=='stripe') return '';
+  if(pay.plan!=='custom' || (pay.ant&&pay.ant.on)) return 'rate';
+  if(!(pay.custom||[]).length) return 'link';
+  var pi=stripePianoLink(p,c); if(pi.err) return 'rate';
+  return stripeVociUguali(pay.custom, stripeRighe(pi,c.docDate)) ? 'link' : 'rate';
+}
+/* quote del piano (anticipo compreso) con importo, per i link per rata e i controlli */
+function stripeQuote(c){ return (c.sched||[]).map(function(q,i){ return {i:i, label:q.label, date:q.date, amtC:+q.amtC||0}; }).filter(function(q){ return q.amtC>0; }); }
 function stripeSync(){
-  var pay=P.pay;
-  if(STRIPE_PREV==='stripe' && pay.method!=='stripe' && !isLocked() && pay.plan==='custom' && /^(Alla firma|Subito), online/.test(((pay.custom||[])[0]||{}).voce||'')){
-    pay.plan=pay.mode==='noleggio'?'rateale':'unico'; pay.custom=[]; renderCustom();
+  var pay=P.pay, prima=STRIPE_PREV, cur=JSON.stringify(pay.custom||[]);
+  /* si lascia il pagamento digitale: il piano automatico torna quello del tipo di vendita */
+  if(prima==='stripe' && pay.method!=='stripe' && !isLocked() && pay.plan==='custom' && stripeVoceAuto(((pay.custom||[])[0]||{}).voce) && (STRIPE_AUTO_SIG===null || cur===STRIPE_AUTO_SIG)){
+    pay.plan=pay.mode==='noleggio'?'rateale':'unico'; pay.custom=[]; renderCustom(); STRIPE_AUTO_SIG=null;
     document.querySelectorAll('#doc [data-k="pay.plan"]').forEach(function(el){ el.checked=(el.value===pay.plan); });
   }
   STRIPE_PREV=pay.method;
-  if(pay.method!=='stripe' || isLocked()) return false;
-  var c0=computeAll(P), pi=stripePianoLink(P,c0); if(pi.err) return false;
-  var rows=stripeRighe(pi,c0.docDate), cambia=pay.ant.on || pay.plan!=='custom' || JSON.stringify(pay.custom||[])!==JSON.stringify(rows);
-  if(!cambia) return false;
+  if(pay.method!=='stripe' || isLocked()){ STRIPE_ATTESA=false; return false; }
+  /* appena scelto (o documento nuovo con pagamento digitale): se il piano non è ancora calcolabile (righe vuote) si aspetta */
+  var nuovo=(prima!==null && prima!=='stripe') || STRIPE_ATTESA;
+  var c0=computeAll(P), pi=stripePianoLink(P,c0); if(pi.err){ STRIPE_ATTESA=nuovo && !pianoAMano(P); return false; }
+  STRIPE_ATTESA=false;
+  var rows=stripeRighe(pi,c0.docDate), js=JSON.stringify(rows);
+  var auto = pay.plan==='custom' && !pay.ant.on && (cur===js || (STRIPE_AUTO_SIG!==null && cur===STRIPE_AUTO_SIG));
+  var entra = nuovo && !pianoAMano(P);
+  if(!auto && !entra){ STRIPE_AUTO_SIG=null; return false; }   /* piano scelto a mano: non si tocca */
+  STRIPE_AUTO_SIG=js;
+  if(auto && cur===js) return false;
   pay.ant.on=false; pay.plan='custom'; pay.custom=rows;
   renderCustom();
   ['pay.ant.on','pay.plan'].forEach(function(k){ document.querySelectorAll('#doc [data-k="'+k+'"]').forEach(function(el){
     var v=getPath(P,k); if(el.type==='radio') el.checked=(v===el.value); else if(el.type==='checkbox') el.checked=!!v; }); });
   document.querySelectorAll('#customBody [data-k]').forEach(function(el){ var v=getPath(P,el.getAttribute('data-k')); el.value=(v==null?'':v); });
   return true;
+}
+var STRIPE_HELP_LINK='Dopo la firma il Cliente paga online dal link ricevuto, con addebito diretto SEPA o con carta, sulla piattaforma di pagamento Stripe. Il mandato SEPA è raccolto da Stripe al momento del pagamento. I canoni ricorrenti sono addebitati automaticamente alle scadenze, con lo stesso metodo, fino al termine indicato.';
+var STRIPE_HELP_RATE='Il Cliente paga online ciascuna scadenza del piano, con l\'importo indicato, dal link di pagamento che riceve per quella scadenza, con addebito diretto SEPA o con carta, sulla piattaforma di pagamento Stripe. Ogni pagamento è autorizzato dal Cliente: non ci sono addebiti automatici.';
+/* v4.19: link per ogni rata: elenco delle scadenze come nel piano */
+function renderStripeRate(c){
+  var q=stripeQuote(c), tot=q.reduce(function(a,x){ return a+x.amtC; },0), MAXV=6;
+  var h='<div class="sp-r"><span>Un link per ogni scadenza · '+q.length+(q.length===1?' pagamento':' pagamenti')+' online</span><b>'+eurC(tot)+'</b></div>';
+  q.slice(0,MAXV).forEach(function(x){ h+='<div class="sp-r sub"><span>'+esc(x.label)+' · '+(isoOk(x.date)?esc(isoFmt(x.date)):'—')+'</span><b>'+eurC(x.amtC)+'</b></div>'; });
+  if(q.length>MAXV){ var resto=q.slice(MAXV); h+='<div class="sp-r sub"><span>altre '+resto.length+' scadenze, fino al '+(isoOk(resto[resto.length-1].date)?esc(isoFmt(resto[resto.length-1].date)):'—')+'</span><b>'+eurC(resto.reduce(function(a,x){ return a+x.amtC; },0))+'</b></div>'; }
+  h+='<div class="sp-r tot"><span>Totale ordine</span><b>'+eurC(c.totC)+'</b></div>';
+  if(tot!==c.totC) h+='<div class="sp-w">Le scadenze ('+eurC(tot)+') non coincidono con il totale ('+eurC(c.totC)+'): sistema il piano.</div>';
+  var big=q.filter(function(x){ return x.amtC>SEPA_MAX_C; });
+  if(big.length) h+='<div class="sp-w">'+esc(big[0].label)+': oltre 10.000 €, il limite di un singolo addebito SEPA: servirà la carta (se ammessa) oppure il bonifico.</div>';
+  h+='<div class="sp-n">Nessun addebito automatico: il link di ogni scadenza si crea e si invia da Incassi e fatturazione → Rate'+(isPg()?' (il primo nasce all\'invio della richiesta)':' (il primo nasce all\'emissione e il cliente lo trova dopo la firma)')+'.</div>';
+  $('stripePlan').innerHTML=h;
 }
 function renderStripeBlock(c){
   var pay=P.pay, sel=pay.method==='stripe';
@@ -6998,12 +7060,15 @@ function renderStripeBlock(c){
     var w=$('pmethStripeWhy'); if(w){ w.textContent=why; w.classList.toggle('hide',!why); }
   }
   $('blkStripe').classList.toggle('hide',!sel);
-  ['stepAnt','stepPlan'].forEach(function(id){ $(id).classList.toggle('stripe-lock',sel); });
+  /* v4.19: anticipo e piano restano modificabili anche con il pagamento digitale */
+  ['stepAnt','stepPlan'].forEach(function(id){ $(id).classList.remove('stripe-lock'); });
   if(!sel) return;
-  var pi=stripePianoLink(P,c), e=$('stripeErr');
-  var errs=[]; if(pi.err) errs.push(pi.err);
+  var mod=stripeModello(P,c), pi=stripePianoLink(P,c), e=$('stripeErr');
+  var errs=[]; if(pi.err && mod==='link') errs.push(pi.err);
   if(!isLocked() && !stripeOn()) errs.push(IMP.ok?'Il modulo Stripe è spento: un amministratore lo attiva da Pagamenti → Impostazioni Stripe.':'Modulo Stripe non disponibile su questo database.');
   e.textContent=errs.join(' '); e.classList.toggle('hide',!errs.length);
+  setText('stripeHelp', mod==='rate' ? STRIPE_HELP_RATE : STRIPE_HELP_LINK);
+  if(mod==='rate'){ renderStripeRate(c); return; }
   var h='<div class="sp-r"><span>'+(isPg()?'Subito, online':'Alla firma, online')+'</span><b>'+eurC(pi.primoC)+'</b></div>';
   if(pi.ricorrenti.length){
     var r0=pi.ricorrenti[0];
@@ -7052,9 +7117,13 @@ async function loadPagamenti(){
     if(r.error) r=await SB.from('pagamenti').select(COLS+',stripe_sub,stripe_pi,eventi,created_at,creato_da');
     if(r.error) r=await SB.from('pagamenti').select(COLS);
     if(r.error) return; PAG={}; (r.data||[]).forEach(function(x){ PAG[x.doc_id]=x; }); }catch(e){}
+  /* v4.19: link per rata (patch 3b); senza la patch la tabella non c'è e si va avanti */
+  try{ var rq=await SB.from('pagamenti_quote').select('doc_id,quota,token,stato,voce,scadenza,importo_c,coperto_c,incassato_c,incassato_il,metodo,stripe_pi,updated_at,created_at');
+    PAGQ_OK=!rq.error; PAGQ={}; if(!rq.error) (rq.data||[]).forEach(function(x){ (PAGQ[x.doc_id]=PAGQ[x.doc_id]||{})[x.quota]=x; }); }catch(e){ PAGQ_OK=false; }
   refreshCounts(); renderPayKpi();
   if($('viewList').classList.contains('active')) renderList();
 }
+var PAGQ={}, PAGQ_OK=null;
 function pagBadge(id){
   var x=PAG[id]; if(!x) return '';
   var k=x.stato, t=PAG_STATI[k]||k;
@@ -7090,18 +7159,34 @@ function renderPayKpi(){
 /* dopo l'emissione (e dalla condivisione): prepara il link di pagamento */
 async function preparaPagamento(manuale){
   if(P.pay.method!=='stripe' || !(sbConnected&&SB) || !DOC.id) return null;
-  var c=computeAll(P), pi=stripePianoLink(P,c); if(pi.err){ if(manuale) toast(pi.err); return null; }
+  var c=computeAll(P);
+  if(stripeModello(P,c)==='rate') return await preparaPrimaRata(c,manuale);
+  var pi=stripePianoLink(P,c); if(pi.err){ if(manuale) toast(pi.err); return null; }
   var piano={impC:pi.impC, totaleC:pi.totaleC, unaTantumC:pi.unaTantumC, primoC:pi.primoC, ricorrenti:pi.ricorrenti};
   var r=await SB.rpc('pagamento_prepara',{p_doc:DOC.id, p_piano:piano});
   if(r.error){ toast('Link di pagamento non preparato: '+r.error.message); return null; }
   await loadPagamenti(); renderShPay(); if(manuale) toast('Link di pagamento pronto');
   return r.data;
 }
+/* v4.19: pagamento digitale per rata: all'emissione (ordine) o all'invio (richiesta) il link della prima rata */
+function primaRataLink(id){ var lq=PAGQ[id]||{}, k=Object.keys(lq).map(Number).sort(function(a,b){ return a-b; });
+  for(var i=0;i<k.length;i++){ var x=lq[k[i]]; if(['da_pagare','link_aperto','fallito'].indexOf(x.stato)>=0) return x; } return null; }
+async function preparaPrimaRata(c,manuale){
+  var q=stripeQuote(c)[0]; if(!q){ if(manuale) toast('Nessuna scadenza da pagare'); return null; }
+  var r=await SB.rpc('pagamento_quota_prepara',{p_doc:DOC.id, p_quota:q.i, p_voce:rateEtichetta(q.label,c.sched,c.nol).slice(0,80), p_scadenza:isoOk(q.date)?q.date:null,
+    p_importo_c:q.amtC, p_coperto_c:q.amtC, p_totale_c:c.totC, p_imp_c:c.impC});
+  if(r.error){ toast(/pagamento_quota_prepara|function|schema cache/i.test(r.error.message||'')?'Link della prima rata non preparato: serve la patch 3b sul database':'Link della prima rata non preparato: '+r.error.message); return null; }
+  if(r.data && r.data.sessione_da_chiudere){ try{ await SB.functions.invoke('lp-pagamenti',{body:{azione:'chiudi_sessione', doc:DOC.id, sessione:r.data.sessione_da_chiudere}}); }catch(e){} }
+  await loadPagamenti(); renderShPay(); if(manuale) toast('Link della prima rata pronto');
+  return r.data && r.data.token;
+}
 function renderShPay(){
   var box=$('shPay'); if(!box) return;
   var on=P.pay.method==='stripe' && DOC.status!=='bozza'; box.classList.toggle('hide',!on); if(!on) return;
   var x=PAG[DOC.id];
-  setText('shPayStato', x?(PAG_STATI[x.stato]||x.stato):'Non preparato');
+  if(x && x.stato==='annullato') x=null;
+  var xq=primaRataLink(DOC.id); if(!x && xq) x={token:xq.token, stato:xq.stato};
+  setText('shPayStato', x?(PAG_STATI[x.stato]||x.stato)+(xq&&!PAG[DOC.id]?' · '+(xq.voce||'prima rata'):''):'Non preparato');
   $('shPayStato').className='paybadge ps-'+(x?x.stato:'fallito');
   $('shPayLinkRow').classList.toggle('hide',!x); $('shPayPrep').classList.toggle('hide',!!x && x.stato!=='da_pagare');
   setText('shPayPrep', x?'Aggiorna il link di pagamento':'Prepara il link di pagamento');
@@ -7119,12 +7204,16 @@ function inviaLinkPagamento(via){
 /* ---- cliente (link + PIN) ---- */
 async function sharePayLoad(){
   SHARE.pay=null; if(P.pay.method!=='stripe') return;
-  try{ var r=await SB.rpc('pagamento_link',{p_token:SHARE.token,p_pin:SHARE.pin}); if(!r.error && r.data && r.data.token) SHARE.pay=r.data; }catch(e){}
+  try{ var r=await SB.rpc('pagamento_link',{p_token:SHARE.token,p_pin:SHARE.pin}); if(!r.error && r.data && r.data.token && r.data.stato!=='annullato') SHARE.pay=r.data; }catch(e){}
+  /* v4.19: pagamento per rata: la prima rata ancora da pagare (patch 3b) */
+  if(!SHARE.pay){ try{ var rq=await SB.rpc('pagamento_quota_link',{p_token:SHARE.token,p_pin:SHARE.pin});
+    if(!rq.error && rq.data && rq.data.token) SHARE.pay={token:rq.data.token, stato:rq.data.stato, primo_c:rq.data.importo_c, totale_c:rq.data.totale_c, ricorrenti:[], voce:rq.data.voce||'', rata:true}; }catch(e){} }
   sharePayUi();
 }
 function sharePayUi(){
   var pay=SHARE&&SHARE.pay, aperto=!!pay && ['da_pagare','link_aperto','fallito'].indexOf(pay.stato)>=0;
-  var testo=pay ? ('Importo alla firma: '+eurC(pay.primo_c)+((pay.ricorrenti||[]).length?' · poi canoni addebitati automaticamente':'')+'. Addebito SEPA o carta, su Stripe.') : '';
+  var testo=!pay ? '' : pay.rata ? ((pay.voce||'Prima rata')+': '+eurC(pay.primo_c)+'. Addebito SEPA o carta, su Stripe. Le altre rate si pagano con il loro link.')
+    : ('Importo alla firma: '+eurC(pay.primo_c)+((pay.ricorrenti||[]).length?' · poi canoni addebitati automaticamente':'')+'. Addebito SEPA o carta, su Stripe.');
   $('donePay').classList.toggle('hide',!aperto); setText('donePayTxt',testo);
   $('payBar').classList.toggle('hide',!(aperto && DOC.status==='firmato')); setText('payBarTxt','Documento firmato · '+testo);
 }
@@ -7270,8 +7359,11 @@ function rateDi(v){
         st:res<=0?'pagata':rateStatoData(d,oggi), stripe:false});
     });
   }
-  var sol=((v.y||{}).solleciti)||[];
-  out.forEach(function(q,j){ q.v=v; q.j=j; q.msg=sol.filter(function(m){ return m.quota===q.i; }); });
+  var sol=((v.y||{}).solleciti)||[], lq=PAGQ[v.r.id]||{}, cum=0;
+  out.forEach(function(q,j){ q.v=v; q.j=j; q.msg=sol.filter(function(m){ return m.quota===q.i; });
+    /* v4.19: link Stripe della rata e quota coperta fino a questa rata (per crearne il link) */
+    cum+=q.amtC; q.copC=cum;
+    if(!q.stripe){ q.ql=lq[q.i]||null; if(q.ql && q.ql.stato==='in_elaborazione' && q.resC>0) q.st='elaborazione'; } });
   ratePagateIl(v,out);
   v._rate=out; return out;
 }
@@ -7293,7 +7385,7 @@ function ratePagateIl(v,rate){
     var serve=q.pagC;
     while(serve>0 && k<es.length){
       var u=Math.min(serve,resto); serve-=u; resto-=u;
-      q.il=es[k].data; q.met=MET_EST[es[k].metodo]||es[k].metodo; q.rif=es[k].riferimento||'';
+      q.il=es[k].data; q.met=metEst(es[k].metodo); q.rif=es[k].riferimento||'';
       if(resto<=0){ k++; resto=k<es.length?(+es[k].importo_c||0):0; }
     }
     if(q.pagC>0 && !q.il){ q.il=d0(v.incIl)||q.date; q.met=q.met||v.metodo||''; }
@@ -7343,6 +7435,9 @@ function rataMsg(q,max){
 }
 function rataPrimaria(q){
   if(q.st==='pagata') return (q.msg||[]).some(function(m){ return m.tipo==='ricevuta'; }) ? '' : 'ricevuta';
+  /* v4.19: link della rata pronto e mai inviato; documento con pagamento digitale per rata senza link */
+  if(q.resC>0 && rataLinkAttivo(q) && !rataInviataLink(q)) return 'invr';
+  if(q.resC>0 && !q.ql && rataPuoLink(q) && ((q.v.p||{}).pay||{}).method==='stripe' && (q.st==='scaduta'||q.st==='scadenza'||(q.date && q.date<=isoAdd(oggiIso(),30)))) return 'linkr';
   if(q.st==='scaduta'||q.st==='insoluta') return 'sollecita';
   if(q.st==='scadenza') return 'avvisa';
   if(q.st==='futura' && q.date && q.date<=isoAdd(oggiIso(),30)) return 'avvisa';
@@ -7353,12 +7448,46 @@ var RAZ={
   sollecita:{t:'Sollecita', tit:'Sollecito di pagamento per questa rata', cls:'az-sol', ic:'<path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>'},
   avvisa:{t:'Avvisa', tit:'Avviso di scadenza al cliente, prima che la rata scada', cls:'az-avv', ic:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>'}
 };
+RAZ.linkr={t:'Crea link', tit:'Crea il link di pagamento Stripe di questa rata (SEPA o carta)', cls:'az-crea', ic:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>'};
+RAZ.invr={t:'Invia link', tit:'Invia al cliente il link di pagamento di questa rata', cls:'az-invia', ic:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>'};
+/* v4.19: link Stripe per rata */
+function rataLinkAttivo(q){ return !!(q && q.ql && q.ql.token && ['da_pagare','link_aperto','fallito'].indexOf(q.ql.stato)>=0); }
+function rataPuoLink(q){
+  var v=q.v, y=v.y||{};
+  if(q.stripe || !(q.resC>0) || rataLinkAttivo(q) || (q.ql && q.ql.stato==='in_elaborazione')) return false;
+  if(!stripeOn() || v.v.ind || PAGQ_OK===false) return false;
+  /* link unico già avviato o pagato su Stripe: il documento si paga lì */
+  if(v.x && v.x.stato!=='annullato' && (['da_pagare','link_aperto','fallito'].indexOf(v.x.stato)<0 || v.x.stripe_sub)) return false;
+  return true;
+}
+function rataInviataLink(q){ return (q.msg||[]).some(function(m){ return m.tipo==='link'; }); }
+async function rataLink(q){
+  var v=q.v; if(!rataPuoLink(q)){ toast('Link non disponibile per questa rata'); return; }
+  var c=rateTot(v.r); if(!c){ toast('Documento non leggibile'); return; }
+  var unico=v.x && v.x.stato!=='annullato';
+  var h='<p class="pltxt"><b class="no-i18n">'+esc((v.r.numero||'')+' · '+(v.r.cliente||''))+'</b><span>'+esc(q.label)+'</span></p><div class="plrows">'+
+    '<div><span>Da pagare con questo link</span><b class="no-i18n">'+eurC(q.resC)+'</b><small>'+(isoOk(q.date)?'scadenza <span class="no-i18n">'+esc(isoFmt(q.date))+'</span>':'senza scadenza')+(q.pagC>0?' · già pagati <span class="no-i18n">'+eurC(q.pagC)+'</span>':'')+'</small></div>'+
+    '<div class="tot"><span>Totale documento</span><b class="no-i18n">'+eurC(v.tot)+'</b><small>le altre rate hanno il loro link</small></div></div>'+
+    '<p class="note">Il cliente paga con addebito SEPA'+((IMP.stripe&&IMP.stripe.carta!==false)?' o carta':'')+' solo questa rata: nessun addebito automatico. Il pagamento arriva da solo negli incassi del documento.</p>'+
+    (unico?'<p class="note">C\'è un link per l\'intero importo non ancora pagato: verrà chiuso e il documento si pagherà rata per rata.</p>':'');
+  if(!(await plChiedi(h,{titolo:'Crea il link della rata', ok:'Crea il link'}))) return;
+  var r=await SB.rpc('pagamento_quota_prepara',{p_doc:v.r.id, p_quota:q.i, p_voce:(''+q.label).slice(0,80), p_scadenza:isoOk(q.date)?q.date:null,
+    p_importo_c:q.resC, p_coperto_c:q.copC, p_totale_c:v.tot, p_imp_c:c.impC});
+  if(r.error){ toast(/pagamento_quota_prepara|function|schema cache/i.test(r.error.message||'')?'Serve la patch 3b sul database':'Link non creato: '+r.error.message); return; }
+  if(r.data && r.data.sessione_da_chiudere){ try{ await SB.functions.invoke('lp-pagamenti',{body:{azione:'chiudi_sessione', doc:v.r.id, sessione:r.data.sessione_da_chiudere}}); }catch(e){} }
+  try{ await loadPagamenti(); }catch(e){}
+  renderSezione(); renderPayKpi(); toast('Link della rata creato');
+  var nq=rataTrova(v.r.id,q.j); if(nq && rataLinkAttivo(nq)) comApri(nq.v,'link',null,null,nq);
+}
 function rataBtn(k){ var a=RAZ[k]; if(!a) return ''; return '<button type="button" class="azb '+a.cls+'" data-ra="'+k+'" title="'+esc(a.tit)+'">'+svgI(a.ic)+esc(a.t)+'</button>'; }
 function rataPuoPagare(q){ var v=q.v; return !q.stripe && q.resC>0 && INC_OK && v.stato==='aperto' && regPuo(v); }
 function rataMenu(q){
   var m=[], v=q.v, aperta=q.resC>0 && q.st!=='automatica' && q.st!=='elaborazione';
   if(aperta){ m.push(['avvisa','Avviso di scadenza']); m.push(['sollecita','Sollecito di pagamento']); }
-  if(!v.x && incPuoLink(v)) m.push(['crea','Crea link di pagamento']);
+  /* v4.19: link della singola rata */
+  if(rataPuoLink(q)) m.push(['linkr','Crea il link di questa rata']);
+  if(rataLinkAttivo(q) && q.resC>0){ m.push(['invr','Invia il link di questa rata']); m.push(['copiar','Copia il link di questa rata']); }
+  if(!v.x && incPuoLink(v) && linkUnicoOk(v)) m.push(['crea','Crea link di pagamento (intero importo)']);
   if(comLinkAttivo(v)){ m.push(['invia','Invia il link di pagamento']); m.push(['copia','Copia link di pagamento']); }
   if(rataPuoPagare(q)) m.push(['paga','Segna pagata…','ok']);
   if(q.pagC>0){ m.push(['ricevuta','Invia la ricevuta di pagamento']); m.push(['pdf','Scarica la ricevuta (PDF)']); }
@@ -7375,6 +7504,9 @@ function rataEsegui(q,az){
   else if(az==='crea') incLink(v);
   else if(az==='invia') comApri(v,'link');
   else if(az==='copia'){ if(v.x&&v.x.token) copiaTesto(payUrl(v.x.token)); }
+  else if(az==='linkr') rataLink(q);
+  else if(az==='invr') comApri(v,'link',null,null,q);
+  else if(az==='copiar'){ if(rataLinkAttivo(q)) copiaTesto(payUrl(q.ql.token)); }
   else if(az==='det') pagApri(v);
   else if(az==='open') openDoc(v.r.id);
 }
@@ -7516,6 +7648,8 @@ async function rateSegnaScadute(id){
 }
 /* una rata pagata a mano: il modulo dei pagamenti ricevuti, già compilato con la rata */
 function rataMetEst(v){ var m=((v.p&&v.p.pay)||{}).method; return MET_EST[m]?m:'bonifico'; }
+/* v4.19: le rate pagate con il loro link Stripe arrivano negli estremi con metodo 'stripe' */
+function metEst(m){ return m==='stripe'?'Stripe (online)':(MET_EST[m]||m||''); }
 async function rataPaga(q){
   var v=q.v, oggi=oggiIso(), id=v.r.id, j=q.j;
   var ok=await incRegistra(v,{importoC:q.resC, rata:q, met:rataMetEst(v), data:q.date&&q.date<oggi?q.date:oggi});
@@ -8102,7 +8236,7 @@ async function pagApri(v,focus){
   /* cronologia */
   var cr=[];
   (x&&x.eventi||v.xc&&v.xc.eventi||[]).forEach(function(e){ cr.push({at:e.at, t:EV_T[e.tipo]||e.tipo}); });
-  (y.estremi||[]).forEach(function(e){ cr.push({at:e.at, t:'Pagamento registrato: '+eurC(e.importo_c)+' · '+(MET_EST[e.metodo]||e.metodo)+(e.riferimento?' · '+e.riferimento:'')+(e.da?' · '+e.da:'')}); });
+  (y.estremi||[]).forEach(function(e){ cr.push({at:e.at, t:'Pagamento registrato: '+eurC(e.importo_c)+' · '+metEst(e.metodo)+(e.riferimento?' · '+e.riferimento:'')+(e.da?' · '+e.da:'')}); });
   if(x&&x.created_at) cr.push({at:x.created_at, t:'Link di pagamento creato'+(x.creato_da?' da '+x.creato_da:'')});
   (y.solleciti||[]).forEach(function(q){ cr.push({at:q.at, t:COM_TIPO_T[solTipo(q,x)]+' · '+({whatsapp:'WhatsApp',email:'email',altro:'altro canale'}[q.canale]||q.canale)+(q.a?' a '+q.a:'')+(q.da?' · '+q.da:'')}); });
   if(y.incassato_il && !x && !(y.estremi||[]).length) cr.push({at:y.incassato_il, t:'Segnato come incassato'+(y.updated_by?' da '+y.updated_by:'')});
@@ -8245,13 +8379,13 @@ function comRender(rigenera){
   var c=COM; if(!c) return; var v=c.v, link=comLinkAttivo(v), x=v.x||{}, fl=comFatture(v), dov=comDovuto(v), sca=comScad(v);
   if(!c.q && !link && c.tipo!=='sollecito') c.tipo='sollecito';
   if(c.q){ var qa=c.q.resC>0, qp=c.q.pagC>0;
-    if(c.tipo==='link'||c.tipo==='promemoria') c.tipo=qa?'avviso':'ricevuta';
+    if(c.tipo==='promemoria' || (c.tipo==='link' && !(qa && rataLinkAttivo(c.q)))) c.tipo=qa?'avviso':'ricevuta';
     if(c.tipo==='ricevuta' && !qp) c.tipo='avviso';
     if((c.tipo==='avviso'||c.tipo==='sollecito') && !qa) c.tipo='ricevuta'; }
   setText('comTitle', COM_T[c.tipo]);
   document.querySelectorAll('#comTipi button').forEach(function(b){ var t=b.getAttribute('data-t'), q=c.q,
-      nasc=q ? (t==='link'||t==='promemoria') : (t==='avviso'||t==='ricevuta'),
-      off=q ? ((t==='avviso'||t==='sollecito') ? !(q.resC>0) : t==='ricevuta' ? !(q.pagC>0) : false) : (t!=='sollecito' && !link);
+      nasc=q ? (t==='promemoria' || (t==='link' && !rataLinkAttivo(q))) : (t==='avviso'||t==='ricevuta'),
+      off=q ? ((t==='avviso'||t==='sollecito'||t==='link') ? !(q.resC>0) : t==='ricevuta' ? !(q.pagC>0) : false) : (t!=='sollecito' && !link);
     b.classList.toggle('hide',nasc);
     b.classList.toggle('on',t===c.tipo); b.setAttribute('aria-selected',t===c.tipo?'true':'false'); b.disabled=off;
     b.title=off?(q?(t==='ricevuta'?'La rata non è ancora pagata':'La rata è già pagata'):'Crea prima il link di pagamento'):''; });
@@ -8342,7 +8476,9 @@ function comTesto(v,tipo,canale){
   var fl=comFatture(v), dov=comDovuto(v), sca=comScad(v), pay=(v.p&&v.p.pay)||{};
   var nf=fl.map(function(f){ return f.numero; }).join(', ');
   var t=['Buongiorno'+(ref?' '+ref:'')+', sono '+me+' di '+b+'Lotus Pecas Italia'+b+'.'];
-  if(COM && COM.q && COM.v===v && (tipo==='avviso'||tipo==='ricevuta'||tipo==='sollecito')) return comTestoRata(v,COM.q,tipo,canale,t,me,b,num,del,link,pay);
+  /* v4.19: la rata con il suo link usa quel link nei testi */
+  if(COM && COM.q && COM.v===v && rataLinkAttivo(COM.q)) link=payUrl(COM.q.ql.token);
+  if(COM && COM.q && COM.v===v && (tipo==='avviso'||tipo==='ricevuta'||tipo==='sollecito'||tipo==='link')) return comTestoRata(v,COM.q,tipo,canale,t,me,b,num,del,link,pay);
   if(tipo==='link'){
     t.push('Come concordato, Le invio il link per il pagamento dell\'ordine '+b+num+b+del+'.');
     t.push(r0 ? 'Al pagamento online verranno addebitati '+b+eurC(pz.primoC)+b+'; i successivi '+(r0.periodi-1)+' canoni '+(r0.intervallo==='year'?'annuali':'mensili')+' da '+eurC(can)+' saranno addebitati in automatico.'
@@ -8404,7 +8540,11 @@ function comTestoRata(v,q,tipo,canale,t,me,b,num,del,link,pay){
   var dn=tipoRec(v.r)==='pagamento'?'della richiesta di pagamento ':'dell\'ordine ', ar=artRata(q.label), bk=pay.bank||LP_BANK, m=pay.method;
   var iban=function(caus){ return bk.iban ? 'Può pagare con bonifico: IBAN '+bk.iban+(bk.banca?' ('+bk.banca+')':'')+', intestato a Lotus Pecas Italia Srl, causale "'+caus+'".' : ''; };
   var caus=q.label+' '+(tipoRec(v.r)==='pagamento'?'richiesta ':'ordine ')+num;
-  if(tipo==='avviso'){
+  if(tipo==='link'){
+    t.push('Come concordato, Le invio il link per pagare '+ar+' '+dn+b+num+b+del+': '+b+eurC(q.resC)+b+(isoOk(q.date)?', con scadenza il '+isoFmt(q.date):'')+'.');
+    t.push('Può pagare in modo sicuro, con addebito SEPA o carta, da questo link:\n'+link);
+    t.push('Le altre scadenze si pagano con il loro link: nessun addebito automatico.');
+  } else if(tipo==='avviso'){
     t.push('Le ricordo che il '+isoFmt(q.date)+' scade '+ar+' '+dn+b+num+b+del+', di '+b+eurC(q.resC)+b+'.');
     if(link) t.push('Può pagare online, con addebito SEPA o carta, da questo link:\n'+link);
     else if(m==='sdd') t.push('L\'importo sarà addebitato con SEPA Direct Debit sul conto indicato nel mandato: Le chiediamo solo di verificare la disponibilità sul conto.');
@@ -8472,7 +8612,7 @@ var AZ={
 };
 function incAzioni(v){
   var f=incFase(v), a=[];
-  if(f==='aperto'){ a.push('sollecita'); if(incPuoLink(v)) a.push('crea'); }
+  if(f==='aperto'){ a.push('sollecita'); if(incPuoLink(v) && linkUnicoOk(v)) a.push('crea'); }
   else if(f==='link_pronto') a.push('invia');
   else if(f==='link_inviato') a.push('ricorda');
   else if(f==='insoluto') a.push('canone');
@@ -8496,11 +8636,11 @@ function incEsegui(v,az){
 }
 function incMenuVoci(v){
   var f=incFase(v), vis=incAzioni(v), m=[['det','Dettagli del pagamento']];
-  if(rateDi(v).length>1) m.push(['rate','Rate e messaggi per rata']);
+  if(rateDi(v).length>1) m.push(['rate', !linkUnicoOk(v) && rateDi(v).some(rataPuoLink) ? 'Rate, messaggi e link per rata' : 'Rate e messaggi per rata']);
   if(['aperto','link_pronto','link_inviato','insoluto'].indexOf(f)>=0 && vis.indexOf('sollecita')<0 && vis.indexOf('canone')<0) m.push(['sollecita','Sollecita pagamento']);
   if(f==='link_inviato') m.push(['invia','Invia di nuovo il link']);
   if(comLinkAttivo(v)) m.push(['copia','Copia link di pagamento']);
-  if(!v.x && incPuoLink(v) && vis.indexOf('crea')<0) m.push(['crea','Crea link di pagamento']);
+  if(!v.x && incPuoLink(v) && vis.indexOf('crea')<0 && linkUnicoOk(v)) m.push(['crea','Crea link di pagamento']);
   if(INC_OK && v.stato==='aperto' && regPuo(v)) m.push(['reg', v.x?'Pagato fuori da Stripe…':'Registra pagamento ricevuto…','ok']);
   if(INC_OK && v.x && v.insoluto && v.x.stripe_sub && isTeam()) m.push(['regcan','Canone pagato fuori da Stripe…','ok']);
   if(!v.x && INC_OK && v.stato==='incassato') m.push(['riapri','Riapri: non ancora incassato']);
@@ -8544,9 +8684,23 @@ async function incSegna(v,stato){
   if(await incSalva(v.r.id,{stato:stato, incassato_c:ok?v.tot:0, incassato_il:ok?oggiIso():null})) toast(ok?'Segnato come incassato':'Riaperto');
 }
 /* link Stripe anche dopo la firma, con qualunque metodo scelto nell'offerta (patch 2n) */
+/* v4.19: il link unico di un noleggio addebita canoni tutti uguali: se le rate del contratto sono diverse
+   (oltre gli arrotondamenti) il link unico non rispetta il piano firmato e si usano i link per rata */
+function pianoNonUniforme(v){
+  var p=v.p||migrate(clone(v.r.payload)), c=rateTot(v.r); if(!c || (p.pay||{}).mode!=='noleggio') return false;
+  var pi=stripePianoLink(p,c); if(pi.err || !pi.ricorrenti.length) return false;
+  /* l'anticipo va nel primo pagamento del link (decisione del 04/12): contano solo i canoni */
+  var can=pi.ricorrenti[0].importoC, a=(c.sched||[]).filter(function(q){ return (+q.amtC||0)>0 && q.label!=='Anticipo'; });
+  return a.length!==pi.ricorrenti[0].periodi || a.some(function(q){ return Math.abs(q.amtC-can)>100; });
+}
 async function incLink(v,o){
   o=o||{};
-  if(v.x && v.x.token){ if(!o.noCom) copiaTesto(payUrl(v.x.token)); return v.x.token; }
+  if(v.x && v.x.token && v.x.stato!=='annullato'){ if(!o.noCom) copiaTesto(payUrl(v.x.token)); return v.x.token; }
+  if(linkPerRata(v) || pianoNonUniforme(v)){
+    toast('Le rate del documento hanno importi o date diversi: crea il link della singola rata da Incassi e fatturazione → Rate');
+    if(!o.noCom) rateDiDoc(v.r.id);
+    return null;
+  }
   var p=migrate(clone(v.r.payload)), c=computeAll(p), pi=stripePianoLink(p,c);
   if(pi.err){ toast(pi.err); return null; }
   /* prima di creare il link: cosa pagherà il cliente */
@@ -8582,8 +8736,16 @@ async function incLink(v,o){
 function vocePerId(id){ return incVoci().filter(function(x){ return x.r.id===id; })[0]||null; }
 function rateCreaLink(id){ var v=vocePerId(id); if(!v){ toast('Documento non trovato'); return; } incLink(v); }
 function rateInviaLink(id){ var v=vocePerId(id); if(v && comLinkAttivo(v)) comApri(v,'link'); }
+/* v4.19: documento che si paga rata per rata (pagamento digitale per rata, o link per rata già creati) */
+function linkPerRata(v){
+  if(Object.keys(PAGQ[v.r.id]||{}).some(function(k){ return PAGQ[v.r.id][k].stato!=='annullato'; })) return true;
+  var p=v.p||{}, c=rateTot(v.r); return !!c && stripeModello(p,c)==='rate';
+}
+/* link unico ammesso: niente link per rata e piano rispettato dal link unico */
+function linkUnicoOk(v){ return !linkPerRata(v) && !pianoNonUniforme(v); }
 function linkBtnDi(v,breve){
   var id=esc(v.r.id);
+  if(!linkUnicoOk(v)) return '';
   if(!v.x && incPuoLink(v)) return '<button type="button" class="azb az-crea" onclick="rateCreaLink(\''+id+'\')" title="'+esc(AZ.crea.tit)+'">'+svgI(AZ.crea.ic)+esc(T(breve?'Crea link':'Crea link di pagamento'))+'</button>';
   if(comLinkAttivo(v)) return '<button type="button" class="azb az-invia" onclick="rateInviaLink(\''+id+'\')" title="'+esc(AZ.invia.tit)+'">'+svgI(AZ.invia.ic)+esc(T(breve?'Invia link':'Invia il link di pagamento'))+'</button>';
   return '';
@@ -12679,16 +12841,23 @@ async function pgInvia(){
  applyLock(); refreshCounts();
  }
  /* v4.18.1: il link già creato (anche da Incassi, con un altro metodo nella richiesta) si mostra sempre */
- var tok=null, x0=PAG[DOC.id];
+ var tok=null, x0=PAG[DOC.id], q0=primaRataLink(DOC.id);
  if(x0 && x0.token && x0.stato!=='annullato') tok=x0.token;
+ else if(q0) tok=q0.token;
  else if(P.pay.method==='stripe') tok=await preparaPagamento(false);
  pgSendOpen(tok?payUrl(tok):'');
 }
 /* v4.18.1: crea il link Stripe dalla richiesta inviata, qualunque sia il metodo scelto */
-function pgPuoLink(){ if(!isPg() || !DOC.id || DOC.status!=='inviato' || !stripeOn()) return false; var v=vocePerId(DOC.id); return !!(v && !v.x && incPuoLink(v)); }
+function pgPuoLink(){ if(!isPg() || !DOC.id || DOC.status!=='inviato' || !stripeOn()) return false; var v=vocePerId(DOC.id); if(!v) return false;
+ /* v4.19: piano per rata (importi o date diversi): il link della prima rata da pagare */
+ if(linkPerRata(v) || pianoNonUniforme(v) || (v.x && v.x.stato==='annullato')) return rateDi(v).some(rataPuoLink);
+ return !v.x && incPuoLink(v); }
 async function pgCreaLink(){
  if(!pgPuoLink()){ toast('Link non disponibile: richiesta non inviata, già pagata o modulo Stripe spento'); return; }
  var v=vocePerId(DOC.id); prevSendClose();
+ /* v4.19: rate di importo diverso (o già pagate per rata): link della prima rata da pagare */
+ if(linkPerRata(v) || pianoNonUniforme(v)){ var q=rateDi(v).filter(function(x){ return rataPuoLink(x); })[0];
+   if(q){ await rataLink(q); comChiudi(); var x1=primaRataLink(DOC.id); pgSendOpen(x1?payUrl(x1.token):''); return; } }
  var tok=await incLink(v,{noCom:true});
  pgSendOpen(tok?payUrl(tok):'');
 }
@@ -12698,7 +12867,8 @@ function pgSendOpen(url){
  $('psUrl').value=url||''; $('psRow').classList.toggle('hide',!url);
  var met=({bonifico:'bonifico bancario',sdd:'addebito SEPA (SDD) con mandato firmato',riba:'Ri.Ba.',stripe:'pagamento digitale'})[P.pay.method]||'metodo indicato';
  $('psPgNote').innerHTML = url
- ? 'La richiesta <b class="no-i18n">'+esc(P.head.numero||'')+'</b> è bloccata. Il cliente paga da questo link con carta o addebito SEPA e, prima di pagare, accetta le condizioni generali di fornitura su Stripe.'
+ ? 'La richiesta <b class="no-i18n">'+esc(P.head.numero||'')+'</b> è bloccata. Il cliente paga da questo link con carta o addebito SEPA e, prima di pagare, accetta le condizioni generali di fornitura su Stripe.'+
+   (primaRataLink(DOC.id) && !(PAG[DOC.id]&&PAG[DOC.id].stato!=='annullato') ? ' Questo link è per <b>'+esc(primaRataLink(DOC.id).voce||'la prima rata')+'</b> ('+eurC(primaRataLink(DOC.id).importo_c)+'): le altre rate hanno il loro link, da Incassi e fatturazione → Rate.' : '')
  : 'La richiesta <b class="no-i18n">'+esc(P.head.numero||'')+'</b> è bloccata. Metodo: <b>'+esc(met)+'</b>. Manda al cliente il PDF: con le coordinate per il pagamento.'+
  (pgPuoLink() ? ' Oppure crea il link Stripe: il cliente paga online con carta o addebito SEPA'+(P.pay.mode==='noleggio'?', poi i canoni si addebitano da soli':'')+'.<span class="pslink"><button type="button" class="azb az-crea" id="psCreaLink" onclick="pgCreaLink()">'+svgI(AZ.crea.ic)+'Crea link di pagamento</button></span>' : '');
  var tel=incTel(P.cli||{}), em=(''+(P.cli.email||'')).trim() || (typeof emailFrom==='function'?emailFrom(P.cli.contatti)||'':'');
@@ -12715,7 +12885,10 @@ function pgSendTesto(){
  'Grazie,\n'+(((P.creator.nome||'')+' '+(P.creator.cognome||'')).trim());
 }
 function pgPianoTesto(){
- var x=DOC.id&&PAG[DOC.id], pz=(x&&x.piano)||{}, ric=pz.ricorrenti||[]; if(!ric.length) return '';
+ var x=DOC.id&&PAG[DOC.id], pz=(x&&x.piano)||{}, ric=pz.ricorrenti||[];
+ var q0=DOC.id&&primaRataLink(DOC.id);
+ if(q0 && !(x && x.stato!=='annullato')) return 'Questo link è per '+(q0.voce||'la prima rata')+': '+eurC(q0.importo_c)+'. Per le scadenze successive riceverà il link di volta in volta.\n';
+ if(!ric.length) return '';
  var can=ric.reduce(function(a,q){ return a+(+q.importoC||0); },0), r0=ric[0];
  return 'Oggi paga '+eurC(+pz.primoC||can)+'; poi '+(r0.periodi-1)+' canoni '+(r0.intervallo==='year'?'annuali':'mensili')+' da '+eurC(can)+' addebitati automaticamente con lo stesso metodo.\n';
 }
@@ -13200,6 +13373,7 @@ async function incRegistra(v,o){
     if(r.error){ toast(/pagamento_registra|function|schema cache/i.test(r.error.message||'')?'Serve la patch 2s sul database':'Non registrato: '+r.error.message); return; }
     if(r.data && r.data.sessione_da_chiudere){ try{ await SB.functions.invoke('lp-pagamenti',{body:{azione:'chiudi', doc:v.r.id}}); }catch(e){} }
     if(r.data && r.data.incasso) INC[v.r.id]=r.data.incasso;
+    if(PAGQ[v.r.id]){ try{ await SB.functions.invoke('lp-pagamenti',{body:{azione:'chiudi_quote', doc:v.r.id}}); }catch(e){} }
     toast(imp>=res?'Pagamento registrato: documento saldato':o.rata?'Rata registrata':'Pagamento parziale registrato');
   }
   try{ await loadPagamenti(); await loadIncassi(); }catch(e){}
@@ -13209,7 +13383,7 @@ async function incRegistra(v,o){
 function estremiHtml(y){
   var es=(y&&y.estremi)||[]; if(!es.length) return '';
   return '<div class="pgest"><small>Pagamenti registrati</small><ul>'+es.map(function(e){
-    return '<li><b>'+eurC(e.importo_c)+'</b><span>'+esc(MET_EST[e.metodo]||e.metodo)+' · '+esc(isoFmt(e.data))+'</span>'+
+    return '<li><b>'+eurC(e.importo_c)+'</b><span>'+esc(metEst(e.metodo))+' · '+esc(isoFmt(e.data))+'</span>'+
       (e.riferimento?'<code class="no-i18n">'+esc(e.riferimento)+'</code>':'')+
       '<small class="no-i18n">'+esc([e.da,e.note].filter(Boolean).join(' · '))+'</small></li>'; }).join('')+'</ul></div>';
 }
@@ -13431,7 +13605,7 @@ if(typeof EVT_LAB!=='undefined') Object.assign(EVT_LAB,{
   I18N_FRAG=null;
 })();
 
-var APP_VERSION='v4.18.1';
+var APP_VERSION='v4.19.0';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
