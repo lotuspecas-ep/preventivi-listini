@@ -77,8 +77,8 @@ create index if not exists pagamenti_quote_stato_idx on public.pagamenti_quote(s
 alter table public.pagamenti_quote enable row level security;
 drop policy if exists pagamenti_quote_team on public.pagamenti_quote;
 create policy pagamenti_quote_team on public.pagamenti_quote for select to authenticated using (public.is_team());
-revoke all on public.pagamenti_quote from public, anon;
-revoke insert, update, delete on public.pagamenti_quote from authenticated;
+-- i privilegi predefiniti di Supabase danno tutto ad anon e authenticated (anche TRUNCATE): si toglie tutto e si dà solo la lettura
+revoke all on public.pagamenti_quote from public, anon, authenticated;
 grant select on public.pagamenti_quote to authenticated;
 grant select, insert, update on public.pagamenti_quote to service_role;
 
@@ -216,7 +216,7 @@ select
   to_regclass('public.pagamenti_quote') is not null                                                                       as tabella,
   (select relrowsecurity from pg_class where oid = 'public.pagamenti_quote'::regclass)                                     as rls_attiva,
   not has_table_privilege('anon', 'public.pagamenti_quote', 'select')                                                      as chiusa_anon,
-  not has_table_privilege('authenticated', 'public.pagamenti_quote', 'insert')                                             as utenti_non_scrivono,
+  not has_table_privilege('authenticated', 'public.pagamenti_quote', 'insert,update,delete,truncate')                        as utenti_non_scrivono,
   has_function_privilege('authenticated', 'public.pagamento_quota_prepara(text, integer, text, date, bigint, bigint, bigint, bigint)', 'execute') as prepara_team,
   not has_function_privilege('anon', 'public.pagamento_quota_prepara(text, integer, text, date, bigint, bigint, bigint, bigint)', 'execute')    as prepara_chiusa_anon,
   not has_function_privilege('authenticated', 'public.pagamento_quota_incassa(text, integer, bigint, date, text, text)', 'execute')             as incassa_solo_servizio,
