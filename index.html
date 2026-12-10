@@ -2267,6 +2267,63 @@
   .grpren input{min-width:220px;font-weight:600}
   .grpedit .posel{font-size:11px;color:var(--teal-deep);margin-bottom:3px;max-width:100%;font-weight:600}
   code.lcod{font-size:11px;background:var(--tint2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;color:var(--ink);font-weight:500}
+
+/* =================== v4.16.1 · barra comandi per funzione, stati, voci opzionali =================== */
+.toolbar .tbright{gap:6px}
+.toolbar button.tb{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;line-height:1.15;transition:background .12s,color .12s,border-color .12s}
+.toolbar button.tb .ic{width:16px;height:16px;flex:none}
+.toolbar .tbg{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.toolbar .tbg:not(:has(> button:not(.hide))),.toolbar .tbpair:not(:has(> button:not(.hide))){display:none}
+.toolbar .tbutil{padding-right:10px;margin-right:4px;border-right:1px solid rgba(255,255,255,.22)}
+/* consultazione: senza bordo, meno peso */
+.toolbar button.tb.util{background:transparent;border:1px solid transparent;color:rgba(255,255,255,.86);padding:8px 10px}
+.toolbar button.tb.util:hover{background:rgba(255,255,255,.12);color:#fff;filter:none}
+/* lavoro sul documento: contorno */
+.toolbar button.tb.ghost{border-color:rgba(255,255,255,.42)}
+.toolbar button.tb.ghost:hover{background:rgba(255,255,255,.1);filter:none}
+.toolbar button.tb.warn{background:transparent;color:#FFE1A3;border:1px solid rgba(242,196,107,.75)}
+.toolbar button.tb.warn:hover{background:rgba(242,196,107,.16);filter:none}
+.toolbar button.tb.ko{background:transparent;color:#FFD0C4;border:1px solid rgba(255,160,140,.55)}
+.toolbar button.tb.ko:hover{background:rgba(214,80,58,.3);color:#fff;filter:none}
+/* risposta del cliente: coppia unica, rosso a sinistra e verde a destra */
+.toolbar .tbpair{display:inline-flex;border:1px solid rgba(255,255,255,.32);border-radius:9px;overflow:hidden;background:rgba(0,0,0,.08)}
+.toolbar .tbpair button.tb{border:0;border-radius:0;background:transparent;padding:9px 13px}
+.toolbar .tbpair button.tb:not(.hide) + button.tb:not(.hide){border-left:1px solid rgba(255,255,255,.22)}
+.toolbar button.tb.ok{color:#B4F1CD}
+.toolbar button.tb.ok:hover{background:rgba(46,160,100,.38);color:#fff;filter:none}
+.toolbar .tbpair button.tb.ko:hover{background:rgba(214,80,58,.34)}
+/* azione principale: una sola, piena e in rilievo */
+.toolbar button.tb.primary{background:#fff;color:var(--teal-deep);border:0;box-shadow:0 1px 0 rgba(0,0,0,.06),0 6px 16px rgba(0,0,0,.22);padding:9px 16px;font-weight:700}
+.toolbar button.tb.primary:hover{background:#F1FAF8;filter:none}
+/* stato del documento */
+.tbstate.inviato{background:#DCEBFF;color:#1F4E8C}
+.tbstate.accettato{background:#E2F4EA;color:#1F7A48}
+.tbstate.rifiutato,.tbstate.annullato{background:#FBE3DD;color:#9A3A25}
+.tbstate.scaduto{background:rgba(255,255,255,.24);color:#fff}
+@media (max-width:1180px) and (min-width:641px){
+  .toolbar button.tb.util > span{display:none}
+  .toolbar button.tb.util{padding:8px 9px}
+}
+@media (max-width:640px){
+  .toolbar .tbg,.toolbar .tbutil{display:contents}
+  .toolbar .tbutil{border:0;padding:0;margin:0}
+  .toolbar .tbpair{flex:1 1 100%}
+  .toolbar .tbpair button.tb{flex:1 1 50%;font-size:12px;padding:9px 8px;gap:5px}
+  .toolbar > .tbgroup:first-child button.tb{flex:0 0 auto;min-width:0;padding:9px 14px}
+}
+/* totali: l'importo non va mai a capo */
+.totbox .l{gap:12px}
+.totbox .l.grand span:last-child{white-space:nowrap}
+/* voci opzionali sotto il totale: tipo, nome, importo allineato */
+.totbox .l.opzl{align-items:center;padding:8px 14px 8px 11px;border-left:4px solid transparent;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.totbox .l.opzl.agg{background:#FFF3CC;border-left-color:#B07A00}
+.totbox .l.opzl.dec{background:#E3F5EA;border-left-color:#1F7A48}
+.totbox .l.opzl .opzt{display:flex;flex-direction:column;gap:1px;min-width:0;color:var(--ink);font-size:12.5px}
+.totbox .l.opzl .opzt small{font-size:9.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.totbox .l.opzl.agg .opzt small{color:#8A5F00}
+.totbox .l.opzl.dec .opzt small{color:#1F7A48}
+.totbox .l.opzl .opzt b{font-weight:600;line-height:1.3}
+.totbox .l.opzl .opzv{white-space:nowrap;font-size:13.5px}
 </style>
 </head>
 <body class="locked">
@@ -2806,24 +2863,31 @@
     <div class="tbtitle"><span class="tb-title">Copia Commissioni</span><span class="tbstate bozza" id="tbState">Bozza</span></div>
   </div>
   <div class="tbgroup tbright">
-    <button class="tb ghost" type="button" id="btnSave" onclick="saveDraft()">Salva bozza</button>
-    <button class="tb ghost hide" type="button" id="btnMembers" onclick="openMembers()">Operatori</button>
-    <button class="tb ghost hide" type="button" id="btnUpload" onclick="openUpload()">Carica copia firmata</button>
-    <button class="tb ghost hide" type="button" id="btnCopy" onclick="openSignedCopy()">Apri copia firmata</button>
-    <button class="tb warn hide" type="button" id="btnEdit" onclick="editEmitted()">Modifica</button>
-    <button class="tb warn hide" type="button" id="btnRev" onclick="createRevision()">Crea revisione</button>
-    <span class="tbsep"></span>
-    <button class="tb ghost" type="button" onclick="exportPDF()">PDF</button>
-    <button class="tb ghost" type="button" onclick="printDoc()">Stampa</button>
-    <button class="tb ghost hide" type="button" id="btnOrdAnn" onclick="ordineAnnulla()">Annulla ordine</button>
-    <button class="tb ghost hide" type="button" id="btnPrevOrd" onclick="prevApriOrdine()">Apri l'ordine</button>
-    <button class="tb ghost hide" type="button" id="btnPrevLog" onclick="prevStoricoOpen()">Storico</button>
-    <button class="tb warn hide" type="button" id="btnPrevRev" onclick="prevRevisione()">Nuova revisione</button>
-    <button class="tb ghost hide" type="button" id="btnPrevRif" onclick="prevEsitoOpen('rifiutato')">Segna come rifiutato</button>
-    <button class="tb ghost hide" type="button" id="btnPrevAcc" onclick="prevEsitoOpen('accettato')">Segna come accettato</button>
-    <button class="tb primary hide" type="button" id="btnPrevInvia" onclick="prevInvia()">Invia al cliente</button>
-    <button class="tb primary hide" type="button" id="btnShare" onclick="openShare(false)">Condividi e invia</button>
-    <button class="tb primary" type="button" id="btnEmit" onclick="emitDoc()">Firma per emettere</button>
+    <span class="tbg tbutil">
+      <button class="tb util" type="button" onclick="exportPDF()" title="PDF" aria-label="PDF"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9 14l3 3 3-3"/></svg><span>PDF</span></button>
+      <button class="tb util" type="button" onclick="printDoc()" title="Stampa" aria-label="Stampa"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="7" rx="1"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg><span>Stampa</span></button>
+      <button class="tb util hide" type="button" id="btnPrevLog" onclick="prevStoricoOpen()" title="Storico" aria-label="Storico"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span>Storico</span></button>
+      <button class="tb util hide" type="button" id="btnCopy" onclick="openSignedCopy()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 15l2 2 4-4"/></svg><span>Apri copia firmata</span></button>
+      <button class="tb util hide" type="button" id="btnMembers" onclick="openMembers()">Operatori</button>
+    </span>
+    <span class="tbg">
+      <button class="tb ghost" type="button" id="btnSave" onclick="saveDraft()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3"/><path d="M7 21v-7h10v7"/></svg><span>Salva bozza</span></button>
+      <button class="tb ghost hide" type="button" id="btnUpload" onclick="openUpload()">Carica copia firmata</button>
+      <button class="tb warn hide" type="button" id="btnEdit" onclick="editEmitted()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Modifica</span></button>
+      <button class="tb warn hide" type="button" id="btnRev" onclick="createRevision()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Crea revisione</span></button>
+      <button class="tb warn hide" type="button" id="btnPrevRev" onclick="prevRevisione()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Nuova revisione</span></button>
+      <button class="tb ko hide" type="button" id="btnOrdAnn" onclick="ordineAnnulla()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg><span>Annulla ordine</span></button>
+    </span>
+    <span class="tbpair" role="group" aria-label="Risposta del cliente">
+      <button class="tb ko hide" type="button" id="btnPrevRif" onclick="prevEsitoOpen('rifiutato')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Segna come rifiutato</span></button>
+      <button class="tb ok hide" type="button" id="btnPrevAcc" onclick="prevEsitoOpen('accettato')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Segna come accettato</span></button>
+    </span>
+    <span class="tbg tbmain">
+      <button class="tb primary hide" type="button" id="btnPrevOrd" onclick="prevApriOrdine()"><span>Apri l'ordine</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <button class="tb primary hide" type="button" id="btnPrevInvia" onclick="prevInvia()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg><span class="lab">Invia al cliente</span></button>
+      <button class="tb primary hide" type="button" id="btnShare" onclick="openShare(false)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg><span>Condividi e invia</span></button>
+      <button class="tb primary" type="button" id="btnEmit" onclick="emitDoc()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21c3 0 4-2 6-2s2 2 4 2"/><path d="M15 4l5 5-9 9H6v-5z"/></svg><span>Firma per emettere</span></button>
+    </span>
   </div>
   <div class="tb-note ownonly"><span class="langsw" aria-label="Lingua"></span> <span>Utente <button class="lnkw no-i18n" type="button" id="whoami" onclick="openProfilo()">—</button></span> · <button class="lnkw" type="button" onclick="newDoc()">Nuovo documento</button> · <button class="lnkw" type="button" onclick="logout()">Esci</button> · File: <span id="fnamePreview">—</span></div>
 </div>
@@ -4761,7 +4825,8 @@ function opzTotHtml(c){
   if(!c.opz || !c.opz.length) return '';
   var h='<div class="l head2 opzh"><span>Voci opzionali · non incluse nel totale</span><span>imponibile</span></div>';
   c.opz.forEach(function(o){ var r=(P[o.k]||[])[o.i]||{}, n=(r.nome||r.descr||r.codice||'Voce opzionale').trim();
-    h+='<div class="l sub opzl '+o.tipo+'"><span>'+(o.tipo==='dec'?'Se attivi':'Se aggiungi')+' <b class="no-i18n">'+esc(n)+'</b></span><span>'+(o.tipo==='dec'?'− ':'+ ')+eurC(o.optC)+'</span></div>'; });
+    var dec=o.tipo==='dec';
+  h+='<div class="l opzl '+o.tipo+'"><span class="opzt"><small>'+(dec?'Se attivi':'Se aggiungi')+'</small><b class="no-i18n">'+esc(n)+'</b></span><span class="opzv">'+(dec?'−':'+')+'&nbsp;'+eurC(o.optC)+'</span></div>'; });
   return h;
 }
 function renderTotals(c){
@@ -5024,7 +5089,7 @@ function applyLock(){
   $('tbState').className='tbstate '+DOC.status;
   $('btnEdit').classList.toggle('hide',!(owner && locked && !hasClientSign()));
   $('btnRev').classList.toggle('hide',!(owner && locked && hasClientSign()));
-  $('btnShare').classList.toggle('hide',!(owner && !!USER));
+  $('btnShare').classList.toggle('hide',!(owner && !!USER)); $('btnShare').classList.toggle('primary',locked); $('btnShare').classList.toggle('ghost',!locked);
   $('btnUpload').classList.toggle('hide',!(owner && DOC.status==='emesso'));
   var sc=P.meta&&P.meta.signedCopy;
   $('btnCopy').classList.toggle('hide',!(owner && sc));
@@ -11428,7 +11493,7 @@ function applyTipo(){
   var puoEsito = owner && prev && !!USER && (mio || isAdmin());
   var aperto = ['bozza','inviato','scaduto'].indexOf(st)>=0;
   show('btnPrevInvia', owner && prev && !!USER && (st==='bozza'||st==='inviato'));
-  if($('btnPrevInvia')) $('btnPrevInvia').textContent = st==='inviato'?'Link e invio':'Invia al cliente';
+  if($('btnPrevInvia')){ var pil=$('btnPrevInvia').querySelector('.lab'); if(pil) pil.textContent = st==='inviato'?'Link e invio':'Invia al cliente'; }
   show('btnPrevAcc', puoEsito && aperto);
   show('btnPrevRif', puoEsito && aperto);
   show('btnPrevRev', owner && prev && !!USER && st!=='bozza');
@@ -12253,11 +12318,11 @@ if(typeof EVT_LAB!=='undefined') Object.assign(EVT_LAB,{
   I18N_FRAG=null;
 })();
 
-var APP_VERSION='v4.16.0';
+var APP_VERSION='v4.16.1';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
-var APP_BUILD='2026-12-09';
+var APP_BUILD='2026-12-10';
 var APP_PUBBLICATA='';
 /* Regole di calcolo con cui viene sigillato il documento. Si incrementa
    ogni volta che cambiano struttura o calcoli: i documenti emessi con una
