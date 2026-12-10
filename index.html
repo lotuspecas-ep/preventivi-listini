@@ -2395,6 +2395,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
   .rdoc.open .rdchev{transform:rotate(180deg)}
   .rdbody{border-top:1px solid #EFE6D3;padding:10px 12px 12px;background:#FFFDF8}
   .rdtools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 2px 10px}
+  #psPgNote .pslink{display:block;margin-top:10px}
   .rdtools .note{margin:0 auto 0 0}
   /* righe delle rate */
   .rtab{display:flex;flex-direction:column;background:#fff;border:1px solid #EEE6D6;border-radius:12px;overflow:hidden}
@@ -2432,7 +2433,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
   .rrow.late .az-sol{background:#B4462E;border-color:#B4462E;color:#fff}
   /* abbonamenti */
   .atab{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-top:3px solid #7A4FB3;border-radius:14px;overflow:hidden}
-  .arow{display:grid;grid-template-columns:minmax(160px,1.3fr) minmax(160px,1.4fr) 150px minmax(170px,1.3fr) 120px 140px;gap:12px;align-items:center;padding:11px 14px;border-top:1px solid #F0F2F1}
+  .arow{display:grid;grid-template-columns:minmax(160px,1.3fr) minmax(160px,1.4fr) 150px minmax(170px,1.3fr) 120px minmax(140px,max-content);gap:12px;align-items:center;padding:11px 14px;border-top:1px solid #F0F2F1}
   .arow.ahead{font-size:10.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;border-top:0;padding-top:8px;padding-bottom:8px;background:#F7F9F8}
   .arow b{font-size:13.5px;font-weight:600;line-height:1.3}
   .arow small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.3}
@@ -4522,9 +4523,8 @@ function validateDoc(p,c){
   }
   /* v4.4: pagamento digitale */
   if(p.pay.method==='stripe'){
-    var spi=stripePiano(p,c);
+    var spi=stripePianoLink(p,c);
     if(!stripeOn()) e.push({k:'pay.method',sec:'Pagamento',msg:'Il modulo Stripe è spento: scegli un altro metodo o fallo attivare da Pagamenti → Impostazioni Stripe.'});
-    if(p.pay.mode!=='classica') e.push({k:'pay.method',sec:'Pagamento',msg:'Il pagamento digitale non è disponibile per il noleggio operativo.'});
     if(spi.err) e.push({k:'pay.method',sec:'Pagamento',msg:spi.err});
     if(spi.primoC>SEPA_MAX_C) push('pay.stripe.sepa','Alla firma più di 10.000 €: oltre il limite di un addebito SEPA','Pagamento');
   }
@@ -6930,7 +6930,8 @@ async function loadImpostazioni(){
   try{ if($('viewEditor').classList.contains('active')) renderStripeBlock(LAST.c||computeAll(clone(P))); }catch(e){}
 }
 function stripeOn(){ return !!(IMP.stripe && IMP.stripe.on) && isTeam(); }
-function stripeDisponibile(p){ return stripeOn() && (p||P).pay.mode==='classica'; }
+/* v4.18.1: anche il noleggio (canone mensile per la durata, come il link creato dopo la firma) */
+function stripeDisponibile(p){ return stripeOn(); }
 function payUrl(tok){ return SB_AUTO.url+'/functions/v1/lp-pagamenti?p='+encodeURIComponent(tok); }
 /* piano Stripe dalle righe: Abbonamento (mensile, >1 mese) e Annuale pluriennale diventano canoni;
    il resto, gli sconti sul totale, le spese e l'arrotondamento IVA vanno nell'importo una tantum */
@@ -6968,12 +6969,12 @@ var STRIPE_PREV=null;
 function stripeSync(){
   var pay=P.pay;
   if(STRIPE_PREV==='stripe' && pay.method!=='stripe' && !isLocked() && pay.plan==='custom' && /^(Alla firma|Subito), online/.test(((pay.custom||[])[0]||{}).voce||'')){
-    pay.plan='unico'; pay.custom=[]; renderCustom();
-    document.querySelectorAll('#doc [data-k="pay.plan"]').forEach(function(el){ el.checked=(el.value==='unico'); });
+    pay.plan=pay.mode==='noleggio'?'rateale':'unico'; pay.custom=[]; renderCustom();
+    document.querySelectorAll('#doc [data-k="pay.plan"]').forEach(function(el){ el.checked=(el.value===pay.plan); });
   }
   STRIPE_PREV=pay.method;
   if(pay.method!=='stripe' || isLocked()) return false;
-  var c0=computeAll(P), pi=stripePiano(P,c0); if(pi.err) return false;
+  var c0=computeAll(P), pi=stripePianoLink(P,c0); if(pi.err) return false;
   var rows=stripeRighe(pi,c0.docDate), cambia=pay.ant.on || pay.plan!=='custom' || JSON.stringify(pay.custom||[])!==JSON.stringify(rows);
   if(!cambia) return false;
   pay.ant.on=false; pay.plan='custom'; pay.custom=rows;
@@ -6993,16 +6994,14 @@ function renderStripeBlock(c){
     lab.classList.toggle('off', off && ed);
     var inp=lab.querySelector('input');
     if(inp && !isLocked()){ if(off){ inp.disabled=true; inp.setAttribute('data-fixed',''); } else { inp.disabled=false; inp.removeAttribute('data-fixed'); } }
-    var why=!(off && ed) ? '' : pay.mode!=='classica' ? 'Pagamento digitale: con il noleggio si crea dopo la firma, da Pagamenti → Crea link di pagamento (canoni mensili automatici).'
-      : 'Pagamento digitale: il modulo Stripe è spento. Un amministratore lo attiva da Pagamenti → Impostazioni Stripe.';
+    var why=!(off && ed) ? '' : 'Pagamento digitale: il modulo Stripe è spento. Un amministratore lo attiva da Pagamenti → Impostazioni Stripe.';
     var w=$('pmethStripeWhy'); if(w){ w.textContent=why; w.classList.toggle('hide',!why); }
   }
   $('blkStripe').classList.toggle('hide',!sel);
   ['stepAnt','stepPlan'].forEach(function(id){ $(id).classList.toggle('stripe-lock',sel); });
   if(!sel) return;
-  var pi=stripePiano(P,c), e=$('stripeErr');
+  var pi=stripePianoLink(P,c), e=$('stripeErr');
   var errs=[]; if(pi.err) errs.push(pi.err);
-  if(pay.mode!=='classica') errs.push('Il pagamento digitale non è disponibile per il noleggio operativo.');
   if(!isLocked() && !stripeOn()) errs.push(IMP.ok?'Il modulo Stripe è spento: un amministratore lo attiva da Pagamenti → Impostazioni Stripe.':'Modulo Stripe non disponibile su questo database.');
   e.textContent=errs.join(' '); e.classList.toggle('hide',!errs.length);
   var h='<div class="sp-r"><span>'+(isPg()?'Subito, online':'Alla firma, online')+'</span><b>'+eurC(pi.primoC)+'</b></div>';
@@ -7091,7 +7090,7 @@ function renderPayKpi(){
 /* dopo l'emissione (e dalla condivisione): prepara il link di pagamento */
 async function preparaPagamento(manuale){
   if(P.pay.method!=='stripe' || !(sbConnected&&SB) || !DOC.id) return null;
-  var c=computeAll(P), pi=stripePiano(P,c); if(pi.err){ if(manuale) toast(pi.err); return null; }
+  var c=computeAll(P), pi=stripePianoLink(P,c); if(pi.err){ if(manuale) toast(pi.err); return null; }
   var piano={impC:pi.impC, totaleC:pi.totaleC, unaTantumC:pi.unaTantumC, primoC:pi.primoC, ricorrenti:pi.ricorrenti};
   var r=await SB.rpc('pagamento_prepara',{p_doc:DOC.id, p_piano:piano});
   if(r.error){ toast('Link di pagamento non preparato: '+r.error.message); return null; }
@@ -7233,15 +7232,20 @@ function rateDi(v){
   if(v._rate) return v._rate;
   var oggi=oggiIso(), out=[], x=v.x, pz=(x&&x.piano)||{}, ric=pz.ricorrenti||[], ab=(x&&x.abbonamento)||{};
   if(v.stato==='chiuso'){ v._rate=out; return out; }
-  if(x && ric.length && +ab.periodi>0){
+  /* v4.18.1: link con canoni creato ma non ancora pagato: le rate del piano del link (prima: una sola riga col totale) */
+  var abN=+ab.periodi>0 ? +ab.periodi : (x && ric.length && !(+x.incassato_c>0) && ['da_pagare','link_aperto','fallito','in_elaborazione'].indexOf(x.stato)>=0 ? (+ric[0].periodi||0) : 0);
+  if(x && ric.length && abN>0){
     /* Stripe con canoni: primo pagamento al Checkout, poi un canone per periodo fino alla fine fissata */
-    var n=+ab.periodi, can=ric.reduce(function(a,q){ return a+(+q.importoC||0); },0), step=ric[0].intervallo==='year'?12:1, pag=+ab.pagati||0;
+    var n=abN, can=ric.reduce(function(a,q){ return a+(+q.importoC||0); },0), step=ric[0].intervallo==='year'?12:1, pag=+ab.pagati||0;
     var fine=(''+(ab.fine||'')).slice(0,10), base=isoOk(fine)?isoAddMonths(fine,-n*step):(''+(x.incassato_il||x.created_at||v.r.data||oggi)).slice(0,10);
+    /* non ancora pagato: il primo pagamento è dovuto dalla creazione del link o, se dopo, dalla firma */
+    if(!(+ab.periodi>0)){ var b0=(''+(x.created_at||'')).slice(0,10), bf=(''+(dataFirmaDoc(v.r)||'')).slice(0,10); base=(bf>b0?bf:b0)||(''+(v.r.data||oggi)).slice(0,10); }
     var chiuso=ab.stato==='concluso'||ab.stato==='interrotto';
     for(var k=0;k<n;k++){
       var amt=k===0?((+pz.primoC)||can):can, d=isoAddMonths(base,k*step), st;
       if(k<pag) st='pagata';
       else if(k===pag && ab.stato==='insoluto') st='insoluta';
+      else if(k===0 && x.stato==='fallito') st='insoluta';
       else if(k===0 && v.stato==='elaborazione') st='elaborazione';
       else if(chiuso || k===0) st=rateStatoData(d,oggi);
       else st='automatica';
@@ -7354,6 +7358,8 @@ function rataPuoPagare(q){ var v=q.v; return !q.stripe && q.resC>0 && INC_OK && 
 function rataMenu(q){
   var m=[], v=q.v, aperta=q.resC>0 && q.st!=='automatica' && q.st!=='elaborazione';
   if(aperta){ m.push(['avvisa','Avviso di scadenza']); m.push(['sollecita','Sollecito di pagamento']); }
+  if(!v.x && incPuoLink(v)) m.push(['crea','Crea link di pagamento']);
+  if(comLinkAttivo(v)){ m.push(['invia','Invia il link di pagamento']); m.push(['copia','Copia link di pagamento']); }
   if(rataPuoPagare(q)) m.push(['paga','Segna pagata…','ok']);
   if(q.pagC>0){ m.push(['ricevuta','Invia la ricevuta di pagamento']); m.push(['pdf','Scarica la ricevuta (PDF)']); }
   m.push(['det','Dettagli del pagamento']); m.push(['open','Apri documento']);
@@ -7366,6 +7372,9 @@ function rataEsegui(q,az){
   else if(az==='ricevuta') comApri(v,'ricevuta',null,null,q);
   else if(az==='pdf') ricScarica(q);
   else if(az==='paga') rataPaga(q);
+  else if(az==='crea') incLink(v);
+  else if(az==='invia') comApri(v,'link');
+  else if(az==='copia'){ if(v.x&&v.x.token) copiaTesto(payUrl(v.x.token)); }
   else if(az==='det') pagApri(v);
   else if(az==='open') openDoc(v.r.id);
 }
@@ -7420,6 +7429,7 @@ function rateDocCard(v,rate,f){
   if(aperto){
     h+='<div class="rdbody"><div class="rdtools"><span class="note">'+esc(rateN(rate.length))+' · '+esc(rateMetodo(v))+'</span>';
     var scPag=rateScaduteDaSegnare(v,rate);
+    h+=linkBtnDi(v,false);
     if(scPag.length) h+='<button type="button" class="tb ghost dark" onclick="rateSegnaScadute(\''+esc(id)+'\')">'+esc(T('Segna pagate le rate scadute'))+' ('+scPag.length+')</button>';
     h+='<button type="button" class="tb ghost dark" onclick="openDoc(\''+esc(id)+'\')">'+esc(T('Apri documento'))+'</button></div>'+
       '<div class="rtab">'+rateTesta(false)+rate.map(function(q){ return rataRiga(q,false); }).join('')+'</div></div>';
@@ -7647,7 +7657,7 @@ function abbRiga(a){
     '<div class="ac-imp"><b class="no-i18n">'+eurC(a.canC)+'</b><small>/'+esc(T(a.per))+(a.per==='anno'?' · <span class="no-i18n">'+eurC(a.meseC)+'</span>/'+esc(T('mese')):'')+' · '+esc(T('IVA incl.'))+'</small></div>'+
     '<div class="ac-p"><span class="abar"><i style="width:'+Math.round(fatto/tot*100)+'%"></i></span><small>'+esc(quando)+'</small>'+prog+'</div>'+
     '<div class="ac-s"><span class="abadge2 ak-'+a.k+'">'+esc(T(ABB_T[a.k]))+'</span></div>'+
-    '<div class="ac-x">'+(a.rate?'<button type="button" class="tb ghost dark" onclick="rateDiDoc(\''+esc(v.r.id)+'\')">Rate</button>':'')+
+    '<div class="ac-x">'+linkBtnDi(v,true)+(a.rate?'<button type="button" class="tb ghost dark" onclick="rateDiDoc(\''+esc(v.r.id)+'\')">Rate</button>':'')+
       '<button type="button" class="tb ghost dark" onclick="openDoc(\''+esc(v.r.id)+'\')">Apri</button></div>'+
   '</div>';
 }
@@ -7696,10 +7706,10 @@ function incPuoLink(v){ var y=v.y||{};
    con anticipo e resti di arrotondamento nel primo pagamento (la somma è sempre il totale del documento) */
 function stripePianoLink(p,c){
   if((p.pay||{}).mode!=='noleggio') return stripePiano(p,c);
-  var mesi=c.mesi||0;
-  if(mesi<2) return {err:'Noleggio senza durata in mesi: indica la durata nel documento.'};
+  var mesi=c.mesi||0, ko=function(m){ return {impC:c.impC, totaleC:c.totC, unaTantumC:0, primoC:0, ricorrenti:[], err:m}; };
+  if(mesi<2) return ko('Noleggio senza durata in mesi: indica la durata nel documento.');
   var can=Math.floor((c.totC-c.antC)/mesi);
-  if(can<=0) return {err:'Canone di noleggio nullo: controlla gli importi del documento.'};
+  if(can<=0) return ko('Canone di noleggio nullo: controlla gli importi del documento.');
   var una=c.totC-can*mesi;
   return {impC:c.impC, totaleC:c.totC, unaTantumC:una, primoC:una+can, err:'',
     ricorrenti:[{nome:'Canone di noleggio '+mesi+' mesi', importoC:can, intervallo:'month', periodi:mesi}]};
@@ -8534,10 +8544,11 @@ async function incSegna(v,stato){
   if(await incSalva(v.r.id,{stato:stato, incassato_c:ok?v.tot:0, incassato_il:ok?oggiIso():null})) toast(ok?'Segnato come incassato':'Riaperto');
 }
 /* link Stripe anche dopo la firma, con qualunque metodo scelto nell'offerta (patch 2n) */
-async function incLink(v){
-  if(v.x && v.x.token){ copiaTesto(payUrl(v.x.token)); return; }
+async function incLink(v,o){
+  o=o||{};
+  if(v.x && v.x.token){ if(!o.noCom) copiaTesto(payUrl(v.x.token)); return v.x.token; }
   var p=migrate(clone(v.r.payload)), c=computeAll(p), pi=stripePianoLink(p,c);
-  if(pi.err){ toast(pi.err); return; }
+  if(pi.err){ toast(pi.err); return null; }
   /* prima di creare il link: cosa pagherà il cliente */
   var nol=(p.pay||{}).mode==='noleggio', r0=(pi.ricorrenti||[])[0], can=(pi.ricorrenti||[]).reduce(function(a,x){ return a+x.importoC; },0);
   var met=(p.pay||{}).method, carta=(IMP.stripe&&IMP.stripe.carta!==false), max=+((IMP.stripe||{}).carta_max||0);
@@ -8557,13 +8568,25 @@ async function incLink(v){
       '<small>Il link chiede subito tutto l\'importo ('+eurC(pi.primoC)+'). Crealo solo se il cliente vuole pagare tutto ora; altrimenti registra i pagamenti alle scadenze.</small>'+
       '<label class="plchk"><input type="checkbox" id="plTutto" onchange="setText(\'plErr\',\'\')"> Il cliente vuole pagare tutto ora</label><div class="merr" id="plErr" role="alert"></div></div>';
   }
-  if(!(await plChiedi(h))) return;
+  if(!(await plChiedi(h))) return null;
   var r=await SB.rpc('pagamento_prepara',{p_doc:v.r.id, p_piano:{impC:pi.impC, totaleC:pi.totaleC, unaTantumC:pi.unaTantumC, primoC:pi.primoC, ricorrenti:pi.ricorrenti}});
-  if(r.error){ toast('Link non creato: '+r.error.message); return; }
+  if(r.error){ toast('Link non creato: '+r.error.message); return null; }
   await loadPagamenti(); renderSezione(); renderPayKpi();
   toast('Link di pagamento creato');
+  if(o.noCom) return r.data;
   var nv=incVoci().filter(function(q){ return q.r.id===v.r.id; })[0];
   if(nv) comApri(nv,'link');
+  return r.data;
+}
+/* v4.18.1: link Stripe anche da Rate, Abbonamenti e dalla richiesta di pagamento (PG) */
+function vocePerId(id){ return incVoci().filter(function(x){ return x.r.id===id; })[0]||null; }
+function rateCreaLink(id){ var v=vocePerId(id); if(!v){ toast('Documento non trovato'); return; } incLink(v); }
+function rateInviaLink(id){ var v=vocePerId(id); if(v && comLinkAttivo(v)) comApri(v,'link'); }
+function linkBtnDi(v,breve){
+  var id=esc(v.r.id);
+  if(!v.x && incPuoLink(v)) return '<button type="button" class="azb az-crea" onclick="rateCreaLink(\''+id+'\')" title="'+esc(AZ.crea.tit)+'">'+svgI(AZ.crea.ic)+esc(T(breve?'Crea link':'Crea link di pagamento'))+'</button>';
+  if(comLinkAttivo(v)) return '<button type="button" class="azb az-invia" onclick="rateInviaLink(\''+id+'\')" title="'+esc(AZ.invia.tit)+'">'+svgI(AZ.invia.ic)+esc(T(breve?'Invia link':'Invia il link di pagamento'))+'</button>';
+  return '';
 }
 
 /* ===== v4.10: sezione Fatture =====
@@ -10938,6 +10961,7 @@ Object.assign(I18N,{
 "Sollecita canone":["Chase instalment", "Taksiti hatırlat"],
 "Crea link":["Create link", "Bağlantı oluştur"],
 "Invia link":["Send link", "Bağlantıyı gönder"],
+"Invia il link di pagamento":["Send the payment link", "Ödeme bağlantısını gönder"],
 "Ricorda link":["Remind link", "Bağlantıyı hatırlat"],
 "Sollecito di pagamento al cliente (WhatsApp, email o altro)":["Payment reminder to the customer (WhatsApp, email or other)", "Müşteriye ödeme hatırlatması (WhatsApp, e-posta veya diğer)"],
 "Il canone automatico non è andato a buon fine: avvisa il cliente":["The automatic instalment failed: notify the customer", "Otomatik taksit başarısız: müşteriyi bilgilendirin"],
@@ -12654,11 +12678,18 @@ async function pgInvia(){
  if(!chk.ok){ showErrors('Controllo dopo l\'invio non riuscito', chk.msg+' Annulla la richiesta e creane una nuova prima di mandarla.',[{k:'tot',sec:'Integrità',msg:chk.msg}]); applyLock(); return; }
  applyLock(); refreshCounts();
  }
- var tok=null;
- if(P.pay.method==='stripe'){
- var x=PAG[DOC.id]; tok=x&&x.token;
- if(!tok) tok=await preparaPagamento(false);
- }
+ /* v4.18.1: il link già creato (anche da Incassi, con un altro metodo nella richiesta) si mostra sempre */
+ var tok=null, x0=PAG[DOC.id];
+ if(x0 && x0.token && x0.stato!=='annullato') tok=x0.token;
+ else if(P.pay.method==='stripe') tok=await preparaPagamento(false);
+ pgSendOpen(tok?payUrl(tok):'');
+}
+/* v4.18.1: crea il link Stripe dalla richiesta inviata, qualunque sia il metodo scelto */
+function pgPuoLink(){ if(!isPg() || !DOC.id || DOC.status!=='inviato' || !stripeOn()) return false; var v=vocePerId(DOC.id); return !!(v && !v.x && incPuoLink(v)); }
+async function pgCreaLink(){
+ if(!pgPuoLink()){ toast('Link non disponibile: richiesta non inviata, già pagata o modulo Stripe spento'); return; }
+ var v=vocePerId(DOC.id); prevSendClose();
+ var tok=await incLink(v,{noCom:true});
  pgSendOpen(tok?payUrl(tok):'');
 }
 function pgSendOpen(url){
@@ -12668,7 +12699,8 @@ function pgSendOpen(url){
  var met=({bonifico:'bonifico bancario',sdd:'addebito SEPA (SDD) con mandato firmato',riba:'Ri.Ba.',stripe:'pagamento digitale'})[P.pay.method]||'metodo indicato';
  $('psPgNote').innerHTML = url
  ? 'La richiesta <b class="no-i18n">'+esc(P.head.numero||'')+'</b> è bloccata. Il cliente paga da questo link con carta o addebito SEPA e, prima di pagare, accetta le condizioni generali di fornitura su Stripe.'
- : 'La richiesta <b class="no-i18n">'+esc(P.head.numero||'')+'</b> è bloccata. Metodo: <b>'+esc(met)+'</b>. Manda al cliente il PDF: con le coordinate per il pagamento.'+(P.pay.method==='stripe'?' Il link Stripe non è pronto: crealo da Incassi e fatturazione → Pagamenti.':'');
+ : 'La richiesta <b class="no-i18n">'+esc(P.head.numero||'')+'</b> è bloccata. Metodo: <b>'+esc(met)+'</b>. Manda al cliente il PDF: con le coordinate per il pagamento.'+
+ (pgPuoLink() ? ' Oppure crea il link Stripe: il cliente paga online con carta o addebito SEPA'+(P.pay.mode==='noleggio'?', poi i canoni si addebitano da soli':'')+'.<span class="pslink"><button type="button" class="azb az-crea" id="psCreaLink" onclick="pgCreaLink()">'+svgI(AZ.crea.ic)+'Crea link di pagamento</button></span>' : '');
  var tel=incTel(P.cli||{}), em=(''+(P.cli.email||'')).trim() || (typeof emailFrom==='function'?emailFrom(P.cli.contatti)||'':'');
  $('psWa').title=tel?'+'+tel:'Scegli il contatto in WhatsApp'; $('psMail').title=em||'Scrivi l\'indirizzo nel programma di posta';
  $('prevSendModal').classList.remove('hide'); document.documentElement.classList.add('modal-open');
@@ -12678,9 +12710,14 @@ function pgSendTesto(){
  var ref=(''+(P.cli.referente||'')).trim(), c=LAST.c||computeAll(clone(P)), url=PREV_SEND.url;
  return 'Buongiorno'+(ref?' '+ref:'')+',\n'+
  'ecco la richiesta di pagamento '+(P.head.numero||'')+' di '+(P.creator.societa||'Lotus Pecas Italia Srl')+' per '+eurC(c.totC)+' IVA inclusa.\n'+
- (url ? 'Può pagare da qui, con carta o addebito SEPA: '+url+'\nPrima del pagamento le chiederemo di accettare le condizioni generali di fornitura.\n'
+ (url ? 'Può pagare da qui, con carta o addebito SEPA: '+url+'\n'+pgPianoTesto()+'Prima del pagamento le chiederemo di accettare le condizioni generali di fornitura.\n'
  : 'Trova in allegato il PDF con il riepilogo e le coordinate per il pagamento.\n')+
  'Grazie,\n'+(((P.creator.nome||'')+' '+(P.creator.cognome||'')).trim());
+}
+function pgPianoTesto(){
+ var x=DOC.id&&PAG[DOC.id], pz=(x&&x.piano)||{}, ric=pz.ricorrenti||[]; if(!ric.length) return '';
+ var can=ric.reduce(function(a,q){ return a+(+q.importoC||0); },0), r0=ric[0];
+ return 'Oggi paga '+eurC(+pz.primoC||can)+'; poi '+(r0.periodi-1)+' canoni '+(r0.intervallo==='year'?'annuali':'mensili')+' da '+eurC(can)+' addebitati automaticamente con lo stesso metodo.\n';
 }
 async function pgAnnulla(){
  if(!isPg() || SHARE || !DOC.id || ['bozza','inviato'].indexOf(DOC.status)<0) return;
@@ -13394,7 +13431,7 @@ if(typeof EVT_LAB!=='undefined') Object.assign(EVT_LAB,{
   I18N_FRAG=null;
 })();
 
-var APP_VERSION='v4.18.0';
+var APP_VERSION='v4.18.1';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
