@@ -6496,7 +6496,7 @@ async function cambiaPassword(){
   if(ME.v42) SB.rpc('profilo_evento',{p_azione:'password_cambiata'}).then(function(){ renderAttivita('pfAtt',null); },function(){});
   toast('Password aggiornata');
 }
-var ATT_LAB={email_inviata:'Email inviata da info@lotuspecas.it',email_non_inviata:'Email non inviata (errore del server di posta)',mfa_azzerata:'Verifica in due passaggi azzerata',conferma_password_errata:'Password sbagliata in una conferma (eliminazione dal listino)',account_creato:'Account creato',permessi_modificati:'Tipologia o ruolo modificati',password_reimpostata:'Password temporanea assegnata',
+var ATT_LAB={email_inviata:'Email inviata da info@lotuspecas.it',email_non_inviata:'Email non inviata (errore del server di posta)',mfa_azzerata:'Verifica in due passaggi azzerata',lingua_modificata:'Lingua dell\'interfaccia cambiata',conferma_password_errata:'Password sbagliata in una conferma (eliminazione dal listino)',account_creato:'Account creato',permessi_modificati:'Tipologia o ruolo modificati',password_reimpostata:'Password temporanea assegnata',
   sospeso:'Accesso sospeso',riattivato:'Accesso riattivato',profilo_aggiornato:'Profilo aggiornato',password_cambiata:'Password cambiata',
   guida_vista:'Guida introduttiva completata',primo_accesso:'Primo accesso',login:'Accesso all\'app',logout:'Uscita dall\'app',
   user_updated_password:'Password cambiata',user_recovery_requested:'Richiesta di reimpostazione password',user_signedup:'Registrazione'};
@@ -6513,6 +6513,7 @@ async function renderAttivita(host,uid){
     if(e.tipo==='documento' && d.numero) extra.push(d.numero+(d.a?' → '+d.a:''));
     if(/^email_/.test(e.azione) && d.a) extra.push('→ '+[].concat(d.a).join(', ')+(d.oggetto?' · '+d.oggetto:'')+(d.errore?' · '+d.errore:''));
     if(e.azione==='permessi_modificati' && d.dopo) extra.push((TIPI[d.dopo.tipo]||'')+(RUOLI[d.dopo.ruolo]?' · '+RUOLI[d.dopo.ruolo].t:''));
+    if(e.azione==='lingua_modificata' && d.dopo) extra.push([d.prima,d.dopo].map(function(k){ return (LANGS.filter(function(x){ return x.k===k; })[0]||{t:k||'—'}).t; }).join(' → '));
     if(e.da && e.da.toLowerCase()!==io && e.tipo!=='accesso') extra.push('da '+e.da);
     if(d.ip) extra.push('IP '+d.ip);
     return '<li class="t-'+esc(e.tipo)+'"><time>'+esc(new Date(e.at).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}))+'</time><b>'+esc(lab)+'</b>'+(extra.length?'<small class="no-i18n">'+esc(extra.join(' · '))+'</small>':'')+'</li>';
@@ -6552,12 +6553,19 @@ async function chiudiGuida(){
     try{ await SB.rpc('profilo_salva',{p:{guida_vista:true}}); await SB.rpc('profilo_evento',{p_azione:'guida_vista'}); }catch(e){} }
 }
 /* ---- utenti e accessi ---- */
-var UT={rows:[],f:'',liv:'',edit:null,loaded:false};
+var UT={rows:[],f:'',liv:'',edit:null,loaded:false,lingue:null};
 async function loadUtenti(force){
   if(UT.loaded && !force) return true;
   var r=await SB.rpc('utenti_lista'); if(r.error){ UT.rows=[]; return false; }
-  UT.rows=r.data||[]; UT.loaded=true; return true;
+  UT.rows=r.data||[]; UT.loaded=true;
+  /* v4.24.2: lingua di ogni utente (patch 3d). Senza la patch resta null e la lingua degli altri è in sola lettura. */
+  UT.lingue=null;
+  try{ var l=await SB.rpc('utenti_lingue'); if(!l.error && l.data && typeof l.data==='object') UT.lingue=l.data; }catch(e){}
+  if(UT.lingue) UT.rows.forEach(function(u){ if(u.user_id && UT.lingue[u.user_id]) u.lingua=UT.lingue[u.user_id]; });
+  return true;
 }
+/* v4.24.2: l'amministratore cambia la lingua di un altro utente già registrato (per sé si usa Il mio profilo) */
+function utLinguaModificabile(u){ return !!(u && u.registrato && !u.io && isAdmin() && UT.lingue && u.lingua); }
 async function openUtenti(){
   if(!gestisceUtenti()){ toast('Non hai i permessi per gestire gli utenti'); return; }
   showView('utenti'); $('utBody').innerHTML='<tr><td colspan="5" class="note">Caricamento…</td></tr>';
@@ -6691,15 +6699,20 @@ function openUtente(u,preset){
   utSetTipo(u?(u.tipo==='team'?'team':'partner'):(preset.tipo||(isAdmin()?'team':'partner')));
   utTipoCambia(u?u.ruolo:(preset.ruolo||''));
   $('utEmail').value=u?u.email:(preset.email||''); $('utEmail').disabled=!!u;
-  $('utNome').value=u?u.nome||'':''; $('utCognome').value=u?u.cognome||'':''; $('utTel').value=u?u.telefono||'':''; $('utLingua').value=LANG;
-  ['utNome','utCognome','utTel','utLingua'].forEach(function(id){ $(id).disabled=!nuovo; });
+  $('utNome').value=u?u.nome||'':''; $('utCognome').value=u?u.cognome||'':''; $('utTel').value=u?u.telefono||'':'';
+  /* v4.24.2: per un utente già registrato si mostra la sua lingua, non quella di chi gestisce */
+  $('utLingua').value=(!nuovo && u.lingua) ? u.lingua : LANG;
+  ['utNome','utCognome','utTel'].forEach(function(id){ $(id).disabled=!nuovo; });
+  $('utLingua').disabled=!(nuovo || utLinguaModificabile(u));
+  $('utLingua').title=(nuovo || utLinguaModificabile(u)) ? '' : !isAdmin() ? 'La lingua la cambia l\'utente da Il mio profilo, o un amministratore'
+    : !UT.lingue ? 'Per cambiarla serve l\'aggiornamento del database (patch 3d)' : 'Il profilo dell\'utente si crea al primo accesso: dopo potrai cambiarne la lingua';
   $('utAzioni').classList.toggle('hide',nuovo);
   $('utMfa').classList.toggle('hide',!(u&&u.registrato&&!u.io));
   if(u&&u.registrato){ $('utSosp').classList.toggle('hide',!!u.sospeso); $('utRiatt').classList.toggle('hide',!u.sospeso);
     var st=utStato(u); $('utStato').innerHTML='<span class="accst '+(st.k==='ok'?'ok':st.k==='sospesi'?'ko':'wait')+'">'+esc(st.t)+'</span> '+(u.ultimo_accesso?'Ultimo accesso '+esc(new Date(u.ultimo_accesso).toLocaleString('it-IT')):'Mai entrato')+' · account dal '+esc(new Date(u.creato).toLocaleDateString('it-IT'));
     $('utStato').classList.remove('hide'); $('utAttBox').open=false; $('utAtt').innerHTML=''; }
   else $('utStato').classList.add('hide');
-  setText('utOk', !u?'Invita':(u.registrato?'Salva permessi':'Crea accesso'));
+  setText('utOk', !u?'Invita':(u.registrato?(utLinguaModificabile(u)?'Salva':'Salva permessi'):'Crea accesso'));
   $('utOk').classList.remove('hide');
   $('utPw').classList.add('hide'); setText('utErr','');
   $('utModal').classList.remove('hide'); document.documentElement.classList.add('modal-open');
@@ -6727,9 +6740,34 @@ async function salvaUtente(){
   if(!ruolo){ setText('utErr','Scegli il ruolo.'); return; }
   var body;
   if(u && u.registrato){
-    if(u.tipo===tipo && u.ruolo===ruolo && (u.partner_id||'')===partner){ closeUtente(); return; }
-    if(u.tipo==='team' && tipo!=='team' && !confirm('Togliere '+u.email+' dal team Lotus Pecas? Perde subito la vista su tutti i documenti.')) return;
-    body={azione:'modifica',user_id:u.user_id,tipo:tipo,ruolo:ruolo,partner_id:partner||null};
+    /* v4.24.2: permessi (lp-accessi) e lingua (patch 3d) si salvano insieme */
+    var lin=$('utLingua').value, cambiaLin=utLinguaModificabile(u) && lin!==u.lingua;
+    var cambiaPerm=!(u.tipo===tipo && u.ruolo===ruolo && (u.partner_id||'')===partner);
+    if(!cambiaPerm && !cambiaLin){ closeUtente(); return; }
+    if(cambiaPerm && u.tipo==='team' && tipo!=='team' && !confirm('Togliere '+u.email+' dal team Lotus Pecas? Perde subito la vista su tutti i documenti.')) return;
+    $('utOk').disabled=true;
+    try{
+      if(cambiaPerm){
+        var rp=await lpAccessi({azione:'modifica',user_id:u.user_id,tipo:tipo,ruolo:ruolo,partner_id:partner||null});
+        if(rp.nofn){ utNoFn(); return; }
+        if(rp.error){ setText('utErr',UT_ERR[rp.error]||('Operazione non riuscita: '+rp.error)); return; }
+      }
+      if(cambiaLin){
+        var rl=await SB.rpc('utente_lingua_salva',{p_user:u.user_id,p_lingua:lin});
+        if(rl.error){ var m=(rl.error.message||'')+'';
+          var k=/NON_AUTORIZZATO/.test(m)?'NON_AUTORIZZATO':/PROFILO_ASSENTE/.test(m)?'PROFILO_ASSENTE':/function|PGRST202|schema cache/i.test(m)?'NO_3D':'';
+          setText('utErr',(cambiaPerm?'Permessi aggiornati, lingua non salvata: ':'')+(k==='NON_AUTORIZZATO'?UT_ERR.NON_AUTORIZZATO
+            :k==='PROFILO_ASSENTE'?'Il profilo dell\'utente si crea al primo accesso: dopo potrai cambiarne la lingua.'
+            :k==='NO_3D'?'Per cambiare la lingua degli altri utenti serve l\'aggiornamento del database (patch 3d).'
+            :'Lingua non salvata ('+m+').'));
+          if(cambiaPerm){ await loadUtenti(true); renderUtentiOvunque(); loadMittenti(); UT.edit=UT.rows.filter(function(x){ return x.user_id===u.user_id; })[0]||u; }
+          return; }
+      }
+    } finally { $('utOk').disabled=false; }
+    await loadUtenti(true); renderUtentiOvunque(); if(cambiaPerm) loadMittenti();
+    closeUtente();
+    toast(cambiaPerm&&cambiaLin?'Permessi e lingua aggiornati':cambiaPerm?'Permessi aggiornati: valgono subito':'Lingua aggiornata: l\'utente la vede dal prossimo accesso');
+    return;
   } else {
     var em=($('utEmail').value||'').trim().toLowerCase();
     if(!emailValid(em)){ setText('utErr','Email non valida.'); return; }
@@ -17012,6 +17050,26 @@ if(typeof EVT_LAB!=='undefined') Object.assign(EVT_LAB,{
   );
   I18N_FRAG=null;
 })();
+/* ================= v4.24.2: LINGUA DEGLI UTENTI (11/12/2026) =================
+   Gli amministratori cambiano la lingua di un altro utente da Utenti e accessi → Gestisci (patch 3d). */
+(function(){
+  var N={
+    "La lingua la cambia l'utente da Il mio profilo, o un amministratore":["The user changes the language from My profile, or an administrator does","Dili kullanıcı Profilim'den ya da bir yönetici değiştirir","Die Sprache ändert der Benutzer unter Mein Profil oder ein Administrator"],
+    "Per cambiarla serve l'aggiornamento del database (patch 3d)":["Changing it requires the database update (patch 3d)","Değiştirmek için veritabanı güncellemesi (yama 3d) gerekir","Zum Ändern ist das Datenbank-Update (Patch 3d) nötig"],
+    "Il profilo dell'utente si crea al primo accesso: dopo potrai cambiarne la lingua":["The user's profile is created at the first sign-in: after that you can change its language","Kullanıcının profili ilk girişte oluşturulur: ardından dilini değiştirebilirsiniz","Das Profil des Benutzers entsteht bei der ersten Anmeldung: danach kannst du seine Sprache ändern"],
+    "Il profilo dell'utente si crea al primo accesso: dopo potrai cambiarne la lingua.":["The user's profile is created at the first sign-in: after that you can change its language.","Kullanıcının profili ilk girişte oluşturulur: ardından dilini değiştirebilirsiniz.","Das Profil des Benutzers entsteht bei der ersten Anmeldung: danach kannst du seine Sprache ändern."],
+    "Per cambiare la lingua degli altri utenti serve l'aggiornamento del database (patch 3d).":["Changing other users' language requires the database update (patch 3d).","Diğer kullanıcıların dilini değiştirmek için veritabanı güncellemesi (yama 3d) gerekir.","Um die Sprache anderer Benutzer zu ändern, ist das Datenbank-Update (Patch 3d) nötig."],
+    "Permessi e lingua aggiornati":["Permissions and language updated","Yetkiler ve dil güncellendi","Berechtigungen und Sprache aktualisiert"],
+    "Lingua aggiornata: l'utente la vede dal prossimo accesso":["Language updated: the user will see it from their next sign-in","Dil güncellendi: kullanıcı bir sonraki girişinde görecek","Sprache aktualisiert: der Benutzer sieht sie ab der nächsten Anmeldung"],
+    "Lingua dell'interfaccia cambiata":["Interface language changed","Arayüz dili değiştirildi","Sprache der Oberfläche geändert"]
+  };
+  for(var k in N) I18N[k]=N[k];
+  I18N_RX.push(
+    [/^Permessi aggiornati, lingua non salvata: (.+)$/,function(m){ return 'Permissions updated, language not saved: '+T(m[1]); },function(m){ return 'Yetkiler güncellendi, dil kaydedilmedi: '+T(m[1]); },function(m){ return 'Berechtigungen aktualisiert, Sprache nicht gespeichert: '+T(m[1]); }],
+    [/^Lingua non salvata \((.+)\)\.$/,'Language not saved ($1).','Dil kaydedilmedi ($1).','Sprache nicht gespeichert ($1).']
+  );
+  I18N_FRAG=null;
+})();
 /* ================= v4.20: USCITA DA UNA BOZZA CON MODIFICHE NON SALVATE (10/12/2026) =================
    Richiesta di Edoardo: uscendo da una bozza, o tornando indietro, l'app chiede se salvare.
    Vale per la freccia dell'editor, la Home, ogni passaggio a un'altra schermata, l'apertura di un altro
@@ -17084,7 +17142,7 @@ async function editEsciOk(){ if(ESCI_OK || !editModificato()) return true; retur
   });
 })();
 
-var APP_VERSION='v4.24.1';
+var APP_VERSION='v4.24.2';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
