@@ -1,4 +1,4 @@
-// Supabase Edge Function "lp-pagamenti" · Copia Commissioni v4.11 · v4.17 richieste di pagamento dirette · v4.19 link per rata
+// Supabase Edge Function "lp-pagamenti" · Copia Commissioni v4.11 · v4.17 richieste di pagamento dirette · v4.19 link per rata · v4.25 email e testi del Checkout
 // Modulo "Pagamenti digitali (Stripe)": un solo endpoint per più usi.
 //
 //   GET  ?p=<token>            link di pagamento del cliente (dopo la firma). Crea al momento una
@@ -41,6 +41,16 @@
 // pagamento_quota_incassa (metodo 'stripe'). Nessun addebito automatico. Azioni nuove dall'app (team):
 // 'chiudi_quote' (rate già coperte da pagamenti registrati a mano: la sessione aperta scade) e
 // 'chiudi_sessione' (una sessione Checkout del documento da far scadere, es. link unico sostituito dalle rate).
+//
+// v4.25 (email e testi del Checkout):
+// - email del Checkout: email del cliente → email scritta nel campo contatti → PEC. Mai un indirizzo del team
+//   (@lotuspecas.com / @lotuspecas.it). Se manca tutto resta vuota e la scrive il cliente.
+// - testi con le parole del documento: "Ordine N del data" / "Richiesta di pagamento N del data", cliente con
+//   P.IVA (C.F. per i privati), cosa si paga oggi e dopo, "IVA inclusa"; dati di Lotus Pecas sotto il pulsante.
+// - Link nascosto (wallet_options.link.display=never): mostrava solo la carta salvata e nascondeva il SEPA.
+//   Si riattiva con l'impostazione stripe.link = true.
+// - una sessione aperta si riusa solo se è stata creata con gli stessi dati (metadata.firma); altrimenti scade
+//   e se ne crea una nuova (es. email del cliente corretta, testi nuovi).
 //
 // Le chiamate a Stripe usano l'API REST con fetch (nessuna libreria): più semplice da testare.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -144,21 +154,73 @@ export function aggiungi(unix: number, intervallo: string, n: number): number {
   return Math.floor(d.getTime() / 1000);
 }
 
-const eur = (c: number) => (Number(c || 0) / 100).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
-export function testoCanoni(numero: string, ric: any[], richiesta = false): string {
-  const r = ric[0] || {}, n = Math.max(0, Number(r.periodi || 0) - 1), anno = r.intervallo === 'year';
-  const can = ric.reduce((a, x) => a + Number(x.importoC || 0), 0);
-  return ((richiesta ? `Pagamento previsto dalla richiesta ${numero} di Lotus Pecas Italia, alle condizioni generali di fornitura. Dopo questo primo pagamento, `
-    : `Pagamento previsto dal contratto ${numero} firmato con Lotus Pecas Italia. Dopo questo primo pagamento, `) +
-    `${n} ${anno ? (n === 1 ? 'canone annuale' : 'canoni annuali') : (n === 1 ? 'canone mensile' : 'canoni mensili')} da ${eur(can)} ` +
-    `addebitati in automatico con lo stesso metodo; alla fine del contratto gli addebiti si fermano da soli.`).slice(0, 1200);
+// numeri come nell'app: punto per le migliaia, virgola per i decimali (1.234,56 €)
+export const eur = (c: number) => {
+  const v = Math.round(Number(c || 0)), s = v < 0 ? '-' : '', a = Math.abs(v);
+  return s + String(Math.floor(a / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + String(a % 100).padStart(2, '0') + ' €';
+};
+export const dataIt = (iso: string) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? `${m[3]}/${m[2]}/${m[1]}` : ''; };
+
+// ---------- v4.25: email e testi del Checkout, con le parole del documento ----------
+export const LP_DATI = 'Lotus Pecas Italia S.r.l. · P.IVA e C.F. IT14273320961 · sede legale Viale Sabotino 19/2, 20135 Milano (MI) · info@lotuspecas.it';
+const EMAIL_OK = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/;
+const EMAIL_IN = /[^\s@,;:<>()"']+@[^\s@,;:<>()"']+\.[^\s@,;:<>()"']{2,}/;
+const EMAIL_TEAM = /@lotuspecas\.(com|it)$/i;
+// email del cliente, poi un'email scritta nel campo contatti (vecchi documenti), poi la PEC; mai un indirizzo del team
+export function emailCliente(cli: any): { email: string; fonte: string } {
+  const prove: [string, unknown][] = [['email', cli?.email], ['contatti', (EMAIL_IN.exec(String(cli?.contatti || '')) || [''])[0]], ['pec', cli?.pec]];
+  for (const [fonte, v] of prove) {
+    const e = String(v || '').trim();
+    if (EMAIL_OK.test(e) && !EMAIL_TEAM.test(e)) return { email: e, fonte };
+  }
+  return { email: '', fonte: 'cliente' };   // la scrive il cliente nel Checkout
 }
 
-const dataIt = (iso: string) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? `${m[3]}/${m[2]}/${m[1]}` : ''; };
-export function testoRata(numero: string, voce: string, importo: number, richiesta = false): string {
-  return ((richiesta ? `Pagamento previsto dalla richiesta ${numero} di Lotus Pecas Italia, alle condizioni generali di fornitura: `
-    : `Pagamento previsto dal contratto ${numero} firmato con Lotus Pecas Italia: `) +
-    `${voce || 'rata'}, ${eur(importo)}. Nessun addebito automatico: le altre scadenze si pagano dal loro link.`).slice(0, 1200);
+export type Ctx = { rif: string; intro: string; cliente: string };
+// "Ordine LP-2026-0013 del 04/11/2026" come nell'app (Incassi → Rate); cliente con P.IVA, C.F. per i privati
+export function contesto(d: any, numero: string, richiesta: boolean): Ctx {
+  const cli = d?.payload?.cli || {};
+  const nome = String(cli.ragione || [cli.nome, cli.cognome].filter(Boolean).join(' ')).replace(/\s+/g, ' ').trim();
+  const id = String(cli.piva || '').trim();
+  const cliente = nome ? nome + (id ? ` (${cli.soggetto === 'privato' ? 'C.F.' : 'P.IVA'} ${id})` : '') : '';
+  const data = dataIt(d?.payload?.head?.data);
+  const rif = `${richiesta ? 'Richiesta di pagamento' : 'Ordine'} ${numero}${data ? ' del ' + data : ''}`;
+  const intro = richiesta
+    ? `${rif} di Lotus Pecas Italia S.r.l.${cliente ? ' a ' + cliente : ''}, alle condizioni generali di fornitura.`
+    : `${rif} tra Lotus Pecas Italia S.r.l.${cliente ? ' e ' + cliente : ''}, firmato dal cliente.`;
+  return { rif, intro, cliente };
+}
+const periodi = (anno: boolean, n: number) => anno ? (n === 1 ? 'canone annuale' : 'canoni annuali') : (n === 1 ? 'canone mensile' : 'canoni mensili');
+const conCliente = (t: string, c: Ctx) => t + (c.cliente ? ' · ' + c.cliente : '');
+
+// link con canoni automatici: cosa si paga oggi e cosa viene addebitato dopo
+export function testoCanoni(c: Ctx, ric: any[], unaC = 0): string {
+  const r = ric[0] || {}, n = Math.max(1, Number(r.periodi || 0)), anno = r.intervallo === 'year';
+  const can = ric.reduce((a, x) => a + Number(x.importoC || 0), 0), tipo = anno ? 'canone annuale' : 'canone';
+  const oggi = unaC > 0 ? `importo una tantum ${eur(unaC)} + ${tipo} 1 di ${n} ${eur(can)}, totale ${eur(unaC + can)}` : `${tipo} 1 di ${n}, ${eur(can)}`;
+  const giro = anno ? 'un anno' : 'un mese';
+  const poi = n <= 1 ? ''
+    : n === 2 ? ` Poi: ${tipo} 2 di 2, ${eur(can)}, addebitato in automatico con lo stesso metodo ${giro} dopo questo pagamento; dopo gli addebiti si fermano da soli.`
+    : ` Poi: ${anno ? 'canoni annuali' : 'canoni'} dal 2 al ${n}, ${eur(can)} ciascuno, addebitati in automatico con lo stesso metodo ogni ${anno ? 'anno' : 'mese'} a partire da ${giro} dopo questo pagamento; dopo il ${n}° gli addebiti si fermano da soli.`;
+  return `${c.intro} Oggi: ${oggi}.${poi} Importi IVA inclusa.`.slice(0, 1200);
+}
+// link unico senza canoni
+export function testoUnico(c: Ctx, importoC: number): string {
+  return `${c.intro} Questo pagamento: importo una tantum, ${eur(importoC)} IVA inclusa. Pagamento unico: nessun addebito automatico.`.slice(0, 1200);
+}
+// link di una rata (importoC può essere il resto di una rata già pagata in parte)
+export function testoRata(c: Ctx, voce: string, scad: string, importoC: number, rataC = importoC): string {
+  const resto = rataC > importoC ? ` (resto della rata da ${eur(rataC)}, già pagata in parte)` : '';
+  return `${c.intro} Questo pagamento: ${voce || 'rata'}${scad ? ', scadenza ' + scad : ''}, ${eur(importoC)} IVA inclusa${resto}. Nessun addebito automatico: ogni altra scadenza si paga dal suo link.`.slice(0, 1200);
+}
+export function testoCondizioni(app: string, c: Ctx): string {
+  return `Accetto le [condizioni generali di fornitura](${app}termini.html) di Lotus Pecas Italia S.r.l. per la ${c.rif.charAt(0).toLowerCase()}${c.rif.slice(1)}.`;
+}
+// impronta dei dati della sessione: una sessione aperta si riusa solo se l'impronta è la stessa
+export async function firmaSessione(params: Record<string, unknown>): Promise<string> {
+  const { success_url: _s, cancel_url: _c, ...resto } = params as any;
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(resto)));
+  return [...new Uint8Array(h)].slice(0, 8).map((x) => x.toString(16).padStart(2, '0')).join('');
 }
 // stati di una rata in cui il link non si paga più
 const QUOTA_CHIUSA = ['pagato', 'in_elaborazione', 'rimborsato', 'contestato', 'annullato'];
@@ -190,26 +252,28 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
     if (!d || (richiesta ? d.status !== 'inviato' : d.status !== 'firmato')) return torna('errore', token, richiesta ? 'richiesta' : 'firma');
     // il metodo non si controlla qui: il pagamento esiste solo se pagamento_prepara l'ha validato
     // (dalla v4.5 anche per documenti firmati con altro metodo: link creato dopo la firma)
-    // sessione ancora valida per almeno 10 minuti: si riusa
-    if (p.sessione && p.sessione_url && p.stato === 'link_aperto' && new Date(p.sessione_scade).getTime() > Date.now() + 600000) return redirect(p.sessione_url);
-
     const piano = p.piano || {};
     const ric: any[] = Array.isArray(piano.ricorrenti) ? piano.ricorrenti : [];
     const numero = d.numero || d.payload?.head?.numero || p.doc_id;
-    const etichetta = (richiesta ? 'Richiesta di pagamento ' : 'Offerta ') + numero;
+    const c = contesto(d, numero, richiesta);
     const metodi: string[] = [];
     if (imp.sepa !== false) metodi.push('sepa_debit');
     if (imp.carta !== false && Number(piano.primoC || 0) <= Number(imp.carta_max || 0) * 100) metodi.push('card');
     if (!metodi.length) return torna('errore', token, 'metodi');
+    const unaC = Number(piano.unaTantumC) > 0 ? Number(piano.unaTantumC) : 0;
     const righe: any[] = [];
-    if (Number(piano.unaTantumC) > 0) righe.push({ quantity: 1, price_data: { currency: 'eur', unit_amount: Number(piano.unaTantumC),
-      product_data: { name: `${etichetta} · importo una tantum` } } });
-    ric.forEach((r) => righe.push({ quantity: 1, price_data: { currency: 'eur', unit_amount: Number(r.importoC),
-      recurring: { interval: r.intervallo === 'year' ? 'year' : 'month' },
-      product_data: { name: `${String(r.nome || 'Canone').slice(0, 200)} · canone ${r.intervallo === 'year' ? 'annuale' : 'mensile'} (${r.periodi})` } } }));
+    if (unaC) righe.push({ quantity: 1, price_data: { currency: 'eur', unit_amount: unaC,
+      product_data: { name: `Importo una tantum · ${c.rif}`.slice(0, 250), description: conCliente('IVA inclusa', c).slice(0, 500) } } });
+    ric.forEach((r) => {
+      const anno = r.intervallo === 'year', n = Number(r.periodi || 0);
+      righe.push({ quantity: 1, price_data: { currency: 'eur', unit_amount: Number(r.importoC),
+        recurring: { interval: anno ? 'year' : 'month' },
+        product_data: { name: `${String(r.nome || 'Canone').slice(0, 120)} · ${c.rif}`.slice(0, 250),
+          description: conCliente(`${n} ${periodi(anno, n)} da ${eur(Number(r.importoC))} IVA inclusa`, c).slice(0, 500) } } });
+    });
     if (!righe.length) return torna('errore', token, 'importo');
     const meta = { doc_id: p.doc_id, numero, origine: 'copia-commissioni' };
-    const email = String(d.payload?.cli?.email || '').trim();
+    const em = emailCliente(d.payload?.cli);
     const params: Record<string, unknown> = {
       mode: ric.length ? 'subscription' : 'payment',
       line_items: righe,
@@ -219,30 +283,45 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
       locale: 'it',
       success_url: APP + '?pagamento=ok&p=' + token,
       cancel_url: APP + '?pagamento=annullato&p=' + token,
-      customer_email: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? email : undefined,
+      customer_email: em.email || undefined,
+      wallet_options: { link: { display: imp.link === true ? 'auto' : 'never' } },
     };
+    const testi: Record<string, unknown> = { after_submit: { message: LP_DATI } };
+    if (ric.length) {
+      const r0 = ric[0], n0 = Number(r0.periodi || 0);
+      params.subscription_data = { metadata: meta, description: `${c.rif} · ${n0} ${periodi(r0.intervallo === 'year', n0)}` };
+      // il consenso al riutilizzo del metodo lo mostra Stripe; qui il collegamento all'ordine firmato (o alla richiesta)
+      testi.submit = { message: testoCanoni(c, ric, unaC) };
+    } else {
+      params.customer_creation = 'always';
+      params.payment_intent_data = { metadata: meta, description: `${c.rif} · importo una tantum` };
+      testi.submit = { message: testoUnico(c, unaC) };
+    }
+    // v4.17: senza un ordine firmato, il cliente accetta le condizioni generali nel Checkout
+    if (richiesta) {
+      params.consent_collection = { terms_of_service: 'required' };
+      testi.terms_of_service_acceptance = { message: testoCondizioni(APP, c) };
+    }
+    params.custom_text = testi;
+    const firma = await firmaSessione(params);
+    // sessione ancora valida per almeno 10 minuti e creata con gli stessi dati: si riusa
+    let sostituita = '';
+    if (p.sessione && p.sessione_url && p.stato === 'link_aperto' && new Date(p.sessione_scade).getTime() > Date.now() + 600000) {
+      const v = await sessioneValida(p.sessione, firma);
+      if (v === 'riusa') return redirect(p.sessione_url);
+      if (v === 'completa') return torna('gia', token);
+      sostituita = p.sessione;
+    }
+    params.metadata = { ...meta, firma };
     // solo in modalità test e con impostazione test_clock: cliente legato a un test clock (rinnovi simulati)
     let clock = '';
     if (TEST && imp.test_clock === true) {
-      const tc = await stripeApi(KEY, 'test_helpers/test_clocks', { frozen_time: Math.floor(Date.now() / 1000), name: `Offerta ${numero}`.slice(0, 300) }, 'POST', f);
+      const tc = await stripeApi(KEY, 'test_helpers/test_clocks', { frozen_time: Math.floor(Date.now() / 1000), name: c.rif.slice(0, 300) }, 'POST', f);
       const cu = await stripeApi(KEY, 'customers', { email: params.customer_email, test_clock: tc.id, metadata: meta }, 'POST', f);
-      clock = tc.id; params.customer = cu.id; params.customer_email = undefined;
+      clock = tc.id; params.customer = cu.id; params.customer_email = undefined; delete params.customer_creation;
     }
-    const testi: Record<string, unknown> = {};
-    if (ric.length) {
-      params.subscription_data = { metadata: meta, description: etichetta };
-      // il consenso al riutilizzo del metodo lo mostra Stripe; qui il collegamento al contratto firmato (o alla richiesta)
-      testi.submit = { message: testoCanoni(numero, ric, richiesta) };
-    }
-    else { if (!params.customer) params.customer_creation = 'always'; params.payment_intent_data = { metadata: meta, description: etichetta }; }
-    // v4.17: senza un contratto firmato, il cliente accetta le condizioni generali nel Checkout
-    if (richiesta) {
-      params.consent_collection = { terms_of_service: 'required' };
-      testi.terms_of_service_acceptance = { message: `Accetto le [condizioni generali di fornitura](${APP}termini.html) di Lotus Pecas Italia per la richiesta ${numero}.` };
-    }
-    if (Object.keys(testi).length) params.custom_text = testi;
     let s: any;
-    try { s = await stripeApi(KEY, 'checkout/sessions', params, 'POST', f, `sess-${token}-${clock}-${Math.floor(Date.now() / 60000)}`); }
+    try { s = await stripeApi(KEY, 'checkout/sessions', params, 'POST', f, `sess-${token}-${firma}-${clock}-${Math.floor(Date.now() / 60000)}`); }
     catch (e) {
       const m = String((e as Error).message || e);
       // URL delle condizioni non impostato su Stripe (Impostazioni → Dettagli pubblici): il cliente vede un messaggio chiaro
@@ -255,8 +334,22 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
     if (clock) await db.evento(p.doc_id, 'pagamento_test_clock', { test_clock: clock });
     await db.aggiorna(p.doc_id, { stato: 'link_aperto', sessione: s.id, sessione_url: s.url,
       sessione_scade: new Date((s.expires_at || Math.floor(Date.now() / 1000) + 86400) * 1000).toISOString() });
-    await db.evento(p.doc_id, 'pagamento_link_aperto', { sessione: s.id, metodi });
+    await db.evento(p.doc_id, 'pagamento_link_aperto', { sessione: s.id, metodi, email: em.fonte, ...(sostituita ? { sostituita } : {}) });
     return redirect(s.url);
+  }
+
+  // ---- v4.25: una sessione aperta si riusa solo se è stata creata con gli stessi dati ----
+  // dati diversi (email corretta, testi nuovi, importo): la vecchia scade e se ne crea una nuova.
+  // In caso di dubbio (Stripe non risponde, scadenza non riuscita) si riusa: mai due sessioni aperte insieme.
+  async function sessioneValida(id: string, firma: string): Promise<'riusa' | 'nuova' | 'completa'> {
+    let s: any;
+    try { s = await stripeApi(KEY, 'checkout/sessions/' + encodeURIComponent(id), undefined, 'GET', f); }
+    catch (_) { return 'riusa'; }
+    if (s?.status === 'complete') return 'completa';
+    if (s?.status !== 'open') return 'nuova';
+    if (s?.metadata?.firma === firma) return 'riusa';
+    try { const x = await stripeApi(KEY, 'checkout/sessions/' + encodeURIComponent(id) + '/expire', {}, 'POST', f); return x?.status === 'expired' ? 'nuova' : 'riusa'; }
+    catch (_) { return 'riusa'; }
   }
 
   // ---- v4.19: link di una rata ----
@@ -277,40 +370,49 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
       await db.aggiornaQuota(q.doc_id, q.quota, { stato: 'annullato', sessione_url: null, sessione_scade: null });
       return torna('gia', token);
     }
-    if (q.sessione && q.sessione_url && q.stato === 'link_aperto' && importo === Number(q.importo_c)
-      && new Date(q.sessione_scade).getTime() > Date.now() + 600000) return redirect(q.sessione_url);
     const numero = d.numero || d.payload?.head?.numero || q.doc_id;
-    const etichetta = (richiesta ? 'Richiesta di pagamento ' : 'Offerta ') + numero;
+    const c = contesto(d, numero, richiesta);
     const voce = String(q.voce || ('Rata ' + (Number(q.quota) + 1))).slice(0, 80);
     const metodi: string[] = [];
     if (imp.sepa !== false) metodi.push('sepa_debit');
     if (imp.carta !== false && importo <= Number(imp.carta_max || 0) * 100) metodi.push('card');
     if (!metodi.length) return torna('errore', token, 'metodi');
     const meta = { doc_id: q.doc_id, quota: String(q.quota), numero, origine: 'copia-commissioni' };
-    const email = String(d.payload?.cli?.email || '').trim();
+    const em = emailCliente(d.payload?.cli);
     const scad = dataIt(q.scadenza);
     const params: Record<string, unknown> = {
       mode: 'payment',
       line_items: [{ quantity: 1, price_data: { currency: 'eur', unit_amount: importo,
-        product_data: { name: `${etichetta} · ${voce}${scad ? ' · scadenza ' + scad : ''}`.slice(0, 250) } } }],
+        product_data: { name: `${voce}${scad ? ' · scadenza ' + scad : ''} · ${c.rif}`.slice(0, 250), description: conCliente('IVA inclusa', c).slice(0, 500) } } }],
       allowed_payment_method_types: metodi,
       client_reference_id: q.doc_id,
       metadata: meta,
       locale: 'it',
       success_url: APP + '?pagamento=ok&p=' + token,
       cancel_url: APP + '?pagamento=annullato&p=' + token,
-      customer_email: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? email : undefined,
+      customer_email: em.email || undefined,
       customer_creation: 'always',
-      payment_intent_data: { metadata: meta, description: `${etichetta} · ${voce}` },
+      payment_intent_data: { metadata: meta, description: `${c.rif} · ${voce}` },
+      wallet_options: { link: { display: imp.link === true ? 'auto' : 'never' } },
     };
-    const testi: Record<string, unknown> = { submit: { message: testoRata(numero, voce, importo, richiesta) } };
+    const testi: Record<string, unknown> = { submit: { message: testoRata(c, voce, scad, importo, Number(q.importo_c)) }, after_submit: { message: LP_DATI } };
     if (richiesta) {
       params.consent_collection = { terms_of_service: 'required' };
-      testi.terms_of_service_acceptance = { message: `Accetto le [condizioni generali di fornitura](${APP}termini.html) di Lotus Pecas Italia per la richiesta ${numero}.` };
+      testi.terms_of_service_acceptance = { message: testoCondizioni(APP, c) };
     }
     params.custom_text = testi;
+    const firma = await firmaSessione(params);
+    // sessione ancora valida per almeno 10 minuti e creata con gli stessi dati (importo compreso): si riusa
+    let sostituita = '';
+    if (q.sessione && q.sessione_url && q.stato === 'link_aperto' && new Date(q.sessione_scade).getTime() > Date.now() + 600000) {
+      const v = await sessioneValida(q.sessione, firma);
+      if (v === 'riusa') return redirect(q.sessione_url);
+      if (v === 'completa') return torna('gia', token);
+      sostituita = q.sessione;
+    }
+    params.metadata = { ...meta, firma };
     let s: any;
-    try { s = await stripeApi(KEY, 'checkout/sessions', params, 'POST', f, `sessq-${token}-${importo}-${Math.floor(Date.now() / 60000)}`); }
+    try { s = await stripeApi(KEY, 'checkout/sessions', params, 'POST', f, `sessq-${token}-${importo}-${firma}-${Math.floor(Date.now() / 60000)}`); }
     catch (e) {
       const m = String((e as Error).message || e);
       if (richiesta && /terms of service|terms_of_service/i.test(m)) {
@@ -321,7 +423,7 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
     }
     await db.aggiornaQuota(q.doc_id, q.quota, { stato: 'link_aperto', sessione: s.id, sessione_url: s.url,
       sessione_scade: new Date((s.expires_at || Math.floor(Date.now() / 1000) + 86400) * 1000).toISOString() });
-    await db.evento(q.doc_id, 'pagamento_link_aperto', { sessione: s.id, metodi, quota: q.quota, voce, importo_c: importo });
+    await db.evento(q.doc_id, 'pagamento_link_aperto', { sessione: s.id, metodi, quota: q.quota, voce, importo_c: importo, email: em.fonte, ...(sostituita ? { sostituita } : {}) });
     return redirect(s.url);
   }
 
