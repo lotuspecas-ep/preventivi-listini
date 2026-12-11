@@ -1137,6 +1137,42 @@
   #doc.exporting #extraAdd{display:none}
   /* condividi e invia */
   .shtabs{display:flex;gap:4px;padding:0 16px;border-bottom:1px solid var(--line);overflow-x:auto;background:#fff}
+  /* v4.22: in un pop-up basso (finestra piccola o zoom alto) la barra delle schede non si schiaccia:
+     prima scendeva a 25 px, il testo toccava la linea e la sottolineatura della scheda attiva spariva */
+  .shtabs{flex-shrink:0;overflow-y:hidden;scrollbar-width:none}.shtabs::-webkit-scrollbar{display:none}
+  .shtab{margin-bottom:-1px}
+  /* ===== v4.22: avviso di pagamento ricevuto (in alto a destra) ===== */
+  .cashstack{position:fixed;top:14px;right:14px;z-index:9999;display:flex;flex-direction:column;gap:10px;width:min(360px,calc(100vw - 28px));pointer-events:none}
+  .cashcard{pointer-events:auto;position:relative;display:flex;gap:12px;align-items:center;text-align:left;width:100%;border:1px solid #cfe7df;background:#fff;
+    border-radius:14px;padding:12px 58px 15px 12px;box-shadow:0 14px 34px rgba(10,60,50,.20),0 2px 6px rgba(10,60,50,.08);font:inherit;color:var(--ink);cursor:pointer;overflow:hidden;
+    animation:cashIn .6s cubic-bezier(.2,1.35,.4,1) both}
+  .cashcard:hover{border-color:var(--teal)} .cashcard:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+  .cashcard.out{animation:cashOut .35s ease-in both}
+  .cashcoin{position:relative;flex:0 0 46px;height:46px}
+  .cashic{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:21px;color:#7a4b00;
+    background:radial-gradient(circle at 35% 30%,#fff1bf,#f6bf3a 58%,#c98a0c);box-shadow:inset 0 -3px 0 rgba(0,0,0,.14),0 3px 8px rgba(201,138,12,.35);animation:cashCoin 1.1s ease-out .12s both}
+  .cashcard.sepa .cashic{color:#0d4466;background:radial-gradient(circle at 35% 30%,#e3f4ff,#86c7ec 58%,#3d8fbf);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12),0 3px 8px rgba(61,143,191,.3)}
+  .cashspark i{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#f6bf3a;opacity:0;animation:cashSpark .9s ease-out both}
+  .cashcard.sepa .cashspark{display:none}
+  .casht{min-width:0;flex:1}
+  .casht b{display:block;font-size:12.5px;color:var(--teal-deep);letter-spacing:.2px}
+  .casht .cashimp{display:block;font-size:16px;font-weight:800;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .casht .cashcli{display:block;font-size:13px;font-weight:600;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .casht small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .casht small.cashdett{white-space:normal}
+  .cashbtns{position:absolute;top:6px;right:6px;display:flex;gap:2px}
+  .cashbtns button{border:0;background:transparent;color:var(--muted);width:24px;height:24px;border-radius:6px;cursor:pointer;display:grid;place-items:center;font-size:16px;line-height:1}
+  .cashbtns button:hover{background:var(--tint2);color:var(--ink)}
+  .cashbar{position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--teal),#f6bf3a);animation:cashBar 14s linear both}
+  .cashcard.sepa .cashbar{background:linear-gradient(90deg,var(--teal),#86c7ec)}
+  .cashcard:hover .cashbar,.cashcard:focus-within .cashbar{animation-play-state:paused}
+  @keyframes cashIn{0%{transform:translateX(115%) scale(.92);opacity:0}100%{transform:none;opacity:1}}
+  @keyframes cashOut{to{transform:translateX(115%);opacity:0}}
+  @keyframes cashCoin{0%{transform:rotateY(0) scale(.5)}55%{transform:rotateY(540deg) scale(1.12)}100%{transform:rotateY(720deg) scale(1)}}
+  @keyframes cashSpark{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+  @keyframes cashBar{from{width:100%}to{width:0}}
+  @media (prefers-reduced-motion:reduce){ .cashcard,.cashic,.cashspark i{animation:none} .cashbar{animation-duration:14s} }
+
   .shtab{flex:0 0 auto;border:0;background:transparent;font:inherit;font-size:13px;font-weight:600;color:var(--muted);padding:12px 12px 10px;border-bottom:3px solid transparent;cursor:pointer;min-height:44px}
   .shtab.on{color:var(--teal-deep);border-bottom-color:var(--teal-deep)}
   .shpane{display:flex;flex-direction:column;gap:12px}
@@ -2682,7 +2718,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
 <div id="viewList" class="view">
   <div class="listwrap">
     <div class="lhead">
-      <button class="tb ghost dark" type="button" onclick="goHome()">← Home</button>
+      <button class="tb ghost dark navback" type="button" onclick="navIndietro()">← <span class="navlab">Home</span></button>
       <h1 class="ltitle2" id="listTitle">Ordini</h1>
       <button class="tb solid" type="button" id="listNew" onclick="listNuovo()">+ Nuovo ordine</button>
     </div>
@@ -2729,7 +2765,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
 <div id="viewIncassi" class="view">
   <div class="listwrap">
     <div class="lhead">
-      <button class="tb ghost dark" type="button" onclick="goHome()">← Home</button>
+      <button class="tb ghost dark navback" type="button" onclick="navIndietro()">← <span class="navlab">Home</span></button>
       <div class="lht"><h1 class="ltitle2">Incassi e fatturazione</h1><div class="note" id="incAgg"></div></div>
       <button class="tb ghost dark hide" type="button" id="incImpBtn" onclick="openImpostazioni()"><span class="stdot" id="incStripeDot"></span>Impostazioni Stripe</button>
       <button class="tb ghost dark" type="button" onclick="openIncassi(true)">Aggiorna</button>
@@ -2819,7 +2855,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
 <div id="viewClienti" class="view">
   <div class="listwrap">
     <div class="lhead">
-      <button class="tb ghost dark" type="button" onclick="goHome()">← Home</button>
+      <button class="tb ghost dark navback" type="button" onclick="navIndietro()">← <span class="navlab">Home</span></button>
       <div style="margin-right:auto">
         <h1 class="ltitle2">Anagrafica Clienti e Partners</h1>
         <div class="note" id="cliSub">Schede riutilizzabili per compilare i documenti</div>
@@ -2859,7 +2895,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
 <div id="viewProfilo" class="view">
   <div class="listwrap">
     <div class="lhead">
-      <button class="tb ghost dark" type="button" onclick="goHome()">← Home</button>
+      <button class="tb ghost dark navback" type="button" onclick="navIndietro()">← <span class="navlab">Home</span></button>
       <div style="margin-right:auto"><h1 class="ltitle2">Il mio profilo</h1><div class="note">Dati, impostazioni, sicurezza e attività del tuo account</div></div>
       <button class="tb ghost dark" type="button" onclick="logout()">Esci</button>
     </div>
@@ -2927,7 +2963,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
 <div id="viewImpostazioni" class="view">
   <div class="listwrap">
     <div class="lhead">
-      <button class="tb ghost dark" type="button" onclick="openIncassi()">← Pagamenti</button>
+      <button class="tb ghost dark navback" type="button" onclick="navIndietro()">← <span class="navlab">Pagamenti</span></button>
       <div style="margin-right:auto"><h1 class="ltitle2">Impostazioni Stripe</h1><div class="note">Pagamenti digitali: le scelte valgono per tutto il team · solo amministratori</div></div>
     </div>
     <div class="impwarn hide" id="impMissing">Le impostazioni non sono ancora disponibili sul database: serve la patch 2m.</div>
@@ -3005,7 +3041,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
 <div id="viewUtenti" class="view">
   <div class="listwrap">
     <div class="lhead">
-      <button class="tb ghost dark" type="button" onclick="goHome()">← Home</button>
+      <button class="tb ghost dark navback" type="button" onclick="navIndietro()">← <span class="navlab">Home</span></button>
       <div style="margin-right:auto"><h1 class="ltitle2">Gestisci Utenti e Accessi</h1><div class="note" id="utSub">Chi entra nell'app, con quale tipologia e quali permessi</div></div>
       <button class="tb solid" type="button" onclick="openUtente(null)">+ Invita utente</button>
     </div>
@@ -3034,7 +3070,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
 <div id="viewListino" class="view">
   <div class="listwrap">
     <div class="lhead">
-      <button class="tb ghost dark ownonly" type="button" onclick="goHome()">← Home</button>
+      <button class="tb ghost dark ownonly navback" type="button" onclick="navIndietro()">← <span class="navlab">Home</span></button>
       <div style="margin-right:auto">
         <h1 class="ltitle2">Listino prezzi 2026</h1>
         <div class="note" id="listinoSub">Prezzi IVA 22% esclusa · riservato al team Lotus Pecas</div>
@@ -3066,7 +3102,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
 <div id="viewEditor" class="view">
 <div class="toolbar" id="toolbar">
   <div class="tbgroup">
-    <button class="tb ghost ownonly" type="button" onclick="goHome()" aria-label="Torna alla home">←</button>
+    <button class="tb ghost ownonly navback" id="edBack" type="button" onclick="navIndietro()" aria-label="Indietro" title="Indietro">←</button>
     <div class="tbtitle"><span class="tb-title">Copia Commissioni</span><span class="tbstate bozza" id="tbState">Bozza</span></div>
   </div>
   <div class="tbgroup tbright">
@@ -6045,9 +6081,88 @@ var LSKEY='lp_docs_v2';
 
 function toast(msg){ var t=$('toast'); if(!t)return; t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(function(){ t.classList.remove('show'); },3000); }
 function showView(name){
+  var prima=vistaAttiva(); if(!NAV_SKIP && prima && prima!==name) navPush(prima);
   ['viewHub','viewList','viewEditor','viewShare','viewListino','viewClienti','viewProfilo','viewUtenti','viewImpostazioni','viewPagamento','viewIncassi'].forEach(function(v){ var el=$(v); if(el) el.classList.toggle('active', v==='view'+name.charAt(0).toUpperCase()+name.slice(1)); });
   try{ window.scrollTo(0,0); }catch(e){}
+  navEtichette();
 }
+/* ===== v4.22: il tasto ← torna alla pagina precedente =====
+   Prima ogni ← portava alla Home. Ora ogni cambio di pagina lascia una traccia con lo stato per
+   ritrovarla com'era (lista e filtro, sezione di Incassi con la rata o il pagamento aperti,
+   documento nell'editor, posizione nella pagina). Il tasto Indietro del browser e del telefono usa
+   lo stesso storico: con un pop-up aperto lo chiude, senza cambiare pagina. */
+var NAV=[], NAV_MAX=40, NAV_SKIP=false, NAV_BUSY=false;
+function vistaAttiva(){ var a=document.querySelector('.view.active'); return a ? a.id.replace(/^view/,'').replace(/^./,function(c){ return c.toLowerCase(); }) : ''; }
+function navTraccia(v){ return !!v && v!=='share' && v!=='pagamento' && !SHARE && !!USER; }
+function navStato(v){
+  var s={y:Math.round(window.scrollY||0)};
+  if(v==='list'){ s.f=currentFilter; s.t=LIST_TIPO; }
+  else if(v==='incassi'){ s.sez=INC_SEZ; s.drill=INC_DRILL; s.fdrill=FAT_DRILL; s.rateDoc=RATE_DOC; }
+  else if(v==='editor'){ s.id=(DOC&&DOC.id)||''; s.num=(P&&P.head&&P.head.numero)||''; s.tipo=(DOC&&DOC.tipo)||''; }
+  else if(v==='clienti'){ s.tab=(typeof CLI!=='undefined'&&CLI.tab)||''; }
+  return s;
+}
+function navPush(v){
+  if(!navTraccia(v)) return; var x={v:v, s:navStato(v)};
+  if(v==='editor' && !x.s.id) return;   /* documento mai salvato: non si può riaprire */
+  var t=NAV[NAV.length-1]; if(t && t.v===x.v && (v!=='editor' || t.s.id===x.s.id)) NAV.pop();
+  NAV.push(x); if(NAV.length>NAV_MAX) NAV.shift();
+  try{ history.pushState({lpNav:true},''); }catch(e){}
+}
+/* dall'editor a un altro documento (preventivo ↔ ordine collegato, revisione, nuovo documento) */
+function navDaEditor(nuovoId){ if(!NAV_SKIP && vistaAttiva()==='editor' && DOC && DOC.id && DOC.id!==nuovoId) navPush('editor'); }
+function navEti(x){ var s=x.s||{};
+  return x.v==='hub'?'Home' : x.v==='list'?(s.t==='preventivo'?'Preventivi':s.t==='pagamento'?'Richieste di pagamento':'Ordini')
+    : x.v==='incassi'?({riepilogo:'Riepilogo',pagamenti:'Pagamenti',rate:'Rate',abbonamenti:'Abbonamenti',fatture:'Fatture'}[s.sez]||'Incassi')
+    : x.v==='editor'?(s.num||'Documento') : x.v==='clienti'?'Anagrafica' : x.v==='listino'?'Listino' : x.v==='profilo'?'Profilo'
+    : x.v==='utenti'?'Utenti' : x.v==='impostazioni'?'Impostazioni' : 'Home'; }
+function navEtichette(){
+  var t=null; for(var i=NAV.length-1;i>=0;i--){ if(NAV[i].v!==vistaAttiva() || NAV[i].v==='editor'){ t=NAV[i]; break; } }
+  var lab=t?navEti(t):'Home';
+  document.querySelectorAll('.navback .navlab').forEach(function(e){ e.textContent=lab; });
+  var eb=$('edBack'); if(eb){ eb.title=(t?'Torna a ':'Torna alla ')+lab; eb.setAttribute('aria-label',eb.title); }
+}
+async function navApri(x){
+  var s=x.s||{};
+  if(x.v==='hub'){ goHome(); }
+  else if(x.v==='list'){ showList(s.f, s.t); }
+  else if(x.v==='incassi'){ if(s.sez) INC_SEZ=s.sez; INC_DRILL=s.drill||null; FAT_DRILL=s.fdrill||null; if(s.rateDoc!==undefined) RATE_DOC=s.rateDoc; await openIncassi(false); }
+  else if(x.v==='editor'){ if(!s.id || (!Store.getLocal(s.id) && !(sbConnected&&SB))) return false; await openDoc(s.id); if(!DOC || DOC.id!==s.id) return false; }
+  else if(x.v==='clienti'){ await openClienti(s.tab); }
+  else if(x.v==='listino'){ await openListino(); }
+  else if(x.v==='profilo'){ await openProfilo(); }
+  else if(x.v==='utenti'){ await openUtenti(); }
+  else if(x.v==='impostazioni'){ await openImpostazioni(); }
+  else { goHome(); }
+  if(s.y) setTimeout(function(){ try{ window.scrollTo(0,s.y); }catch(e){} },80);
+  return true;
+}
+async function goBack(){
+  if(NAV_BUSY) return true;
+  if(typeof editEsciOk==='function' && !(await editEsciOk())) return false;
+  NAV_BUSY=true; NAV_SKIP=true; var esci0=(typeof ESCI_OK!=='undefined')?ESCI_OK:false; ESCI_OK=true;
+  try{
+    var cur=vistaAttiva();
+    while(NAV.length){
+      var x=NAV.pop();
+      if(x.v===cur && x.v!=='editor') continue;
+      if(x.v==='editor' && cur==='editor' && DOC && x.s.id===DOC.id) continue;
+      try{ if(await navApri(x)!==false) return true; }catch(e){ console.warn('indietro',e); }
+    }
+    goHome(); return true;
+  } finally { NAV_SKIP=false; NAV_BUSY=false; ESCI_OK=esci0; navEtichette(); }
+}
+/* pulsante ← dell'app: passa dallo storico del browser, così Indietro del browser/telefono resta allineato */
+function navIndietro(){ if(NAV.length && history.state && history.state.lpNav){ try{ history.back(); return; }catch(e){} } goBack(); }
+if(typeof window!=='undefined') window.addEventListener('popstate',function(){
+  if(SHARE || !USER) return;
+  if(document.querySelector('.modal:not(.hide)')){
+    document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+    try{ history.pushState({lpNav:true},''); }catch(e){}
+    return;
+  }
+  goBack().then(function(ok){ if(ok===false){ try{ history.pushState({lpNav:true},''); }catch(e){} } });
+});
 function goHome(){ refreshCounts(); showView('hub'); if(typeof aggiornaPagamenti==='function') aggiornaPagamenti(false); }
 function cacheKey(){ return LSKEY+'_'+(USER?USER.id:'anon'); }
 function lsLoad(){ try{ return JSON.parse(localStorage.getItem(cacheKey())||'[]'); }catch(e){ return []; } }
@@ -6629,6 +6744,7 @@ function renderHubRete(){
 async function logout(motivo){
   var pend=docPendenti();
   if(pend && motivo!=='inattivita' && !confirm(T('Ci sono documenti non ancora salvati sul server ('+pend+'): uscendo, le modifiche andranno perse. Uscire comunque?'))) return;
+  NAV=[]; cashReset();   /* v4.22: storico delle pagine e avvisi dei pagamenti non passano al prossimo utente */
   try{ if(SB) await SB.auth.signOut(); }catch(e){}
   if(motivo==='inattivita') USCITA_MSG='Sessione chiusa dopo 12 ore di inattività: accedi di nuovo.';
   pulisciDatiLocali(motivo!=='inattivita');
@@ -6790,6 +6906,7 @@ function deepMerge(a,b){ Object.keys(b||{}).forEach(function(k){
   if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])&&a[k]&&typeof a[k]==='object'&&!Array.isArray(a[k])) deepMerge(a[k],b[k]); else a[k]=b[k]; }); return a; }
 
 function loadInEditor(rec){
+  navDaEditor(rec&&rec.id);
   P=migrate(clone(rec.payload)); stripeAutoReset();
   REDO_PRE={};
   DOC={id:rec.id,created:rec.created_at,status:rec.status||'bozza',hash:rec.hash||'',hashVer:rec.hashVer||'',ownerEmail:rec.owner_email||'',
@@ -6829,6 +6946,7 @@ function creatorMio(prev){
 async function newDoc(tipo){
  var tp=tipo==='preventivo'?'preventivo':tipo==='pagamento'?'pagamento':'ordine';
  if(tp==='pagamento' && !isTeam()){ toast('Le richieste di pagamento dirette sono riservate al team Lotus Pecas'); return; }
+  navDaEditor(null);
   /* v4.21: "Compilato da" = chi crea il documento, mai chi aveva compilato quello aperto prima */
   var prevCr=(P&&P.creator)?{cr:clone(P.creator), mio:docApertoMio()}:null;
   P=blankPayload(); P.pay.cal='m'; P.creator=creatorMio(prevCr); stripeAutoReset(); STRIPE_PREV='nuovo';
@@ -8069,6 +8187,129 @@ if(typeof document!=='undefined'){
     if(document.visibilityState!=='visible') return;
     if($('viewHub').classList.contains('active') || $('viewIncassi').classList.contains('active')) aggiornaPagamenti(false);
   });
+}
+/* ===== v4.22: avviso di pagamento ricevuto su Stripe, per tutto il team =====
+   Il webhook di lp-pagamenti alza incassato_c su pagamenti (link unico e canoni) o su pagamenti_quote
+   (link per rata) solo quando arrivano soldi da Stripe: la registrazione a mano non li tocca. L'app
+   confronta queste due tabelle ogni 20 secondi (subito al ritorno sulla scheda) con l'ultima situazione
+   vista: aumento → "Pagamento ricevuto" con suono; passaggio a in_elaborazione → "Addebito SEPA avviato".
+   La situazione vista è salvata per utente sul dispositivo: aprendo l'app si vedono anche i pagamenti
+   arrivati mentre era chiusa. Il primo avvio in assoluto registra solo il punto di partenza. */
+var CASH={snap:null, uid:null, at:0, busy:false, audio:null, suono:true, titolo:'', nuovi:0};
+try{ CASH.suono=localStorage.getItem('lp_cash_suono')!=='0'; }catch(e){}
+var CASH_OGNI=20000;
+function cashKey(uid){ return 'lp_cash_'+uid; }
+function cashCarica(uid){ try{ var x=JSON.parse(localStorage.getItem(cashKey(uid))||'null'); return x&&x.m?x.m:null; }catch(e){ return null; } }
+function cashSalva(uid,m){ try{ var c={}; Object.keys(m).forEach(function(k){ c[k]={c:m[k].c, st:m[k].st}; }); localStorage.setItem(cashKey(uid),JSON.stringify({at:Date.now(), m:c})); }catch(e){} }
+async function cashLeggi(){
+  var out={};
+  var a=await SB.from('pagamenti').select('doc_id,stato,incassato_c,metodo'); if(a.error) throw a.error;
+  (a.data||[]).forEach(function(r){ out['p|'+r.doc_id]={doc:r.doc_id, c:+r.incassato_c||0, st:r.stato, m:r.metodo}; });
+  var b=await SB.from('pagamenti_quote').select('doc_id,quota,stato,incassato_c,importo_c,voce,metodo');
+  if(!b.error) (b.data||[]).forEach(function(r){ out['q|'+r.doc_id+'|'+r.quota]={doc:r.doc_id, q:r.quota, c:+r.incassato_c||0, st:r.stato, imp:+r.importo_c||0, voce:r.voce, m:r.metodo}; });
+  return out;
+}
+function cashDiff(prima, ora){
+  var ev=[];
+  Object.keys(ora).forEach(function(k){
+    var a=ora[k], b=prima[k], d=a.c-(b?b.c:0);
+    if(d>0) ev.push({tipo:'pagato', doc:a.doc, q:a.q, voce:a.voce||(b&&b.c>0?'canone':''), c:d, m:a.m});
+    else if(a.st==='in_elaborazione' && (!b || b.st!=='in_elaborazione')) ev.push({tipo:'sepa', doc:a.doc, q:a.q, voce:a.voce||'', c:a.imp||0, m:a.m});
+  });
+  return ev;
+}
+function cashPuo(){ return !!(USER && sbConnected && SB && !SHARE && !PW_OBBLIGO && typeof isTeam==='function' && isTeam()); }
+async function cashControlla(){
+  if(CASH.busy || !cashPuo()) return; CASH.busy=true;
+  try{
+    var uid=USER.id, ora=await cashLeggi(), via=CASH.uid!==uid;
+    var prima=via ? cashCarica(uid) : CASH.snap;
+    CASH.uid=uid; CASH.snap=ora; cashSalva(uid, ora);
+    if(prima){ var ev=cashDiff(prima, ora); if(ev.length) cashMostra(ev, via); }
+  } catch(e){ console.warn('avviso pagamenti',e); }
+  finally { CASH.at=Date.now(); CASH.busy=false; }
+}
+function cashTick(){ if(document.visibilityState==='hidden' && Date.now()-CASH.at<60000) return; if(cashPuo() && Date.now()-CASH.at>=CASH_OGNI) cashControlla(); }
+if(typeof document!=='undefined'){
+  setInterval(cashTick, 5000);
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState!=='visible') return;
+    if(CASH.nuovi && CASH.titolo){ document.title=CASH.titolo; CASH.nuovi=0; }
+    if(cashPuo() && Date.now()-CASH.at>5000) cashControlla();
+  });
+  /* l'audio del browser parte solo dopo un gesto dell'utente: il primo clic lo prepara */
+  document.addEventListener('pointerdown',function(){ var c=cashAudio(); if(c && c.state==='suspended'){ try{ c.resume(); }catch(e){} } },{passive:true});
+}
+function cashReset(){ CASH.snap=null; CASH.uid=null; CASH.at=0; var st=$('cashStack'); if(st) st.innerHTML=''; }
+function cashAudio(){ if(CASH.audio) return CASH.audio; var A=window.AudioContext||window.webkitAudioContext; if(!A) return null; try{ CASH.audio=new A(); }catch(e){ return null; } return CASH.audio; }
+/* "ka-ching" sintetizzato: nessun file audio esterno */
+function cashSuono(){
+  if(!CASH.suono) return; var ctx=cashAudio(); if(!ctx) return;
+  try{
+    if(ctx.state==='suspended') ctx.resume();
+    var t=ctx.currentTime+0.03, sr=ctx.sampleRate, len=Math.floor(sr*0.08), buf=ctx.createBuffer(1,len,sr), d=buf.getChannelData(0);
+    for(var i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+    var n=ctx.createBufferSource(); n.buffer=buf; var bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=2400; bp.Q.value=0.9;
+    var gn=ctx.createGain(); gn.gain.value=0.55; n.connect(bp); bp.connect(gn); gn.connect(ctx.destination); n.start(t);
+    [[t+0.10,[2637,3951,5274]],[t+0.24,[3136,4699,6272]]].forEach(function(c){
+      c[1].forEach(function(f,j){ var o=ctx.createOscillator(), g=ctx.createGain(); o.type='sine'; o.frequency.value=f;
+        g.gain.setValueAtTime(0.0001,c[0]); g.gain.exponentialRampToValueAtTime(0.20/(j+1),c[0]+0.006); g.gain.exponentialRampToValueAtTime(0.0001,c[0]+1.0-j*0.25);
+        o.connect(g); g.connect(ctx.destination); o.start(c[0]); o.stop(c[0]+1.1); });
+    });
+  }catch(e){}
+}
+function cashSuonoOnOff(ev){ if(ev) ev.stopPropagation(); CASH.suono=!CASH.suono; try{ localStorage.setItem('lp_cash_suono',CASH.suono?'1':'0'); }catch(e){}
+  document.querySelectorAll('.cashsnd').forEach(function(b){ b.innerHTML=CASH.suono?CASH_SND_ON:CASH_SND_OFF; b.title=CASH.suono?'Disattiva il suono dei pagamenti':'Attiva il suono dei pagamenti'; });
+  toast(CASH.suono?'Suono dei pagamenti attivo':'Suono dei pagamenti disattivato'); if(CASH.suono) cashSuono(); }
+var CASH_SND_ON='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';
+var CASH_SND_OFF='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>';
+function cashMetodo(m){ return m==='card'?'carta':m==='sepa_debit'?'addebito SEPA':''; }
+function cashDoc(id){ var r=(typeof Store!=='undefined'&&Store.getLocal(id))||null; return {cli:(r&&r.cliente)||'Cliente', num:(r&&r.numero)||''}; }
+function cashMostra(evs, via){
+  try{ if(typeof aggiornaPagamenti==='function') aggiornaPagamenti(true); }catch(e){}
+  var st=$('cashStack'); if(!st){ st=document.createElement('div'); st.id='cashStack'; st.className='cashstack'; st.setAttribute('aria-live','polite'); document.body.appendChild(st); }
+  var pag=evs.filter(function(e){ return e.tipo==='pagato'; });
+  if(via && evs.length>3){
+    var tot=pag.reduce(function(s,e){ return s+e.c; },0);
+    cashCard(st,{tipo:pag.length?'pagato':'sepa', riepilogo:true, titolo:'Pagamenti arrivati mentre eri via',
+      imp:pag.length?eurC(tot):'', riga:evs.length+' movimenti'+(pag.length?' · '+pag.length+' pagamenti ricevuti':''), dett:'Apri Incassi e fatturazione → Pagamenti'});
+  } else evs.slice(0,6).forEach(function(e,i){
+    var dd=cashDoc(e.doc), met=cashMetodo(e.m);
+    setTimeout(function(){ cashCard(st,{tipo:e.tipo, ev:e, titolo:e.tipo==='pagato'?'Pagamento ricevuto':'Addebito SEPA avviato',
+      imp:e.c?eurC(e.c):'', cli:dd.cli,
+      riga:[dd.num, e.voce, met, via?'mentre eri via':''].filter(Boolean).join(' · '),
+      dett:e.tipo==='sepa'?'L\'incasso si conferma in qualche giorno lavorativo':''}); }, i*280);
+  });
+  if(pag.length) cashSuono();
+  if(document.visibilityState==='hidden'){ if(!CASH.nuovi) CASH.titolo=document.title; CASH.nuovi+=pag.length||evs.length; document.title='('+CASH.nuovi+') € '+(CASH.titolo||document.title); }
+}
+function cashCard(st, x){
+  var b=document.createElement('div'); b.className='cashcard'+(x.tipo==='sepa'?' sepa':''); b.setAttribute('role','button'); b.tabIndex=0;
+  var sp=''; for(var i=0;i<8;i++){ var a=i/8*Math.PI*2, r=30+((i*7)%3)*6; sp+='<i style="--dx:'+Math.round(Math.cos(a)*r)+'px;--dy:'+Math.round(Math.sin(a)*r)+'px;animation-delay:'+(0.25+(i%3)*0.05)+'s"></i>'; }
+  b.innerHTML='<span class="cashcoin"><span class="cashspark">'+sp+'</span><span class="cashic" aria-hidden="true">€</span></span>'+
+    '<span class="casht"><b>'+esc(x.titolo)+'</b>'+(x.imp?'<span class="cashimp no-i18n">'+esc(x.imp)+'</span>':'')+
+    (x.cli?'<span class="cashcli no-i18n">'+esc(x.cli)+'</span>':'')+
+    (x.riga?'<small class="no-i18n">'+esc(x.riga)+'</small>':'')+(x.dett?'<small class="cashdett">'+esc(x.dett)+'</small>':'')+'</span>'+
+    '<span class="cashbtns"><button type="button" class="cashsnd" title="'+(CASH.suono?'Disattiva il suono dei pagamenti':'Attiva il suono dei pagamenti')+'">'+(CASH.suono?CASH_SND_ON:CASH_SND_OFF)+'</button>'+
+    '<button type="button" class="cashx" title="Chiudi" aria-label="Chiudi">×</button></span><span class="cashbar"></span>';
+  var via=function(){ if(b.classList.contains('out')) return; b.classList.add('out'); setTimeout(function(){ b.remove(); },360); };
+  b.querySelector('.cashsnd').addEventListener('click',cashSuonoOnOff);
+  b.querySelector('.cashx').addEventListener('click',function(ev){ ev.stopPropagation(); via(); });
+  b.querySelector('.cashbar').addEventListener('animationend',via);
+  var apri=function(){ via(); cashApri(x); };
+  b.addEventListener('click',apri);
+  b.addEventListener('keydown',function(ev){ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); apri(); } });
+  st.insertBefore(b, st.firstChild);
+  while(st.children.length>4) st.lastChild.remove();
+  return b;
+}
+/* clic sull'avviso: la situazione del documento (le sue rate, oppure i dettagli del pagamento) */
+async function cashApri(x){
+  var e=x.ev;
+  if(!e || x.riepilogo){ await openIncassi(false,'pagamenti'); return; }
+  if(e.q!=null){ rateDiDoc(e.doc); return; }
+  await openIncassi(false,'pagamenti');
+  var v=typeof vocePerId==='function'?vocePerId(e.doc):null; if(v) pagApri(v);
 }
 function incCanale(c){ INC_F.canale=c; renderSezione(); }
 /* il riquadro attivo, premuto di nuovo, torna a "tutti gli stati" */
@@ -11050,7 +11291,7 @@ var I18N={"Scaduto il":["Overdue since","Vadesi geçti:"],
 "Firmato e archiviato":["Signed and archived","İmzalandı ve arşivlendi"],
 "Resta lo storico di invii, aperture e firme. Ritrovi tutto in Documenti.":["The history of sendings, openings and signatures is kept. You find everything in Documents.","Gönderim, açılış ve imza geçmişi saklanır. Her şeyi Belgeler'de bulursunuz."],
 "Dubbi o problemi? Ti rispondiamo su WhatsApp.":["Questions or problems? We answer on WhatsApp.","Sorunuz veya sorununuz mu var? WhatsApp'tan yanıt veriyoruz."],
-"Indietro":["Back","Geri"],
+"Indietro":["Back","Geri"], "Pagamento ricevuto":["Payment received","Ödeme alındı"], "Addebito SEPA avviato":["SEPA debit started","SEPA tahsilatı başladı"], "Pagamenti arrivati mentre eri via":["Payments received while you were away","Siz yokken gelen ödemeler"], "L'incasso si conferma in qualche giorno lavorativo":["Collection is confirmed within a few business days","Tahsilat birkaç iş günü içinde onaylanır"], "Apri Incassi e fatturazione → Pagamenti":["Open Collections and invoicing → Payments","Tahsilat ve faturalama → Ödemeler'i aç"], "Suono dei pagamenti attivo":["Payment sound on","Ödeme sesi açık"], "Suono dei pagamenti disattivato":["Payment sound off","Ödeme sesi kapalı"], "Home":["Home","Ana sayfa"], "Profilo":["Profile","Profil"], "Utenti":["Users","Kullanıcılar"], "Incassi":["Collections","Tahsilatlar"],
 "Avanti":["Next","İleri"],
 "Amministratore":["Administrator","Yönetici"],
 "Utenti, permessi e listino. Vede e gestisce tutto.":["Users, permissions and price list. Sees and manages everything.","Kullanıcılar, yetkiler ve fiyat listesi. Her şeyi görür ve yönetir."],
@@ -13958,7 +14199,7 @@ async function editEsciOk(){ if(ESCI_OK || !editModificato()) return true; retur
   });
 })();
 
-var APP_VERSION='v4.21.0';
+var APP_VERSION='v4.22.0';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
