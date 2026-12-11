@@ -2589,7 +2589,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
         <div class="c2d">Copia Commissioni senza preventivo · numero all'emissione</div></button>
       <button class="card2" type="button" onclick="showList('emesso')">
         <div class="c2ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M9 15l2 2 4-4"/></svg></div><div class="c2t">Ordini emessi</div>
-        <div class="c2d"><b id="cntEmessi">0</b> da firmare e firmati</div></button>
+        <div class="c2d"><b id="cntEmessi">0</b> da firmare e firmati<span class="hide" id="cntEmessiPgW"> · di cui <b id="cntEmessiPg">0</b> <span id="cntEmessiPgT">richieste di pagamento</span></span></div></button>
       <button class="card2" type="button" onclick="showList('bozza')">
         <div class="c2ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div><div class="c2t">Bozze di ordine</div>
         <div class="c2d"><b id="cntBozze">0</b> bozze in memoria</div></button>
@@ -4520,7 +4520,12 @@ function netC(gross){ return Math.round(gross/(1+IVA_RATE)); }
 /* ogni importo mostrato in entrambe le forme: IVA inclusa + imponibile */
 function eurBoth(gross){ return eurC(gross)+' <small class="netto">+IVA esc. '+eurC(netC(gross))+'</small>'; }
 function eurBothTxt(gross){ return eurC(gross)+' (imponibile '+eurC(netC(gross))+')'; }
-function calcCheck(p,c){
+/* v4.21: scadenze prima della data del documento o fuori ordine. Servono per caricare documenti già
+   firmati con le loro date reali: dopo tre tentativi si accettano (p.forced['pay.scadenze']) e il
+   documento resta segnato. Gli importi del piano non si forzano mai. Senza quella chiave (tutti i
+   documenti emessi prima) il controllo è identico a prima. tutte=true: anche le scadenze accettate. */
+var SCAD_KEY='pay.scadenze';
+function calcCheck(p,c,tutte){
   var e=[];
   var sum=0; c.lines.forEach(function(l){ sum+=l.totC; });
   if(sum!==c.righeC) e.push({k:'tot',msg:'La somma delle righe non coincide con l\'imponibile.'});
@@ -4542,12 +4547,12 @@ function calcCheck(p,c){
     var key2 = p.pay.plan==='custom'?'pay.custom':(p.pay.plan==='rateale'?'pay.rate':'pay.plan');
     e.push({k:key2,msg:'Il piano ('+eurC(c.schedSumC)+') non coincide con il '+c.baseLabel.toLowerCase()+' ('+eurC(c.baseC)+'): differenza '+eurC(c.diffC)+'.'});
   }
-  var prev=null;
+  var prev=null, scadOk=!tutte && !!(p.forced && p.forced[SCAD_KEY]);
   c.sched.forEach(function(r,i){
     var key = r.label==='Anticipo'?'pay.ant.date':(p.pay.plan==='rateale'?'pay.rate.'+(p.pay.ant.on?i-1:i)+'.date':p.pay.plan==='custom'?'pay.custom.'+(p.pay.ant.on?i-1:i)+'.date':'pay.unicoDate');
     if(!isoOk(r.date)){ e.push({k:key,msg:r.label+': scadenza mancante.'}); return; }
-    if(r.date<c.docDate) e.push({k:key,msg:r.label+': scadenza precedente alla data del documento.'});
-    if(prev && r.date<prev) e.push({k:key,msg:r.label+': scadenza precedente a quella della voce prima.'});
+    if(r.date<c.docDate && !scadOk) e.push({k:key,msg:r.label+': scadenza precedente alla data del documento.',scad:true});
+    if(prev && r.date<prev && !scadOk) e.push({k:key,msg:r.label+': scadenza precedente a quella della voce prima.',scad:true});
     prev=r.date;
   });
   return e;
@@ -4671,7 +4676,15 @@ function validateDoc(p,c){
      è voluto: tutte le voci incluse, con il corrispettivo già altrove.
      Si segnala, e dopo tre tentativi si procede lo stesso. */
   if(!(c.totC>0)) push('sw.0.price','Il totale del documento è zero: controlla i prezzi, oppure procedi se le voci sono tutte incluse','Righe');
-  calcCheck(p,c).forEach(function(x){ e.push({k:x.k,msg:x.msg,sec:'Calcoli'}); });
+  var cc=calcCheck(p,c), ccs=cc.filter(function(x){ return x.scad; });
+  cc.forEach(function(x){ if(!x.scad) e.push({k:x.k,msg:x.msg,sec:'Calcoli'}); });
+  /* v4.21: le scadenze fuori data diventano un solo avviso, accettabile al terzo tentativo */
+  if(ccs.length){
+    var voci=ccs.map(function(x){ return x.msg.split(':')[0]; }).filter(function(v,i,a){ return a.indexOf(v)===i; });
+    e.push({k:SCAD_KEY, sec:'Piano non coerente', forcible:true, scad:true, campi:ccs.map(function(x){ return x.k; }),
+      msg:(voci.length===1?voci[0]+': scadenza':voci.length+' scadenze ('+voci.slice(0,3).join(', ')+(voci.length>3?'…':'')+')')+
+        ' prima della data del documento o fuori ordine. Se sono le date reali di un documento già firmato, puoi accettarle: il piano resta segnato nel documento.'});
+  }
   /* dedup per chiave+messaggio */
   var seen={}; return e.filter(function(x){ var id=x.k+'|'+x.msg; if(seen[id]) return false; seen[id]=1; return true; });
 }
@@ -5065,10 +5078,13 @@ function refresh(){
   renderDock(c);
   updateFname();
 }
+/* v4.21: stato delle scadenze per il riepilogo: solo date fuori data (nessun errore di importo), già accettate */
+function pianoScad(p,c){ try{ var e=calcCheck(p,c), t=calcCheck(p,c,true);
+  return {solo: e.length>0 && e.every(function(x){ return x.scad; }), accettate: !!(p.forced&&p.forced[SCAD_KEY]) && t.some(function(x){ return x.scad; })}; }catch(err){ return {solo:false,accettate:false}; } }
 function renderDock(c){
   var d=$('dock'); if(!d) return;
   $('dockTot').innerHTML=eurBoth(c.totC);
-  var chk=$('dockChk'); chk.className='dchk '+(c.calcOk?'ok':'ko')+(isPrev()&&!prevPayOn()?' hidep':''); chk.textContent=c.calcOk?'Piano coerente':'Piano da sistemare';
+  var chk=$('dockChk'); chk.className='dchk '+(c.calcOk?'ok':'ko')+(isPrev()&&!prevPayOn()?' hidep':''); var ps=pianoScad(P,c); chk.textContent=c.calcOk?(ps.accettate?'Scadenze accettate':'Piano coerente'):(ps.solo?'Piano non coerente':'Piano da sistemare');
   var lab=(isPrev()?PREV_STATI:isPg()?PG_STATI:{bozza:'Bozza',emesso:'Emesso · attesa firma cliente',firmato:'Firmato',annullato:'Annullato'})[DOC.status]||DOC.status;
   if(DOC.viewer) lab='Sola consultazione';
   setText('dockState',lab);
@@ -5178,8 +5194,9 @@ function renderTotals(c){
     sched.forEach(function(r){ h+='<div class="l sub"><span>'+esc(r.label)+' · '+isoFmt(r.date)+'</span><span>'+eurC(netC(r.amtC))+' <small class="netto">IVA incl. '+eurC(r.amtC)+'</small></span></div>'; });
   }
   h+='<div class="l sub"><span>Totale del piano</span><span>'+eurC(netC(c.schedSumC))+' <small class="netto">IVA incl. '+eurC(c.schedSumC)+'</small></span></div>';
-  var ok=c.calcOk;
-  h+='<div class="l chk '+(ok?'ok':'ko')+'"><span>'+(ok?'Piano = totale':'Piano non coerente')+'</span><span>'+(ok?'✓ '+eurC(c.schedSumC):'Δ '+eurC(c.diffC))+'</span></div>';
+  var ok=c.calcOk, ps=pianoScad(P,c);
+  h+='<div class="l chk '+(ok?'ok':'ko')+'"><span>'+(ok?'Piano = totale':'Piano non coerente')+'</span><span>'+(ok?'✓ '+eurC(c.schedSumC):ps.solo?'scadenze fuori data':'Δ '+eurC(c.diffC))+'</span></div>';
+  if(ok && ps.accettate) h+='<div class="l sub"><span>Scadenze accettate così come sono</span><span></span></div>';
   $('totBox').innerHTML=h;
   renderDiff();
 }
@@ -5269,6 +5286,8 @@ function updateFname(){ setText('fnamePreview',filename()); }
 var FAILS={};   /* tentativi di emissione falliti per campo (formato non valido) */
 var FORCE_AFTER=3;
 var FORCED_NOTE='* Dato accettato senza verifica automatica, sotto la responsabilità di chi compila.';
+var FORCED_NOTE_SCAD='* Scadenze accettate così come sono (date reali del documento), sotto la responsabilità di chi compila.';
+function forzaTesto(x){ return x && x.scad ? 'Accetta queste scadenze' : 'Procedi senza questo dato'; }
 function forceField(k){
   collect(); P.forced=P.forced||{}; P.forced[k]=true;
   var el=fieldFor(k); if(el) clearErr(el);
@@ -5283,7 +5302,7 @@ function renderForced(){
     el.classList.add('forcedIn');
     var host=el.closest('.fld .val, .bf, .ff, .cf, td') || el.parentNode;
     var n=document.createElement('span'); n.className='forcednote';
-    n.innerHTML=esc(FORCED_NOTE)+(isLocked()?'':' <button type="button" class="lnk" onclick="unforceField(\''+k+'\')">Annulla</button>');
+    n.innerHTML=esc(k===SCAD_KEY?FORCED_NOTE_SCAD:FORCED_NOTE)+(isLocked()?'':' <button type="button" class="lnk" onclick="unforceField(\''+k+'\')">Annulla</button>');
     host.appendChild(n);
   });
 }
@@ -5295,17 +5314,20 @@ function fieldFor(k){
   if(!el && k==='pay.rate') el=$('rateBody');
   if(!el && k==='pay.plan') el=document.querySelector('#stepPlan .pseg');
   if(!el && k==='tot') el=$('totBox');
+  if(!el && k===SCAD_KEY){ var pl=P&&P.pay&&P.pay.plan; el=pl==='unico'?$('unicoDate'):pl==='custom'?$('customBody'):$('rateBody');
+    if(el && el.tagName==='TBODY') el=el.closest('.tblwrap')||el; }
   return el;
 }
 function markErrors(list){
   clearAllErr();
   list.forEach(function(x){
+    (x.campi||[]).forEach(function(k2){ var e2=fieldFor(k2); if(e2) e2.classList.add('err'); });
     var el=fieldFor(x.k); if(!el) return;
     if(el.type==='checkbox'){ el=el.closest('label')||el; }
     el.classList.add('err');
     var host=el.closest('.fld .val, .bf, .ff, .cf, td, .mconsent') || el.parentNode;
     if(host && !host.querySelector('.errmsg')){ var s=document.createElement('span'); s.className='errmsg'; s.textContent=x.msg;
-      if(x.forcible && (FAILS[x.k]||0)>=FORCE_AFTER){ var b=document.createElement('button'); b.type='button'; b.className='lnk'; b.textContent='Procedi senza questo dato'; b.onclick=function(){ forceField(x.k); }; s.appendChild(document.createTextNode(' · ')); s.appendChild(b); }
+      if(x.forcible && (FAILS[x.k]||0)>=FORCE_AFTER){ var b=document.createElement('button'); b.type='button'; b.className='lnk'; b.textContent=forzaTesto(x); b.onclick=function(){ forceField(x.k); }; s.appendChild(document.createTextNode(' · ')); s.appendChild(b); }
       host.appendChild(s); }
     var step=el.closest('.pstep'); if(step) step.classList.remove('off');
   });
@@ -5334,12 +5356,12 @@ function showErrors(title,intro,list){
     var canForce = x.forcible && (FAILS[x.k]||0)>=FORCE_AFTER;
     var hint = x.forcible && !canForce ? '<small class="fhint">Tentativo '+(FAILS[x.k]||0)+' di '+FORCE_AFTER+': al terzo potrai procedere comunque</small>' : '';
     li.innerHTML='<b>'+esc(x.sec||'')+'</b><span>'+esc(x.msg)+hint+'</span>'+
-      (canForce?'<button type="button" class="force" data-f="'+i+'">Procedi senza questo dato</button>':'')+
+      (canForce?'<button type="button" class="force" data-f="'+i+'">'+esc(forzaTesto(x))+'</button>':'')+
       (fieldFor(x.k)?'<button type="button" data-i="'+i+'">Vai al campo</button>':'');
     ul.appendChild(li);
   });
   ul.onclick=function(ev){
-    var fb=ev.target.closest('button[data-f]'); if(fb){ var y=list[+fb.getAttribute('data-f')]; forceField(y.k); fb.closest('li').remove(); if(!ul.children.length) closeErr(); return; }
+    var fb=ev.target.closest('button[data-f]'); if(fb){ var y=list[+fb.getAttribute('data-f')]; forceField(y.k); fb.closest('li').remove(); if(!ul.children.length){ closeErr(); setTimeout(function(){ emitDoc(); },150); } return; }
     var b=ev.target.closest('button[data-i]'); if(!b) return; var x=list[+b.getAttribute('data-i')]; closeErr(); goField(x.k); };
   var forzabili=ERR_LIST.filter(function(x){ return x.forcible && (FAILS[x.k]||0)>=FORCE_AFTER; }).length;
   var fa=$('eForceAll');
@@ -5631,6 +5653,14 @@ async function cancelSignature(slot){
 }
 
 /* ================= FLUSSO EMISSIONE ================= */
+/* v4.21: pop-up del piano con scadenze reali (prima della data del documento o fuori ordine) */
+function introScad(errs){
+  var n=(FAILS[SCAD_KEY]||0), ok=n>=FORCE_AFTER;
+  return 'Le scadenze del piano cadono prima della data del documento o non sono in ordine. '+
+    (ok ? 'Se sono le date reali di un documento già firmato, premi "Accetta queste scadenze": si procede e il piano resta segnato nel documento.'
+        : 'Se sono le date reali di un documento già firmato riprova: al terzo tentativo potrai procedere così (tentativo '+n+' di '+FORCE_AFTER+'). Altrimenti correggi le date o la data del documento.');
+}
+
 async function emitDoc(){
  if(isPrev()) return prevInvia();
  if(isPg()) return pgInvia();
@@ -5650,11 +5680,15 @@ async function emitDoc(){
     markErrors(errs);
     var bloccanti=errs.filter(function(x){ return !x.forcible; }).length;
     var pronti=errs.filter(function(x){ return x.forcible && (FAILS[x.k]||0)>=FORCE_AFTER; }).length;
-    var intro = errs.length+(errs.length===1?' dato da controllare.':' dati da controllare. I campi sono evidenziati in rosso.');
-    if(bloccanti) intro+=' Ragione sociale del cliente e data del documento sono indispensabili: senza, il documento non esiste.';
-    if(pronti) intro+=' Per '+(pronti===1?'uno di questi':pronti+' di questi')+' puoi anche procedere così com\'è: resterà segnato nel documento.';
-    else if(!bloccanti) intro+=' Se un dato non ce l\'hai, riprova: al terzo tentativo potrai procedere lo stesso.';
-    showErrors(bloccanti?'Prima di emettere, due dati indispensabili':'Prima di emettere, controlla', intro, errs);
+    var nucleo=errs.some(function(x){ return NUCLEO.indexOf(x.k)>=0; }), soloScad=errs.every(function(x){ return x.scad; });
+    var intro = soloScad ? introScad(errs) : errs.length+(errs.length===1?' dato da controllare.':' dati da controllare. I campi sono evidenziati in rosso.');
+    if(!soloScad){
+      if(nucleo) intro+=' Ragione sociale del cliente e data del documento sono indispensabili: senza, il documento non esiste.';
+      else if(bloccanti) intro+=' Le voci senza "Procedi" vanno corrette: non si possono forzare.';
+      if(pronti) intro+=' Per '+(pronti===1?'uno di questi':pronti+' di questi')+' puoi anche procedere così com\'è: resterà segnato nel documento.';
+      else if(!bloccanti) intro+=' Se un dato non ce l\'hai, riprova: al terzo tentativo potrai procedere lo stesso.';
+    }
+    showErrors(nucleo?'Prima di emettere, due dati indispensabili':soloScad?'Piano non coerente':'Prima di emettere, controlla', intro, errs);
     return;
   }
   clearAllErr();
@@ -6780,15 +6814,25 @@ async function nextNumero(){
   Store.list().forEach(function(r){ var m=/^LP-(\d{4})-(\d+)$/.exec(r.numero||''); if(m && +m[1]===y){ max=Math.max(max,+m[2]); } });
   return 'LP-'+y+'-'+('000'+(max+1)).slice(-4);
 }
+/* v4.21: chi compila un documento nuovo (o un duplicato) è l'utente collegato: nome e cognome
+   dal profilo; senza profilo, l'ultimo "Compilato da" di un proprio documento. Prima restava
+   quello del documento aperto prima, anche se di un collega (es. PG-2026-0001 a nome di un altro). */
+function docApertoMio(){ return !DOC || !DOC.id || !DOC.owner || !!(USER && DOC.owner===USER.id); }
+function creatorMio(prev){
+  var pr=(typeof ME!=='undefined' && ME && ME.profilo)||{}, um=(USER&&USER.user_metadata)||{};
+  var cr={nome:(''+(pr.nome||um.nome||'')).trim(), cognome:(''+(pr.cognome||um.cognome||'')).trim(), societa:(''+(um.societa||'')).trim()};
+  if(!cr.nome && !cr.cognome && prev && prev.mio && prev.cr){ cr.nome=prev.cr.nome||''; cr.cognome=prev.cr.cognome||''; if(!cr.societa) cr.societa=prev.cr.societa||''; }
+  if(!cr.societa && roleOf(USER)==='team') cr.societa='Lotus Pecas Italia Srl';
+  else if(!cr.societa && typeof ME!=='undefined' && ME && ME.partner && ME.partner.ragione) cr.societa=ME.partner.ragione;
+  return cr;
+}
 async function newDoc(tipo){
  var tp=tipo==='preventivo'?'preventivo':tipo==='pagamento'?'pagamento':'ordine';
  if(tp==='pagamento' && !isTeam()){ toast('Le richieste di pagamento dirette sono riservate al team Lotus Pecas'); return; }
-  var keep=P?P.creator:null;
-  P=blankPayload(); P.pay.cal='m'; if(keep) P.creator=clone(keep); stripeAutoReset(); STRIPE_PREV='nuovo';
+  /* v4.21: "Compilato da" = chi crea il documento, mai chi aveva compilato quello aperto prima */
+  var prevCr=(P&&P.creator)?{cr:clone(P.creator), mio:docApertoMio()}:null;
+  P=blankPayload(); P.pay.cal='m'; P.creator=creatorMio(prevCr); stripeAutoReset(); STRIPE_PREV='nuovo';
   if(tp==='preventivo') P.prev={pay:true};
-  if(USER&&USER.user_metadata){ var um=USER.user_metadata; if(!P.creator.nome&&um.nome) P.creator.nome=um.nome; if(!P.creator.cognome&&um.cognome) P.creator.cognome=um.cognome; if(!P.creator.societa&&um.societa) P.creator.societa=um.societa; }
-  if(!P.creator.societa && roleOf(USER)==='team') P.creator.societa='Lotus Pecas Italia Srl';
-  else if(!P.creator.societa && ME.partner && ME.partner.ragione) P.creator.societa=ME.partner.ragione;
   DOC={id:null,created:null,status:'bozza',hash:'',hashVer:'',tipo:tp}; FAILS={}; REDO_PRE={}; PAY_TOCCATO={}; PICK.liv='cliente'; DIFF_BASE={id:'',p:null,caricando:false};
   if(tp==='pagamento'){ try{ if(!(IMP && IMP.stripe)) await loadImpostazioni(); }catch(e){} if(stripeOn()) P.pay.method='stripe'; }
  renderStructure(); applyLock(); clearAllErr(); showView('editor');
@@ -6798,7 +6842,7 @@ async function newDoc(tipo){
 async function openDoc(id){ var r=await Store.fetch(id); if(!r) return; loadInEditor(r); toast('Documento aperto'); }
 async function dupDoc(id){ var r=Store.getLocal(id); if(!r) return;
   var tp=tipoRec(r);
-  loadInEditor({payload:r.payload,status:'bozza',tipo:tp}); P.sign={lp:null,acc:null,vess:null}; if(P.meta){ delete P.meta.revOf; delete P.meta.signedCopy; delete P.meta.daPreventivo; delete P.meta.numeroPrecedente; delete P.meta.annullato; }
+  loadInEditor({payload:r.payload,status:'bozza',tipo:tp}); P.sign={lp:null,acc:null,vess:null}; P.creator=creatorMio({cr:clone(P.creator||{}), mio:isMine(r)}); if(P.meta){ delete P.meta.revOf; delete P.meta.signedCopy; delete P.meta.daPreventivo; delete P.meta.numeroPrecedente; delete P.meta.annullato; }
   DOC={id:null,created:null,status:'bozza',hash:'',tipo:tp}; P.head.numero = tp==='preventivo' ? await nextNumeroPv() : ''; renderStructure(); applyLock(); toast(tp==='preventivo'?'Duplicato — nuovo preventivo':tp==='pagamento'?'Duplicato — nuova richiesta di pagamento':'Duplicato — nuovo ordine'); }
 async function delDoc(id){ var r=Store.getLocal(id);
   if(r&&r.status!=='bozza'){ if(!confirm('Il documento è '+r.status+'. Eliminarlo definitivamente dall\'archivio?')) return; }
@@ -6806,11 +6850,14 @@ async function delDoc(id){ var r=Store.getLocal(id);
   if(await Store.remove(id)){ renderList(); refreshCounts(); toast('Eliminato'); } }
 
 function isMine(r){ return !USER || !r.owner || r.owner===USER.id; }
+/* v4.21: le richieste di pagamento inviate (anche pagate o annullate) compaiono anche fra gli ordini */
+function pgInOrdini(r){ return tipoRec(r)==='pagamento' && r.status!=='bozza'; }
 var FILTERS={
   all:function(){ return true; },
   bozza:function(r){ return r.status==='bozza'; },
-  emesso:function(r){ return r.status==='emesso'; },
-  firmato:function(r){ return r.status==='firmato'; },
+  /* v4.21: richiesta di pagamento inviata = in attesa del cliente (Da firmare); pagata = condizioni accettate nel Checkout (Firmati) */
+  emesso:function(r){ return r.status==='emesso' || (tipoRec(r)==='pagamento' && r.status==='inviato' && !pgPagata(r.id)); },
+  firmato:function(r){ return r.status==='firmato' || (tipoRec(r)==='pagamento' && r.status==='inviato' && pgPagata(r.id)); },
   altri:function(r){ return !isMine(r); },
   incassare:function(r){ var x=PAG[r.id]; return !!x && (PAG_DA_INCASSARE.indexOf(x.stato)>=0 || !!(x.abbonamento&&x.abbonamento.stato==='insoluto')); },
   /* v4.15: preventivi */
@@ -6826,9 +6873,12 @@ var FILTERS={
 function refreshCounts(){ var tutti=Store.list();
   var a=tutti.filter(function(r){ return tipoRec(r)==='ordine'; }), pv=tutti.filter(function(r){ return tipoRec(r)==='preventivo'; }),
  pgl=tutti.filter(function(r){ return tipoRec(r)==='pagamento'; });
-  setText('cntEmessi',a.filter(function(r){return r.status==='emesso'||r.status==='firmato';}).length);
+  /* v4.21: la lista Ordini mostra anche le richieste di pagamento inviate (non le bozze) */
+  var ao=a.concat(pgl.filter(pgInOrdini)), pgEm=pgl.filter(function(r){ return r.status==='inviato'; }).length;
+  setText('cntEmessi',a.filter(function(r){return r.status==='emesso'||r.status==='firmato';}).length+pgEm);
+  setText('cntEmessiPg',pgEm); setText('cntEmessiPgT',pgEm===1?'richiesta di pagamento':'richieste di pagamento'); var ep=$('cntEmessiPgW'); if(ep) ep.classList.toggle('hide',!pgEm);
   setText('cntBozze',a.filter(function(r){return r.status==='bozza';}).length);
-  Object.keys(FILTERS).forEach(function(k){ setText('fc_'+k, (k.indexOf('p_')===0?pv:k.indexOf('g_')===0?pgl:a).filter(FILTERS[k]).length); });
+  Object.keys(FILTERS).forEach(function(k){ setText('fc_'+k, (k.indexOf('p_')===0?pv:k.indexOf('g_')===0?pgl:ao).filter(FILTERS[k]).length); });
  prevHubCounts(pv,a);
  /* v4.17: Home · Pagamenti diretti, solo per il team */
  var team=typeof isTeam==='function' && isTeam(); ['secPg','cardsPg'].forEach(function(id){ var e=$(id); if(e) e.classList.toggle('hide',!team); });
@@ -7276,6 +7326,10 @@ function renderPayKpi(){
 async function preparaPagamento(manuale){
   if(P.pay.method!=='stripe' || !(sbConnected&&SB) || !DOC.id) return null;
   var c=computeAll(P);
+  /* v4.21: documento caricato con le sue date reali: se la prima scadenza è già passata il link non
+     nasce da solo (spesso è già stata pagata, es. con bonifico). Lo si crea da Incassi → Rate. */
+  if(!manuale){ var s0=(c.sched||[])[0];
+    if(s0 && isoOk(s0.date) && s0.date<isoToday()){ toast('Link di pagamento non creato: la prima scadenza ('+isoFmt(s0.date)+') è già passata. Se è già pagata registrala in Incassi e fatturazione → Rate, poi crea da lì il link della rata da pagare.'); return null; } }
   if(stripeModello(P,c)==='rate') return await preparaPrimaRata(c,manuale);
   var pi=stripePianoLink(P,c); if(pi.err){ if(manuale) toast(pi.err); return null; }
   var piano={impC:pi.impC, totaleC:pi.totaleC, unaTantumC:pi.unaTantumC, primoC:pi.primoC, ricorrenti:pi.ricorrenti};
@@ -9241,7 +9295,7 @@ function recTotals(r){ try{ var c=computeAll(migrate(clone(r.payload))); return 
 /* v4: ordinamento della lista, ricordato sul dispositivo */
 var LIST_SORT=(function(){ try{ return localStorage.getItem('lp_sort')||'mod'; }catch(e){ return 'mod'; } })();
 function setSort(v){ LIST_SORT=v||'mod'; try{ localStorage.setItem('lp_sort',LIST_SORT); }catch(e){} renderList(); }
-var STATO_ORD={bozza:0,emesso:1,firmato:2};
+var STATO_ORD={bozza:0,emesso:1,inviato:1,firmato:2};
 function ordinaDocumenti(recs,how){
   var byMod=function(a,b){ return (b.updated_at||'').localeCompare(a.updated_at||''); };
   var f={
@@ -9262,7 +9316,7 @@ function renderList(){
   var q=((($('listSearch')||{}).value)||'').toLowerCase().trim();
   var fn=FILTERS[currentFilter]||FILTERS.all;
   var prevL=LIST_TIPO==='preventivo';
-  var tutti=Store.list().filter(function(r){ return tipoRec(r)===LIST_TIPO; });
+  var tutti=Store.list().filter(function(r){ return tipoRec(r)===LIST_TIPO || (LIST_TIPO==='ordine' && pgInOrdini(r)); });
   if(prevL) renderPrevConv(tutti.filter(function(r){ return mittMatch(r); })); else renderPrevConv([]);
   var recs=tutti.filter(function(r){
     if(!fn(r) || !mittMatch(r)) return false; if(!q) return true;
@@ -9277,7 +9331,7 @@ function renderList(){
     var who=((cr.nome||'')+' '+(cr.cognome||'')).trim()||r.owner_email||'—';
     var mm=mittOf(r), pl=mittPartnerLabel(mm);
     var whoSub=[cr.societa && (!mm || cr.societa!==mm.ragione) ? cr.societa : '', r.owner_email && r.owner_email!==who ? r.owner_email : ''].filter(Boolean).join(' · ');
-    var pgL=LIST_TIPO==='pagamento';
+    var pgL=LIST_TIPO==='pagamento' || tipoRec(r)==='pagamento', pgInOrd=pgL && LIST_TIPO==='ordine';
  var lab=(prevL?PREV_STATI:pgL?PG_STATI:ORD_STATI)[r.status]||r.status;
  if(pgL && r.status==='inviato' && pgPagata(r.id)) lab='Pagata';
     var dapv=!prevL && p.meta && p.meta.daPreventivo && p.meta.daPreventivo.numero;
@@ -9287,7 +9341,7 @@ function renderList(){
     var date=r.data?isoFmt(r.data):'—';
     var tr=document.createElement('tr'); tr.className='lrow'; tr.tabIndex=0;
     tr.innerHTML=
-      '<td class="c-doc"><b>'+esc(r.numero||(prevL?'—':pgL?'Richiesta':'Ordine'))+'</b><small>'+esc(date)+(!r.numero&&!prevL?(pgL?' · numero all\'invio':' · numero all\'emissione'):'')+'</small>'+(dapv?'<span class="dapv">da '+esc(dapv)+'</span>':'')+'</td>'+
+      '<td class="c-doc"><b>'+esc(r.numero||(prevL?'—':pgL?'Richiesta':'Ordine'))+'</b><small>'+esc(date)+(!r.numero&&!prevL?(pgL?' · numero all\'invio':' · numero all\'emissione'):'')+'</small>'+(dapv?'<span class="dapv">da '+esc(dapv)+'</span>':'')+(pgInOrd?'<span class="dapv">richiesta di pagamento</span>':'')+'</td>'+
       '<td class="c-cli"><b>'+esc(r.cliente||'Cliente non indicato')+'</b><small>'+esc((p.cli&&p.cli.piva)||'')+'</small></td>'+
       '<td class="c-who"><span>'+esc(who)+'</span><small>'+esc(whoSub)+(isMine(r)?'':' <em class="shared">'+(roleOf(USER)==='team'?'altro mittente':mm&&mm.partner_id?'rete':'condiviso')+'</em>')+'</small>'+
         (pl?'<span class="livtag '+(mm.team?'team':'lv-'+esc(mm.livello||''))+'">'+esc(pl)+'</span>':'')+'</td>'+
@@ -10406,6 +10460,7 @@ var I18N={"Scaduto il":["Overdue since","Vadesi geçti:"],
 "Sola consultazione":["View only","Yalnızca görüntüleme"],
 "Invia al cliente":["Send to customer","Müşteriye gönder"],
 "Piano non coerente":["Plan inconsistent","Plan tutarsız"],
+"Accetta queste scadenze":["Accept these due dates","Bu vadeleri kabul et"], "Scadenze accettate":["Due dates accepted","Vadeler kabul edildi"], "Scadenze accettate così come sono":["Due dates accepted as they are","Vadeler olduğu gibi kabul edildi"], "scadenze fuori data":["due dates out of range","tarih dışı vadeler"], "richiesta di pagamento":["payment request","ödeme talebi"], "· di cui":["· including","· bunların"], "richieste di pagamento":["payment requests","ödeme talepleri"],
 "Campo accettato così com'è: resta segnato nel documento":["Field accepted as is: it stays marked in the document","Alan olduğu gibi kabul edildi: belgede işaretli kalır"],
 "Procedi senza questo dato":["Proceed without this detail","Bu bilgi olmadan devam et"],
 "campo accettato":["field accepted","alan kabul edildi"],
@@ -12946,10 +13001,13 @@ async function pgInvia(){
  markErrors(errs);
  var bloccanti=errs.filter(function(x){ return !x.forcible; }).length;
  var pronti=errs.filter(function(x){ return x.forcible && (FAILS[x.k]||0)>=FORCE_AFTER; }).length;
- var intro=errs.length+(errs.length===1?' dato da controllare.':' dati da controllare. I campi sono evidenziati in rosso.');
+ var soloScad=errs.every(function(x){ return x.scad; });
+ var intro=soloScad ? introScad(errs) : errs.length+(errs.length===1?' dato da controllare.':' dati da controllare. I campi sono evidenziati in rosso.');
+ if(!soloScad){
  if(pronti) intro+=' Per '+(pronti===1?'uno di questi':pronti+' di questi')+' puoi anche procedere così com\'è: resterà segnato nella richiesta.';
  else if(!bloccanti) intro+=' Se un dato non ce l\'hai, riprova: al terzo tentativo potrai procedere lo stesso.';
- showErrors('Prima di inviare la richiesta di pagamento', intro, errs);
+ }
+ showErrors(soloScad?'Piano non coerente':'Prima di inviare la richiesta di pagamento', intro, errs);
  return;
  }
  clearAllErr();
@@ -13900,7 +13958,7 @@ async function editEsciOk(){ if(ESCI_OK || !editModificato()) return true; retur
   });
 })();
 
-var APP_VERSION='v4.20.0';
+var APP_VERSION='v4.21.0';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
