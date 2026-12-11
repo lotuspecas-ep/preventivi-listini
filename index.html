@@ -12665,9 +12665,9 @@ function renderListino(){
       var pos=mvOn?visBlk(it,rows):null;
       html+='<tr data-id="'+esc(it.id)+'" data-blk="'+esc(it.cat+'|'+g)+'"'+(it.active===false?' class="off"':'')+'>'+
         (mv?'<td class="mv">'+(mvOn?mvCellHtml(it,pos):'')+'</td>':'')+
-        '<td class="lname">'+(ed&&L.hasGruppo?'<span class="grpedit">'+posSelHtml(it)+'</span>':'')+(ed?inp(it,'nome'):'<b>'+esc(it.nome)+'</b>'+(L.hasCodice&&it.codice?' <code class="lcod no-i18n">'+esc(it.codice)+'</code>':''))+
+        '<td class="lname">'+(ed&&L.hasGruppo?'<span class="grpedit">'+posSelHtml(it)+'</span>':'')+(ed?inp(it,'nome'):'<b class="no-i18n">'+esc(it.nome)+'</b>'+(L.hasCodice&&it.codice?' <code class="lcod no-i18n">'+esc(it.codice)+'</code>':''))+
           (ed&&L.hasCodice&&(c.k==='hardware'||c.k==='fiscale'||(it.codice||'').trim())?inp(it,'codice','sub'):'')+
-          (ed?inp(it,'contenuto','sub'):(it.contenuto?'<small>'+esc(it.contenuto)+'</small>':''))+
+          (ed?inp(it,'contenuto','sub'):(it.contenuto?'<small class="no-i18n">'+esc(it.contenuto)+'</small>':''))+
           (c.k==='hardware'||c.k==='fiscale'||it.specs?(ed?inp(it,'specs','sub'):(it.specs?'<small class="specs">'+esc(it.specs)+'</small>':'')):'')+
           (ed?'<span class="noteedit">'+inp(it,'note','sub')+'</span>':(it.note&&team?'<small class="warn">'+esc(it.note)+'</small>':''))+'</td>'+
         '<td>'+(ed?sel(it,'unita',unitaList()):esc(it.unita))+'</td>'+
@@ -13146,8 +13146,8 @@ function allMime(f){ return ALL_TIPI[allExt(f.name)] || f.type || 'application/o
 function allAccept(){ return Object.keys(ALL_TIPI).map(function(e){ return '.'+e; }).join(','); }
 function allIcon(n){ var e=allExt(n); return e==='pdf'?'PDF':/^(jpe?g|png|webp|heic)$/.test(e)?'IMG':/^(docx?|odt)$/.test(e)?'DOC':/^(xlsx?|ods|csv)$/.test(e)?'XLS':/^(pptx?)$/.test(e)?'PPT':(e||'FILE').toUpperCase().slice(0,4); }
 function allItemHtml(a,i,ed,kind){
-  return '<li><span class="ai">'+allIcon(a.name)+'</span><span class="an"><b>'+esc(a.label||a.name)+'</b>'+
-    '<small>'+esc(a.name)+' · '+fmtSize(a.size)+(a.hash?' · SHA-256 '+esc(a.hash.slice(0,10)):'')+((kind==='extra'||kind==='cont')&&a.ts?' · '+new Date(a.ts).toLocaleDateString('it-IT')+(a.by?' · '+esc(a.by):''):'')+(kind==='cont'?' · <span>non visibile al cliente</span>':'')+'</small>'+
+  return '<li><span class="ai">'+allIcon(a.name)+'</span><span class="an"><b'+(kind==='cont'&&a.label?'':' class="no-i18n"')+'>'+esc(a.label||a.name)+'</b>'+
+    '<small><span class="no-i18n">'+esc(a.name)+' · '+fmtSize(a.size)+(a.hash?' · SHA-256 '+esc(a.hash.slice(0,10)):'')+((kind==='extra'||kind==='cont')&&a.ts?' · '+new Date(a.ts).toLocaleDateString('it-IT')+(a.by?' · '+esc(a.by):''):'')+'</span>'+(kind==='cont'?' · <span>non visibile al cliente</span>':'')+'</small>'+
     (ed&&kind==='all'?'<input class="box" data-k="allegati.'+i+'.label" placeholder="Descrizione (es. Contratto noleggio hardware)" value="'+esc(a.label||'')+'">':'')+
     '</span><span class="aact">'+
     '<button type="button" class="abtn" onclick="openAllegato('+i+',\''+kind+'\')">Apri</button>'+
@@ -14191,7 +14191,9 @@ if(typeof EVT_LAB!=='undefined') Object.assign(EVT_LAB,{
   allegato_aperto:'Il cliente ha aperto un allegato', pagamento_preparato:'Link di pagamento preparato', pagamento_link_aperto:'Il cliente ha aperto il link di pagamento',
   pagamento_ricevuto:'Pagamento ricevuto su Stripe', pagamento_in_elaborazione:'Addebito SEPA avviato', pagamento_fallito:'Pagamento non riuscito',
   pagamento_link_scaduto:'Sessione di pagamento scaduta', pagamento_rimborsato:'Pagamento rimborsato', pagamento_contestato:'Pagamento contestato',
-  canone_pagato:'Canone pagato', canone_non_pagato:'Canone non pagato', abbonamento_chiuso:'Abbonamento chiuso', pagamento_avviso:'Avviso sul pagamento'
+  canone_pagato:'Canone pagato', canone_non_pagato:'Canone non pagato', abbonamento_chiuso:'Abbonamento chiuso', pagamento_avviso:'Avviso sul pagamento',
+  /* v4.24.3: eventi di lp-pagamenti che comparivano con il nome tecnico */
+  pagamento_quota_preparato:'Link di pagamento della rata preparato', condizioni_accettate:'Condizioni accettate dal cliente su Stripe', pagamento_test_clock:'Prova Stripe con orologio simulato'
 });
 
 /* v4.11: traduzioni EN/TR dei testi nuovi (solo se la chiave non esiste già) */
@@ -17008,7 +17010,7 @@ if(typeof EVT_LAB!=='undefined') Object.assign(EVT_LAB,{
     [new RegExp("^Noleggio operativo di (\\d+) mesi: i canoni sono indicati IVA inclusa e con imponibile\\. Rinnovo tacito di 12 mesi salvo disdetta\\.$"), "Operating lease of $1 months: instalments are shown incl. VAT and with the taxable amount. Tacit renewal for 12 months unless cancelled.", "$1 aylık operasyonel kiralama: taksitler KDV dahil ve matrahla gösterilir. Fesih bildirilmedikçe 12 ay zımni yenileme.", "Operatives Leasing über $1 Monate: Die Raten sind inkl. MwSt. und mit Nettobetrag angegeben. Stillschweigende Verlängerung um 12 Monate, sofern nicht gekündigt."],
     [new RegExp("^Attivazione (€ [\\d.,]+) \\+ IVA · (.+)$"), function(m){ return 'Activation '+m[1]+' + VAT · '+T(m[2]); }, function(m){ return 'Aktivasyon '+m[1]+' + KDV · '+T(m[2]); }, function(m){ return 'Aktivierung '+m[1]+' + MwSt. · '+T(m[2]); }],
     [new RegExp("^Spese (€ [\\d.,]+) \\+ IVA$"), "Costs $1 + VAT", "Masraflar $1 + KDV", "Kosten $1 + MwSt."],
-    [new RegExp("^(€ [\\d.,]+) \\(imponibile (€ [\\d.,]+)\\) · (\\d+)%$"), "$1 (taxable $2) · $3%", "$1 (matrah $2) · %$3", "$1 (netto $2) · $3 %"],
+    [new RegExp("^(€ [\\d.,]+) \\(imponibile (€ [\\d.,]+)\\) · ([\\d,]+)%$"), "$1 (taxable $2) · $3%", "$1 (matrah $2) · %$3", "$1 (netto $2) · $3 %"],
     [new RegExp("^(.+) · (€ [\\d.,]+) \\(imponibile (€ [\\d.,]+)\\)$"), function(m){ return T(m[1])+' · '+m[2]+' (taxable '+m[3]+')'; }, function(m){ return T(m[1])+' · '+m[2]+' (matrah '+m[3]+')'; }, function(m){ return T(m[1])+' · '+m[2]+' (netto '+m[3]+')'; }],
     [new RegExp("^IVA incl\\. (.+)$"), "VAT incl. $1", "KDV dahil $1", "inkl. MwSt. $1"],
     [new RegExp("^\\+IVA esc\\. (.+)$"), "excl. VAT $1", "KDV hariç $1", "ohne MwSt. $1"],
@@ -17056,8 +17058,8 @@ if(typeof EVT_LAB!=='undefined') Object.assign(EVT_LAB,{
   var N={
     "La lingua la cambia l'utente da Il mio profilo, o un amministratore":["The user changes the language from My profile, or an administrator does","Dili kullanıcı Profilim'den ya da bir yönetici değiştirir","Die Sprache ändert der Benutzer unter Mein Profil oder ein Administrator"],
     "Per cambiarla serve l'aggiornamento del database (patch 3d)":["Changing it requires the database update (patch 3d)","Değiştirmek için veritabanı güncellemesi (yama 3d) gerekir","Zum Ändern ist das Datenbank-Update (Patch 3d) nötig"],
-    "Il profilo dell'utente si crea al primo accesso: dopo potrai cambiarne la lingua":["The user's profile is created at the first sign-in: after that you can change its language","Kullanıcının profili ilk girişte oluşturulur: ardından dilini değiştirebilirsiniz","Das Profil des Benutzers entsteht bei der ersten Anmeldung: danach kannst du seine Sprache ändern"],
-    "Il profilo dell'utente si crea al primo accesso: dopo potrai cambiarne la lingua.":["The user's profile is created at the first sign-in: after that you can change its language.","Kullanıcının profili ilk girişte oluşturulur: ardından dilini değiştirebilirsiniz.","Das Profil des Benutzers entsteht bei der ersten Anmeldung: danach kannst du seine Sprache ändern."],
+    "Il profilo dell'utente si crea al primo accesso: dopo potrai cambiarne la lingua":["The user's profile is created at the first sign-in: after that you can change its language","Kullanıcının profili ilk girişte oluşturulur: ardından dilini değiştirebilirsiniz","Das Profil des Benutzers entsteht bei der ersten Anmeldung: danach können Sie seine Sprache ändern"],
+    "Il profilo dell'utente si crea al primo accesso: dopo potrai cambiarne la lingua.":["The user's profile is created at the first sign-in: after that you can change its language.","Kullanıcının profili ilk girişte oluşturulur: ardından dilini değiştirebilirsiniz.","Das Profil des Benutzers entsteht bei der ersten Anmeldung: danach können Sie seine Sprache ändern."],
     "Per cambiare la lingua degli altri utenti serve l'aggiornamento del database (patch 3d).":["Changing other users' language requires the database update (patch 3d).","Diğer kullanıcıların dilini değiştirmek için veritabanı güncellemesi (yama 3d) gerekir.","Um die Sprache anderer Benutzer zu ändern, ist das Datenbank-Update (Patch 3d) nötig."],
     "Permessi e lingua aggiornati":["Permissions and language updated","Yetkiler ve dil güncellendi","Berechtigungen und Sprache aktualisiert"],
     "Lingua aggiornata: l'utente la vede dal prossimo accesso":["Language updated: the user will see it from their next sign-in","Dil güncellendi: kullanıcı bir sonraki girişinde görecek","Sprache aktualisiert: der Benutzer sieht sie ab der nächsten Anmeldung"],
@@ -17067,6 +17069,45 @@ if(typeof EVT_LAB!=='undefined') Object.assign(EVT_LAB,{
   I18N_RX.push(
     [/^Permessi aggiornati, lingua non salvata: (.+)$/,function(m){ return 'Permissions updated, language not saved: '+T(m[1]); },function(m){ return 'Yetkiler güncellendi, dil kaydedilmedi: '+T(m[1]); },function(m){ return 'Berechtigungen aktualisiert, Sprache nicht gespeichert: '+T(m[1]); }],
     [/^Lingua non salvata \((.+)\)\.$/,'Language not saved ($1).','Dil kaydedilmedi ($1).','Sprache nicht gespeichert ($1).']
+  );
+  I18N_FRAG=null;
+})();
+/* ================= v4.24.3: TESTI RIMASTI IN ITALIANO SUI DOCUMENTI REALI (11/12/2026) =================
+   Scansione TR/DE di 10 documenti (ordini firmati/emessi/bozza, PG, preventivi, noleggio, SDD, Ri.Ba., Stripe)
+   e di Home, Incassi, Listino, Anagrafica, Utenti, Profilo. Nomi, indirizzi, file e listino restano dati. */
+(function(){
+  var N={
+    "Prodotti e servizi":["Products and services","Ürünler ve hizmetler","Produkte und Dienstleistungen"],
+    "Sconti sulle singole voci":["Discounts on individual items","Kalem bazında indirimler","Rabatte auf einzelne Positionen"],
+    "Nessuno":["None","Yok","Keine"],
+    "Incluso":["Included","Dahil","Inklusive"],
+    "se attivato":["if activated","etkinleştirilirse","falls aktiviert"],
+    "Se aggiungi":["If you add","Eklenirse","Bei Hinzufügen von"],
+    "Se attivi":["If you activate","Etkinleştirilirse","Bei Aktivierung von"],
+    "Voci opzionali · non incluse nel totale":["Optional items · not included in the total","İsteğe bağlı kalemler · toplama dahil değil","Optionale Positionen · nicht in der Summe enthalten"],
+    "SEPA Direct Debit (SDD)":["SEPA Direct Debit (SDD)","SEPA Otomatik Ödeme (SDD)","SEPA-Lastschrift (SDD)"],
+    "Filtra le rate":["Filter instalments","Taksitleri filtrele","Raten filtern"],
+    "Filtra gli abbonamenti":["Filter subscriptions","Abonelikleri filtrele","Abonnements filtern"],
+    "* Scadenze accettate così come sono (date reali del documento), sotto la responsabilità di chi compila.":["* Due dates accepted as they are (actual dates of the document), under the responsibility of the person filling it in.","* Vadeler olduğu gibi kabul edildi (belgenin gerçek tarihleri); sorumluluk belgeyi dolduran kişiye aittir.","* Fälligkeiten so akzeptiert, wie sie sind (tatsächliche Daten des Dokuments), unter der Verantwortung der ausfüllenden Person."],
+    "Link di pagamento della rata preparato":["Instalment payment link prepared","Taksit ödeme bağlantısı hazırlandı","Zahlungslink für die Rate vorbereitet"],
+    "Condizioni accettate dal cliente su Stripe":["Terms accepted by the customer on Stripe","Koşullar müşteri tarafından Stripe'ta kabul edildi","Bedingungen vom Kunden auf Stripe akzeptiert"],
+    "Prova Stripe con orologio simulato":["Stripe test with simulated clock","Simüle saatle Stripe testi","Stripe-Test mit simulierter Uhr"]
+  };
+  for(var k in N) I18N[k]=N[k];
+  var D='(\\d{2}\\/\\d{2}\\/\\d{4})', E='(€ [\\d.,]+)';
+  I18N_RX.push(
+    /* parole singole come regole, non come voci: una voce lunga tradurrebbe anche dentro nomi e ragioni sociali */
+    [/^imponibile$/,'taxable','matrah','netto'],
+    [/^Contabile$/,'Bank receipt','Dekont','Bankbeleg'],
+    [new RegExp('^'+E+' \\(imponibile '+E+'\\)$'),'$1 (taxable $2)','$1 (matrah $2)','$1 (netto $2)'],
+    [new RegExp('^'+E+' scadute$'),'$1 overdue','$1 vadesi geçmiş','$1 überfällig'],
+    [/^((?:Rata|Canone) \d+ di \d+) ·$/,function(m){ return T(m[1])+' ·'; },function(m){ return T(m[1])+' ·'; },function(m){ return T(m[1])+' ·'; }],
+    [new RegExp('^((?:Rata|Canone) \\d+ di \\d+) · '+D+' · '+E+' · (.+)$'),function(m){ return T(m[1])+' · '+m[2]+' · '+m[3]+' · '+T(m[4]); },function(m){ return T(m[1])+' · '+m[2]+' · '+m[3]+' · '+T(m[4]); },function(m){ return T(m[1])+' · '+m[2]+' · '+m[3]+' · '+T(m[4]); }],
+    [new RegExp('^Contabile · (.+?) · '+D+'(?: · '+E+')?$'),function(m){ return 'Bank receipt · '+T(m[1])+' · '+m[2]+(m[3]?' · '+m[3]:''); },function(m){ return 'Dekont · '+T(m[1])+' · '+m[2]+(m[3]?' · '+m[3]:''); },function(m){ return 'Bankbeleg · '+T(m[1])+' · '+m[2]+(m[3]?' · '+m[3]:''); }],
+    [/^(\d+) (rata|rate) · (\d+) (documento|documenti)$/,function(m){ return m[1]+(m[1]==='1'?' instalment · ':' instalments · ')+m[3]+(m[3]==='1'?' document':' documents'); },function(m){ return m[1]+' taksit · '+m[3]+' belge'; },function(m){ return m[1]+(m[1]==='1'?' Rate · ':' Raten · ')+m[3]+(m[3]==='1'?' Dokument':' Dokumente'); }],
+    [new RegExp('^dal '+D+' al '+D+'$'),'from $1 to $2','$1 – $2','vom $1 bis $2'],
+    [/^Mandato sottoscritto da (.+) il (.+)$/,function(m){ return 'Mandate signed by '+m[1]+' on '+m[2]; },function(m){ return 'Talimat '+m[2]+' tarihinde '+m[1]+' tarafından imzalandı'; },function(m){ return 'Mandat unterzeichnet von '+m[1]+' am '+m[2]; }],
+    [/^canone (\d+) mesi$/,'$1-month fee','$1 aylık ücret','Gebühr für $1 Monate']
   );
   I18N_FRAG=null;
 })();
@@ -17142,7 +17183,7 @@ async function editEsciOk(){ if(ESCI_OK || !editModificato()) return true; retur
   });
 })();
 
-var APP_VERSION='v4.24.2';
+var APP_VERSION='v4.24.3';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
