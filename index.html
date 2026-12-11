@@ -1952,6 +1952,8 @@
   .fatnone{color:var(--muted)}
   .shtab:disabled{opacity:.4;cursor:not-allowed}
   .mcard.comcard{width:min(760px,100%)}
+  .note.err{color:var(--danger);font-weight:600}
+  .emdir{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);margin:2px 0 6px}.emdir b{color:var(--ink,#1d2b28);font-weight:600}
   .comctx{display:grid;grid-template-columns:1.3fr 1.2fr 1fr;gap:10px}
   .comctx>div{background:var(--tint2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
   .comctx>div.late{background:#FFF6F3}
@@ -2929,6 +2931,11 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
         <ul class="pfcan" id="pfCan"></ul>
         <button class="linkbtn" type="button" onclick="openGuida(true)">Rivedi la guida introduttiva</button>
       </section>
+      <section class="pfcard hide" id="pfMail">
+        <h3>Email da info@lotuspecas.it</h3>
+        <p class="note" id="pfMailStato">Verifica in corso…</p>
+        <div class="pfact"><span class="merr" id="pfMailErr"></span><button class="tb ghost dark" type="button" id="pfMailProva" onclick="emdProva()">Invia email di prova</button></div>
+      </section>
       <section class="pfcard pfassist">
         <h3>Assistenza</h3>
         <p>Per informazioni, problemi di accesso o dubbi sull'uso dell'app scrivici: rispondiamo su WhatsApp.</p>
@@ -3677,7 +3684,27 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
     <div class="mfoot">
       <button class="tb ghost dark" type="button" onclick="comChiudi()">Annulla</button>
       <button class="tb ghost dark" type="button" onclick="copiaTesto($('comTesto').value)">Copia messaggio</button>
+      <button class="tb ghost dark hide" type="button" id="comApp" onclick="comInvia('app')">Programma di posta</button>
       <button class="tb solid" type="button" id="comInvia" onclick="comInvia()">Apri WhatsApp</button>
+    </div>
+  </div>
+</div>
+<div class="modal hide" id="mailModal" role="dialog" aria-modal="true" aria-labelledby="mlTitle">
+  <div class="mbackdrop" onclick="mlChiudi()"></div>
+  <div class="mcard wide comcard">
+    <div class="mhead"><span id="mlTitle">Invia email</span><button class="mx" type="button" onclick="mlChiudi()" aria-label="Chiudi">&times;</button></div>
+    <div class="mbody">
+      <div class="emdir"><span>Da</span> <b class="no-i18n">Lotus Pecas Italia &lt;info@lotuspecas.it&gt;</b></div>
+      <label for="mlA">Email del cliente</label><input class="lin no-i18n" id="mlA" type="text" autocomplete="off" placeholder="più indirizzi separati da virgola">
+      <label for="mlOgg">Oggetto</label><input class="lin no-i18n" id="mlOgg" type="text">
+      <label for="mlTesto">Messaggio</label>
+      <textarea class="lin" id="mlTesto" data-noi18n rows="11"></textarea>
+      <div class="note" id="mlNota"></div>
+    </div>
+    <div class="mfoot">
+      <button class="tb ghost dark" type="button" onclick="mlChiudi()">Annulla</button>
+      <button class="tb ghost dark" type="button" id="mlApp" onclick="mlApp()">Programma di posta</button>
+      <button class="tb solid" type="button" id="mlInvia" onclick="mlInvia()">Invia da info@lotuspecas.it</button>
     </div>
   </div>
 </div>
@@ -3803,12 +3830,13 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
         <label class="ff"><span>Testo</span><textarea class="box" id="emBody" rows="8"></textarea></label>
         <p class="note hide" id="emLinkNote">Nessun link nel testo: per farlo aprire online, genera prima il link nella scheda "Link al cliente".</p>
         <div class="embtns">
-          <button class="tb solid" type="button" onclick="emailEml()">Email con PDF allegato<small>Outlook · Thunderbird</small></button>
+          <button class="tb solid hide" type="button" id="emDirBtn" onclick="emailDiretta()">Invia da info@lotuspecas.it<small>con il PDF allegato</small></button>
+          <button class="tb solid" type="button" id="emEmlBtn" onclick="emailEml()">Email con PDF allegato<small>Outlook · Thunderbird</small></button>
           <button class="tb ghost dark" type="button" onclick="emailMailto()">Apri nel programma di posta<small>PDF da allegare a mano</small></button>
           <button class="tb ghost dark hide" type="button" id="emShareBtn" onclick="emailShare()">Condividi…<small>WhatsApp, Mail, altre app</small></button>
         </div>
         <div class="merr" id="emErr"></div>
-        <p class="note">Ogni invio preparato resta nello storico con data, ora, destinatari e operatore. L'invio vero avviene dal tuo programma di posta: per la prova di consegna usa la PEC.</p>
+        <p class="note" id="emNotaInvio">Ogni invio preparato resta nello storico con data, ora, destinatari e operatore. L'invio vero avviene dal tuo programma di posta: per la prova di consegna usa la PEC.</p>
       </div>
 
       <div class="shpane hide" data-t="operatori">
@@ -6094,10 +6122,15 @@ function showView(name){
 var NAV=[], NAV_MAX=40, NAV_SKIP=false, NAV_BUSY=false;
 function vistaAttiva(){ var a=document.querySelector('.view.active'); return a ? a.id.replace(/^view/,'').replace(/^./,function(c){ return c.toLowerCase(); }) : ''; }
 function navTraccia(v){ return !!v && v!=='share' && v!=='pagamento' && !SHARE && !!USER; }
+var NAV_ANCORA=null;
+document.addEventListener('click',function(e){ var r=e.target && e.target.closest ? e.target.closest('#viewIncassi [data-doc]') : null;
+  if(r) NAV_ANCORA={id:r.getAttribute('data-doc'), top:Math.round(r.getBoundingClientRect().top), at:Date.now()}; },true);
 function navStato(v){
   var s={y:Math.round(window.scrollY||0)};
   if(v==='list'){ s.f=currentFilter; s.t=LIST_TIPO; }
-  else if(v==='incassi'){ s.sez=INC_SEZ; s.drill=INC_DRILL; s.fdrill=FAT_DRILL; s.rateDoc=RATE_DOC; }
+  else if(v==='incassi'){ s.sez=INC_SEZ; s.drill=INC_DRILL; s.fdrill=FAT_DRILL; s.rateDoc=RATE_DOC;
+    /* v4.23: il documento da cui si è usciti e la sua posizione a video, per ritrovarlo se la lista cambia ordine */
+    if(NAV_ANCORA && Date.now()-NAV_ANCORA.at<5000) s.anc={id:NAV_ANCORA.id, top:NAV_ANCORA.top}; }
   else if(v==='editor'){ s.id=(DOC&&DOC.id)||''; s.num=(P&&P.head&&P.head.numero)||''; s.tipo=(DOC&&DOC.tipo)||''; }
   else if(v==='clienti'){ s.tab=(typeof CLI!=='undefined'&&CLI.tab)||''; }
   return s;
@@ -6134,7 +6167,10 @@ async function navApri(x){
   else if(x.v==='utenti'){ await openUtenti(); }
   else if(x.v==='impostazioni'){ await openImpostazioni(); }
   else { goHome(); }
-  if(s.y) setTimeout(function(){ try{ window.scrollTo(0,s.y); }catch(e){} },80);
+  if(s.y || s.anc) setTimeout(function(){ try{
+    var el=s.anc && x.v==='incassi' ? document.querySelector('#viewIncassi [data-doc="'+(window.CSS&&CSS.escape?CSS.escape(s.anc.id):s.anc.id)+'"]') : null;
+    if(el) window.scrollTo(0, Math.max(0, Math.round(window.scrollY+el.getBoundingClientRect().top-s.anc.top)));
+    else window.scrollTo(0,s.y||0); }catch(e){} },80);
   return true;
 }
 async function goBack(){
@@ -6434,6 +6470,7 @@ async function openProfilo(){
   $('pfCan').innerHTML=capHtml();
   renderAttivita('pfAtt',null);
   renderMfaProfilo();
+  pfMailRender(); if(isTeam() && !(EMD && EMD.pronta)) emdStato();
 }
 async function salvaProfilo(){
   var d={nome:$('pfN').value.trim(),cognome:$('pfC').value.trim(),telefono:$('pfT').value.trim(),lingua:$('pfL').value};
@@ -6453,7 +6490,7 @@ async function cambiaPassword(){
   if(ME.v42) SB.rpc('profilo_evento',{p_azione:'password_cambiata'}).then(function(){ renderAttivita('pfAtt',null); },function(){});
   toast('Password aggiornata');
 }
-var ATT_LAB={mfa_azzerata:'Verifica in due passaggi azzerata',conferma_password_errata:'Password sbagliata in una conferma (eliminazione dal listino)',account_creato:'Account creato',permessi_modificati:'Tipologia o ruolo modificati',password_reimpostata:'Password temporanea assegnata',
+var ATT_LAB={email_inviata:'Email inviata da info@lotuspecas.it',email_non_inviata:'Email non inviata (errore del server di posta)',mfa_azzerata:'Verifica in due passaggi azzerata',conferma_password_errata:'Password sbagliata in una conferma (eliminazione dal listino)',account_creato:'Account creato',permessi_modificati:'Tipologia o ruolo modificati',password_reimpostata:'Password temporanea assegnata',
   sospeso:'Accesso sospeso',riattivato:'Accesso riattivato',profilo_aggiornato:'Profilo aggiornato',password_cambiata:'Password cambiata',
   guida_vista:'Guida introduttiva completata',primo_accesso:'Primo accesso',login:'Accesso all\'app',logout:'Uscita dall\'app',
   user_updated_password:'Password cambiata',user_recovery_requested:'Richiesta di reimpostazione password',user_signedup:'Registrazione'};
@@ -6468,6 +6505,7 @@ async function renderAttivita(host,uid){
     var lab=e.tipo==='documento' ? ((typeof EVT_LAB!=='undefined'&&EVT_LAB[e.azione])||e.azione) : (ATT_LAB[e.azione]||e.azione);
     var d=e.dettaglio||{}, extra=[];
     if(e.tipo==='documento' && d.numero) extra.push(d.numero+(d.a?' → '+d.a:''));
+    if(/^email_/.test(e.azione) && d.a) extra.push('→ '+[].concat(d.a).join(', ')+(d.oggetto?' · '+d.oggetto:'')+(d.errore?' · '+d.errore:''));
     if(e.azione==='permessi_modificati' && d.dopo) extra.push((TIPI[d.dopo.tipo]||'')+(RUOLI[d.dopo.ruolo]?' · '+RUOLI[d.dopo.ruolo].t:''));
     if(e.da && e.da.toLowerCase()!==io && e.tipo!=='accesso') extra.push('da '+e.da);
     if(d.ip) extra.push('IP '+d.ip);
@@ -6780,6 +6818,7 @@ async function onSignedIn(session){
   if(ME.v42 && ME.profilo.lingua && ME.profilo.lingua!==LANG) setLang(ME.profilo.lingua,true);
   if(ME.v42 && !ME.profilo.guida_vista) setTimeout(function(){ openGuida(false); },500);
   loadMittenti();
+  emdStato();
   loadClienti(true);
   loadImpostazioni().then(function(){ renderPayKpi(); return loadPagamenti(); }).then(function(){ return loadIncassi(); }).then(function(){ return loadFatture(); }).then(function(){ PAY_AT=Date.now(); renderPayKpi(); });
   setTimeout(function(){ runHealth(false); },400);
@@ -6788,6 +6827,7 @@ async function onSignedIn(session){
   try{ await syncDown(); }catch(e){ setSync('Errore di sincronizzazione: '+(e.message||e)); }
 }
 function onSignedOut(){
+  EMD=null;
   USER=null; sbConnected=false; CURRENT_ROLE=''; ME={team:false,partner:null,rete:[],v41:false,v42:false,profilo:null,admin:false}; MITT={}; PW_OBBLIGO=false; PW_RECUPERO=false;
   if(typeof UT!=='undefined'){ UT.rows=[]; UT.loaded=false; } ['tileUtenti','payKpi','finBox','tileFatt'].forEach(function(id){ var el=$(id); if(el) el.classList.add('hide'); }); PAG={}; IMP={stripe:null,ok:false}; PAY_AT=0; toggleUserMenu(false);
   L.items=[]; L.sconti=[]; L.partnerLiv=null; CLI.rows=[]; CLI.loaded=false;
@@ -7487,6 +7527,9 @@ function inviaLinkPagamento(via){
   var x=PAG[DOC.id]; if(!x) return; var url=payUrl(x.token), num=P.head.numero||'';
   var testo='Buongiorno, per completare l\'ordine '+num+' di Lotus Pecas Italia può pagare online (addebito SEPA o carta) da questo link: '+url;
   if(via==='wa'){ var tel=((P.cli.telefoni||[])[0]||P.cli.tel||'').replace(/[^\d+]/g,''); window.open('https://wa.me/'+tel.replace(/^\+/,'')+'?text='+encodeURIComponent(testo),'_blank'); }
+  else if(emdOk()) mlApri({titolo:'Invia il link di pagamento', a:P.cli.email||'', oggetto:'Pagamento ordine '+num+' · Lotus Pecas Italia', testo:testo, doc:DOC&&DOC.id, scopo:'link',
+    app:function(){ location.href='mailto:'+encodeURIComponent(P.cli.email||'')+'?subject='+encodeURIComponent('Pagamento ordine '+num+' · Lotus Pecas Italia')+'&body='+encodeURIComponent(testo); },
+    fatto:function(to,d){ return logEvento('email_inviata','info@lotuspecas.it',to.join(', '),{scopo:'link',id:d.id}); }});
   else location.href='mailto:'+encodeURIComponent(P.cli.email||'')+'?subject='+encodeURIComponent('Pagamento ordine '+num+' · Lotus Pecas Italia')+'&body='+encodeURIComponent(testo);
 }
 /* ---- cliente (link + PIN) ---- */
@@ -7848,7 +7891,7 @@ function rateDocCard(v,rate,f){
       pag=rateSomma(rate,'pagC'), tot=rateSomma(rate,'amtC'), sc=rate.filter(function(q){ return q.st==='scaduta'||q.st==='insoluta'; }),
       nx=rate.filter(function(q){ return q.resC>0; })[0];
   var sq=rate.map(function(q){ return '<i class="rq rs-'+q.st+(q.st!=='pagata'&&q.pagC>0?' parz':'')+((q.msg||[]).length?' msg':'')+'" title="'+esc(q.label+' · '+isoFmt(q.date)+' · '+eurC(q.amtC)+' · '+T(RATA_T[q.st]||q.st))+'"></i>'; }).join('');
-  var h='<div class="rdoc'+(sc.length?' late':'')+(aperto?' open':'')+'">'+
+  var h='<div class="rdoc'+(sc.length?' late':'')+(aperto?' open':'')+'" data-doc="'+esc(id)+'">'+
     '<button type="button" class="rdh" aria-expanded="'+(aperto?'true':'false')+'" onclick="rateApri(\''+esc(id)+'\')">'+
       '<span class="rdcli"><b class="no-i18n">'+esc(v.r.cliente||'—')+'</b><small><span class="no-i18n">'+esc(v.r.numero||'')+'</span> · <span>'+esc(rateMetodo(v))+'</span></small></span>'+
       '<span class="rdbar"><span class="rtl">'+sq+'</span><small><b class="no-i18n">'+np+'/'+rate.length+'</b> <span>pagate</span> · <span class="no-i18n">'+eurC(pag)+'</span> <span>di</span> <span class="no-i18n">'+eurC(tot)+'</span></small></span>'+
@@ -8083,7 +8126,7 @@ function abbRiga(a){
   var quando=!a.al?'—':a.k==='scaduto'||a.k==='concluso'?'finito il '+isoFmt(a.al):a.k==='avvio'?'dal '+isoFmt(a.dal):(g===0?'scade oggi':'fino al '+isoFmt(a.al)+' · '+(g<=ASS_SOGLIA?'tra '+g+' giorni':'restano '+durataTxt(g)));
   var prog=a.periodi?'<small><b class="no-i18n">'+a.pagati+'/'+a.periodi+'</b> <span>canoni pagati</span></small>':'<small><span class="no-i18n">'+esc(a.mesi||'')+'</span> <span>mesi</span></small>';
   var serv=a.servizi&&a.servizi.length?'<small class="abbserv"><span>comprende</span> <span class="no-i18n">'+esc(a.servizi.join(', '))+'</span></small>':'';
-  return '<div class="arow ak-'+a.k+'">'+
+  return '<div class="arow ak-'+a.k+'" data-doc="'+esc(v.r.id)+'">'+
     '<div class="ac-cli"><b class="no-i18n">'+esc(v.r.cliente||'—')+'</b><small><span class="no-i18n">'+esc(v.r.numero||'')+'</span> · <span>'+esc(T(ABB_TIPO_T[a.tipo]))+'</span></small></div>'+
     '<div class="ac-n"><b class="no-i18n">'+esc(a.nome)+'</b>'+serv+'</div>'+
     '<div class="ac-imp"><b class="no-i18n">'+eurC(a.canC)+'</b><small>/'+esc(T(a.per))+(a.per==='anno'?' · <span class="no-i18n">'+eurC(a.meseC)+'</span>/'+esc(T('mese')):'')+' · '+esc(T('IVA incl.'))+'</small></div>'+
@@ -8854,17 +8897,21 @@ function comRender(rigenera){
   }
   $('comInvia').disabled=false;
   if(ric){ var sh=ricPuoCondividere();
-    setText('comInvia', !c.file ? (c.fileErr?'Ricevuta non creata':'Preparo la ricevuta…') : wa?(sh?'Condividi PDF e messaggio':'Scarica PDF e apri WhatsApp') : em?'Prepara email con PDF' : 'Scarica PDF e segna inviata');
+    var dirR=em && emdOk();
+    setText('comInvia', !c.file ? (c.fileErr?'Ricevuta non creata':'Preparo la ricevuta…') : wa?(sh?'Condividi PDF e messaggio':'Scarica PDF e apri WhatsApp') : em?(dirR?'Invia con PDF da info@lotuspecas.it':'Prepara email con PDF') : 'Scarica PDF e segna inviata');
+    $('comApp').classList.toggle('hide',!dirR); setText('comApp','Scarica email (.eml)'); $('comApp').disabled=!c.file; $('comNota').classList.remove('err');
     $('comInvia').disabled=!c.file;
     setText('comNota', c.fileErr ? 'Ricevuta non creata: '+c.fileErr
       : wa ? (sh ? 'Si apre la condivisione del dispositivo: scegli WhatsApp e il contatto. Il messaggio è anche copiato: se WhatsApp invia solo il PDF, incollalo.'
                  : 'WhatsApp non accetta allegati da un link: il PDF si scarica e si apre la chat con il messaggio pronto. Trascina il PDF nella chat e premi invio.')
-      : em ? 'Si scarica un\'email pronta con la ricevuta allegata: aprila (Outlook la apre come nuova email), controlla e invia.'
+      : em ? (dirR ? EMD_NOTA_RIC : 'Si scarica un\'email pronta con la ricevuta allegata: aprila (Outlook la apre come nuova email), controlla e invia.')
       : 'Il PDF si scarica: invialo dal canale che preferisci. Il messaggio resta registrato nella cronologia della rata.');
     return; }
-  setText('comInvia', wa?'Apri WhatsApp':em?'Apri il programma di posta':'Segna come inviato');
+  var dir=em && emdOk();
+  setText('comInvia', wa?'Apri WhatsApp':em?(dir?'Invia da info@lotuspecas.it':'Apri il programma di posta'):'Segna come inviato');
+  $('comApp').classList.toggle('hide',!dir); setText('comApp','Programma di posta'); $('comApp').disabled=false; $('comNota').classList.remove('err');
   setText('comNota', wa?'Si apre WhatsApp con il messaggio pronto: controllalo e premi invio. Il messaggio resta registrato nella cronologia.'
-    : em?'Si apre il tuo programma di posta con destinatario, oggetto e testo: controlla e invia. Il messaggio resta registrato nella cronologia.'
+    : em?(dir?EMD_NOTA:'Si apre il tuo programma di posta con destinatario, oggetto e testo: controlla e invia. Il messaggio resta registrato nella cronologia.')
     : 'Copia il messaggio, invialo dal canale che preferisci (SMS, telefono, PEC) e poi premi "Segna come inviato".');
 }
 function comTipo(t){ if(!COM) return; COM.tipo=t; comRender(true); }
@@ -8926,8 +8973,9 @@ function comTesto(v,tipo,canale){
   t.push('Grazie e buona giornata,\n'+me+'\nLotus Pecas Italia');
   return t.join('\n\n');
 }
-async function comInvia(){
+async function comInvia(modo){
   var c=COM; if(!c) return; var v=c.v, a=$('comA').value.trim(), testo=$('comTesto').value;
+  if(modo!=='app' && c.canale==='email' && emdOk()) return comInviaDiretta(c,a,testo);
   if(c.tipo==='ricevuta' && c.q) return ricInvia(c,a,testo);
   if(c.canale==='whatsapp'){ a=a.replace(/[^\d]/g,''); if(a.length<8){ toast('Numero WhatsApp non valido'); $('comA').focus(); return; }
     window.open('https://wa.me/'+a+'?text='+encodeURIComponent(testo),'_blank','noopener'); }
@@ -8937,6 +8985,19 @@ async function comInvia(){
   var tipo=c.tipo, canale=c.canale, q=c.q; comChiudi();
   await comRegistra(v,canale,a,tipo,q);
   toast('Registrato nella cronologia: '+COM_T[tipo].toLowerCase());
+}
+/* v4.23: invio diretto da info@lotuspecas.it (lp-email); la ricevuta parte con il PDF allegato */
+async function comInviaDiretta(c,a,testo){
+  var to=emdLista(a);
+  if(!to.length || to.some(function(x){ return !emailValid(x); })){ toast('Email del cliente mancante o non valida'); $('comA').focus(); return; }
+  var ric=c.tipo==='ricevuta' && !!c.q; if(ric && !c.file) return;
+  if(c.busy) return; c.busy=true; $('comInvia').disabled=true; $('comApp').disabled=true; setText('comInvia','Invio in corso…');
+  var r=await emdInvia({a:to, oggetto:$('comOgg').value, testo:testo, allegati:ric?[c.file]:[], doc:c.v.r.id, scopo:c.tipo});
+  c.busy=false;
+  if(r.error){ if(COM===c){ comRender(false); setText('comNota',r.testo); $('comNota').classList.add('err'); } toast(r.testo); return; }
+  var v=c.v, tipo=c.tipo, q=c.q; if(COM===c) comChiudi();
+  await comRegistra(v,'email',to.join(', '),tipo,q);
+  toast('Email inviata a '+to.join(', ')+' · registrata nella cronologia');
 }
 async function comRegistra(v,canale,a,tipo,q){
   if(!INC_OK) return;
@@ -9012,6 +9073,102 @@ async function ricInvia(c,a,testo){
   await comRegistra(v,canale,a,'ricevuta',q);
   toast(canale==='email'?'Email pronta: apri il file .eml scaricato':canale==='whatsapp'?'Ricevuta pronta per WhatsApp':'Ricevuta scaricata');
 }
+/* ===== v4.23: invio diretto delle email da info@lotuspecas.it (Edge Function lp-email) =====
+   Solo team. EMD: null finché non si sa; {pronta:true} con la password della casella in Supabase; {pronta:false,nofn:true}
+   se la funzione non è pubblicata. Senza invio diretto tutto resta come prima (programma di posta, file .eml).
+   Mittente "Lotus Pecas Italia" <info@lotuspecas.it>; risposte a chi invia e a info@; copia nascosta a info@ (decisioni dell'11/12). */
+var EMD=null;
+var EMD_NOTA='Parte subito da info@lotuspecas.it: le risposte arrivano a te e a info@lotuspecas.it, che riceve anche una copia. Il messaggio resta registrato nella cronologia.';
+var EMD_NOTA_RIC='Parte subito da info@lotuspecas.it con la ricevuta in PDF allegata: le risposte arrivano a te e a info@lotuspecas.it, che riceve anche una copia. Il messaggio resta registrato nella cronologia.';
+var EMD_ERR={NON_CONFIGURATA:'Manca la password della casella info@lotuspecas.it in Supabase (Edge Functions → Secrets → SMTP_PASS).',
+  SOLO_TEAM:'L\'invio da info@lotuspecas.it è riservato al team.',DESTINATARI:'Controlla gli indirizzi email (al massimo 10).',
+  OGGETTO:'Scrivi l\'oggetto.',TESTO:'Scrivi il messaggio.',ALLEGATI:'Allegato non valido.',ALLEGATI_TROPPO_GRANDI:'Allegati troppo grandi: al massimo 8 MB in tutto.',
+  TROPPI_INVII:'Troppe email in pochi minuti: riprova tra qualche minuto.',TROPPI_INVII_OGGI:'Raggiunto il limite di 300 email al giorno.',
+  SMTP_ACCESSO:'Il server di posta rifiuta la password di info@lotuspecas.it: va aggiornata in Supabase (SMTP_PASS).',
+  SMTP_DESTINATARIO:'Il server di posta rifiuta un destinatario: controlla l\'indirizzo.',SMTP_RIFIUTATO:'Il server di posta ha rifiutato il messaggio.',
+  SMTP_CONNESSIONE:'Server di posta non raggiungibile.',SMTP_TEMPO:'Il server di posta non ha risposto in tempo: riprova.',
+  NON_AUTENTICATO:'Sessione scaduta: esci e rientra.',NOFN:'La funzione "lp-email" non è pubblicata su Supabase.'};
+function emdOk(){ return !!(EMD && EMD.pronta && USER && sbConnected && SB && !SHARE && isTeam()); }
+function emdLista(a){ return (''+(a||'')).split(/[,;\s]+/).map(function(x){ return x.trim(); }).filter(Boolean); }
+async function emdChiama(body){
+  try{
+    var r=await SB.functions.invoke('lp-email',{body:body});
+    if(r.error){ var ctx=r.error.context, b=null; try{ b=ctx&&ctx.json?await ctx.json():null; }catch(e){}
+      if(!b && (!ctx || ctx.status===404 || /Failed to send|fetch/i.test(r.error.message||''))) return {nofn:true};
+      return {error:(b&&b.error)||r.error.message, dettaglio:(b&&b.dettaglio)||''}; }
+    return {data:r.data||{}};
+  }catch(e){ return {error:(e&&e.message)||''+e}; }
+}
+function emdErrTesto(r){ var t=EMD_ERR[r.error]||('Email non inviata: '+(r.error||'errore'));
+  return r.dettaglio && /^SMTP_/.test(r.error||'') ? t+' ('+r.dettaglio+')' : t; }
+async function emdStato(){
+  if(!(USER && sbConnected && SB && isTeam())){ EMD=null; return; }
+  var r=await emdChiama({azione:'stato'});
+  EMD = r.data ? {pronta:!!r.data.pronta, mittente:r.data.mittente||'info@lotuspecas.it', copia:r.data.copia||null}
+      : r.nofn ? {pronta:false, nofn:true} : {pronta:false, errore:r.error};
+  emdUI();
+}
+/* aggiorna i punti che dipendono dall'invio diretto */
+function emdUI(){
+  var d=emdOk(), b=$('emDirBtn'), e=$('emEmlBtn'), n=$('emNotaInvio');
+  if(b) b.classList.toggle('hide',!d);
+  if(e){ e.classList.toggle('solid',!d); e.classList.toggle('ghost',d); e.classList.toggle('dark',d); }
+  if(n) n.textContent = d ? 'Con "Invia da info@lotuspecas.it" l\'email parte subito con il PDF allegato: le risposte arrivano a te e a info@lotuspecas.it, che riceve anche una copia. Ogni invio resta nello storico.'
+    : 'Ogni invio preparato resta nello storico con data, ora, destinatari e operatore. L\'invio vero avviene dal tuo programma di posta: per la prova di consegna usa la PEC.';
+  if(COM && !COM.busy) comRender(false);
+  pfMailRender();
+}
+async function emdInvia(o){
+  var al=[];
+  try{ for(var i=0;i<(o.allegati||[]).length;i++){ var f=o.allegati[i]; al.push({nome:f.name, tipo:f.type||'application/octet-stream', b64:await blobB64(f)}); } }
+  catch(e){ return {error:'ALLEGATI', testo:EMD_ERR.ALLEGATI}; }
+  var r=await emdChiama({azione:'invia', a:o.a, cc:o.cc||[], oggetto:o.oggetto, testo:o.testo, allegati:al, doc:o.doc||null, scopo:o.scopo||null});
+  if(r.nofn){ EMD={pronta:false, nofn:true}; emdUI(); return {error:'NOFN', testo:EMD_ERR.NOFN}; }
+  if(r.error){ if(r.error==='NON_CONFIGURATA' && EMD){ EMD.pronta=false; setTimeout(emdUI,0); } return {error:r.error, testo:emdErrTesto(r)}; }
+  return {data:r.data};
+}
+/* profilo: stato e prova */
+function pfMailRender(){
+  var s=$('pfMail'); if(!s) return; var t=!!(USER && isTeam()); s.classList.toggle('hide',!t); if(!t) return;
+  setText('pfMailStato', !EMD ? 'Verifica in corso…'
+    : EMD.nofn ? 'Non attivo: la funzione "lp-email" non è ancora pubblicata su Supabase. Le email si preparano nel tuo programma di posta.'
+    : !EMD.pronta ? (EMD.errore ? 'Funzione "lp-email" non raggiungibile: le email si preparano nel tuo programma di posta.' : 'Non attivo: manca la password della casella info@lotuspecas.it in Supabase (Edge Functions → Secrets → SMTP_PASS).')
+    : 'Attivo: solleciti, avvisi, ricevute, documenti, preventivi e link di pagamento partono direttamente da info@lotuspecas.it. Le risposte arrivano a chi invia e a info@lotuspecas.it, che riceve anche una copia di ogni email.');
+  var b=$('pfMailProva'); if(b) b.disabled=!(EMD && EMD.pronta);
+}
+async function emdProva(){
+  var b=$('pfMailProva'); if(!b || b.disabled) return; b.disabled=true; setText('pfMailErr','Invio in corso…');
+  var r=await emdChiama({azione:'prova'}); b.disabled=false;
+  if(r.data && r.data.ok){ setText('pfMailErr',''); toast('Email di prova inviata a '+USER.email+': controlla la posta'); renderAttivita('pfAtt',null); return; }
+  setText('pfMailErr', r.nofn ? EMD_ERR.NOFN : emdErrTesto(r));
+}
+/* pop-up email generico: preventivo, richiesta di pagamento, link di pagamento */
+var ML=null;
+function mlApri(o){
+  ML=o; setText('mlTitle',o.titolo||'Invia email');
+  $('mlA').value=o.a||''; $('mlOgg').value=o.oggetto||''; $('mlTesto').value=o.testo||'';
+  setText('mlNota',EMD_NOTA); $('mlNota').classList.remove('err');
+  $('mlInvia').disabled=false; setText('mlInvia','Invia da info@lotuspecas.it'); $('mlApp').classList.toggle('hide',!o.app);
+  $('mailModal').classList.remove('hide');
+  setTimeout(function(){ try{ ($('mlA').value?$('mlTesto'):$('mlA')).focus({preventScroll:true}); }catch(e){} },60);
+}
+function mlChiudi(){ $('mailModal').classList.add('hide'); ML=null; }
+function mlApp(){ var o=ML; mlChiudi(); if(o && o.app) o.app(); }
+async function mlInvia(){
+  var o=ML; if(!o || o.busy) return; var to=emdLista($('mlA').value);
+  if(!to.length || to.some(function(x){ return !emailValid(x); })){ setText('mlNota','Scrivi un indirizzo email valido.'); $('mlNota').classList.add('err'); $('mlA').focus(); return; }
+  o.busy=true; $('mlInvia').disabled=true; setText('mlInvia','Invio in corso…');
+  var r=await emdInvia({a:to, oggetto:$('mlOgg').value, testo:$('mlTesto').value, doc:o.doc, scopo:o.scopo});
+  o.busy=false;
+  if(r.error){ if(ML===o){ $('mlInvia').disabled=false; setText('mlInvia','Invia da info@lotuspecas.it'); setText('mlNota',r.testo); $('mlNota').classList.add('err'); } toast(r.testo); return; }
+  if(ML===o) mlChiudi();
+  try{ if(o.fatto) await o.fatto(to,r.data); }catch(e){}
+  toast('Email inviata a '+to.join(', '));
+}
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Escape') return; var m=$('mailModal'); if(!m || m.classList.contains('hide')) return;
+  e.stopImmediatePropagation(); mlChiudi(); },true);
+
 /* ===== v4.9: azioni della riga, distinte per scopo ===== */
 function solTipo(q,x){ return q.tipo || (x && x.created_at && q.at>=x.created_at ? 'link' : 'sollecito'); }
 function linkInvii(v){ var x=v.x; if(!x) return [];
@@ -9699,7 +9856,7 @@ var SH={tab:'cliente'};
    e firme del cliente li registra il server, con data, ora e indirizzo IP. */
 var EVT_LAB={link_creato:'Link per il cliente creato',link_revocato:'Link disattivato',link_aperto:'Il cliente ha aperto il documento con il PIN',
   pin_errato:'PIN errato inserito sul link',firma:'Firma del cliente registrata',firma_annullata:'Firma del cliente annullata dal cliente',
-  email:'Email preparata nel programma di posta',email_eml:'Email con PDF allegato preparata (Outlook / Thunderbird)',condivisione:'PDF condiviso con un\'app del dispositivo',
+  email:'Email preparata nel programma di posta',email_inviata:'Email inviata da info@lotuspecas.it',email_eml:'Email con PDF allegato preparata (Outlook / Thunderbird)',condivisione:'PDF condiviso con un\'app del dispositivo',
   pdf:'PDF scaricato',link_copiato:'Link copiato',pin_copiato:'PIN copiato',operatore_aggiunto:'Condiviso con un operatore',operatore_rimosso:'Condivisione con un operatore rimossa',
   documento:'Documento aggiuntivo allegato',firma_cartacea:'Copia firmata caricata',emesso:'Documento emesso'};
 var EVT_LOCALI=[];
@@ -9814,6 +9971,7 @@ function prepEmail(){
   var t=emailTesto(); $('emSub').value=t.sub; $('emBody').value=t.body;
   $('emLinkNote').classList.toggle('hide',!!LAST_SHARE);
   $('emShareBtn').classList.toggle('hide',!(navigator.canShare && navigator.share));
+  emdUI();
 }
 function emDestinatari(){
   var a=[].map.call(document.querySelectorAll('#emTo input:checked'),function(i){ return i.value; });
@@ -9854,6 +10012,23 @@ async function emailEml(){
     await logEvento('email_eml','email con allegato',to.join(', '),{stato:DOC.status,link:!!LAST_SHARE,file:f.name});
     emErr(''); toast('Email pronta: apri il file .eml scaricato (Outlook lo apre come nuova email; in Thunderbird usa "Modifica come nuovo")');
   }catch(e){ console.error(e); emErr('PDF non creato: '+(e.message||e)); }
+}
+/* v4.23: invio diretto da info@lotuspecas.it con il PDF del documento */
+async function emailDiretta(){
+  var to=emDestinatari(); if(!to.length){ emErr('Scegli o scrivi almeno un destinatario.'); return; } emErr('');
+  if(!emdOk()){ emErr('Invio diretto non disponibile: usa le altre opzioni.'); return; }
+  if(!pdfLibOk()){ emErr('Libreria PDF non disponibile: usa il programma di posta e allega il PDF a mano.'); return; }
+  if(DOC.status!=='bozza' && !(await guardIntegrity('pdf'))) return;
+  var b=$('emDirBtn'); if(b.disabled) return; b.disabled=true; setText('emErr','Preparo il PDF e invio…');
+  try{
+    var f=await pdfFile();
+    var r=await emdInvia({a:to, oggetto:$('emSub').value, testo:$('emBody').value, allegati:[f], doc:DOC.id, scopo:'documento'});
+    if(r.error){ emErr(r.testo); return; }
+    await logEvento('email_inviata','info@lotuspecas.it',to.join(', '),{stato:DOC.status,link:!!LAST_SHARE,file:f.name,id:r.data.id});
+    emErr(''); toast('Email inviata a '+to.join(', ')+' con il PDF allegato');
+    try{ if(typeof caricaStorico==='function' && $('shLog')) caricaStorico('shLog'); }catch(e){}
+  }catch(e){ console.error(e); emErr('PDF non creato: '+(e.message||e)); }
+  finally{ b.disabled=false; }
 }
 async function emailShare(){
   if(!(navigator.canShare && navigator.share)) return;
@@ -10200,7 +10375,49 @@ if(typeof window!=='undefined' && window.confirm && !window.__i18nWrapped){
 }
 
 /* dizionario: chiave = testo italiano dell'interfaccia → [English, Türkçe] */
-var I18N={"Scaduto il":["Overdue since","Vadesi geçti:"],
+var I18N={/* v4.23 */
+"Programma di posta":["Mail app", "E-posta uygulaması"],
+"Scarica email (.eml)":["Download email (.eml)", "E-postayı indir (.eml)"],
+"Invia email":["Send email", "E-posta gönder"],
+"Da":["From", "Kimden"],
+"più indirizzi separati da virgola":["several addresses separated by commas", "virgülle ayrılmış birden fazla adres"],
+"Invia da info@lotuspecas.it":["Send from info@lotuspecas.it", "info@lotuspecas.it adresinden gönder"],
+"con il PDF allegato":["with the PDF attached", "PDF ekli olarak"],
+"Email da info@lotuspecas.it":["Email from info@lotuspecas.it", "info@lotuspecas.it e-postası"],
+"Invia email di prova":["Send a test email", "Test e-postası gönder"],
+"Invio in corso…":["Sending…", "Gönderiliyor…"],
+"Invia con PDF da info@lotuspecas.it":["Send with PDF from info@lotuspecas.it", "PDF ile info@lotuspecas.it adresinden gönder"],
+"Parte subito da info@lotuspecas.it: le risposte arrivano a te e a info@lotuspecas.it, che riceve anche una copia. Il messaggio resta registrato nella cronologia.":["Sent immediately from info@lotuspecas.it: replies go to you and to info@lotuspecas.it, which also receives a copy. The message is recorded in the history.", "Hemen info@lotuspecas.it adresinden gönderilir: yanıtlar size ve bir kopyasını da alan info@lotuspecas.it adresine gelir. Mesaj geçmişe kaydedilir."],
+"Parte subito da info@lotuspecas.it con la ricevuta in PDF allegata: le risposte arrivano a te e a info@lotuspecas.it, che riceve anche una copia. Il messaggio resta registrato nella cronologia.":["Sent immediately from info@lotuspecas.it with the PDF receipt attached: replies go to you and to info@lotuspecas.it, which also receives a copy. The message is recorded in the history.", "Makbuz PDF ekli olarak hemen info@lotuspecas.it adresinden gönderilir: yanıtlar size ve bir kopyasını da alan info@lotuspecas.it adresine gelir. Mesaj geçmişe kaydedilir."],
+"Con \"Invia da info@lotuspecas.it\" l'email parte subito con il PDF allegato: le risposte arrivano a te e a info@lotuspecas.it, che riceve anche una copia. Ogni invio resta nello storico.":["With \"Send from info@lotuspecas.it\" the email goes out immediately with the PDF attached: replies go to you and to info@lotuspecas.it, which also receives a copy. Every send is kept in the history.", "\"info@lotuspecas.it adresinden gönder\" ile e-posta PDF ekli olarak hemen gönderilir: yanıtlar size ve bir kopyasını da alan info@lotuspecas.it adresine gelir. Her gönderim geçmişte kalır."],
+"Non attivo: la funzione \"lp-email\" non è ancora pubblicata su Supabase. Le email si preparano nel tuo programma di posta.":["Not active: the \"lp-email\" function is not yet published on Supabase. Emails are prepared in your mail app.", "Etkin değil: \"lp-email\" işlevi henüz Supabase'de yayınlanmadı. E-postalar e-posta uygulamanızda hazırlanır."],
+"Funzione \"lp-email\" non raggiungibile: le email si preparano nel tuo programma di posta.":["The \"lp-email\" function cannot be reached: emails are prepared in your mail app.", "\"lp-email\" işlevine ulaşılamıyor: e-postalar e-posta uygulamanızda hazırlanır."],
+"Non attivo: manca la password della casella info@lotuspecas.it in Supabase (Edge Functions → Secrets → SMTP_PASS).":["Not active: the password of the info@lotuspecas.it mailbox is missing in Supabase (Edge Functions → Secrets → SMTP_PASS).", "Etkin değil: info@lotuspecas.it posta kutusunun parolası Supabase'de eksik (Edge Functions → Secrets → SMTP_PASS)."],
+"Attivo: solleciti, avvisi, ricevute, documenti, preventivi e link di pagamento partono direttamente da info@lotuspecas.it. Le risposte arrivano a chi invia e a info@lotuspecas.it, che riceve anche una copia di ogni email.":["Active: reminders, notices, receipts, documents, quotes and payment links are sent directly from info@lotuspecas.it. Replies go to the sender and to info@lotuspecas.it, which also receives a copy of every email.", "Etkin: hatırlatmalar, bildirimler, makbuzlar, belgeler, teklifler ve ödeme bağlantıları doğrudan info@lotuspecas.it adresinden gönderilir. Yanıtlar gönderene ve her e-postanın bir kopyasını da alan info@lotuspecas.it adresine gelir."],
+"Email inviata da info@lotuspecas.it":["Email sent from info@lotuspecas.it", "E-posta info@lotuspecas.it adresinden gönderildi"],
+"Email non inviata (errore del server di posta)":["Email not sent (mail server error)", "E-posta gönderilmedi (posta sunucusu hatası)"],
+"Invia la richiesta di pagamento":["Send the payment request", "Ödeme talebini gönder"],
+"Scrivi un indirizzo email valido.":["Enter a valid email address.", "Geçerli bir e-posta adresi yazın."],
+"Email del cliente mancante o non valida":["Customer email missing or invalid", "Müşteri e-postası eksik veya geçersiz"],
+"Preparo il PDF e invio…":["Preparing the PDF and sending…", "PDF hazırlanıyor ve gönderiliyor…"],
+"Invio diretto non disponibile: usa le altre opzioni.":["Direct sending not available: use the other options.", "Doğrudan gönderim kullanılamıyor: diğer seçenekleri kullanın."],
+"Manca la password della casella info@lotuspecas.it in Supabase (Edge Functions → Secrets → SMTP_PASS).":["The password of the info@lotuspecas.it mailbox is missing in Supabase (Edge Functions → Secrets → SMTP_PASS).", "info@lotuspecas.it posta kutusunun parolası Supabase'de eksik (Edge Functions → Secrets → SMTP_PASS)."],
+"L'invio da info@lotuspecas.it è riservato al team.":["Sending from info@lotuspecas.it is reserved for the team.", "info@lotuspecas.it adresinden gönderim ekibe ayrılmıştır."],
+"Controlla gli indirizzi email (al massimo 10).":["Check the email addresses (10 at most).", "E-posta adreslerini kontrol edin (en fazla 10)."],
+"Scrivi l'oggetto.":["Enter the subject.", "Konuyu yazın."],
+"Scrivi il messaggio.":["Enter the message.", "Mesajı yazın."],
+"Allegato non valido.":["Invalid attachment.", "Geçersiz ek."],
+"Allegati troppo grandi: al massimo 8 MB in tutto.":["Attachments too large: 8 MB at most in total.", "Ekler çok büyük: toplamda en fazla 8 MB."],
+"Troppe email in pochi minuti: riprova tra qualche minuto.":["Too many emails in a few minutes: try again in a few minutes.", "Birkaç dakikada çok fazla e-posta: birkaç dakika sonra tekrar deneyin."],
+"Raggiunto il limite di 300 email al giorno.":["Daily limit of 300 emails reached.", "Günlük 300 e-posta sınırına ulaşıldı."],
+"Il server di posta rifiuta la password di info@lotuspecas.it: va aggiornata in Supabase (SMTP_PASS).":["The mail server rejects the info@lotuspecas.it password: update it in Supabase (SMTP_PASS).", "Posta sunucusu info@lotuspecas.it parolasını reddediyor: Supabase'de güncellenmeli (SMTP_PASS)."],
+"Il server di posta rifiuta un destinatario: controlla l'indirizzo.":["The mail server rejects a recipient: check the address.", "Posta sunucusu bir alıcıyı reddediyor: adresi kontrol edin."],
+"Il server di posta ha rifiutato il messaggio.":["The mail server rejected the message.", "Posta sunucusu mesajı reddetti."],
+"Server di posta non raggiungibile.":["Mail server not reachable.", "Posta sunucusuna ulaşılamıyor."],
+"Il server di posta non ha risposto in tempo: riprova.":["The mail server did not answer in time: try again.", "Posta sunucusu zamanında yanıt vermedi: tekrar deneyin."],
+"Sessione scaduta: esci e rientra.":["Session expired: sign out and sign in again.", "Oturum sona erdi: çıkış yapıp tekrar girin."],
+"La funzione \"lp-email\" non è pubblicata su Supabase.":["The \"lp-email\" function is not published on Supabase.", "\"lp-email\" işlevi Supabase'de yayınlanmadı."],
+"Scaduto il":["Overdue since","Vadesi geçti:"],
 "Riepilogo":["Overview", "Özet"],
 "Fatture":["Invoices", "Faturalar"],
 "Per registrare più fatture per documento serve la patch 2q sul database: per ora vedi solo le fatture salvate con la versione precedente.":["To record several invoices per document the database needs patch 2q: for now you only see invoices saved with the previous version.", "Belge başına birden fazla fatura kaydetmek için veritabanında 2q yaması gerekir: şimdilik yalnızca önceki sürümle kaydedilen faturaları görürsünüz."],
@@ -13205,6 +13422,15 @@ function prevSendWa(){
   logEvento(isPg()?'pg_inviato':'prev_inviato','whatsapp',tel?'+'+tel:'',{}); }
 function prevSendMail(){
   var em=(''+(P.cli.email||'')).trim() || (typeof emailFrom==='function'?emailFrom(P.cli.contatti)||'':'');
+  if(emdOk()){ var pg=isPg();
+    mlApri({titolo:pg?'Invia la richiesta di pagamento':'Invia il preventivo', a:em, oggetto:(pg?'Richiesta di pagamento ':'Preventivo ')+(P.head.numero||'')+' · '+(P.creator.societa||'Lotus Pecas Italia Srl'),
+      testo:prevSendTesto(), doc:DOC&&DOC.id, scopo:pg?'richiesta':'preventivo', app:prevSendMailApp,
+      fatto:function(to,d){ return Promise.resolve(logEvento(pg?'pg_inviato':'prev_inviato','email',to.join(', '),{diretta:true,id:d.id})).then(function(){ caricaStorico('psLog'); }); }});
+    return; }
+  prevSendMailApp();
+}
+function prevSendMailApp(){
+  var em=(''+(P.cli.email||'')).trim() || (typeof emailFrom==='function'?emailFrom(P.cli.contatti)||'':'');
   var a=document.createElement('a');
   a.href='mailto:'+encodeURIComponent(em)+'?subject='+encodeURIComponent((isPg()?'Richiesta di pagamento ':'Preventivo ')+(P.head.numero||'')+' · '+(P.creator.societa||'Lotus Pecas Italia Srl'))+'&body='+encodeURIComponent(prevSendTesto());
  document.body.appendChild(a); a.click(); a.remove();
@@ -14205,11 +14431,11 @@ async function editEsciOk(){ if(ESCI_OK || !editModificato()) return true; retur
   });
 })();
 
-var APP_VERSION='v4.22.1';
+var APP_VERSION='v4.23.0';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
-var APP_BUILD='2026-12-10';
+var APP_BUILD='2026-12-11';
 var APP_PUBBLICATA='';
 /* Regole di calcolo con cui viene sigillato il documento. Si incrementa
    ogni volta che cambiano struttura o calcoli: i documenti emessi con una
