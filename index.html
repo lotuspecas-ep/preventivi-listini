@@ -7768,7 +7768,10 @@ async function rataLink(q){
   var nq=rataTrova(v.r.id,q.j); if(nq && rataLinkAttivo(nq)) comApri(nq.v,'link',null,null,nq);
 }
 function rataBtn(k){ var a=RAZ[k]; if(!a) return ''; return '<button type="button" class="azb '+a.cls+'" data-ra="'+k+'" title="'+esc(a.tit)+'">'+svgI(a.ic)+esc(a.t)+'</button>'; }
-function rataPuoPagare(q){ var v=q.v; return !q.stripe && q.resC>0 && INC_OK && v.stato==='aperto' && regPuo(v); }
+/* v4.22.1: rata del link Stripe unico non ancora pagato (senza canoni): si registra come "Pagato fuori da Stripe…",
+   solo il team (regPuo); il link si chiude. Esclusi i link con canoni: chiuderli impedirebbe di avviare l'abbonamento */
+function rataFuoriStripe(q){ var x=q.v.x; return !!(q.stripe && x && !((x.piano||{}).ricorrenti||[]).length && !x.stripe_sub); }
+function rataPuoPagare(q){ var v=q.v; return (!q.stripe || rataFuoriStripe(q)) && q.resC>0 && INC_OK && v.stato==='aperto' && regPuo(v); }
 function rataMenu(q){
   var m=[], v=q.v, aperta=q.resC>0 && q.st!=='automatica' && q.st!=='elaborazione';
   if(aperta){ m.push(['avvisa','Avviso di scadenza']); m.push(['sollecita','Sollecito di pagamento']); }
@@ -7777,7 +7780,9 @@ function rataMenu(q){
   if(rataLinkAttivo(q) && q.resC>0){ m.push(['invr','Invia il link di questa rata']); m.push(['copiar','Copia il link di questa rata']); }
   if(!v.x && incPuoLink(v) && linkUnicoOk(v)) m.push(['crea','Crea link di pagamento (intero importo)']);
   if(comLinkAttivo(v)){ m.push(['invia','Invia il link di pagamento']); m.push(['copia','Copia link di pagamento']); }
-  if(rataPuoPagare(q)) m.push(['paga','Segna pagata…','ok']);
+  if(rataPuoPagare(q)) m.push(['paga', q.stripe?'Pagato fuori da Stripe…':'Segna pagata…','ok']);
+  /* v4.22.1: canone Stripe non riuscito, pagato in altro modo (come nel menu di Pagamenti) */
+  if(q.stripe && q.st==='insoluta' && INC_OK && v.x && v.insoluto && v.x.stripe_sub && isTeam()) m.push(['regcan','Canone pagato fuori da Stripe…','ok']);
   if(q.pagC>0){ m.push(['ricevuta','Invia la ricevuta di pagamento']); m.push(['pdf','Scarica la ricevuta (PDF)']); }
   /* v4.20: contabili allegate con "Segna pagata…" */
   var cont=rataContabili(v,q.i); cont.forEach(function(a,k){ m.push(['cont'+k, cont.length>1?'Apri la contabile '+(k+1):'Apri la contabile']); });
@@ -7791,6 +7796,7 @@ function rataEsegui(q,az){
   else if(az==='ricevuta') comApri(v,'ricevuta',null,null,q);
   else if(az==='pdf') ricScarica(q);
   else if(az==='paga') rataPaga(q);
+  else if(az==='regcan') incRegistra(v,{canone:true});
   else if(az==='crea') incLink(v);
   else if(az==='invia') comApri(v,'link');
   else if(az==='copia'){ if(v.x&&v.x.token) copiaTesto(payUrl(v.x.token)); }
@@ -14199,7 +14205,7 @@ async function editEsciOk(){ if(ESCI_OK || !editModificato()) return true; retur
   });
 })();
 
-var APP_VERSION='v4.22.0';
+var APP_VERSION='v4.22.1';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
