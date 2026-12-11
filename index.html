@@ -4831,7 +4831,7 @@ function lineRow(kind,i,scOn){
   var sc=scOn?'<td class="cellnum sc-col price-col c-sc'+(scVuoto?' sc-empty':'')+'" data-lab="Sconto"><span class="scin"><input class="in cellnum" inputmode="decimal" data-k="'+kind+'.'+i+'.sc" placeholder="0"><select class="in scT" data-k="'+kind+'.'+i+'.scT" aria-label="Tipo di sconto"><option value="%">%</option><option value="€">€</option></select></span></td>':'';
   if(kind==='sw') tr.innerHTML=
     '<td class="c-nome">'+chip+'<input class="in" data-k="sw.'+i+'.nome" aria-label="Nome software o servizio"></td>'+
-    '<td class="c-tipo" data-lab="Licenza"><select class="in" data-k="sw.'+i+'.tipo"><option value=""></option><option>Perpetua</option><option>Abbonamento</option><option>Annuale</option></select></td>'+
+    '<td class="c-tipo" data-lab="Licenza"><select class="in" data-k="sw.'+i+'.tipo"><option value=""></option><option value="Perpetua">Perpetua</option><option value="Abbonamento">Abbonamento</option><option value="Annuale">Annuale</option></select></td>'+
     '<td class="cellnum c-mesi" data-lab="Mesi"><input class="in cellnum durin" inputmode="numeric" data-k="sw.'+i+'.mesi" placeholder="—"></td>'+
     '<td class="cellnum c-qty" data-lab="Q.tà"><input class="in cellnum" inputmode="decimal" data-k="sw.'+i+'.qty"></td>'+
     '<td class="cellnum price-col c-price" data-lab="Prezzo"><input class="in cellnum" inputmode="decimal" data-k="sw.'+i+'.price"></td>'+sc+
@@ -5454,8 +5454,10 @@ function secNum(){
     var sec=el.closest('.sec'); if(sec && getComputedStyle(sec).display==='none') return; el.textContent=++n; });
 }
 if(typeof window!=='undefined'){
-  window.addEventListener('beforeprint',function(){ document.body.classList.add('printing'); secNum(); });
-  window.addEventListener('afterprint',function(){ document.body.classList.remove('printing'); secNum(); });
+  window.addEventListener('beforeprint',function(){ document.body.classList.add('printing');
+    if(!document.body.__i18nPrint && i18nItalianoOn([$('doc'),$('modDoc')].filter(Boolean))) document.body.__i18nPrint=true; secNum(); });
+  window.addEventListener('afterprint',function(){ document.body.classList.remove('printing');
+    if(document.body.__i18nPrint){ document.body.__i18nPrint=false; i18nItalianoOff([$('doc'),$('modDoc')].filter(Boolean)); } secNum(); });
 }
 function isLocked(){ return !!SHARE || !!DOC.viewer || DOC.status==='emesso'||DOC.status==='firmato'||DOC.status==='annullato'||((DOC.tipo==='preventivo'||DOC.tipo==='pagamento')&&DOC.status!=='bozza'); }
 function hasClientSign(){ return DOC.status==='firmato' || !!(P.sign&&(P.sign.mand||P.sign.acc||P.sign.vess)); }
@@ -5980,6 +5982,9 @@ function freezeControls(root){
 function unfreeze(swaps){ swaps.forEach(function(p){ p[0].style.display=''; if(p[1]&&p[1].parentNode) p[1].parentNode.removeChild(p[1]); }); }
 /* Rende un elemento in fette di pagina A4 (canvas + punti di taglio sicuri) */
 async function pdfFette(el, scala){
+  return i18nInItaliano([el], function(){ return pdfFette0(el, scala); });
+}
+async function pdfFette0(el, scala){
   var swaps=freezeControls(el); el.classList.add('exporting'); secNum();
   var prevW=el.style.width;
   try{
@@ -6792,6 +6797,7 @@ async function logout(motivo){
 function roleOf(u){ var r=(u&&u.app_metadata&&u.app_metadata.role)||''; return r==='team'?'team':'reseller'; }
 async function onSignedIn(session){
   USER=session.user; sbConnected=true;
+  try{ if(i18nIdx()>=0){ i18nWalk($('doc')); i18nWalk($('modDoc')); } }catch(e){}
   /* v4.1: password temporanea assegnata dal team o dal Premium: va cambiata subito.
      v4.13.2: lo stesso dopo il link "password dimenticata". Con la verifica in due passaggi attiva Supabase
      accetta la nuova password solo in una sessione AAL2: prima il codice dell'app, poi la nuova password. */
@@ -10294,11 +10300,16 @@ function T(s){
 var I18N_CTX={prev:{'Scaduto':['Expired','Süresi doldu','Abgelaufen'],'Scaduti':['Expired','Süresi dolanlar','Abgelaufen']}};
 function TC(c,s){ var ix=i18nIdx(); if(ix<0 || s==null) return s; var k=i18nNorm(s), d=(I18N_CTX[c]||{})[k];
   if(d && d[ix]!=null){ var lead=(''+s).match(/^\s*/)[0], trail=(''+s).match(/\s*$/)[0]; return lead+d[ix]+trail; } return T(s); }
+/* v4.24.1: chi lavora nell'app (team e partner collegati) legge anche il documento nella sua lingua.
+   Restano in italiano: il link del cliente (SHARE), il PDF e la stampa (i18nInItaliano, beforeprint). */
+function i18nDocOk(){
+  return !SHARE && typeof USER!=='undefined' && !!USER && !(document.body && document.body.classList.contains('share-mode'));
+}
 function i18nZoneOk(el){
   if(!el || !el.closest) return false;
   if(el.closest(I18N_SKIP)) return false;
   var docz=el.closest('#doc,#modDoc');
-  if(docz){ var ui=el.closest(I18N_DOC_UI); return !!(ui && docz.contains(ui)); }
+  if(docz){ if(i18nDocOk()) return true; var ui=el.closest(I18N_DOC_UI); return !!(ui && docz.contains(ui)); }
   return true;
 }
 var I18N_ORIG=(typeof WeakMap!=='undefined')?new WeakMap():null, I18N_LAST=(typeof WeakMap!=='undefined')?new WeakMap():null;
@@ -10338,10 +10349,35 @@ function i18nRestore(){
     else if(n.__i18n){ for(var a in n.__i18n){ var st=n.__i18n[a]; if(n.getAttribute(a)===st.t) n.setAttribute(a,st.o); } n.__i18n=null; }
   }
 }
+/* v4.24.1: una parte della pagina torna all'italiano (PDF e stampa) e poi si ritraduce */
+function i18nRestoreIn(root){
+  if(!root) return;
+  var w=document.createTreeWalker(root, 5, null), n;
+  var una=function(n){
+    if(n.nodeType===3){ var l=I18N_LAST.get(n); if(l!=null && l===n.nodeValue){ n.nodeValue=I18N_ORIG.get(n); } I18N_LAST.delete(n); }
+    else if(n.__i18n){ for(var a in n.__i18n){ var st=n.__i18n[a]; if(n.getAttribute(a)===st.t) n.setAttribute(a,st.o); } n.__i18n=null; }
+  };
+  una(root); while((n=w.nextNode())) una(n);
+}
+var I18N_IT=0;
+function i18nItalianoOn(roots){
+  if(i18nIdx()<0) return false;
+  I18N_IT++; if(I18N_OBS){ I18N_OBS.disconnect(); I18N_OBS=null; }
+  roots.forEach(function(r){ i18nRestoreIn(r); }); return true;
+}
+function i18nItalianoOff(roots){
+  if(I18N_IT>0) I18N_IT--; if(I18N_IT>0 || i18nIdx()<0) return;
+  roots.forEach(function(r){ i18nWalk(r); }); i18nObserve();
+}
+async function i18nInItaliano(roots, fn){
+  roots=(roots||[]).filter(Boolean);
+  if(!i18nItalianoOn(roots)) return await fn();
+  try{ return await fn(); } finally { i18nItalianoOff(roots); }
+}
 var I18N_OBS=null, I18N_Q=[], I18N_PEND=false;
 function i18nFlush(){ I18N_PEND=false; var q=I18N_Q; I18N_Q=[]; for(var i=0;i<q.length;i++) i18nWalk(q[i]); }
 function i18nObserve(){
-  if(I18N_OBS || typeof MutationObserver==='undefined') return;
+  if(I18N_OBS || I18N_IT>0 || typeof MutationObserver==='undefined') return;
   I18N_OBS=new MutationObserver(function(ms){
     for(var i=0;i<ms.length;i++){ var m=ms[i];
       if(m.type==='childList'){ for(var j=0;j<m.addedNodes.length;j++) I18N_Q.push(m.addedNodes[j]); }
@@ -12664,7 +12700,7 @@ function inp(it,f,cls){ var v=it[f]==null?'':it[f];
   if(cls==='amt') v=(v===''?'':(f==='fee_pct'?(''+v).replace('.',','):nfIt(num(v),2)));
   var ph={gruppo:'Sottogruppo (facoltativo)',contenuto:'Descrizione',specs:'Specifiche',note:'Nota interna',codice:'Codice / modello (facoltativo · va nel documento)'}[f];
   return '<input class="box '+(cls==='amt'?'amt':cls==='sub'?'sub':'')+'" data-li="'+it.id+'" data-lf="'+f+'" value="'+esc(v)+'"'+(ph?' placeholder="'+ph+'"':'')+'>'; }
-function sel(it,f,opts){ return '<select class="box" data-li="'+it.id+'" data-lf="'+f+'">'+opts.map(function(o){ return '<option'+(it[f]===o?' selected':'')+'>'+o+'</option>'; }).join('')+'</select>'; }
+function sel(it,f,opts){ return '<select class="box" data-li="'+it.id+'" data-lf="'+f+'">'+opts.map(function(o){ return '<option value="'+esc(o)+'"'+(it[f]===o?' selected':'')+'>'+o+'</option>'; }).join('')+'</select>'; }
 
 async function onListinoEdit(e){
   var t=e.target;
@@ -16678,6 +16714,304 @@ if(typeof EVT_LAB!=='undefined') Object.assign(EVT_LAB,{
   );
   I18N_FRAG=null;
 })();
+/* ================= v4.24.1: TESTI DEL DOCUMENTO (11/12/2026) =================
+   Il documento (#doc, #modDoc) ora si legge nella lingua di chi lavora nell'app; queste sono le sue voci.
+   PDF, stampa e link del cliente restano in italiano (i18nDocOk, i18nInItaliano). */
+(function(){
+  var N={
+    "PREVENTIVO":["QUOTE", "TEKLİF", "ANGEBOT"],
+    "RICHIESTA DI PAGAMENTO":["PAYMENT REQUEST", "ÖDEME TALEBİ", "ZAHLUNGSANFORDERUNG"],
+    "Preventivo N.":["Quote no.", "Teklif no.", "Angebot Nr."],
+    "Ordine N.":["Order no.", "Sipariş no.", "Auftrag Nr."],
+    "Offerta valida":["Offer valid for", "Teklif geçerliliği", "Angebot gültig"],
+    "giorni · fino al":["days · until", "gün · bitiş:", "Tage · bis"],
+    "Fornitore":["Supplier", "Tedarikçi", "Lieferant"],
+    "Committente (Cliente)":["Customer (client)", "Müşteri (alıcı)", "Auftraggeber (Kunde)"],
+    "Sede operativa":["Operational office", "İşletme adresi", "Betriebsstätte"],
+    "Sede legale (fatt.)":["Registered office (billing)", "Kayıtlı merkez (fatura)", "Rechtssitz (Rechnung)"],
+    "Email":["Email", "E-posta", "E-Mail"],
+    "Formula":["Formula", "Satış biçimi", "Vertragsform"],
+    "Hardware & Dispositivi":["Hardware & Devices", "Donanım ve Cihazlar", "Hardware & Geräte"],
+    "Software & Licenze — Infrastruttura, SaaS, Cloud":["Software & Licences — Infrastructure, SaaS, Cloud", "Yazılım ve Lisanslar — Altyapı, SaaS, Bulut", "Software & Lizenzen — Infrastruktur, SaaS, Cloud"],
+    "Nome software / servizio":["Software / service name", "Yazılım / hizmet adı", "Software / Dienstleistung"],
+    "Tipo licenza":["Licence type", "Lisans türü", "Lizenzart"],
+    "Codice / modello":["Code / model", "Kod / model", "Code / Modell"],
+    "Descrizione tecnica":["Technical description", "Teknik açıklama", "Technische Beschreibung"],
+    "Q.tà":["Qty", "Adet", "Menge"],
+    "Prezzo unit.":["Unit price", "Birim fiyat", "Einzelpreis"],
+    "Sconto":["Discount", "İndirim", "Rabatt"],
+    "Totale (IVA esc.)":["Total (excl. VAT)", "Toplam (KDV hariç)", "Summe (ohne MwSt.)"],
+    "Totale (IVA incl.)":["Total (incl. VAT)", "Toplam (KDV dahil)", "Summe (inkl. MwSt.)"],
+    "Opzionale":["Optional", "İsteğe bağlı", "Optional"],
+    "Perpetua":["Perpetual", "Süresiz", "Unbefristet"],
+    "+ Aggiuntivo":["+ Additional", "+ Ek", "+ Zusätzlich"],
+    "− Decurtato":["− Deducted", "− Düşülen", "− Abgezogen"],
+    "No":["No", "Hayır", "Nein"],
+    "Rimuovi voce":["Remove item", "Kalemi kaldır", "Position entfernen"],
+    "es. Saldo alla consegna":["e.g. Balance on delivery", "örn. Teslimatta bakiye", "z. B. Restzahlung bei Lieferung"],
+    "Via e numero civico · se diversa dalla sede":["Street and number · if different from the registered office", "Cadde ve numara · merkezden farklıysa", "Straße und Hausnummer · falls abweichend vom Sitz"],
+    "Attivazione e configurazione software":["Software activation and configuration", "Yazılım aktivasyonu ve yapılandırması", "Aktivierung und Konfiguration der Software"],
+    "Ore previste":["Estimated hours", "Öngörülen saat", "Geplante Stunden"],
+    "Tariffa oraria (IVA esc.)":["Hourly rate (excl. VAT)", "Saatlik ücret (KDV hariç)", "Stundensatz (ohne MwSt.)"],
+    "Importo attivazione":["Activation amount", "Aktivasyon tutarı", "Aktivierungsbetrag"],
+    "Consegna hardware":["Hardware delivery", "Donanım teslimatı", "Hardware-Lieferung"],
+    "Giorni lavorativi dalla firma":["Working days from signing", "İmzadan itibaren iş günü", "Werktage ab Unterschrift"],
+    "Spese di spedizione e installazione":["Shipping and installation costs", "Kargo ve kurulum masrafları", "Versand- und Installationskosten"],
+    "Incluse":["Included", "Dahil", "Inklusive"],
+    "Addebitate":["Charged", "Yansıtılır", "Berechnet"],
+    "Importo spese (IVA esc.)":["Costs amount (excl. VAT)", "Masraf tutarı (KDV hariç)", "Kostenbetrag (ohne MwSt.)"],
+    "Allegati":["Attachments", "Ekler", "Anhänge"],
+    "Documenti aggiuntivi":["Additional documents", "Ek belgeler", "Zusätzliche Dokumente"],
+    "+ Aggiungi documenti":["+ Add documents", "+ Belge ekle", "+ Dokumente hinzufügen"],
+    "si allegano in ogni momento, anche a documento emesso o firmato · non fanno parte del contenuto sigillato":["can be attached at any time, even after issue or signing · not part of the sealed content", "her zaman eklenebilir, belge düzenlenmiş veya imzalanmış olsa bile · mühürlü içeriğin parçası değildir", "können jederzeit angehängt werden, auch nach Ausstellung oder Unterschrift · nicht Teil des versiegelten Inhalts"],
+    "File che formano parte integrante di questa Copia Commissioni (contratti, condizioni specifiche, preventivi, foto, schede tecniche). Allegali prima di emettere: dopo l'emissione l'elenco è bloccato e sigillato nell'impronta. Più tardi potrai aggiungere documenti in \"Documenti aggiuntivi\".":["Files that form an integral part of this Copia Commissioni (contracts, specific terms, quotes, photos, data sheets). Attach them before issuing: after issue the list is locked and sealed in the fingerprint. Later you can add documents under \"Additional documents\".", "Bu Copia Commissioni'nin ayrılmaz parçası olan dosyalar (sözleşmeler, özel koşullar, teklifler, fotoğraflar, teknik föyler). Düzenlemeden önce ekleyin: düzenlendikten sonra liste kilitlenir ve parmak izine mühürlenir. Daha sonra \"Ek belgeler\" bölümüne belge ekleyebilirsiniz.", "Dateien, die fester Bestandteil dieser Copia Commissioni sind (Verträge, besondere Bedingungen, Angebote, Fotos, Datenblätter). Hängen Sie sie vor der Ausstellung an: Danach ist die Liste gesperrt und im Fingerabdruck versiegelt. Später können Sie Dokumente unter „Zusätzliche Dokumente“ hinzufügen."],
+    "Condizioni di pagamento":["Payment terms", "Ödeme koşulları", "Zahlungsbedingungen"],
+    "Tipo di pagamento":["Payment type", "Ödeme türü", "Zahlungsart"],
+    "Anticipo alla firma":["Down payment on signing", "İmzada peşinat", "Anzahlung bei Unterschrift"],
+    "Percentuale":["Percentage", "Yüzde", "Prozentsatz"],
+    "Importo anticipo":["Down payment amount", "Peşinat tutarı", "Anzahlungsbetrag"],
+    "Anticipo":["Down payment", "Peşinat", "Anzahlung"],
+    "Saldo":["Balance", "Bakiye", "Restzahlung"],
+    "Anticipo sempre tramite bonifico sulle coordinate del fornitore.":["Down payment always by bank transfer to the supplier's account.", "Peşinat her zaman tedarikçinin hesabına havaleyle.", "Anzahlung immer per Überweisung auf das Konto des Lieferanten."],
+    "L'anticipo si sottrae dal totale: il piano di pagamento ripartisce solo il residuo.":["The down payment is deducted from the total: the payment plan splits only the remaining balance.", "Peşinat toplamdan düşülür: ödeme planı yalnızca kalanı böler.", "Die Anzahlung wird von der Summe abgezogen: Der Zahlungsplan verteilt nur den Restbetrag."],
+    "Piano pagamenti residui":["Remaining balance plan", "Kalan ödeme planı", "Plan für den Restbetrag"],
+    "Data di partenza":["Start date", "Başlangıç tarihi", "Startdatum"],
+    "Cadenza":["Frequency", "Sıklık", "Rhythmus"],
+    "mensile (30 gg)":["monthly (30 days)", "aylık (30 gün)", "monatlich (30 Tage)"],
+    "bimestrale (60 gg)":["every 2 months (60 days)", "iki ayda bir (60 gün)", "zweimonatlich (60 Tage)"],
+    "trimestrale (90 gg)":["quarterly (90 days)", "üç ayda bir (90 gün)", "vierteljährlich (90 Tage)"],
+    "Fine mese (d.f.f.m.)":["End of month (EOM)", "Ay sonu", "Monatsende"],
+    "Le scadenze cadono una per mese di calendario, nello stesso giorno della data di partenza (31/01 → 28/02 → 31/03). Ogni data si può scrivere a mano: le rate successive non toccate ripartono da quella. Modificando l'importo di una rata, la differenza si ripartisce sulle successive.":["Instalments fall one per calendar month, on the same day as the start date (31/01 → 28/02 → 31/03). Each date can be typed by hand: the following untouched instalments restart from it. Changing the amount of an instalment spreads the difference over the following ones.", "Taksitler her takvim ayında bir kez, başlangıç tarihiyle aynı günde düşer (31/01 → 28/02 → 31/03). Her tarih elle yazılabilir: sonraki değiştirilmemiş taksitler o tarihten yeniden başlar. Bir taksitin tutarı değiştirilirse fark sonrakilere dağıtılır.", "Die Raten fallen einmal pro Kalendermonat an, am selben Tag wie das Startdatum (31/01 → 28/02 → 31/03). Jedes Datum kann von Hand eingegeben werden: Die folgenden unveränderten Raten beginnen ab diesem Datum neu. Wird der Betrag einer Rate geändert, verteilt sich die Differenz auf die folgenden."],
+    "Totale rate":["Total of instalments", "Taksit toplamı", "Summe der Raten"],
+    "Totale voci":["Total of items", "Kalem toplamı", "Summe der Positionen"],
+    "Da allocare:":["To allocate:", "Dağıtılacak:", "Zu verteilen:"],
+    "Piano = totale":["Plan = total", "Plan = toplam", "Plan = Summe"],
+    "Le rate coprono il residuo":["The instalments cover the balance", "Taksitler kalanı karşılıyor", "Die Raten decken den Restbetrag"],
+    "Totale del piano":["Plan total", "Plan toplamı", "Summe des Plans"],
+    "Importo saldo":["Balance amount", "Bakiye tutarı", "Restbetrag"],
+    "Scadenza saldo":["Balance due date", "Bakiye vadesi", "Fälligkeit des Restbetrags"],
+    "Metodo di incasso del residuo":["Collection method for the balance", "Kalanın tahsil yöntemi", "Einzugsmethode für den Restbetrag"],
+    "Coordinate bancarie del fornitore (bonifico)":["Supplier's bank details (bank transfer)", "Tedarikçinin banka bilgileri (havale)", "Bankverbindung des Lieferanten (Überweisung)"],
+    "Bonifico bancario":["Bank transfer", "Banka havalesi", "Banküberweisung"],
+    "Banca":["Bank", "Banka", "Bank"],
+    "BIC / SWIFT (opz. · banca estera)":["BIC / SWIFT (opt. · foreign bank)", "BIC / SWIFT (isteğe bağlı · yabancı banka)", "BIC / SWIFT (optional · ausländische Bank)"],
+    "Intestatario":["Account holder", "Hesap sahibi", "Kontoinhaber"],
+    "Intestatario conto":["Account holder", "Hesap sahibi", "Kontoinhaber"],
+    "Ri.Ba. — banca d'appoggio del cliente":["Ri.Ba. — customer's bank", "Ri.Ba. — müşterinin bankası", "Ri.Ba. — Bank des Kunden"],
+    "Richiesta d'incasso a scadenza fissa: non automatica, l'esito dipende dalla disponibilità sul conto del cliente alla data.":["Collection request on a fixed due date: not automatic, the outcome depends on the funds in the customer's account on that date.", "Sabit vadeli tahsilat talebi: otomatik değildir, sonuç o tarihte müşterinin hesabındaki bakiyeye bağlıdır.", "Einzugsauftrag zu festem Fälligkeitsdatum: nicht automatisch, das Ergebnis hängt vom Guthaben auf dem Konto des Kunden an diesem Tag ab."],
+    "Ricevuta Bancaria elettronica":["Electronic bank receipt (Ri.Ba.)", "Elektronik banka makbuzu (Ri.Ba.)", "Elektronische Bankquittung (Ri.Ba.)"],
+    "Mandato SEPA Direct Debit — debitore":["SEPA Direct Debit mandate — debtor", "SEPA Direct Debit talimatı — borçlu", "SEPA-Lastschriftmandat — Schuldner"],
+    "Schema":["Scheme", "Şema", "Verfahren"],
+    "SEPA B2B · solo tra imprese":["SEPA B2B · businesses only", "SEPA B2B · yalnızca işletmeler arası", "SEPA B2B · nur zwischen Unternehmen"],
+    "Tipo addebito":["Debit type", "Tahsilat türü", "Lastschriftart"],
+    "Ricorrente":["Recurring", "Yinelenen", "Wiederkehrend"],
+    "Singolo addebito":["One-off debit", "Tek seferlik tahsilat", "Einmalige Lastschrift"],
+    "Riferimento del mandato":["Mandate reference", "Talimat referansı", "Mandatsreferenz"],
+    "Con il mandato il cliente autorizza Lotus Pecas Italia ad addebitare le rate sul suo conto alle scadenze indicate, senza nuove autorizzazioni.":["With the mandate the customer authorises Lotus Pecas Italia to debit the instalments from their account on the stated due dates, without further authorisation.", "Talimatla müşteri, Lotus Pecas Italia'ya taksitleri belirtilen vadelerde, yeni bir onay gerekmeden hesabından tahsil etme yetkisi verir.", "Mit dem Mandat ermächtigt der Kunde Lotus Pecas Italia, die Raten zu den angegebenen Fälligkeiten ohne weitere Genehmigung von seinem Konto abzubuchen."],
+    "Con la firma di accettazione il cliente sottoscrive il mandato SEPA e autorizza gli addebiti ricorrenti alle scadenze del piano. Il rimborso segue le regole dello schema scelto.":["By signing the acceptance the customer signs the SEPA mandate and authorises the recurring debits on the plan's due dates. Refunds follow the rules of the chosen scheme.", "Kabul imzasıyla müşteri SEPA talimatını imzalar ve planın vadelerindeki yinelenen tahsilatlara izin verir. İade, seçilen şemanın kurallarına tabidir.", "Mit der Annahmeunterschrift unterzeichnet der Kunde das SEPA-Mandat und genehmigt die wiederkehrenden Lastschriften zu den Fälligkeiten des Plans. Die Erstattung folgt den Regeln des gewählten Verfahrens."],
+    "Da sottoscrivere: la spunta compare al cliente nel momento della firma":["To be signed: the tick appears to the customer at the moment of signing", "İmzalanacak: onay işareti müşteriye imza anında görünür", "Zu unterschreiben: Das Häkchen erscheint beim Kunden im Moment der Unterschrift"],
+    "Core: il debitore può chiedere il rimborso entro 8 settimane dall'addebito. Il mandato si compila con i dati del cliente e di Lotus Pecas Italia; riferimento = numero del documento. Il cliente lo firma insieme al documento.":["Core: the debtor can request a refund within 8 weeks of the debit. The mandate is filled in with the details of the customer and of Lotus Pecas Italia; reference = document number. The customer signs it together with the document.", "Core: borçlu tahsilattan itibaren 8 hafta içinde iade isteyebilir. Talimat, müşteri ve Lotus Pecas Italia bilgileriyle doldurulur; referans = belge numarası. Müşteri belgeyle birlikte imzalar.", "Core: Der Schuldner kann innerhalb von 8 Wochen nach der Lastschrift eine Erstattung verlangen. Das Mandat wird mit den Daten des Kunden und von Lotus Pecas Italia ausgefüllt; Referenz = Dokumentnummer. Der Kunde unterschreibt es zusammen mit dem Dokument."],
+    "B2B: nessun diritto di rimborso per il debitore, ma la sua banca deve accettare lo schema B2B e il cliente deve consegnarle copia del mandato. Il mandato si compila con i dati del cliente e di Lotus Pecas Italia; riferimento = numero del documento. Il cliente lo firma insieme al documento.":["B2B: no refund right for the debtor, but their bank must accept the B2B scheme and the customer must give it a copy of the mandate. The mandate is filled in with the details of the customer and of Lotus Pecas Italia; reference = document number. The customer signs it together with the document.", "B2B: borçlunun iade hakkı yoktur, ancak bankası B2B şemasını kabul etmeli ve müşteri talimatın bir kopyasını bankaya vermelidir. Talimat, müşteri ve Lotus Pecas Italia bilgileriyle doldurulur; referans = belge numarası. Müşteri belgeyle birlikte imzalar.", "B2B: kein Erstattungsrecht für den Schuldner, aber seine Bank muss das B2B-Verfahren akzeptieren und der Kunde muss ihr eine Kopie des Mandats übergeben. Das Mandat wird mit den Daten des Kunden und von Lotus Pecas Italia ausgefüllt; Referenz = Dokumentnummer. Der Kunde unterschreibt es zusammen mit dem Dokument."],
+    "Pagamento digitale tramite Stripe":["Digital payment via Stripe", "Stripe ile dijital ödeme", "Digitale Zahlung über Stripe"],
+    "Modulo Stripe non disponibile su questo database.":["Stripe module not available on this database.", "Stripe modülü bu veritabanında mevcut değil.", "Stripe-Modul in dieser Datenbank nicht verfügbar."],
+    "Dopo la firma il Cliente paga online dal link ricevuto, con addebito diretto SEPA o con carta, sulla piattaforma di pagamento Stripe. Il mandato SEPA è raccolto da Stripe al momento del pagamento. I canoni ricorrenti sono addebitati automaticamente alle scadenze, con lo stesso metodo, fino al termine indicato.":["After signing, the Customer pays online from the link received, by SEPA direct debit or card, on the Stripe payment platform. The SEPA mandate is collected by Stripe at the time of payment. Recurring instalments are charged automatically on the due dates, with the same method, until the stated end.", "İmzadan sonra Müşteri, aldığı bağlantıdan SEPA otomatik ödeme veya kartla, Stripe ödeme platformunda çevrimiçi öder. SEPA talimatı ödeme anında Stripe tarafından alınır. Yinelenen taksitler, belirtilen bitişe kadar aynı yöntemle vadelerde otomatik olarak tahsil edilir.", "Nach der Unterschrift zahlt der Kunde online über den erhaltenen Link per SEPA-Lastschrift oder Karte auf der Zahlungsplattform Stripe. Das SEPA-Mandat wird von Stripe bei der Zahlung eingeholt. Die wiederkehrenden Raten werden zu den Fälligkeiten mit derselben Methode automatisch abgebucht, bis zum angegebenen Ende."],
+    "Il Cliente paga online ciascuna scadenza del piano, con l'importo indicato, dal link di pagamento che riceve per quella scadenza, con addebito diretto SEPA o con carta, sulla piattaforma di pagamento Stripe. Ogni pagamento è autorizzato dal Cliente: non ci sono addebiti automatici.":["The Customer pays each instalment of the plan online, for the stated amount, from the payment link received for that instalment, by SEPA direct debit or card, on the Stripe payment platform. Each payment is authorised by the Customer: there are no automatic debits.", "Müşteri planın her vadesini, belirtilen tutarla, o vade için aldığı ödeme bağlantısından SEPA otomatik ödeme veya kartla, Stripe ödeme platformunda çevrimiçi öder. Her ödeme Müşteri tarafından onaylanır: otomatik tahsilat yoktur.", "Der Kunde zahlt jede Fälligkeit des Plans online mit dem angegebenen Betrag über den Zahlungslink, den er für diese Fälligkeit erhält, per SEPA-Lastschrift oder Karte auf der Zahlungsplattform Stripe. Jede Zahlung wird vom Kunden autorisiert: Es gibt keine automatischen Abbuchungen."],
+    "Nessun addebito automatico: il link di ogni scadenza si crea e si invia da Incassi e fatturazione → Rate (il primo nasce all'emissione e il cliente lo trova dopo la firma).":["No automatic debits: the link for each instalment is created and sent from Collections and invoicing → Instalments (the first is created on issue and the customer finds it after signing).", "Otomatik tahsilat yok: her vadenin bağlantısı Tahsilat ve faturalama → Taksitler bölümünden oluşturulur ve gönderilir (ilki düzenlemede oluşur ve müşteri imzadan sonra bulur).", "Keine automatischen Abbuchungen: Der Link jeder Fälligkeit wird unter Zahlungseingänge und Rechnungen → Raten erstellt und gesendet (der erste entsteht bei der Ausstellung und der Kunde findet ihn nach der Unterschrift)."],
+    "Nessun addebito automatico: il link di ogni scadenza si crea e si invia da Incassi e fatturazione → Rate (il primo nasce all'invio della richiesta).":["No automatic debits: the link for each instalment is created and sent from Collections and invoicing → Instalments (the first is created when the request is sent).", "Otomatik tahsilat yok: her vadenin bağlantısı Tahsilat ve faturalama → Taksitler bölümünden oluşturulur ve gönderilir (ilki talep gönderildiğinde oluşur).", "Keine automatischen Abbuchungen: Der Link jeder Fälligkeit wird unter Zahlungseingänge und Rechnungen → Raten erstellt und gesendet (der erste entsteht beim Senden der Anforderung)."],
+    "Anteprima delle condizioni di pagamento: diventano definitive con l'ordine. Eventuali link di pagamento e mandato SEPA arrivano con l'ordine da firmare.":["Preview of the payment terms: they become final with the order. Any payment links and SEPA mandate come with the order to be signed.", "Ödeme koşullarının ön izlemesi: siparişle kesinleşir. Ödeme bağlantıları ve SEPA talimatı, imzalanacak siparişle gelir.", "Vorschau der Zahlungsbedingungen: Sie werden mit dem Auftrag endgültig. Zahlungslinks und SEPA-Mandat kommen mit dem zu unterschreibenden Auftrag."],
+    "Alla firma, online":["On signing, online", "İmzada, çevrimiçi", "Bei Unterschrift, online"],
+    "Subito, online":["Immediately, online", "Hemen, çevrimiçi", "Sofort, online"],
+    "Fornitura":["Supply", "Tedarik", "Lieferung"],
+    "Prodotti e servizi a prezzo di listino":["Products and services at list price", "Liste fiyatından ürün ve hizmetler", "Produkte und Dienstleistungen zum Listenpreis"],
+    "Prodotti e servizi scontati":["Discounted products and services", "İndirimli ürün ve hizmetler", "Rabattierte Produkte und Dienstleistungen"],
+    "Il tuo risparmio":["Your saving", "Tasarrufunuz", "Ihre Ersparnis"],
+    "rispetto al prezzo di listino":["compared with the list price", "liste fiyatına göre", "gegenüber dem Listenpreis"],
+    "sul totale di prodotti e servizi · facoltativo":["on the total of products and services · optional", "ürün ve hizmet toplamı üzerinden · isteğe bağlı", "auf die Summe der Produkte und Dienstleistungen · optional"],
+    "Imponibile":["Taxable amount", "Matrah", "Nettobetrag"],
+    "Totale imponibile":["Total taxable amount", "Toplam matrah", "Nettosumme"],
+    "IVA (22%)":["VAT (22%)", "KDV (%22)", "MwSt. (22 %)"],
+    "imponibile · IVA inclusa":["taxable · VAT included", "matrah · KDV dahil", "netto · inkl. MwSt."],
+    "importi IVA inclusa":["amounts incl. VAT", "tutarlar KDV dahil", "Beträge inkl. MwSt."],
+    "canoni IVA esclusa":["instalments excl. VAT", "taksitler KDV hariç", "Raten ohne MwSt."],
+    "facoltativa · compare nei totali":["optional · shown in the totals", "isteğe bağlı · toplamlarda görünür", "optional · erscheint in den Summen"],
+    "Canone mensile (IVA esc.)":["Monthly fee (excl. VAT)", "Aylık bedel (KDV hariç)", "Monatliche Rate (ohne MwSt.)"],
+    "Canone mensile IVA inclusa":["Monthly fee incl. VAT", "Aylık bedel KDV dahil", "Monatliche Rate inkl. MwSt."],
+    "Durata (mesi)":["Term (months)", "Süre (ay)", "Laufzeit (Monate)"],
+    "Importo (IVA incl.)":["Amount (incl. VAT)", "Tutar (KDV dahil)", "Betrag (inkl. MwSt.)"],
+    "Totale contratto (IVA incl.)":["Contract total (incl. VAT)", "Sözleşme toplamı (KDV dahil)", "Vertragssumme (inkl. MwSt.)"],
+    "Totale ordine (IVA incl.)":["Order total (incl. VAT)", "Sipariş toplamı (KDV dahil)", "Auftragssumme (inkl. MwSt.)"],
+    "Totale preventivo (IVA incl.)":["Quote total (incl. VAT)", "Teklif toplamı (KDV dahil)", "Angebotssumme (inkl. MwSt.)"],
+    "Totale richiesta (IVA incl.)":["Request total (incl. VAT)", "Talep toplamı (KDV dahil)", "Summe der Anforderung (inkl. MwSt.)"],
+    "Il canone è calcolato dal totale delle righe diviso i mesi di durata. I prezzi di partenza arrivano dal listino e restano modificabili riga per riga.":["The fee is the total of the lines divided by the months of the term. Starting prices come from the price list and can be changed line by line.", "Bedel, satır toplamının süre aylarına bölünmesiyle hesaplanır. Başlangıç fiyatları fiyat listesinden gelir ve satır satır değiştirilebilir.", "Die Rate ergibt sich aus der Summe der Zeilen geteilt durch die Laufzeit in Monaten. Die Ausgangspreise kommen aus der Preisliste und bleiben zeilenweise änderbar."],
+    "Vendita classica: gli importi del piano sono indicati IVA inclusa e con imponibile.":["Standard sale: plan amounts are shown incl. VAT and with the taxable amount.", "Klasik satış: plan tutarları KDV dahil ve matrahla gösterilir.", "Klassischer Verkauf: Die Beträge des Plans sind inkl. MwSt. und mit Nettobetrag angegeben."],
+    "I prezzi unitari delle singole voci non sono esposti in questo documento: fanno fede gli importi complessivi e il piano di pagamento riportati qui sotto.":["The unit prices of the individual items are not shown in this document: the overall amounts and the payment plan below are binding.", "Kalemlerin birim fiyatları bu belgede gösterilmez: aşağıdaki toplam tutarlar ve ödeme planı esas alınır.", "Die Einzelpreise der Positionen werden in diesem Dokument nicht ausgewiesen: Maßgeblich sind die Gesamtbeträge und der Zahlungsplan unten."],
+    "Gli sconti di riga si scrivono nella colonna Sconto (in % o in € sul totale di riga). Il cliente vede il prezzo di listino barrato e quanto risparmia.":["Line discounts go in the Discount column (in % or in € on the line total). The customer sees the list price struck through and how much they save.", "Satır indirimleri İndirim sütununa yazılır (satır toplamı üzerinden % veya €). Müşteri liste fiyatını üstü çizili ve ne kadar tasarruf ettiğini görür.", "Zeilenrabatte werden in der Spalte Rabatt eingetragen (in % oder in € auf die Zeilensumme). Der Kunde sieht den durchgestrichenen Listenpreis und seine Ersparnis."],
+    "Condizioni generali di vendita (sintesi).":["General terms of sale (summary).", "Genel satış koşulları (özet).", "Allgemeine Verkaufsbedingungen (Zusammenfassung)."],
+    "1. Licenze software":["1. Software licences", "1. Yazılım lisansları", "1. Softwarelizenzen"],
+    "2. Riserva di proprietà hardware":["2. Retention of title on hardware", "2. Donanım üzerinde mülkiyet saklaması", "2. Eigentumsvorbehalt an der Hardware"],
+    "3. Foro competente":["3. Competent court", "3. Yetkili mahkeme", "3. Gerichtsstand"],
+    "4. Durata e rinnovo":["4. Term and renewal", "4. Süre ve yenileme", "4. Laufzeit und Verlängerung"],
+    "5.1 Licenze software":["5.1 Software licences", "5.1 Yazılım lisansları", "5.1 Softwarelizenzen"],
+    "5.2 Riserva di proprietà":["5.2 Retention of title", "5.2 Mülkiyet saklaması", "5.2 Eigentumsvorbehalt"],
+    "5.3 Foro competente":["5.3 Competent court", "5.3 Yetkili mahkeme", "5.3 Gerichtsstand"],
+    "— L'uso dei software è subordinato all'accettazione delle licenze d'uso (EULA) dei rispettivi produttori. Il fornitore non risponde di disservizi, bug, interruzioni o mancate conformità imputabili alle case madri.":["— Use of the software is subject to acceptance of the respective manufacturers' licence agreements (EULA). The supplier is not liable for outages, bugs, interruptions or non-conformities attributable to the manufacturers.", "— Yazılımların kullanımı, ilgili üreticilerin kullanım lisanslarının (EULA) kabulüne bağlıdır. Tedarikçi, üretici firmalardan kaynaklanan kesinti, hata, aksaklık veya uygunsuzluklardan sorumlu değildir.", "— Die Nutzung der Software setzt die Annahme der Lizenzbedingungen (EULA) der jeweiligen Hersteller voraus. Der Lieferant haftet nicht für Störungen, Fehler, Unterbrechungen oder Mängel, die den Herstellern zuzurechnen sind."],
+    "— I beni hardware consegnati restano di proprietà esclusiva del fornitore fino al saldo integrale e definitivo della relativa fattura.":["— Delivered hardware remains the exclusive property of the supplier until full and final payment of the related invoice.", "— Teslim edilen donanım, ilgili faturanın tamamen ve kesin olarak ödenmesine kadar tedarikçinin münhasır mülkiyetinde kalır.", "— Die gelieferte Hardware bleibt bis zur vollständigen und endgültigen Bezahlung der zugehörigen Rechnung ausschließliches Eigentum des Lieferanten."],
+    "— Per ogni controversia derivante dall'interpretazione, esecuzione o risoluzione del contratto è esclusivamente competente il Foro di Milano.":["— The Court of Milan has exclusive jurisdiction over any dispute arising from the interpretation, performance or termination of the contract.", "— Sözleşmenin yorumlanması, ifası veya feshinden doğan her türlü uyuşmazlıkta yalnızca Milano Mahkemesi yetkilidir.", "— Für alle Streitigkeiten aus Auslegung, Erfüllung oder Beendigung des Vertrags ist ausschließlich das Gericht Mailand zuständig."],
+    "— i dispositivi hardware restano di proprietà esclusiva del fornitore o della società locatrice per l'intera durata del noleggio.":["— hardware devices remain the exclusive property of the supplier or the leasing company for the whole rental term.", "— donanım cihazları kiralama süresi boyunca tedarikçinin veya kiralayan şirketin münhasır mülkiyetinde kalır.", "— die Hardwaregeräte bleiben während der gesamten Mietdauer ausschließliches Eigentum des Lieferanten oder der Leasinggesellschaft."],
+    "— unico foro competente ed esclusivo è quello di Milano.":["— the sole and exclusive competent court is that of Milan.", "— tek ve münhasır yetkili mahkeme Milano mahkemesidir.", "— einziger und ausschließlicher Gerichtsstand ist Mailand."],
+    "— vincolate ai termini EULA dei produttori; il fornitore non risponde di anomalie o bug di terze parti.":["— bound by the manufacturers' EULA terms; the supplier is not liable for third-party anomalies or bugs.", "— üreticilerin EULA koşullarına tabidir; tedarikçi üçüncü tarafların aksaklık veya hatalarından sorumlu değildir.", "— an die EULA-Bedingungen der Hersteller gebunden; der Lieferant haftet nicht für Anomalien oder Fehler Dritter."],
+    "— Durata minima iniziale di 12 mesi dalla data di attivazione. Alla scadenza il contratto si intende tacitamente e automaticamente rinnovato per periodi di 12 mesi, salvo disdetta scritta via raccomandata A/R o PEC (lotuspecasitalia@legalmail.it) almeno 30 giorni prima della scadenza.":["— Minimum initial term of 12 months from the activation date. At expiry the contract is tacitly and automatically renewed for periods of 12 months, unless cancelled in writing by registered letter with return receipt or PEC (lotuspecasitalia@legalmail.it) at least 30 days before expiry.", "— Aktivasyon tarihinden itibaren en az 12 aylık başlangıç süresi. Süre sonunda sözleşme, bitişten en az 30 gün önce iadeli taahhütlü mektup veya PEC (lotuspecasitalia@legalmail.it) ile yazılı fesih bildirilmedikçe, 12 aylık dönemler için zımnen ve otomatik olarak yenilenmiş sayılır.", "— Mindestlaufzeit von 12 Monaten ab dem Aktivierungsdatum. Bei Ablauf verlängert sich der Vertrag stillschweigend und automatisch um jeweils 12 Monate, sofern er nicht mindestens 30 Tage vor Ablauf schriftlich per Einschreiben mit Rückschein oder PEC (lotuspecasitalia@legalmail.it) gekündigt wird."],
+    "Approvazione specifica clausole vessatorie":["Specific approval of onerous clauses", "Ağır şartların özel onayı", "Ausdrückliche Genehmigung belastender Klauseln"],
+    "Ai sensi e per gli effetti degli artt. 1341 e 1342 c.c., il Cliente dichiara di aver letto e di approvare specificamente le clausole relative a: art. 1 (limitazioni di responsabilità del fornitore sul software), art. 2 (riserva di proprietà sull'hardware) e art. 3 (foro esclusivamente competente di Milano).":["Pursuant to arts. 1341 and 1342 of the Italian Civil Code, the Customer declares to have read and specifically approves the clauses concerning: art. 1 (limitations of the supplier's liability for the software), art. 2 (retention of title on the hardware) and art. 3 (exclusive jurisdiction of the Court of Milan).", "İtalyan Medeni Kanunu'nun 1341 ve 1342. maddeleri uyarınca Müşteri, şu hükümleri okuduğunu ve özellikle onayladığını beyan eder: madde 1 (tedarikçinin yazılımla ilgili sorumluluk sınırlamaları), madde 2 (donanım üzerinde mülkiyet saklaması) ve madde 3 (Milano mahkemesinin münhasır yetkisi).", "Gemäß Art. 1341 und 1342 des italienischen Zivilgesetzbuchs erklärt der Kunde, die Klauseln zu folgenden Punkten gelesen zu haben und ausdrücklich zu genehmigen: Art. 1 (Haftungsbeschränkungen des Lieferanten für die Software), Art. 2 (Eigentumsvorbehalt an der Hardware) und Art. 3 (ausschließlicher Gerichtsstand Mailand)."],
+    "Ai sensi e per gli effetti degli artt. 1341 e 1342 c.c., il Cliente approva espressamente le clausole relative a: art. 4 (durata e tacito rinnovo automatico dopo 12 mesi), art. 5.1 (limitazioni di responsabilità sul software), art. 5.2 (riserva di proprietà dei beni hardware) e art. 5.3 (foro esclusivamente competente di Milano).":["Pursuant to arts. 1341 and 1342 of the Italian Civil Code, the Customer expressly approves the clauses concerning: art. 4 (term and tacit automatic renewal after 12 months), art. 5.1 (limitations of liability for the software), art. 5.2 (retention of title on the hardware) and art. 5.3 (exclusive jurisdiction of the Court of Milan).", "İtalyan Medeni Kanunu'nun 1341 ve 1342. maddeleri uyarınca Müşteri şu hükümleri açıkça onaylar: madde 4 (süre ve 12 ay sonra zımni otomatik yenileme), madde 5.1 (yazılımla ilgili sorumluluk sınırlamaları), madde 5.2 (donanım üzerinde mülkiyet saklaması) ve madde 5.3 (Milano mahkemesinin münhasır yetkisi).", "Gemäß Art. 1341 und 1342 des italienischen Zivilgesetzbuchs genehmigt der Kunde ausdrücklich die Klauseln zu: Art. 4 (Laufzeit und stillschweigende automatische Verlängerung nach 12 Monaten), Art. 5.1 (Haftungsbeschränkungen für die Software), Art. 5.2 (Eigentumsvorbehalt an der Hardware) und Art. 5.3 (ausschließlicher Gerichtsstand Mailand)."],
+    "Firma del Cliente — per accettazione":["Customer's signature — for acceptance", "Müşteri imzası — kabul için", "Unterschrift des Kunden — zur Annahme"],
+    "Firma del Cliente — approvazione specifica":["Customer's signature — specific approval", "Müşteri imzası — özel onay", "Unterschrift des Kunden — ausdrückliche Genehmigung"],
+    "Firma dell'emittente — Lotus Pecas Italia / rivenditore":["Issuer's signature — Lotus Pecas Italia / reseller", "Düzenleyenin imzası — Lotus Pecas Italia / bayi", "Unterschrift des Ausstellers — Lotus Pecas Italia / Wiederverkäufer"],
+    "Firma raccolta come":["Signature collected as", "İmza şu şekilde alındı:", "Unterschrift erfasst als"],
+    "FES rinforzata":["enhanced electronic signature (FES)", "güçlendirilmiş elektronik imza (FES)", "verstärkte elektronische Signatur (FES)"],
+    "(disegno + identità + timestamp + hash SHA-256 + consenso esplicito)":["(drawing + identity + timestamp + SHA-256 hash + explicit consent)", "(çizim + kimlik + zaman damgası + SHA-256 özeti + açık onay)", "(Zeichnung + Identität + Zeitstempel + SHA-256-Hash + ausdrückliche Zustimmung)"],
+    "FES RINFORZATA":["ENHANCED E-SIGNATURE (FES)", "GÜÇLENDİRİLMİŞ E-İMZA (FES)", "VERSTÄRKTE E-SIGNATUR (FES)"],
+    "FIRMA AUTOGRAFA SU CARTA":["HANDWRITTEN SIGNATURE ON PAPER", "KAĞIT ÜZERİNDE ISLAK İMZA", "HANDSCHRIFTLICHE UNTERSCHRIFT AUF PAPIER"],
+    "FIRMA DIGITALE QUALIFICATA":["QUALIFIED DIGITAL SIGNATURE", "NİTELİKLİ ELEKTRONİK İMZA", "QUALIFIZIERTE ELEKTRONISCHE SIGNATUR"],
+    "Impronta di integrità del contenuto":["Content integrity fingerprint", "İçerik bütünlüğü parmak izi", "Integritäts-Fingerabdruck des Inhalts"],
+    "Sigillo temporale:":["Timestamp seal:", "Zaman damgası:", "Zeitsiegel:"],
+    "* Dato accettato senza verifica automatica, sotto la responsabilità di chi compila.":["* Data accepted without automatic check, under the responsibility of the person filling in.", "* Veri otomatik doğrulama olmadan, dolduranın sorumluluğunda kabul edildi.", "* Angabe ohne automatische Prüfung übernommen, in der Verantwortung der ausfüllenden Person."],
+    "Preventivo in compilazione. Quando è pronto invialo al cliente: potrà accettarlo o rifiutarlo dal link.":["Quote being drafted. When it is ready, send it to the customer: they can accept or decline it from the link.", "Teklif hazırlanıyor. Hazır olduğunda müşteriye gönderin: bağlantıdan kabul edebilir veya reddedebilir.", "Angebot in Bearbeitung. Wenn es fertig ist, senden Sie es an den Kunden: Er kann es über den Link annehmen oder ablehnen."],
+    "Inviato e bloccato. In attesa della risposta del cliente.":["Sent and locked. Awaiting the customer's reply.", "Gönderildi ve kilitlendi. Müşterinin yanıtı bekleniyor.", "Gesendet und gesperrt. Antwort des Kunden ausstehend."],
+    "Completa l'ordine e invialo per la firma.":["Complete the order and send it for signature.", "Siparişi tamamlayın ve imzaya gönderin.", "Vervollständigen Sie den Auftrag und senden Sie ihn zur Unterschrift."],
+    "(al telefono)":["(by phone)", "(telefonla)", "(telefonisch)"],
+    "(via email)":["(by email)", "(e-postayla)", "(per E-Mail)"],
+    "(di persona)":["(in person)", "(yüz yüze)", "(persönlich)"],
+    "(altro)":["(other)", "(diğer)", "(sonstiges)"],
+    "Ordine annullato. Resta nello storico.":["Order cancelled. It stays in the history.", "Sipariş iptal edildi. Geçmişte kalır.", "Auftrag storniert. Er bleibt im Verlauf."],
+    "Richiesta annullata. Resta nello storico.":["Request cancelled. It stays in the history.", "Talep iptal edildi. Geçmişte kalır.", "Anforderung storniert. Sie bleibt im Verlauf."],
+    "Inviata e bloccata. Lo stato arriva da solo in Incassi e fatturazione → Pagamenti.":["Sent and locked. The status updates by itself in Collections and invoicing → Payments.", "Gönderildi ve kilitlendi. Durum Tahsilat ve faturalama → Ödemeler bölümünde kendiliğinden güncellenir.", "Gesendet und gesperrt. Der Status aktualisiert sich von selbst unter Zahlungseingänge und Rechnungen → Zahlungen."],
+    "Richiesta di pagamento in compilazione. Inviala al cliente con il PDF: l'incasso lo registri in Incassi e fatturazione → Pagamenti.":["Payment request being drafted. Send it to the customer with the PDF: record the payment in Collections and invoicing → Payments.", "Ödeme talebi hazırlanıyor. Müşteriye PDF ile gönderin: tahsilatı Tahsilat ve faturalama → Ödemeler bölümünde kaydedin.", "Zahlungsanforderung in Bearbeitung. Senden Sie sie mit dem PDF an den Kunden: Den Zahlungseingang erfassen Sie unter Zahlungseingänge und Rechnungen → Zahlungen."],
+    "Richiesta di pagamento in compilazione. Inviala al cliente: paga dal link con carta o addebito SEPA e accetta le condizioni di vendita su Stripe.":["Payment request being drafted. Send it to the customer: they pay from the link by card or SEPA debit and accept the terms of sale on Stripe.", "Ödeme talebi hazırlanıyor. Müşteriye gönderin: bağlantıdan kart veya SEPA tahsilatıyla öder ve satış koşullarını Stripe'ta kabul eder.", "Zahlungsanforderung in Bearbeitung. Senden Sie sie an den Kunden: Er zahlt über den Link per Karte oder SEPA-Lastschrift und akzeptiert die Verkaufsbedingungen bei Stripe."],
+    "Questo documento":["This document", "Bu belge", "Dieses Dokument"],
+    "costo per LP con SEPA":["cost for LP with SEPA", "SEPA ile LP'ye maliyet", "Kosten für LP mit SEPA"],
+    "costo per LP con SDD bancario circa":["cost for LP with bank SDD about", "banka SDD ile LP'ye maliyet yaklaşık", "Kosten für LP mit Bank-SDD ca."],
+    "costo per LP con Ri.Ba. tra":["cost for LP with Ri.Ba. between", "Ri.Ba. ile LP'ye maliyet şu aralıkta:", "Kosten für LP mit Ri.Ba. zwischen"],
+    "nessun costo di incasso per LP: con il bonifico le spese coprono la gestione (riconciliazione, solleciti).":["no collection cost for LP: with bank transfer the fees cover handling (reconciliation, reminders).", "LP için tahsilat maliyeti yok: havalede masraflar yönetimi karşılar (mutabakat, hatırlatmalar).", "keine Inkassokosten für LP: Bei Überweisung decken die Gebühren die Bearbeitung (Abgleich, Mahnungen)."],
+    "nessun costo di incasso per LP: con il bonifico le spese coprono la gestione (riconciliazione, solleciti)":["no collection cost for LP: with bank transfer the fees cover handling (reconciliation, reminders)", "LP için tahsilat maliyeti yok: havalede masraflar yönetimi karşılar (mutabakat, hatırlatmalar)", "keine Inkassokosten für LP: Bei Überweisung decken die Gebühren die Bearbeitung (Abgleich, Mahnungen)"],
+    "· con carta standard":["· with standard card", "· standart kartla", "· mit Standardkarte"],
+    ", premium":[", premium", ", premium", ", Premium"],
+    "(una disposizione per distinta).":["(one instruction per batch).", "(her listede bir talimat).", "(ein Auftrag pro Sammelauftrag)."],
+    "(ricevute presentate una per distinta).":["(receipts presented one per batch).", "(makbuzlar listede birer birer sunulur).", "(Quittungen einzeln pro Sammelauftrag eingereicht)."],
+    "e":["and", "ve", "und"],
+    "SEPA sì":["SEPA yes", "SEPA evet", "SEPA ja"],
+    "copre l'SDD bancario":["covers the bank SDD", "banka SDD masrafını karşılar", "deckt die Bank-SDD"],
+    "copre la Ri.Ba. sugli importi piccoli":["covers the Ri.Ba. on small amounts", "küçük tutarlarda Ri.Ba. masrafını karşılar", "deckt die Ri.Ba. bei kleinen Beträgen"],
+    "Autorizzazione al pagamento tramite Ri.Ba.":["Authorisation for payment by Ri.Ba.", "Ri.Ba. ile ödeme yetkisi", "Ermächtigung zur Zahlung per Ri.Ba."],
+    "Mandato per addebito diretto SEPA Core":["SEPA Core direct debit mandate", "SEPA Core otomatik ödeme talimatı", "SEPA-Basislastschriftmandat (Core)"],
+    "Mandato per addebito diretto SEPA B2B":["SEPA B2B direct debit mandate", "SEPA B2B otomatik ödeme talimatı", "SEPA-Firmenlastschriftmandat (B2B)"],
+    "Dati del Cliente (debitore)":["Customer details (debtor)", "Müşteri bilgileri (borçlu)", "Kundendaten (Schuldner)"],
+    "Nome e Cognome / Rag. Sociale *":["Full name / Company name *", "Ad soyad / Ünvan *", "Name / Firma *"],
+    "Sede legale *":["Registered office *", "Kayıtlı merkez *", "Rechtssitz *"],
+    "Partita IVA / Codice fiscale *":["VAT number / Tax code *", "KDV no / Vergi kodu *", "USt-IdNr. / Steuernummer *"],
+    "Codice SDI / PEC":["SDI code / PEC", "SDI kodu / PEC", "SDI-Code / PEC"],
+    "Banca di domiciliazione delle ricevute":["Bank where the receipts are domiciled", "Makbuzların yönlendirileceği banka", "Bank für die Quittungen"],
+    "Banca e filiale *":["Bank and branch *", "Banka ve şube *", "Bank und Filiale *"],
+    "Intestatario del conto *":["Account holder *", "Hesap sahibi *", "Kontoinhaber *"],
+    "Numero di conto":["Account number", "Hesap numarası", "Kontonummer"],
+    "Creditore":["Creditor", "Alacaklı", "Gläubiger"],
+    "Scadenze delle ricevute":["Receipt due dates", "Makbuz vadeleri", "Fälligkeiten der Quittungen"],
+    "Il piano di pagamento non prevede scadenze.":["The payment plan has no due dates.", "Ödeme planında vade yok.", "Der Zahlungsplan sieht keine Fälligkeiten vor."],
+    "Il sottoscritto, in qualità di legale rappresentante o persona autorizzata del Cliente sopra indicato,":["The undersigned, as legal representative or authorised person of the Customer indicated above,", "Aşağıda imzası bulunan, yukarıda belirtilen Müşterinin yasal temsilcisi veya yetkili kişisi sıfatıyla,", "Der Unterzeichnete, als gesetzlicher Vertreter oder bevollmächtigte Person des oben genannten Kunden,"],
+    "Luogo":["Place", "Yer", "Ort"],
+    "Timbro e firma del Cliente *":["Customer's stamp and signature *", "Müşteri kaşesi ve imzası *", "Stempel und Unterschrift des Kunden *"],
+    "(da indicare a cura del Creditore)":["(to be filled in by the Creditor)", "(Alacaklı tarafından doldurulur)", "(vom Gläubiger auszufüllen)"],
+    "Con la sottoscrizione del presente mandato il Debitore: autorizza il Creditore a disporre l'addebito del conto indicato nella sezione sottostante; autorizza la Banca del Debitore ad eseguire l'addebito conformemente alle disposizioni impartite dal Creditore. I campi contrassegnati con asterisco (*) sono obbligatori.":["By signing this mandate the Debtor: authorises the Creditor to send instructions to debit the account indicated in the section below; authorises the Debtor's Bank to debit the account in accordance with the Creditor's instructions. Fields marked with an asterisk (*) are mandatory.", "Bu talimatı imzalayarak Borçlu: Alacaklıya aşağıdaki bölümde belirtilen hesaptan tahsilat yapma yetkisi verir; Borçlunun Bankasına, Alacaklının talimatlarına uygun olarak tahsilatı gerçekleştirme yetkisi verir. Yıldız (*) ile işaretli alanlar zorunludur.", "Mit der Unterzeichnung dieses Mandats ermächtigt der Schuldner den Gläubiger, Zahlungen vom unten angegebenen Konto mittels Lastschrift einzuziehen, und weist seine Bank an, die Lastschriften gemäß den Anweisungen des Gläubigers einzulösen. Mit Sternchen (*) gekennzeichnete Felder sind Pflichtfelder."],
+    "Dati relativi al Debitore":["Debtor details", "Borçlu bilgileri", "Angaben zum Schuldner"],
+    "Via e N° civico":["Street and No.", "Cadde ve No.", "Straße und Nr."],
+    "Località":["Town", "Yer", "Ort"],
+    "Cod. Fiscale / Part. IVA del Debitore *":["Debtor's tax code / VAT no. *", "Borçlunun vergi kodu / KDV no *", "Steuernummer / USt-IdNr. des Schuldners *"],
+    "IBAN del titolare del conto corrente *":["IBAN of the account holder *", "Hesap sahibinin IBAN'ı *", "IBAN des Kontoinhabers *"],
+    "Cod. Fiscale":["Tax code", "Vergi kodu", "Steuernummer"],
+    "Dati relativi al Creditore":["Creditor details", "Alacaklı bilgileri", "Angaben zum Gläubiger"],
+    "Rag. Sociale del Creditore *":["Creditor's company name *", "Alacaklının ünvanı *", "Firma des Gläubigers *"],
+    "Codice identificativo del Creditore *":["Creditor identifier *", "Alacaklı tanımlayıcı kodu *", "Gläubiger-Identifikationsnummer *"],
+    "IBAN del Creditore":["Creditor's IBAN", "Alacaklının IBAN'ı", "IBAN des Gläubigers"],
+    "Tipologia di pagamento *":["Payment type *", "Ödeme türü *", "Zahlungsart *"],
+    "Dati relativi al Sottoscrittore":["Signatory details", "İmzalayan bilgileri", "Angaben zum Unterzeichner"],
+    "(da compilare se Sottoscrittore e Debitore non coincidono)":["(to be completed if Signatory and Debtor are different)", "(İmzalayan ve Borçlu farklıysa doldurulur)", "(auszufüllen, wenn Unterzeichner und Schuldner nicht identisch sind)"],
+    "Nome dell'effettivo Debitore (se del caso)":["Name of the actual Debtor (if applicable)", "Asıl Borçlunun adı (varsa)", "Name des tatsächlichen Schuldners (falls zutreffend)"],
+    "Codice identificativo del Debitore":["Debtor identifier", "Borçlu tanımlayıcı kodu", "Kennung des Schuldners"],
+    "Dati concernenti il rapporto sottostante fra Creditore e Debitore":["Details of the underlying relationship between Creditor and Debtor", "Alacaklı ile Borçlu arasındaki temel ilişkiye dair bilgiler", "Angaben zum zugrunde liegenden Vertragsverhältnis zwischen Gläubiger und Schuldner"],
+    "(indicazione facoltativa a mero scopo informativo)":["(optional, for information only)", "(isteğe bağlı, yalnızca bilgi amaçlı)", "(optional, nur zur Information)"],
+    "Numero identificativo del contratto sottostante *":["Identification number of the underlying contract *", "Temel sözleşmenin kimlik numarası *", "Kennnummer des zugrunde liegenden Vertrags *"],
+    "Descrizione del contratto":["Contract description", "Sözleşme açıklaması", "Vertragsbeschreibung"],
+    "Data di sottoscrizione *":["Date of signing *", "İmza tarihi *", "Datum der Unterzeichnung *"],
+    "Firma/e *":["Signature(s) *", "İmza(lar) *", "Unterschrift(en) *"],
+    "Il rapporto con la Banca è regolato dal contratto stipulato dal Debitore con la Banca stessa. Il sottoscritto Debitore ha diritto di ottenere il rimborso dalla propria Banca secondo quanto previsto nel suddetto contratto; eventuali richieste di rimborso devono essere presentate entro e non oltre 8 settimane a decorrere dalla data di addebito in conto.":["The relationship with the Bank is governed by the contract entered into by the Debtor with the Bank. The undersigned Debtor is entitled to a refund from their Bank under the terms of that contract; refund requests must be submitted no later than 8 weeks from the date the account was debited.", "Banka ile ilişki, Borçlunun Banka ile yaptığı sözleşmeyle düzenlenir. İmzalayan Borçlu, söz konusu sözleşmede öngörülen şekilde kendi Bankasından iade alma hakkına sahiptir; iade talepleri hesaptan tahsilat tarihinden itibaren en geç 8 hafta içinde yapılmalıdır.", "Das Verhältnis zur Bank regelt der Vertrag zwischen dem Schuldner und seiner Bank. Der unterzeichnende Schuldner kann gemäß diesem Vertrag die Erstattung von seiner Bank verlangen; Erstattungsanträge sind spätestens 8 Wochen nach dem Belastungsdatum zu stellen."],
+    "Il presente mandato è destinato esclusivamente alle transazioni tra imprese. Il Debitore non ha diritto al rimborso dopo l'addebito in conto, ma può chiedere alla propria Banca di non effettuare l'addebito fino al giorno in cui il pagamento è dovuto. Prima della prima scadenza il Debitore deve consegnare copia del mandato alla propria Banca, che verifica il mandato prima di eseguire gli addebiti.":["This mandate is intended only for business-to-business transactions. The Debtor is not entitled to a refund after the account has been debited, but may ask their Bank not to debit the account until the day the payment is due. Before the first due date the Debtor must give a copy of the mandate to their Bank, which checks the mandate before executing the debits.", "Bu talimat yalnızca işletmeler arası işlemler içindir. Borçlu, hesaptan tahsilat yapıldıktan sonra iade hakkına sahip değildir, ancak ödeme gününe kadar Bankasından tahsilatın yapılmamasını isteyebilir. İlk vadeden önce Borçlu, talimatın bir kopyasını Bankasına teslim etmelidir; Banka tahsilatları gerçekleştirmeden önce talimatı doğrular.", "Dieses Mandat gilt ausschließlich für Zahlungen zwischen Unternehmen. Der Schuldner hat nach der Belastung keinen Erstattungsanspruch, kann seine Bank jedoch anweisen, die Lastschrift bis zum Fälligkeitstag nicht einzulösen. Vor der ersten Fälligkeit muss der Schuldner seiner Bank eine Kopie des Mandats übergeben; die Bank prüft das Mandat vor der Ausführung der Lastschriften."],
+    "Nota: i diritti del sottoscrittore del presente mandato sono indicati nella documentazione ottenibile dalla propria Banca.":["Note: the signatory's rights under this mandate are explained in documentation obtainable from their Bank.", "Not: Bu talimatı imzalayanın hakları, kendi Bankasından edinilebilecek belgelerde açıklanmıştır.", "Hinweis: Die Rechte des Unterzeichners dieses Mandats sind in den bei seiner Bank erhältlichen Unterlagen erläutert."],
+    "Restituire il modulo debitamente compilato a:":["Return the duly completed form to:", "Usulüne uygun doldurulmuş formu şuraya iade edin:", "Das ordnungsgemäß ausgefüllte Formular zurücksenden an:"],
+    "Restituire il modulo firmato a:":["Return the signed form to:", "İmzalı formu şuraya iade edin:", "Das unterschriebene Formular zurücksenden an:"],
+    "Riservato al Creditore:":["Reserved for the Creditor:", "Alacaklıya ayrılmıştır:", "Dem Gläubiger vorbehalten:"],
+    "Documento di riferimento":["Reference document", "Referans belge", "Bezugsdokument"]
+  };
+  for(var k in N){ var a=I18N[k]; if(!a) I18N[k]=N[k]; else { for(var i=0;i<3;i++) if(a[i]==null) a[i]=N[k][i]; } }
+  I18N_RX.push(
+    [new RegExp("^Rata (\\d+)$"), "Instalment $1", "Taksit $1", "Rate $1"],
+    [new RegExp("^(\\d+) gg$"), "$1 days", "$1 gün", "$1 Tage"],
+    [new RegExp("^(\\d+) canoni mensili automatici$"), "$1 automatic monthly instalments", "$1 otomatik aylık taksit", "$1 automatische Monatsraten"],
+    [new RegExp("^Un link per ogni scadenza · (\\d+) (pagamento|pagamenti) online$"), function(m){ return 'One link per instalment · '+m[1]+(m[1]==='1'?' online payment':' online payments'); }, function(m){ return 'Her vade için bir bağlantı · '+m[1]+' çevrimiçi ödeme'; }, function(m){ return 'Ein Link pro Fälligkeit · '+m[1]+(m[1]==='1'?' Online-Zahlung':' Online-Zahlungen'); }],
+    [new RegExp("^altre (\\d+) scadenze, fino al (.+)$"), function(m){ return m[1]+' more instalments, until '+m[2]; }, function(m){ return m[1]+' vade daha, '+m[2]+' tarihine kadar'; }, function(m){ return 'weitere '+m[1]+' Fälligkeiten, bis '+m[2]; }],
+    [new RegExp("^… altre (\\d+) scadenze$"), "… $1 more instalments", "… $1 vade daha", "… weitere $1 Fälligkeiten"],
+    [new RegExp("^altre (\\d+) scadenze$"), "$1 more instalments", "$1 vade daha", "weitere $1 Fälligkeiten"],
+    [new RegExp("^Le scadenze \\((.+)\\) non coincidono con il totale \\((.+)\\): sistema il piano\\.$"), "The instalments ($1) do not match the total ($2): fix the plan.", "Vadeler ($1) toplamla ($2) uyuşmuyor: planı düzeltin.", "Die Fälligkeiten ($1) stimmen nicht mit der Summe ($2) überein: Korrigieren Sie den Plan."],
+    [new RegExp("^([\\d,]+)% in meno$"), "$1% less", "%$1 daha az", "$1 % weniger"],
+    [new RegExp("^Sconto aggiuntivo \\((.+)\\)$"), "Additional discount ($1)", "Ek indirim ($1)", "Zusätzlicher Rabatt ($1)"],
+    [new RegExp("^Canone mensile \\((\\d+) mesi\\)$"), "Monthly fee ($1 months)", "Aylık bedel ($1 ay)", "Monatliche Rate ($1 Monate)"],
+    [new RegExp("^Il piano genera automaticamente (\\d+) canoni mensili\\. Alla scadenza il contratto si rinnova tacitamente di 12 mesi salvo disdetta\\.$"), "The plan automatically generates $1 monthly instalments. At expiry the contract renews tacitly for 12 months unless cancelled.", "Plan otomatik olarak $1 aylık taksit oluşturur. Süre sonunda sözleşme, fesih bildirilmedikçe zımnen 12 ay yenilenir.", "Der Plan erzeugt automatisch $1 Monatsraten. Bei Ablauf verlängert sich der Vertrag stillschweigend um 12 Monate, sofern nicht gekündigt."],
+    [new RegExp("^Rate determinate dalla durata del noleggio: (\\d+) canoni mensili\\.$"), "Instalments set by the rental term: $1 monthly instalments.", "Kiralama süresine göre belirlenen taksitler: $1 aylık taksit.", "Raten nach der Mietdauer festgelegt: $1 Monatsraten."],
+    [new RegExp("^Noleggio (.+) · (\\d+) mesi$"), function(m){ return 'Rental '+T(m[1])+' · '+m[2]+' months'; }, function(m){ return T(m[1])+' kiralama · '+m[2]+' ay'; }, function(m){ return 'Miete '+T(m[1])+' · '+m[2]+' Monate'; }],
+    [new RegExp("^Noleggio operativo di (\\d+) mesi: i canoni sono indicati IVA inclusa e con imponibile\\. Rinnovo tacito di 12 mesi salvo disdetta\\.$"), "Operating lease of $1 months: instalments are shown incl. VAT and with the taxable amount. Tacit renewal for 12 months unless cancelled.", "$1 aylık operasyonel kiralama: taksitler KDV dahil ve matrahla gösterilir. Fesih bildirilmedikçe 12 ay zımni yenileme.", "Operatives Leasing über $1 Monate: Die Raten sind inkl. MwSt. und mit Nettobetrag angegeben. Stillschweigende Verlängerung um 12 Monate, sofern nicht gekündigt."],
+    [new RegExp("^Attivazione (€ [\\d.,]+) \\+ IVA · (.+)$"), function(m){ return 'Activation '+m[1]+' + VAT · '+T(m[2]); }, function(m){ return 'Aktivasyon '+m[1]+' + KDV · '+T(m[2]); }, function(m){ return 'Aktivierung '+m[1]+' + MwSt. · '+T(m[2]); }],
+    [new RegExp("^Spese (€ [\\d.,]+) \\+ IVA$"), "Costs $1 + VAT", "Masraflar $1 + KDV", "Kosten $1 + MwSt."],
+    [new RegExp("^(€ [\\d.,]+) \\(imponibile (€ [\\d.,]+)\\) · (\\d+)%$"), "$1 (taxable $2) · $3%", "$1 (matrah $2) · %$3", "$1 (netto $2) · $3 %"],
+    [new RegExp("^(.+) · (€ [\\d.,]+) \\(imponibile (€ [\\d.,]+)\\)$"), function(m){ return T(m[1])+' · '+m[2]+' (taxable '+m[3]+')'; }, function(m){ return T(m[1])+' · '+m[2]+' (matrah '+m[3]+')'; }, function(m){ return T(m[1])+' · '+m[2]+' (netto '+m[3]+')'; }],
+    [new RegExp("^IVA incl\\. (.+)$"), "VAT incl. $1", "KDV dahil $1", "inkl. MwSt. $1"],
+    [new RegExp("^\\+IVA esc\\. (.+)$"), "excl. VAT $1", "KDV hariç $1", "ohne MwSt. $1"],
+    [new RegExp("^Attivazione software \\((.+) h × (.+)\\)$"), "Software activation ($1 h × $2)", "Yazılım aktivasyonu ($1 sa × $2)", "Software-Aktivierung ($1 Std. × $2)"],
+    [new RegExp("^Spese di gestione e incasso \\((\\d+) × (.+)\\)$"), "Handling and collection fees ($1 × $2)", "Yönetim ve tahsilat masrafları ($1 × $2)", "Bearbeitungs- und Inkassogebühren ($1 × $2)"],
+    [new RegExp("^(\\d+) (scadenza|scadenze) × (.+) = (.+) \\+ IVA · importo compreso nel totale e ripartito nel piano$"), function(m){ return m[1]+(m[1]==='1'?' instalment':' instalments')+' × '+m[3]+' = '+m[4]+' + VAT · amount included in the total and spread over the plan'; }, function(m){ return m[1]+' vade × '+m[3]+' = '+m[4]+' + KDV · tutar toplama dahildir ve plana dağıtılır'; }, function(m){ return m[1]+(m[1]==='1'?' Fälligkeit':' Fälligkeiten')+' × '+m[3]+' = '+m[4]+' + MwSt. · Betrag in der Summe enthalten und auf den Plan verteilt'; }],
+    [new RegExp("^: (\\d+) (scadenza|scadenze) · spese addebitate$"), function(m){ return ': '+m[1]+(m[1]==='1'?' instalment':' instalments')+' · fees charged'; }, function(m){ return ': '+m[1]+' vade · masraflar yansıtılır'; }, function(m){ return ': '+m[1]+(m[1]==='1'?' Fälligkeit':' Fälligkeiten')+' · Gebühren berechnet'; }],
+    [new RegExp("^: (\\d+) (scadenza|scadenze) · spese spente · (.+)$"), function(m){ return ': '+m[1]+(m[1]==='1'?' instalment':' instalments')+' · fees off · '+T(m[3]); }, function(m){ return ': '+m[1]+' vade · masraflar kapalı · '+T(m[3]); }, function(m){ return ': '+m[1]+(m[1]==='1'?' Fälligkeit':' Fälligkeiten')+' · Gebühren aus · '+T(m[3]); }],
+    [new RegExp("^\\+ IVA · (.+)$"), function(m){ return '+ VAT · '+T(m[1]); }, function(m){ return '+ KDV · '+T(m[1]); }, function(m){ return '+ MwSt. · '+T(m[1]); }],
+    [new RegExp("^\\((\\d+) scadenze pagabili con carta\\)\\.$"), "($1 instalments payable by card).", "(kartla ödenebilir $1 vade).", "($1 Fälligkeiten per Karte zahlbar)."],
+    [new RegExp("^carta standard fino a (€ [\\d.,]+) a scadenza$"), "standard card up to $1 per instalment", "standart kart vade başına $1 tutarına kadar", "Standardkarte bis $1 pro Fälligkeit"],
+    [new RegExp("^premium fino a (€ [\\d.,]+)$"), "premium up to $1", "premium $1 tutarına kadar", "Premium bis $1"],
+    [new RegExp("^non copre l'SDD bancario \\((€ [\\d.,]+)\\)$"), "does not cover the bank SDD ($1)", "banka SDD masrafını karşılamaz ($1)", "deckt die Bank-SDD nicht ($1)"],
+    [new RegExp("^non copre la Ri\\.Ba\\. \\(almeno (€ [\\d.,]+) a ricevuta\\)$"), "does not cover the Ri.Ba. (at least $1 per receipt)", "Ri.Ba. masrafını karşılamaz (makbuz başına en az $1)", "deckt die Ri.Ba. nicht (mindestens $1 pro Quittung)"],
+    [new RegExp("^Con (€ [\\d.,]+) a scadenza: (.+)\\.$"), function(m){ return 'With '+m[1]+' per instalment: '+m[2].split(' · ').map(function(x){ return T(x); }).join(' · ')+'.'; }, function(m){ return 'Vade başına '+m[1]+' ile: '+m[2].split(' · ').map(function(x){ return T(x); }).join(' · ')+'.'; }, function(m){ return 'Mit '+m[1]+' pro Fälligkeit: '+m[2].split(' · ').map(function(x){ return T(x); }).join(' · ')+'.'; }],
+    [new RegExp("^Costo reale per scadenza: Stripe SEPA (€ [\\d.,]+) · carta SEE (\\S+) \\+ (€ [\\d.,]+) \\(premium (\\S+) \\+ (€ [\\d.,]+)\\) · SDD bancario circa (€ [\\d.,]+) · Ri\\.Ba\\. da (€ [\\d.,]+) a (€ [\\d.,]+) · bonifico (€ [\\d.,]+)\\.$"), function(m){ return 'Actual cost per instalment: Stripe SEPA '+m[1]+' · EEA card '+m[2]+' + '+m[3]+' (premium '+m[4]+' + '+m[5]+') · bank SDD about '+m[6]+' · Ri.Ba. from '+m[7]+' to '+m[8]+' · bank transfer '+m[9]+'.'; }, function(m){ return 'Vade başına gerçek maliyet: Stripe SEPA '+m[1]+' · AEA kartı '+m[2]+' + '+m[3]+' (premium '+m[4]+' + '+m[5]+') · banka SDD yaklaşık '+m[6]+' · Ri.Ba. '+m[7]+' ile '+m[8]+' arası · havale '+m[9]+'.'; }, function(m){ return 'Tatsächliche Kosten pro Fälligkeit: Stripe SEPA '+m[1]+' · EWR-Karte '+m[2]+' + '+m[3]+' (Premium '+m[4]+' + '+m[5]+') · Bank-SDD ca. '+m[6]+' · Ri.Ba. von '+m[7]+' bis '+m[8]+' · Überweisung '+m[9]+'.'; }],
+    [new RegExp("^Con (€ [\\d.,]+) a insoluto: ([✓✗]) addebito SEPA non riuscito \\(Stripe (€ [\\d.,]+); SDD bancario respinto (€ [\\d.,]+)\\) · ([✓✗]) contestazione SEPA via Stripe \\((€ [\\d.,]+)\\) · ([✓✗]) contestazione carta \\((€ [\\d.,]+), più (€ [\\d.,]+) se rispondi, restituiti se vinci\\) · Ri\\.Ba\\. insoluta: costo della banca, vedi foglio informativo\\. La clausola non entra nel totale: se capita, l'importo si fattura dopo\\.$"), function(m){ return 'With '+m[1]+' per unpaid item: '+m[2]+' failed SEPA debit (Stripe '+m[3]+'; rejected bank SDD '+m[4]+') · '+m[5]+' SEPA dispute via Stripe ('+m[6]+') · '+m[7]+' card dispute ('+m[8]+', plus '+m[9]+' if you respond, refunded if you win) · unpaid Ri.Ba.: bank cost, see the information sheet. The clause is not in the total: if it happens, the amount is invoiced afterwards.'; }, function(m){ return 'Ödenmeyen başına '+m[1]+' ile: '+m[2]+' başarısız SEPA tahsilatı (Stripe '+m[3]+'; reddedilen banka SDD '+m[4]+') · '+m[5]+' Stripe üzerinden SEPA itirazı ('+m[6]+') · '+m[7]+' kart itirazı ('+m[8]+', yanıt verirseniz '+m[9]+' daha, kazanırsanız iade) · ödenmeyen Ri.Ba.: banka maliyeti, bilgi formuna bakın. Madde toplama dahil değildir: olursa tutar sonradan faturalanır.'; }, function(m){ return 'Mit '+m[1]+' pro Nichtzahlung: '+m[2]+' fehlgeschlagene SEPA-Lastschrift (Stripe '+m[3]+'; zurückgewiesene Bank-SDD '+m[4]+') · '+m[5]+' SEPA-Widerspruch über Stripe ('+m[6]+') · '+m[7]+' Kartenwiderspruch ('+m[8]+', plus '+m[9]+', wenn Sie widersprechen, erstattet, wenn Sie gewinnen) · nicht eingelöste Ri.Ba.: Bankkosten, siehe Informationsblatt. Die Klausel ist nicht in der Summe enthalten: Falls es vorkommt, wird der Betrag nachträglich berechnet.'; }],
+    [new RegExp("^Tariffe e fonti: Incassi e fatturazione → Impostazioni Stripe → \\\"Quanto costa Stripe a Lotus Pecas\\\" \\(verificate il (.+)\\)\\.$"), "Rates and sources: Collections and invoicing → Stripe settings → \"What Stripe costs Lotus Pecas\" (checked on $1).", "Ücretler ve kaynaklar: Tahsilat ve faturalama → Stripe ayarları → \"Stripe'ın Lotus Pecas'a maliyeti\" ($1 tarihinde doğrulandı).", "Preise und Quellen: Zahlungseingänge und Rechnungen → Stripe-Einstellungen → „Was Stripe Lotus Pecas kostet“ (geprüft am $1)."],
+    [new RegExp("^In caso di mancato pagamento di una scadenza, di addebito respinto o stornato, o di contestazione del pagamento, saranno addebitate al Cliente spese di (€ [\\d.,]+) per ciascuna scadenza non pagata, oltre agli interessi di mora di legge\\.$"), "If an instalment is not paid, a debit is rejected or reversed, or the payment is disputed, the Customer will be charged fees of $1 for each unpaid instalment, plus statutory default interest.", "Bir vadenin ödenmemesi, tahsilatın reddedilmesi veya iade edilmesi ya da ödemeye itiraz edilmesi halinde, Müşteriye ödenmeyen her vade için $1 masraf ile yasal gecikme faizi yansıtılır.", "Bei Nichtzahlung einer Fälligkeit, zurückgewiesener oder zurückgebuchter Lastschrift oder Widerspruch gegen die Zahlung werden dem Kunden Gebühren von $1 für jede nicht bezahlte Fälligkeit zuzüglich der gesetzlichen Verzugszinsen berechnet."],
+    [new RegExp("^In caso di mancato pagamento alla scadenza, o di storno dell'addebito, saranno addebitate al Cliente le spese bancarie di (€ [\\d.,]+) per ogni disposizione insoluta, oltre agli interessi di mora di legge\\.$"), "If payment is not made on the due date, or the debit is reversed, the Customer will be charged bank fees of $1 for each unpaid instruction, plus statutory default interest.", "Vadede ödeme yapılmaması veya tahsilatın iade edilmesi halinde, Müşteriye ödenmeyen her talimat için $1 banka masrafı ile yasal gecikme faizi yansıtılır.", "Bei Nichtzahlung zum Fälligkeitstermin oder Rückbuchung der Lastschrift werden dem Kunden Bankgebühren von $1 für jeden nicht eingelösten Auftrag zuzüglich der gesetzlichen Verzugszinsen berechnet."],
+    [new RegExp("^Sommato all'imponibile\\. Tariffa di listino: (.+)\\/ora\\.$"), "Added to the taxable amount. List rate: $1/hour.", "Matraha eklenir. Liste ücreti: $1/saat.", "Wird zum Nettobetrag addiert. Listensatz: $1/Stunde."],
+    [new RegExp("^Versione (\\S+) · (.+)$"), "Version $1 · $2", "Sürüm $1 · $2", "Version $1 · $2"],
+    [new RegExp("^Inviato e bloccato · valido fino al (.+)\\. In attesa della risposta del cliente\\.$"), "Sent and locked · valid until $1. Awaiting the customer's reply.", "Gönderildi ve kilitlendi · $1 tarihine kadar geçerli. Müşterinin yanıtı bekleniyor.", "Gesendet und gesperrt · gültig bis $1. Antwort des Kunden ausstehend."],
+    [new RegExp("^Accettato il (\\S+ \\S+)(?: da (.+?))?( dal link| \\([^)]*\\))?\\.(?: (Completa l'ordine e invialo per la firma\\.))?$"), function(m){ return 'Accepted on '+m[1]+(m[2]?' by '+m[2]:'')+(m[3]?(m[3]===' dal link'?' from the link':' '+T(m[3].trim())):'')+'.'+(m[4]?' '+T(m[4]):''); }, function(m){ return m[1]+' tarihinde'+(m[2]?' '+m[2]+' tarafından':'')+' kabul edildi'+(m[3]?(m[3]===' dal link'?' (bağlantıdan)':' '+T(m[3].trim())):'')+'.'+(m[4]?' '+T(m[4]):''); }, function(m){ return 'Angenommen am '+m[1]+(m[2]?' von '+m[2]:'')+(m[3]?(m[3]===' dal link'?' über den Link':' '+T(m[3].trim())):'')+'.'+(m[4]?' '+T(m[4]):''); }],
+    [new RegExp("^Rifiutato il (\\S+ \\S+)(?: da (.+?))?(?: · motivo: (.+))?\\.$"), function(m){ return 'Declined on '+m[1]+(m[2]?' by '+m[2]:'')+(m[3]?' · reason: '+m[3]:'')+'.'; }, function(m){ return m[1]+' tarihinde'+(m[2]?' '+m[2]+' tarafından':'')+' reddedildi'+(m[3]?' · neden: '+m[3]:'')+'.'; }, function(m){ return 'Abgelehnt am '+m[1]+(m[2]?' von '+m[2]:'')+(m[3]?' · Grund: '+m[3]:'')+'.'; }],
+    [new RegExp("^Scaduto il (.+)\\. Per riproporlo crea una nuova revisione, oppure registra la risposta del cliente\\.$"), "Expired on $1. To propose it again create a new revision, or record the customer's reply.", "$1 tarihinde süresi doldu. Yeniden önermek için yeni bir revizyon oluşturun veya müşterinin yanıtını kaydedin.", "Abgelaufen am $1. Um es erneut anzubieten, erstellen Sie eine neue Revision oder erfassen Sie die Antwort des Kunden."],
+    [new RegExp("^Firmato con copia PDF caricata il (\\S+)(?: da (.+?))?\\.$"), function(m){ return 'Signed with PDF copy uploaded on '+m[1]+(m[2]?' by '+m[2]:'')+'.'; }, function(m){ return m[1]+' tarihinde'+(m[2]?' '+m[2]+' tarafından':'')+' yüklenen PDF kopyasıyla imzalandı.'; }, function(m){ return 'Unterschrieben mit hochgeladener PDF-Kopie am '+m[1]+(m[2]?' von '+m[2]:'')+'.'; }],
+    [new RegExp("^Mandato SEPA firmato nel modulo allegato da (.+) il (.+)$"), function(m){ return 'SEPA mandate signed in the attached form by '+m[1]+' on '+m[2]; }, function(m){ return 'SEPA talimatı ekli formda '+m[1]+' tarafından '+m[2]+' tarihinde imzalandı'; }, function(m){ return 'SEPA-Mandat im beigefügten Formular von '+m[1]+' am '+m[2]+' unterschrieben'; }],
+    [new RegExp("^Firme annullate e rifatte: (.+)$"), function(m){ return 'Signatures cancelled and redone: '+m[1]; }, function(m){ return 'İptal edilip yeniden atılan imzalar: '+m[1]; }, function(m){ return 'Zurückgenommene und neu geleistete Unterschriften: '+m[1]; }],
+    [new RegExp("^(.+) · copia firmata in archivio$"), function(m){ return m[1]+' · signed copy on file'; }, function(m){ return m[1]+' · imzalı kopya arşivde'; }, function(m){ return m[1]+' · unterschriebene Kopie im Archiv'; }],
+    [new RegExp("^Allegato alla Copia Commissioni n\\. (.+)$"), function(m){ return 'Annex to Copia Commissioni no. '+m[1]; }, function(m){ return 'Ek: Copia Commissioni no. '+m[1]; }, function(m){ return 'Anlage zur Copia Commissioni Nr. '+m[1]; }],
+    [new RegExp("^Copia Commissioni n\\. (\\S+) del (\\S+)$"), function(m){ return 'Copia Commissioni no. '+m[1]+' of '+m[2]; }, function(m){ return m[2]+' tarihli Copia Commissioni no. '+m[1]; }, function(m){ return 'Copia Commissioni Nr. '+m[1]+' vom '+m[2]; }],
+    [new RegExp("^Totale \\((\\d+) ricevute\\)$"), "Total ($1 receipts)", "Toplam ($1 makbuz)", "Summe ($1 Quittungen)"],
+    [new RegExp("^(Fornitura|Noleggio operativo) — (\\d+) (scadenza|scadenze) (?:dal (\\S+) al (\\S+)|il (\\S+)), importo complessivo (€ [\\d.,]+) IVA inclusa$"), function(m){ return (m[1]==='Fornitura'?'Supply':'Operating lease')+' — '+m[2]+(m[2]==='1'?' instalment':' instalments')+(m[4]?' from '+m[4]+' to '+m[5]:' on '+m[6])+', total amount '+m[7]+' incl. VAT'; }, function(m){ return (m[1]==='Fornitura'?'Tedarik':'Operasyonel kiralama')+' — '+m[2]+' vade'+(m[4]?' '+m[4]+' ile '+m[5]+' arası':' '+m[6]+' tarihinde')+', toplam tutar '+m[7]+' KDV dahil'; }, function(m){ return (m[1]==='Fornitura'?'Lieferung':'Operatives Leasing')+' — '+m[2]+(m[2]==='1'?' Fälligkeit':' Fälligkeiten')+(m[4]?' vom '+m[4]+' bis '+m[5]:' am '+m[6])+', Gesamtbetrag '+m[7]+' inkl. MwSt.'; }],
+    [new RegExp("^([☐☒]) (.+)$"), function(m){ return m[1]+' '+T(m[2]); }, function(m){ return m[1]+' '+T(m[2]); }, function(m){ return m[1]+' '+T(m[2]); }],
+    [new RegExp("^autorizza (.+)$"), function(m){ return 'authorises '+m[1]; }, function(m){ return m[1]+' şirketini yetkilendirir'; }, function(m){ return 'ermächtigt '+m[1]; }],
+    [new RegExp("^a presentare all'incasso ricevute bancarie elettroniche \\(Ri\\.Ba\\.\\) per gli importi e alle scadenze sopra indicati, domiciliate presso la banca e sul conto indicati\\. Si impegna a comunicare per iscritto ogni variazione delle coordinate bancarie almeno 30 giorni prima della scadenza successiva\\. Prende atto che la Ri\\.Ba\\. non è un addebito automatico: alla scadenza il pagamento richiede fondi disponibili sul conto; le ricevute non pagate risultano insolute(?: e comportano l'addebito di (€ [\\d.,]+) di spese per ciascuna ricevuta insoluta, oltre agli interessi di mora di legge)?\\.(?: Le spese di gestione e incasso di (€ [\\d.,]+) \\+ IVA per scadenza sono già comprese negli importi del piano\\.| Le spese di incasso di (€ [\\d.,]+) \\+ IVA per ricevuta sono già comprese negli importi del piano\\.)?$"), function(m){ return 'to present for collection electronic bank receipts (Ri.Ba.) for the amounts and on the due dates indicated above, domiciled at the bank and account indicated. Undertakes to notify in writing any change of bank details at least 30 days before the next due date. Acknowledges that the Ri.Ba. is not an automatic debit: on the due date the payment requires available funds in the account; unpaid receipts are recorded as unpaid'+(m[1]?' and entail fees of '+m[1]+' for each unpaid receipt, plus statutory default interest':'')+'.'+(m[2]?' Handling and collection fees of '+m[2]+' + VAT per instalment are already included in the plan amounts.':m[3]?' Collection fees of '+m[3]+' + VAT per receipt are already included in the plan amounts.':''); }, function(m){ return 'yukarıda belirtilen tutarlar ve vadeler için, belirtilen banka ve hesapta yerleşik elektronik banka makbuzlarını (Ri.Ba.) tahsile sunmak üzere. Banka bilgilerindeki her değişikliği bir sonraki vadeden en az 30 gün önce yazılı olarak bildirmeyi taahhüt eder. Ri.Ba.\'nın otomatik bir tahsilat olmadığını kabul eder: vadede ödeme hesapta yeterli bakiye gerektirir; ödenmeyen makbuzlar ödenmemiş sayılır'+(m[1]?' ve ödenmeyen her makbuz için '+m[1]+' masraf ile yasal gecikme faizi doğurur':'')+'.'+(m[2]?' Vade başına '+m[2]+' + KDV yönetim ve tahsilat masrafları plan tutarlarına zaten dahildir.':m[3]?' Makbuz başına '+m[3]+' + KDV tahsilat masrafları plan tutarlarına zaten dahildir.':''); }, function(m){ return 'elektronische Bankquittungen (Ri.Ba.) über die oben angegebenen Beträge und zu den oben angegebenen Fälligkeiten, domiziliert bei der angegebenen Bank und auf dem angegebenen Konto, zum Einzug vorzulegen. Er verpflichtet sich, jede Änderung der Bankverbindung mindestens 30 Tage vor der nächsten Fälligkeit schriftlich mitzuteilen. Er nimmt zur Kenntnis, dass die Ri.Ba. keine automatische Lastschrift ist: Bei Fälligkeit erfordert die Zahlung verfügbares Guthaben auf dem Konto; nicht bezahlte Quittungen gelten als nicht eingelöst'+(m[1]?' und führen zu Gebühren von '+m[1]+' für jede nicht eingelöste Quittung zuzüglich der gesetzlichen Verzugszinsen':'')+'.'+(m[2]?' Die Bearbeitungs- und Inkassogebühren von '+m[2]+' + MwSt. pro Fälligkeit sind bereits in den Beträgen des Plans enthalten.':m[3]?' Die Inkassogebühren von '+m[3]+' + MwSt. pro Quittung sind bereits in den Beträgen des Plans enthalten.':''); }],
+    [new RegExp("^(.+) · (\\d{2}\\/\\d{2}\\/\\d{4})$"), function(m){ return T(m[1])+' · '+m[2]; }, function(m){ return T(m[1])+' · '+m[2]; }, function(m){ return T(m[1])+' · '+m[2]; }]
+  );
+  I18N_FRAG=null;
+})();
 /* ================= v4.20: USCITA DA UNA BOZZA CON MODIFICHE NON SALVATE (10/12/2026) =================
    Richiesta di Edoardo: uscendo da una bozza, o tornando indietro, l'app chiede se salvare.
    Vale per la freccia dell'editor, la Home, ogni passaggio a un'altra schermata, l'apertura di un altro
@@ -16750,7 +17084,7 @@ async function editEsciOk(){ if(ESCI_OK || !editModificato()) return true; retur
   });
 })();
 
-var APP_VERSION='v4.24.0';
+var APP_VERSION='v4.24.1';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
@@ -17505,7 +17839,7 @@ function ceSoggRender(init){
   var cur=(hid.value||'').trim(), eraAltro=!init && sel.value==='__altro';
   var gruppi=FORME.filter(function(g){ return !s || g.s===s; });
   sel.innerHTML='<option value="">— scegli —</option>'+gruppi.map(function(g){
-    return '<optgroup label="'+esc(g.g)+'">'+g.f.map(function(f){ return '<option>'+esc(f)+'</option>'; }).join('')+'</optgroup>'; }).join('')+
+    return '<optgroup label="'+esc(g.g)+'">'+g.f.map(function(f){ return '<option value="'+esc(f)+'">'+esc(f)+'</option>'; }).join('')+'</optgroup>'; }).join('')+
     '<option value="__altro">Altro: scrivi la forma giuridica…</option>';
   var inList=gruppi.some(function(g){ return g.f.indexOf(cur)>=0; });
   if(eraAltro) sel.value='__altro';
