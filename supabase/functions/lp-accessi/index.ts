@@ -146,7 +146,7 @@ Deno.serve(async (req) => {
         if (altro?.user_id) return json({ error: 'ACCOUNT_ESISTENTE' }, 409);
       }
       const nome = txt(b.nome, 80), cognome = txt(b.cognome, 80), telefono = txt(b.telefono, 40);
-      const lingua = ['it', 'en', 'tr'].includes(b.lingua) ? b.lingua : 'it';
+      const lingua = ['it', 'en', 'tr', 'de'].includes(b.lingua) ? b.lingua : 'it';
       const pw = passwordTemporanea();
       const r = await admin.auth.admin.createUser({
         email, password: pw, email_confirm: true,
