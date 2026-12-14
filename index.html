@@ -4638,7 +4638,7 @@ function validateDoc(p,c){
   }
   /* v4.4: pagamento digitale */
   if(p.pay.method==='stripe'){
-    var spi=stripePianoLink(p,c), smod=stripeModello(p,c);
+    var spi=stripePianoLink(p,c), smod=stripeModello(p,c,p===P?docCreato():undefined);
     if(!stripeOn()) e.push({k:'pay.method',sec:'Pagamento',msg:'Il modulo Stripe è spento: scegli un altro metodo o fallo attivare da Pagamenti → Impostazioni Stripe.'});
     if(smod==='link'){
       if(spi.err) e.push({k:'pay.method',sec:'Pagamento',msg:spi.err});
@@ -7361,12 +7361,48 @@ function stripeVociUguali(a,b){
   var n=function(r){ return (r||[]).map(function(x){ return {voce:stripeVoceAuto(x.voce)?'*':(''+(x.voce||'')), date:x.date||'', amt:x.amt||''}; }); };
   return JSON.stringify(n(a))===JSON.stringify(n(b));
 }
+/* v4.26: rate con addebito automatico. Pagamento digitale + Piano Rateale non modificato a mano, solo documenti
+   creati da STRIPE_RATE_DAL (la data di creazione decide: i documenti già emessi o firmati non cambiano).
+   L'anticipo è un link una tantum (rata 0), con i centesimi di arrotondamento; le rate sono un abbonamento Stripe
+   ogni 1, 2 o 3 mesi dalla data della prima rata (senza anticipo i centesimi vanno sulla prima rata).
+   Le funzioni di calcolo e le date del piano non cambiano: se le date del piano non sono quelle che Stripe addebita
+   (stesso giorno del mese della prima rata: es. partenza il 29, 30 o 31) il documento resta con un link per rata. */
+var STRIPE_RATE_DAL='2026-12-14T00:00:00+01:00';
+function docRateAuto(creato){ if(creato===null) return true; var t=Date.parse(creato||''); return isFinite(t) && t>=Date.parse(STRIPE_RATE_DAL); }
+/* data di creazione del documento aperto (null = nuovo, non ancora salvato) */
+function docCreato(){ return DOC && DOC.id ? (DOC.created||'') : null; }
+function stripePianoRate(p,c){
+  var pay=(p&&p.pay)||{}, ko=function(m){ return {err:m}; };
+  if(pay.method!=='stripe' || pay.plan!=='rateale') return ko('Piano non rateale');
+  if(pay.fm) return ko('Rate a fine mese');
+  if(!rateMesi(pay)) return ko('Rate a giorni fissi');
+  var step=Math.round(rateParams(pay).every/30); if([1,2,3].indexOf(step)<0) return ko('Cadenza oltre i 3 mesi');
+  if((pay.rate||[]).some(function(r){ return r && (r.mAmt || r.mDate); })) return ko('Rate modificate a mano');
+  var rows=(c&&c.rows)||[], n=rows.length; if(n<2) return ko('Una sola rata');
+  var each=+rows[0].amtC||0; if(!(each>0)) return ko('Importo della rata nullo');
+  if(rows.slice(0,-1).some(function(r){ return r.amtC!==each; })) return ko('Rate di importo diverso');
+  var extra=(+rows[n-1].amtC||0)-each; if(extra<0 || extra>=n) return ko('Rate di importo diverso');
+  var prima=rows[0].date; if(!isoOk(prima)) return ko('Data della prima rata mancante');
+  for(var i=1;i<n;i++) if(isoAddMonths(prima,i*step)!==rows[i].date) return ko('Le rate non cadono sempre lo stesso giorno del mese della prima');
+  var ant=!!(pay.ant && pay.ant.on), acc=ant?(+c.antC||0):0;
+  if(ant && !(acc>0)) return ko('Anticipo nullo');
+  return {err:'', modello:'abbonamento', impC:c.impC, totaleC:c.totC, accontoC:ant?acc+extra:0, arrotondamentoC:extra, unaTantumC:ant?0:extra,
+    primoC:each+(ant?0:extra), ricorrenti:[{nome:pay.mode==='noleggio'?'Canoni':'Rate', importoC:each, intervallo:'month', ogni:step, periodi:n}],
+    prima:prima, quota:0, parola:pay.mode==='noleggio'?'canoni':'rate', anticipoData:ant?c.antDate:''};
+}
+/* piano da salvare in pagamenti (pagamento_prepara, patch 3e) */
+function stripePianoRateDb(pr){ return {modello:'abbonamento', impC:pr.impC, totaleC:pr.totaleC, accontoC:pr.accontoC, arrotondamentoC:pr.arrotondamentoC,
+  unaTantumC:pr.unaTantumC, primoC:pr.primoC, ricorrenti:pr.ricorrenti, prima:pr.prima, quota:pr.quota, parola:pr.parola}; }
+function ogniT(n){ return n===1?'ogni mese':'ogni '+n+' mesi'; }
 /* v4.19: come incassa Stripe il documento.
    'link' = un solo link (pagamento unico, oppure primo pagamento + canoni automatici uguali): piano automatico;
    'rate' = un link per ogni rata del piano (importi e date liberi), il cliente paga ogni volta;
-   '' = il documento non prevede il pagamento digitale */
-function stripeModello(p,c){
+   'abbonamento' = v4.26, anticipo con il suo link + rate con addebito automatico (stripePianoRate);
+   '' = il documento non prevede il pagamento digitale.
+   creato: data di creazione del documento (docCreato() nell'editor, r.created_at negli elenchi) */
+function stripeModello(p,c,creato){
   var pay=(p&&p.pay)||{}; if(pay.method!=='stripe') return '';
+  if(pay.plan==='rateale' && creato!==undefined && docRateAuto(creato) && !stripePianoRate(p,c).err) return 'abbonamento';
   if(pay.plan!=='custom' || (pay.ant&&pay.ant.on)) return 'rate';
   if(!(pay.custom||[]).length) return 'link';
   var pi=stripePianoLink(p,c); if(pi.err) return 'rate';
@@ -7401,7 +7437,28 @@ function stripeSync(){
   return true;
 }
 var STRIPE_HELP_LINK='Dopo la firma il Cliente paga online dal link ricevuto, con addebito diretto SEPA o con carta, sulla piattaforma di pagamento Stripe. Il mandato SEPA è raccolto da Stripe al momento del pagamento. I canoni ricorrenti sono addebitati automaticamente alle scadenze, con lo stesso metodo, fino al termine indicato.';
+/* v4.26: anticipo con il suo link + rate con addebito automatico */
+function stripeHelpAbb(pr){
+  var w=pr.parola==='canoni'?{d:'dei canoni',s:'I canoni sono addebitati',ult:'all\'ultimo canone'}:{d:'delle rate',s:'Le rate sono addebitate',ult:'all\'ultima rata'};
+  return (pr.accontoC>0 ? 'Dopo la firma il Cliente paga online l\'anticipo dal link ricevuto e, subito dopo, autorizza' : 'Dopo la firma il Cliente autorizza online, dal link ricevuto,')+
+    ' sulla piattaforma di pagamento Stripe l\'addebito automatico '+w.d+' del piano, con addebito diretto SEPA o con carta. Il mandato SEPA è raccolto da Stripe al momento dell\'autorizzazione. '+w.s+' alle scadenze indicate ('+ogniT(pr.ricorrenti[0].ogni)+'), con lo stesso metodo, fino '+w.ult+'; poi gli addebiti si fermano.';
+}
 var STRIPE_HELP_RATE='Il Cliente paga online ciascuna scadenza del piano, con l\'importo indicato, dal link di pagamento che riceve per quella scadenza, con addebito diretto SEPA o con carta, sulla piattaforma di pagamento Stripe. Ogni pagamento è autorizzato dal Cliente: non ci sono addebiti automatici.';
+/* v4.26: anticipo + rate con addebito automatico */
+function renderStripeAbb(c,pr){
+  var r0=pr.ricorrenti[0], w=pr.parola==='canoni'?'canoni':'rate', h='';
+  if(pr.accontoC>0) h+='<div class="sp-r"><span>Anticipo online'+(isoOk(pr.anticipoData)?' · '+esc(isoFmt(pr.anticipoData)):'')+'</span><b>'+eurC(pr.accontoC)+'</b></div>'+
+    (pr.arrotondamentoC>0?'<div class="sp-r sub"><span>comprende '+eurC(pr.arrotondamentoC)+' di arrotondamento del piano</span><b></b></div>':'');
+  h+='<div class="sp-r"><span>'+r0.periodi+' '+w+' con addebito automatico, '+ogniT(r0.ogni)+'</span><b>'+eurC(r0.importoC)+' × '+r0.periodi+'</b></div>';
+  h+='<div class="sp-r sub"><span>dal '+esc(isoFmt(pr.prima))+' al '+esc(isoFmt(isoAddMonths(pr.prima,(r0.periodi-1)*r0.ogni)))+'</span><b></b></div>';
+  if(pr.unaTantumC>0) h+='<div class="sp-r sub"><span>'+(w==='canoni'?'il primo':'la prima')+' '+eurC(r0.importoC+pr.unaTantumC)+', con '+eurC(pr.unaTantumC)+' di arrotondamento del piano</span><b></b></div>';
+  h+='<div class="sp-r tot"><span>Totale ordine</span><b>'+eurC(c.totC)+'</b></div>';
+  if(pr.arrotondamentoC>0 && pr.accontoC>0) h+='<div class="sp-n">Nel piano del documento i centesimi di arrotondamento sono sull\'ultima rata; con Stripe si pagano con l\'anticipo. Il totale non cambia.</div>';
+  if(Math.max(pr.accontoC,r0.importoC+pr.unaTantumC)>SEPA_MAX_C) h+='<div class="sp-w">Un addebito supera 10.000 €, il limite di un singolo addebito SEPA: servirà la carta (se ammessa) oppure il bonifico.</div>';
+  h+='<div class="sp-n">'+(pr.accontoC>0?'Un link: il cliente paga l\'anticipo e subito dopo attiva l\'addebito automatico delle '+w+'.':'Un link: il cliente attiva l\'addebito automatico delle '+w+'; il primo addebito è alla data della prima scadenza.')+
+    ' Il link nasce '+(isPg()?'all\'invio della richiesta':'all\'emissione e il cliente lo trova dopo la firma')+'.</div>';
+  $('stripePlan').innerHTML=h;
+}
 /* v4.19: link per ogni rata: elenco delle scadenze come nel piano */
 function renderStripeRate(c){
   var q=stripeQuote(c), tot=q.reduce(function(a,x){ return a+x.amtC; },0), MAXV=6;
@@ -7432,12 +7489,17 @@ function renderStripeBlock(c){
   /* v4.19: anticipo e piano restano modificabili anche con il pagamento digitale */
   ['stepAnt','stepPlan'].forEach(function(id){ $(id).classList.remove('stripe-lock'); });
   if(!sel) return;
-  var mod=stripeModello(P,c), pi=stripePianoLink(P,c), e=$('stripeErr');
+  var mod=stripeModello(P,c,docCreato()), pi=stripePianoLink(P,c), e=$('stripeErr');
   var errs=[]; if(pi.err && mod==='link') errs.push(pi.err);
   if(!isLocked() && !stripeOn()) errs.push(IMP.ok?'Il modulo Stripe è spento: un amministratore lo attiva da Pagamenti → Impostazioni Stripe.':'Modulo Stripe non disponibile su questo database.');
   e.textContent=errs.join(' '); e.classList.toggle('hide',!errs.length);
+  if(mod==='abbonamento'){ var pra=stripePianoRate(P,c); setText('stripeHelp', stripeHelpAbb(pra)); renderStripeAbb(c,pra); return; }
   setText('stripeHelp', mod==='rate' ? STRIPE_HELP_RATE : STRIPE_HELP_LINK);
-  if(mod==='rate'){ renderStripeRate(c); return; }
+  if(mod==='rate'){ renderStripeRate(c);
+    /* v4.26: documento nuovo con Piano Rateale che resta con un link per rata: il motivo */
+    if(P.pay.plan==='rateale' && docRateAuto(docCreato()) && !isLocked()){ var mo=stripePianoRate(P,c).err;
+      if(mo) $('stripePlan').insertAdjacentHTML('beforeend','<div class="sp-n">Rate automatiche non disponibili ('+esc(mo.toLowerCase())+'): un link per ogni scadenza.</div>'); }
+    return; }
   var h='<div class="sp-r"><span>'+(isPg()?'Subito, online':'Alla firma, online')+'</span><b>'+eurC(pi.primoC)+'</b></div>';
   if(pi.ricorrenti.length){
     var r0=pi.ricorrenti[0];
@@ -7498,6 +7560,9 @@ function pagBadge(id){
   var k=x.stato, t=PAG_STATI[k]||k;
   if(k==='pagato' && x.abbonamento && x.abbonamento.periodi) t='Pagato · canoni '+(x.abbonamento.pagati||0)+'/'+x.abbonamento.periodi;
   if(x.abbonamento && x.abbonamento.stato==='insoluto') { k='fallito'; t='Canone non pagato'; }
+  /* v4.26 */
+  if(x.piano && x.piano.modello==='abbonamento' && k!=='annullato'){ var ab=x.abbonamento||{};
+    t = k==='pagato' ? 'Rate automatiche · '+(ab.pagati||0)+'/'+(ab.periodi||((x.piano.ricorrenti||[])[0]||{}).periodi||'') : k==='fallito' ? 'Rata non pagata' : k==='in_elaborazione' ? t : 'Rate da attivare'; }
   return '<span class="paybadge ps-'+esc(k)+'" title="Pagamento online">'+esc(t)+'</span>';
 }
 /* v4.7: un numero che cambia si illumina per un attimo */
@@ -7533,13 +7598,52 @@ async function preparaPagamento(manuale){
      nasce da solo (spesso è già stata pagata, es. con bonifico). Lo si crea da Incassi → Rate. */
   if(!manuale){ var s0=(c.sched||[])[0];
     if(s0 && isoOk(s0.date) && s0.date<isoToday()){ toast('Link di pagamento non creato: la prima scadenza ('+isoFmt(s0.date)+') è già passata. Se è già pagata registrala in Incassi e fatturazione → Rate, poi crea da lì il link della rata da pagare.'); return null; } }
-  if(stripeModello(P,c)==='rate') return await preparaPrimaRata(c,manuale);
+  var smo=stripeModello(P,c,docCreato());
+  if(smo==='abbonamento') return await preparaRate(DOC.id,P,c,manuale);
+  if(smo==='rate') return await preparaPrimaRata(c,manuale);
   var pi=stripePianoLink(P,c); if(pi.err){ if(manuale) toast(pi.err); return null; }
   var piano={impC:pi.impC, totaleC:pi.totaleC, unaTantumC:pi.unaTantumC, primoC:pi.primoC, ricorrenti:pi.ricorrenti};
   var r=await SB.rpc('pagamento_prepara',{p_doc:DOC.id, p_piano:piano});
   if(r.error){ toast('Link di pagamento non preparato: '+r.error.message); return null; }
   await loadPagamenti(); renderShPay(); if(manuale) toast('Link di pagamento pronto');
   return r.data;
+}
+/* v4.26: lp-pagamenti sa gestire le rate automatiche? (azione 'stato' → rate:true). Senza, il link non si crea:
+   la v4.25 addebiterebbe le rate ogni mese dal giorno del pagamento */
+var STRIPE_RATE_OK=null;
+async function stripeRateOk(){
+  if(STRIPE_RATE_OK===true) return true;
+  try{ var r=await SB.functions.invoke('lp-pagamenti',{body:{azione:'stato'}}); STRIPE_RATE_OK=!!(r && !r.error && r.data && r.data.rate); }catch(e){ STRIPE_RATE_OK=false; }
+  return STRIPE_RATE_OK;
+}
+/* v4.26: link delle rate automatiche (pagamenti) e, se c'è, link dell'anticipo (rata 0). Restituisce il token da mandare
+   al cliente: l'anticipo se è ancora da pagare, altrimenti le rate */
+async function preparaRate(id,p,c,manuale){
+  var pr=stripePianoRate(p,c); if(pr.err){ if(manuale) toast(pr.err); return null; }
+  if(!(await stripeRateOk())){ toast('Link non creato: le rate automatiche richiedono lp-pagamenti v4.26 su Supabase (Edge Functions).'); return null; }
+  var r=await SB.rpc('pagamento_prepara',{p_doc:id, p_piano:stripePianoRateDb(pr)});
+  if(r.error){ toast('Link delle rate non preparato: '+r.error.message); return null; }
+  var tok=r.data, y=INC[id]||{};
+  if(pr.accontoC>0 && (+y.incassato_c||0)<pr.accontoC){
+    var ra=await SB.rpc('pagamento_quota_prepara',{p_doc:id, p_quota:pr.quota, p_voce:'Anticipo', p_scadenza:isoOk(pr.anticipoData)?pr.anticipoData:null,
+      p_importo_c:pr.accontoC-(+y.incassato_c||0), p_coperto_c:pr.accontoC, p_totale_c:c.totC, p_imp_c:c.impC});
+    if(ra.error) toast(/anticipo non coerente|patch|function|schema cache/i.test(ra.error.message||'')?'Link dell\'anticipo non preparato: serve la patch 3e sul database':'Link dell\'anticipo non preparato: '+ra.error.message);
+    else { if(ra.data && ra.data.sessione_da_chiudere){ try{ await SB.functions.invoke('lp-pagamenti',{body:{azione:'chiudi_sessione', doc:id, sessione:ra.data.sessione_da_chiudere}}); }catch(e){} }
+      if(ra.data && ra.data.token) tok=ra.data.token; }
+  }
+  await loadPagamenti(); if(DOC && DOC.id===id) renderShPay();
+  if(manuale) toast(pr.accontoC>0?'Link dell\'anticipo e delle rate pronti':'Link delle rate pronto');
+  return tok;
+}
+/* v4.26: link da mandare al cliente: l'anticipo ancora da pagare del piano con rate automatiche, poi il link unico
+   (rate, canoni o pagamento unico), poi la prima rata con il suo link */
+function linkCliente(id){
+  var x=PAG[id], q0=primaRataLink(id);
+  if(x && x.stato==='annullato') x=null;
+  if(x && x.piano && x.piano.modello==='abbonamento' && q0 && Number(q0.quota)===Number(x.piano.quota||0)) return {token:q0.token, stato:q0.stato, tipo:'anticipo', voce:'Anticipo', importo_c:q0.importo_c, x:x};
+  if(x) return {token:x.token, stato:x.stato, tipo:(x.piano&&x.piano.modello==='abbonamento')?'rate':'unico', x:x};
+  if(q0) return {token:q0.token, stato:q0.stato, tipo:'rata', voce:q0.voce, importo_c:q0.importo_c};
+  return null;
 }
 /* v4.19: pagamento digitale per rata: all'emissione (ordine) o all'invio (richiesta) il link della prima rata */
 function primaRataLink(id){ var lq=PAGQ[id]||{}, k=Object.keys(lq).map(Number).sort(function(a,b){ return a-b; });
@@ -7556,21 +7660,22 @@ async function preparaPrimaRata(c,manuale){
 function renderShPay(){
   var box=$('shPay'); if(!box) return;
   var on=P.pay.method==='stripe' && DOC.status!=='bozza'; box.classList.toggle('hide',!on); if(!on) return;
-  var x=PAG[DOC.id];
-  if(x && x.stato==='annullato') x=null;
-  var xq=primaRataLink(DOC.id); if(!x && xq) x={token:xq.token, stato:xq.stato};
-  setText('shPayStato', x?(PAG_STATI[x.stato]||x.stato)+(xq&&!PAG[DOC.id]?' · '+(xq.voce||'prima rata'):''):'Non preparato');
+  /* v4.26: con le rate automatiche si manda prima il link dell'anticipo (linkCliente) */
+  var lc=linkCliente(DOC.id), x=lc?{token:lc.token, stato:lc.stato}:null, xq=lc&&(lc.tipo==='rata'||lc.tipo==='anticipo')?lc:null;
+  setText('shPayStato', x?(PAG_STATI[x.stato]||x.stato)+(xq?' · '+(xq.voce||'prima rata'):lc.tipo==='rate'?' · rate automatiche':''):'Non preparato');
   $('shPayStato').className='paybadge ps-'+(x?x.stato:'fallito');
   $('shPayLinkRow').classList.toggle('hide',!x); $('shPayPrep').classList.toggle('hide',!!x && x.stato!=='da_pagare');
   setText('shPayPrep', x?'Aggiorna il link di pagamento':'Prepara il link di pagamento');
   if(x) $('shPayUrl').value=payUrl(x.token);
-  setText('shPayTxt', !x ? 'Il link si prepara da solo all\'emissione; se manca, preparalo qui.'
+  setText('shPayTxt', (!x ? 'Il link si prepara da solo all\'emissione; se manca, preparalo qui.'
     : DOC.status==='firmato' ? 'Il cliente ha firmato: può pagare con questo link (lo trova anche alla fine della firma).'
-    : 'Il cliente vede "Paga ora" appena completa le firme. Il link funziona solo dopo la firma.');
+    : 'Il cliente vede "Paga ora" appena completa le firme. Il link funziona solo dopo la firma.')+
+    (lc&&lc.tipo==='anticipo' ? ' Pagato l\'anticipo, il cliente passa da solo all\'attivazione delle rate automatiche.' : lc&&lc.tipo==='rate' ? ' Con questo link il cliente attiva l\'addebito automatico delle rate.' : ''));
 }
 function inviaLinkPagamento(via){
-  var x=PAG[DOC.id]; if(!x) return; var url=payUrl(x.token), num=P.head.numero||'';
-  var testo='Buongiorno, per completare l\'ordine '+num+' di Lotus Pecas Italia può pagare online (addebito SEPA o carta) da questo link: '+url;
+  var lc=linkCliente(DOC.id); if(!lc) return; var url=payUrl(lc.token), num=P.head.numero||'';
+  var testo='Buongiorno, per completare l\'ordine '+num+' di Lotus Pecas Italia può pagare online (addebito SEPA o carta) da questo link: '+url+
+    (lc.tipo==='anticipo'?' (anticipo; subito dopo attiverà l\'addebito automatico delle rate)':lc.tipo==='rate'?' (attivazione dell\'addebito automatico delle rate)':'');
   if(via==='wa'){ var tel=((P.cli.telefoni||[])[0]||P.cli.tel||'').replace(/[^\d+]/g,''); window.open('https://wa.me/'+tel.replace(/^\+/,'')+'?text='+encodeURIComponent(testo),'_blank'); }
   else if(emdOk()) mlApri({titolo:'Invia il link di pagamento', a:P.cli.email||'', oggetto:'Pagamento ordine '+num+' · Lotus Pecas Italia', testo:testo, doc:DOC&&DOC.id, scopo:'link',
     app:function(){ location.href='mailto:'+encodeURIComponent(P.cli.email||'')+'?subject='+encodeURIComponent('Pagamento ordine '+num+' · Lotus Pecas Italia')+'&body='+encodeURIComponent(testo); },
@@ -7581,25 +7686,41 @@ function inviaLinkPagamento(via){
 async function sharePayLoad(){
   SHARE.pay=null; if(P.pay.method!=='stripe') return;
   try{ var r=await SB.rpc('pagamento_link',{p_token:SHARE.token,p_pin:SHARE.pin}); if(!r.error && r.data && r.data.token && r.data.stato!=='annullato') SHARE.pay=r.data; }catch(e){}
-  /* v4.19: pagamento per rata: la prima rata ancora da pagare (patch 3b) */
-  if(!SHARE.pay){ try{ var rq=await SB.rpc('pagamento_quota_link',{p_token:SHARE.token,p_pin:SHARE.pin});
-    if(!rq.error && rq.data && rq.data.token) SHARE.pay={token:rq.data.token, stato:rq.data.stato, primo_c:rq.data.importo_c, totale_c:rq.data.totale_c, ricorrenti:[], voce:rq.data.voce||'', rata:true}; }catch(e){} }
+  /* v4.19: pagamento per rata: la prima rata ancora da pagare (patch 3b).
+     v4.26: con le rate automatiche si paga prima l'anticipo (rata 0), se è ancora da pagare */
+  var abb=SHARE.pay && SHARE.pay.modello==='abbonamento';
+  if(!SHARE.pay || (abb && +SHARE.pay.anticipo_c>0)){ try{ var rq=await SB.rpc('pagamento_quota_link',{p_token:SHARE.token,p_pin:SHARE.pin});
+    if(!rq.error && rq.data && rq.data.token) SHARE.pay={token:rq.data.token, stato:rq.data.stato, primo_c:rq.data.importo_c, totale_c:rq.data.totale_c, ricorrenti:[], voce:rq.data.voce||'', rata:true,
+      rate:abb?SHARE.pay:null}; }catch(e){} }
   sharePayUi();
 }
 function sharePayUi(){
   var pay=SHARE&&SHARE.pay, aperto=!!pay && ['da_pagare','link_aperto','fallito'].indexOf(pay.stato)>=0;
-  var testo=!pay ? '' : pay.rata ? ((pay.voce||'Prima rata')+': '+eurC(pay.primo_c)+'. Addebito SEPA o carta, su Stripe. Le altre rate si pagano con il loro link.')
+  var testo=!pay ? '' : pay.rata && pay.rate ? ('Anticipo: '+eurC(pay.primo_c)+'. Subito dopo attivi l\'addebito automatico '+sharePayRate(pay.rate)+'. Addebito SEPA o carta, su Stripe.')
+    : pay.rata ? ((pay.voce||'Prima rata')+': '+eurC(pay.primo_c)+'. Addebito SEPA o carta, su Stripe. Le altre rate si pagano con il loro link.')
+    : pay.modello==='abbonamento' ? ('Attiva l\'addebito automatico '+sharePayRate(pay)+'. Addebito SEPA o carta, su Stripe.')
     : ('Importo alla firma: '+eurC(pay.primo_c)+((pay.ricorrenti||[]).length?' · poi canoni addebitati automaticamente':'')+'. Addebito SEPA o carta, su Stripe.');
   $('donePay').classList.toggle('hide',!aperto); setText('donePayTxt',testo);
   $('payBar').classList.toggle('hide',!(aperto && DOC.status==='firmato')); setText('payBarTxt','Documento firmato · '+testo);
 }
+/* v4.26: "delle 6 rate da 853,33 € ogni 2 mesi, dal 14/02/2027" */
+function sharePayRate(x){ var r0=(x.ricorrenti||[])[0]||{}, can=(r0.nome==='Canoni');
+  return (can?'dei ':'delle ')+(r0.periodi||'')+(can?' canoni':' rate')+' da '+eurC(+r0.importoC||0)+' '+ogniT(+r0.ogni||1)+(isoOk(x.prima)?', dal '+isoFmt(x.prima):''); }
 function pagaOra(){ if(SHARE&&SHARE.pay&&SHARE.pay.token) location.href=payUrl(SHARE.pay.token); }
 /* ---- ritorno da Stripe ---- */
 function mostraEsitoPagamento(q){
   document.body.classList.add('share-mode'); document.body.classList.remove('locked');
   var ls=$('loginScreen'); if(ls) ls.style.display='none';
-  var esito=q.get('pagamento'), tok=q.get('p')||'', m=q.get('m')||'';
-  var M={ok:['✓','Grazie, pagamento avviato','Se hai pagato con carta l\'incasso è immediato. Con l\'addebito SEPA la banca completa l\'operazione in alcuni giorni lavorativi: riceverai la conferma da Stripe via email.'],
+  var esito=q.get('pagamento'), tok=q.get('p')||'', m=q.get('m')||'', poi=q.get('poi')||'', vr=q.get('v')||'';
+  /* v4.26: pagato l'anticipo, si apre il link delle rate automatiche */
+  if(esito==='ok' && /^[0-9a-f]{48}$/.test(poi)){
+    setText('prIc','✓'); $('prIc').classList.remove('ko'); setText('prTitle','Anticipo pagato: ora attiva le rate');
+    setText('prTxt','Grazie. Ora autorizza l\'addebito automatico delle rate del piano, con addebito SEPA o carta: la pagina sicura di Stripe mostra importi e date. Ti portiamo lì…');
+    $('prAct').innerHTML='<a class="tb solid big" href="'+esc(payUrl(poi))+'">Attiva le rate automatiche</a>';
+    showView('pagamento'); setTimeout(function(){ location.href=payUrl(poi); },3500); return;
+  }
+  var M={ok:vr==='rate'?['✓','Addebito automatico attivato','Le rate saranno addebitate alle scadenze del piano con il metodo che hai scelto. Riceverai da Stripe le ricevute via email; con l\'addebito SEPA la banca completa ogni addebito in alcuni giorni lavorativi.']
+      :['✓','Grazie, pagamento avviato','Se hai pagato con carta l\'incasso è immediato. Con l\'addebito SEPA la banca completa l\'operazione in alcuni giorni lavorativi: riceverai la conferma da Stripe via email.'],
     annullato:['!','Pagamento non completato','Non è stato addebitato nulla. Puoi riprovare quando vuoi dallo stesso link.'],
     gia:['✓','Pagamento già effettuato','Per questo documento il pagamento risulta già avviato o completato.'],
     errore:['!','Pagamento non disponibile',({link:'Il link di pagamento non è valido.',firma:'Il documento va prima firmato: completa le firme dal link ricevuto.',modulo:'Il pagamento online non è attivo in questo momento.',config:'Il pagamento online non è ancora configurato.',metodi:'Nessun metodo di pagamento disponibile per questo importo.',servizio:'Servizio momentaneamente non disponibile. Riprova tra qualche minuto.',richiesta:'Questa richiesta di pagamento non è più attiva. Contatta Lotus Pecas Italia.',termini:'Il pagamento online non è ancora pronto. Riprova più tardi o contatta Lotus Pecas Italia.'})[m]||'Contatta Lotus Pecas Italia.']}[esito]||['!','Pagamento',''];
@@ -7657,8 +7778,21 @@ function incVoce(r){
   if(x){ var pz=x.piano||{}, can=(pz.ricorrenti||[]).reduce(function(a,q){ return a+(+q.importoC||0); },0);
     if(insoluto) dovuto=can; else if(stato==='aperto') dovuto=(+pz.primoC)||Math.max(0,tot-inc); }
   else if(stato==='aperto') dovuto=Math.max(0,tot-inc);
+  /* v4.26: anticipo (incassi del documento) + rate automatiche (link delle rate) */
+  var pzA=x&&x.piano&&x.piano.modello==='abbonamento'?x.piano:null, scadA='';
+  if(pzA){
+    var accA=+pzA.accontoC||0, incA=Math.min(accA,+y.incassato_c||0), abA=x.abbonamento||{}, r0A=(pzA.ricorrenti||[])[0]||{}, nA=+abA.periodi||+r0A.periodi||0;
+    inc=(+x.incassato_c||0)+incA; dovuto=0;
+    if(['rimborsato','annullato'].indexOf(x.stato)>=0){ /* come prima */ }
+    else if(accA>incA){ k='da_pagare'; lab='Anticipo da pagare'; stato='aperto'; dovuto=accA-incA; scadA=(c&&c.sched&&c.sched[0]&&c.sched[0].date)||''; }
+    else if(['da_pagare','link_aperto','fallito'].indexOf(x.stato)>=0){ k=x.stato==='fallito'?'fallito':'da_pagare'; lab='Rate automatiche da attivare'; stato='aperto';
+      dovuto=(+r0A.importoC||0)+(+pzA.unaTantumC||0); scadA=pzA.prima||''; }
+    else if(x.stato==='pagato'){ k='pagato'; stato='incassato'; lab='Rate automatiche · '+(+abA.pagati||0)+'/'+nA;
+      if(insoluto){ k='fallito'; lab='Rata non pagata'; stato='aperto'; dovuto=+r0A.importoC||0; }
+      else if(abA.stato==='interrotto' && inc<tot) lab='Rate automatiche interrotte · '+(+abA.pagati||0)+'/'+nA; }
+  }
   var quota=(!x && stato==='aperto' && c) ? incQuota(c,inc) : null;
-  var scad=y.scadenza||(quota?quota.date:incScadenza(r,c));
+  var scad=y.scadenza||scadA||(quota?quota.date:incScadenza(r,c));
   var met=x ? ('Stripe'+(x.metodo?' · '+({card:'carta',sepa_debit:'SEPA'}[x.metodo]||x.metodo):''))
             : (r.payMode==='noleggio'||pay.mode==='noleggio' ? 'Noleggio' : (METODI_T[pay.method]||pay.method||'—'));
   var incIl = x ? (x.incassato_il || pagIncassatoIl(x)) : (y.incassato_il || null);
@@ -7699,7 +7833,8 @@ function rateDi(v){
   if(v.stato==='chiuso'){ v._rate=out; return out; }
   /* v4.18.1: link con canoni creato ma non ancora pagato: le rate del piano del link (prima: una sola riga col totale) */
   var abN=+ab.periodi>0 ? +ab.periodi : (x && ric.length && !(+x.incassato_c>0) && ['da_pagare','link_aperto','fallito','in_elaborazione'].indexOf(x.stato)>=0 ? (+ric[0].periodi||0) : 0);
-  if(x && ric.length && abN>0){
+  if(x && pz.modello==='abbonamento') rateAbb(v,out,oggi);
+  else if(x && ric.length && abN>0){
     /* Stripe con canoni: primo pagamento al Checkout, poi un canone per periodo fino alla fine fissata */
     var n=abN, can=ric.reduce(function(a,q){ return a+(+q.importoC||0); },0), step=ric[0].intervallo==='year'?12:1, pag=+ab.pagati||0;
     var fine=(''+(ab.fine||'')).slice(0,10), base=isoOk(fine)?isoAddMonths(fine,-n*step):(''+(x.incassato_il||x.created_at||v.r.data||oggi)).slice(0,10);
@@ -7743,10 +7878,46 @@ function rateDi(v){
   ratePagateIl(v,out);
   v._rate=out; return out;
 }
+/* v4.26: rate del piano con rate automatiche. Anticipo dagli incassi del documento (link della rata 0 o registrato
+   a mano), rate dall'abbonamento: importi pagati (link delle rate) in ordine, date dal giorno della prima rata
+   (quello effettivo su Stripe se diverso). Indici come nel piano del documento (Anticipo 0, Rata 1 → 1). */
+function rateAbb(v,out,oggi){
+  var x=v.x, pz=x.piano||{}, ab=x.abbonamento||{}, r0=(pz.ricorrenti||[])[0]||{}, n=+r0.periodi||0, ogni=+r0.ogni||1, each=+r0.importoC||0,
+      cent=+pz.unaTantumC||0, acc=+pz.accontoC||0, c=rateTot(v.r), s0=(c&&c.sched)||[], nol=!!(c&&c.nol), y=v.y||{};
+  var attive=x.stato==='pagato'||x.stato==='in_elaborazione', chiuso=ab.stato==='concluso'||ab.stato==='interrotto';
+  var base=isoOk((''+(ab.prima||'')).slice(0,10))?(''+ab.prima).slice(0,10):(isoOk(pz.prima)?pz.prima:(v.r.data||oggi));
+  var accPag=Math.min(acc,+y.incassato_c||0);
+  if(acc>0){ var da=(s0[0]&&isoOk(s0[0].date))?s0[0].date:(v.r.data||oggi);
+    out.push({i:0, n:n+1, label:'Anticipo', nota:+pz.arrotondamentoC>0?'con '+eurC(+pz.arrotondamentoC)+' di arrotondamento del piano':'', date:da, amtC:acc,
+      pagC:accPag, resC:acc-accPag, st:accPag>=acc?'pagata':rateStatoData(da,oggi), stripe:false, abbAnt:true}); }
+  var pagato=+x.incassato_c||0, primo=true;
+  for(var k=0;k<n;k++){
+    var amt=each+(k===0?cent:0), d=isoAddMonths(base,k*ogni), pg=Math.max(0,Math.min(amt,pagato)), res=amt-pg, st, nota='';
+    pagato-=pg;
+    if(res<=0) st='pagata';
+    else if(primo && (ab.stato==='insoluto' || x.stato==='fallito')) st='insoluta';
+    else if(primo && x.stato==='in_elaborazione') st='elaborazione';
+    else if(attive && !chiuso) st=d>oggi?'automatica':'elaborazione';
+    else st=rateStatoData(d,oggi);
+    if(res>0 && primo && !attive && accPag>=acc) nota='addebito automatico non ancora attivato';
+    if(res>0 && primo && chiuso && ab.stato==='interrotto') nota='addebito automatico interrotto';
+    if(res>0) primo=false;
+    out.push({i:(acc>0?1:0)+k, n:n+(acc>0?1:0), label:rateEtichetta('Rata '+(k+1),s0,nol), nota:nota, date:d, amtC:amt, pagC:pg, resC:res, st:st, stripe:true, abbRata:k+1});
+  }
+}
 /* data, metodo e riferimento del pagamento di ogni rata: estremi registrati in ordine di data (incassi
    manuali) oppure gli eventi di Stripe (primo pagamento e canoni) */
 function ratePagateIl(v,rate){
   var y=v.y||{}, x=v.x, d0=function(s){ return (''+(s||'')).slice(0,10); };
+  /* v4.26: anticipo dagli incassi, rate dalle fatture dell'abbonamento */
+  if(x && x.piano && x.piano.modello==='abbonamento'){
+    var fat=((x.abbonamento||{}).fatture)||[], metX=x.metodo==='card'?'Carta (Stripe)':x.metodo==='sepa_debit'?'Addebito SEPA (Stripe)':'Stripe';
+    var esA=(y.estremi||[]).slice().sort(function(a,b){ return ((a.data||'')+(a.at||'')).localeCompare((b.data||'')+(b.at||'')); });
+    rate.forEach(function(q){ if(q.pagC<=0) return;
+      if(q.abbAnt){ var e=esA[0]; q.il=(e&&e.data)||d0(y.incassato_il)||q.date; q.met=e?metEst(e.metodo):'Stripe'; q.rif=(e&&e.riferimento)||''; return; }
+      var f=fat.filter(function(z){ return +z.rata===q.abbRata; })[0]; q.il=(f&&f.il)||d0(x.incassato_il)||q.date; q.met=metX; q.rif=f?f.f:''; });
+    return;
+  }
   if(x){
     var ev=(x.eventi||[]).slice().reverse(),
         primo=ev.filter(function(e){ return /^checkout\.session\.(completed|async_payment_succeeded)$/.test(e.tipo); }).map(function(e){ return d0(e.at); }),
@@ -7832,19 +8003,20 @@ function rataPuoLink(q){
   var v=q.v, y=v.y||{};
   if(q.stripe || !(q.resC>0) || rataLinkAttivo(q) || (q.ql && q.ql.stato==='in_elaborazione')) return false;
   if(!stripeOn() || v.v.ind || PAGQ_OK===false) return false;
-  /* link unico già avviato o pagato su Stripe: il documento si paga lì */
-  if(v.x && v.x.stato!=='annullato' && (['da_pagare','link_aperto','fallito'].indexOf(v.x.stato)<0 || v.x.stripe_sub)) return false;
+  /* link unico già avviato o pagato su Stripe: il documento si paga lì (v4.26: salvo l'anticipo delle rate automatiche) */
+  if(!q.abbAnt && v.x && v.x.stato!=='annullato' && (['da_pagare','link_aperto','fallito'].indexOf(v.x.stato)<0 || v.x.stripe_sub)) return false;
   return true;
 }
 function rataInviataLink(q){ return (q.msg||[]).some(function(m){ return m.tipo==='link'; }); }
 async function rataLink(q){
   var v=q.v; if(!rataPuoLink(q)){ toast('Link non disponibile per questa rata'); return; }
   var c=rateTot(v.r); if(!c){ toast('Documento non leggibile'); return; }
-  var unico=v.x && v.x.stato!=='annullato';
+  var unico=v.x && v.x.stato!=='annullato' && !q.abbAnt;
   var h='<p class="pltxt"><b class="no-i18n">'+esc((v.r.numero||'')+' · '+(v.r.cliente||''))+'</b><span>'+esc(q.label)+'</span></p><div class="plrows">'+
     '<div><span>Da pagare con questo link</span><b class="no-i18n">'+eurC(q.resC)+'</b><small>'+(isoOk(q.date)?'scadenza <span class="no-i18n">'+esc(isoFmt(q.date))+'</span>':'senza scadenza')+(q.pagC>0?' · già pagati <span class="no-i18n">'+eurC(q.pagC)+'</span>':'')+'</small></div>'+
     '<div class="tot"><span>Totale documento</span><b class="no-i18n">'+eurC(v.tot)+'</b><small>le altre rate hanno il loro link</small></div></div>'+
-    '<p class="note">Il cliente paga con addebito SEPA'+((IMP.stripe&&IMP.stripe.carta!==false)?' o carta':'')+' solo questa rata: nessun addebito automatico. Il pagamento arriva da solo negli incassi del documento.</p>'+
+    (q.abbAnt ? '<p class="note">Il cliente paga l\'anticipo con addebito SEPA'+((IMP.stripe&&IMP.stripe.carta!==false)?' o carta':'')+'; subito dopo gli si apre il link per attivare le rate automatiche. Il pagamento arriva da solo negli incassi del documento.</p>'
+      : '<p class="note">Il cliente paga con addebito SEPA'+((IMP.stripe&&IMP.stripe.carta!==false)?' o carta':'')+' solo questa rata: nessun addebito automatico. Il pagamento arriva da solo negli incassi del documento.</p>')+
     (unico?'<p class="note">C\'è un link per l\'intero importo non ancora pagato: verrà chiuso e il documento si pagherà rata per rata.</p>':'');
   if(!(await plChiedi(h,{titolo:'Crea il link della rata', ok:'Crea il link'}))) return;
   var r=await SB.rpc('pagamento_quota_prepara',{p_doc:v.r.id, p_quota:q.i, p_voce:(''+q.label).slice(0,80), p_scadenza:isoOk(q.date)?q.date:null,
@@ -7870,7 +8042,9 @@ function rataMenu(q){
   if(comLinkAttivo(v)){ m.push(['invia','Invia il link di pagamento']); m.push(['copia','Copia link di pagamento']); }
   if(rataPuoPagare(q)) m.push(['paga', q.stripe?'Pagato fuori da Stripe…':'Segna pagata…','ok']);
   /* v4.22.1: canone Stripe non riuscito, pagato in altro modo (come nel menu di Pagamenti) */
-  if(q.stripe && q.st==='insoluta' && INC_OK && v.x && v.insoluto && v.x.stripe_sub && isTeam()) m.push(['regcan','Canone pagato fuori da Stripe…','ok']);
+  if(q.stripe && q.st==='insoluta' && INC_OK && v.x && v.insoluto && v.x.stripe_sub && isTeam()) m.push(['regcan',q.abbRata?'Rata pagata fuori da Stripe…':'Canone pagato fuori da Stripe…','ok']);
+  /* v4.26: recesso: le rate automatiche si fermano su Stripe */
+  if(q.abbRata && v.x && v.x.stripe_sub && ['attivo','insoluto'].indexOf((v.x.abbonamento||{}).stato)>=0 && isTeam()) m.push(['recesso','Ferma le rate automatiche (recesso)…']);
   if(q.pagC>0){ m.push(['ricevuta','Invia la ricevuta di pagamento']); m.push(['pdf','Scarica la ricevuta (PDF)']); }
   /* v4.20: contabili allegate con "Segna pagata…" */
   var cont=rataContabili(v,q.i); cont.forEach(function(a,k){ m.push(['cont'+k, cont.length>1?'Apri la contabile '+(k+1):'Apri la contabile']); });
@@ -7885,6 +8059,7 @@ function rataEsegui(q,az){
   else if(az==='pdf') ricScarica(q);
   else if(az==='paga') rataPaga(q);
   else if(az==='regcan') incRegistra(v,{canone:true});
+  else if(az==='recesso') rateRecesso(v);
   else if(az==='crea') incLink(v);
   else if(az==='invia') comApri(v,'link');
   else if(az==='copia'){ if(v.x&&v.x.token) copiaTesto(payUrl(v.x.token)); }
@@ -7894,6 +8069,20 @@ function rataEsegui(q,az){
   else if(az==='det') pagApri(v);
   else if(az==='open') openDoc(v.r.id);
   else if(/^cont\d+$/.test(az)){ var a=rataContabili(v,q.i)[+az.slice(4)]; if(a) apriContabile(a.path); }
+}
+/* v4.26: recesso: lp-pagamenti chiude l'abbonamento delle rate su Stripe (nessun altro addebito) */
+async function rateRecesso(v){
+  var x=v.x, ab=(x&&x.abbonamento)||{}; if(!x || !x.stripe_sub){ toast('Nessun addebito automatico attivo'); return; }
+  var h='<p class="pltxt"><b class="no-i18n">'+esc((v.r.numero||'')+' · '+(v.r.cliente||''))+'</b><span>Rate automatiche · pagate '+(+ab.pagati||0)+' su '+(+ab.periodi||0)+'</span></p>'+
+    '<p class="note">Stripe chiude subito l\'abbonamento: le rate successive non verranno addebitate. I pagamenti già fatti restano; eventuali rimborsi si fanno su Stripe. L\'operazione non si annulla: per riattivare le rate serve un nuovo link.</p>'+
+    '<label class="plsel"><span>Motivo (resta nelle attività del documento)</span><input id="plRecMot" class="lin" maxlength="300" placeholder="es. recesso del cliente del gg/mm/aaaa"></label>';
+  if(!(await plChiedi(h,{titolo:'Ferma le rate automatiche', ok:'Ferma le rate'}))) return;
+  var mot=(($('plRecMot')||{}).value||'').trim();
+  try{ var r=await SB.functions.invoke('lp-pagamenti',{body:{azione:'chiudi_abbonamento', doc:v.r.id, motivo:mot||'recesso'}});
+    if(r.error || !(r.data&&r.data.ok)) throw (r.error||new Error((r.data&&r.data.error)||'risposta non valida'));
+    toast(r.data.chiuso?'Rate automatiche fermate su Stripe':'Abbonamento già chiuso su Stripe'); }
+  catch(e){ toast('Non riuscito: '+((e&&e.message)||e)); return; }
+  try{ await loadPagamenti(); }catch(e){} renderSezione(); renderPayKpi();
 }
 function rataTrova(id,j){ var v=incVoci().filter(function(x){ return x.r.id===id; })[0]; return v ? rateDi(v)[j]||null : null; }
 var RATE_VIS=[];
@@ -8123,7 +8312,7 @@ function abbVoci(voci){
     if(v.stato==='chiuso') return;
     var p=v.p||{}, pay=p.pay||{}, x=v.x, ab=(x&&x.abbonamento)||{}, pz=(x&&x.piano)||{}, ric=pz.ricorrenti||[], dal=dataFirmaDoc(v.r)||v.r.data||'';
     var st=function(a,b){ if(b && b<oggi) return 'scaduto'; if(a && a>oggi) return 'avvio'; if(b && isoDiff(oggi,b)<=ASS_SOGLIA) return 'rinnovo'; return 'attivo'; };
-    if(x && ric.length && +ab.periodi>0){
+    if(x && ric.length && +ab.periodi>0 && pz.modello!=='abbonamento'){
       var rate=rateDi(v), n=+ab.periodi, step=ric[0].intervallo==='year'?12:1, can=ric.reduce(function(a,q){ return a+(+q.importoC||0); },0);
       var ini=rate[0]?rate[0].date:dal, fine=(''+(ab.fine||'')).slice(0,10)||isoAddMonths(ini,n*step), k;
       k=ab.stato==='insoluto'?'insoluto':ab.stato==='concluso'?'concluso':ab.stato==='interrotto'?'scaduto':st(ini,fine);
@@ -8220,7 +8409,10 @@ function renderRateHome(v){
 /* v4.8: link di pagamento per ogni offerta firmata della vendita diretta ancora da incassare,
    vendita classica o noleggio; non se è già stata incassata a mano, in tutto o in parte */
 function incPuoLink(v){ var y=v.y||{};
-  return stripeOn() && !v.v.ind && !(y.stato==='parziale' || y.stato==='incassato' || (+y.incassato_c||0)>0)
+  /* v4.26: piano con rate automatiche: l'anticipo già incassato non impedisce il link delle rate */
+  var pzA=!v.x && abbDi(v), libero=pzA ? (y.stato!=='incassato' && (+y.incassato_c||0)<=(+pzA.accontoC||0))
+    : !(y.stato==='parziale' || y.stato==='incassato' || (+y.incassato_c||0)>0);
+  return stripeOn() && !v.v.ind && libero
     && (!v.x || ['da_pagare','link_aperto','fallito'].indexOf(v.x.stato)>=0); }
 /* piano del link: vendita classica come nell'offerta; noleggio = canone mensile per la durata del contratto,
    con anticipo e resti di arrotondamento nel primo pagamento (la somma è sempre il totale del documento) */
@@ -8694,8 +8886,16 @@ function metodoTesto(m){
   if(m.tipo==='sepa_debit') return 'Addebito SEPA · '+(m.paese||'')+' •••• '+(m.ultime||'')+(m.banca?' · banca '+m.banca:'')+(m.mandato?' · mandato '+m.mandato:'');
   return m.tipo||'';
 }
+/* v4.26: testo del piano con anticipo e rate automatiche (messaggi al cliente) */
+function pianoRateTesto(pz){
+  var r0=(pz.ricorrenti||[])[0]||{}, w=pz.parola==='canoni'?{pl:'canoni',d:'dei'}:{pl:'rate',d:'delle'};
+  var rate=w.d+' '+r0.periodi+' '+w.pl+' da '+eurC(+r0.importoC||0)+' '+ogniT(+r0.ogni||1)+(isoOk(pz.prima)?', dal '+isoFmt(pz.prima):'')+(+pz.unaTantumC>0?' ('+(w.pl==='canoni'?'il primo ':'la prima ')+eurC((+r0.importoC||0)+(+pz.unaTantumC||0))+')':'');
+  return (+pz.accontoC>0 ? 'Oggi paga l\'anticipo di '+eurC(+pz.accontoC)+'; subito dopo attiva l\'addebito automatico '+rate+', con lo stesso metodo.'
+                         : 'Con il link attiva l\'addebito automatico '+rate+', con addebito SEPA o carta.');
+}
 function pianoTesto(pz){
   if(!pz || !pz.totaleC) return '';
+  if(pz.modello==='abbonamento') return pianoRateTesto(pz)+' · totale '+eurC(pz.totaleC);
   var r0=(pz.ricorrenti||[])[0], can=(pz.ricorrenti||[]).reduce(function(a,x){ return a+(+x.importoC||0); },0);
   if(!r0) return 'Pagamento unico di '+eurC(pz.primoC||pz.totaleC);
   return 'Primo pagamento '+eurC(pz.primoC)+', poi '+(r0.periodi-1)+' canoni '+(r0.intervallo==='year'?'annuali':'mensili')+' da '+eurC(can)+' · totale '+eurC(pz.totaleC);
@@ -8992,7 +9192,12 @@ function comTesto(v,tipo,canale){
   /* v4.19: la rata con il suo link usa quel link nei testi */
   if(COM && COM.q && COM.v===v && rataLinkAttivo(COM.q)) link=payUrl(COM.q.ql.token);
   if(COM && COM.q && COM.v===v && (tipo==='avviso'||tipo==='ricevuta'||tipo==='sollecito'||tipo==='link')) return comTestoRata(v,COM.q,tipo,canale,t,me,b,num,del,link,pay);
-  if(tipo==='link'){
+  if(tipo==='link' && pz.modello==='abbonamento'){
+    /* v4.26: link delle rate automatiche (l'anticipo, se c'è, ha il suo link sulla rata Anticipo) */
+    t.push('Come concordato, Le invio il link per attivare l\'addebito automatico '+(pz.parola==='canoni'?'dei canoni':'delle rate')+' dell\'ordine '+b+num+b+del+'.');
+    t.push(pianoRateTesto(pz).replace(/^Oggi paga l'anticipo di [^;]+; subito dopo attiva/,'Con il link attiva'));
+    t.push('Può farlo in modo sicuro, con addebito SEPA o carta, da questo link:\n'+link);
+  } else if(tipo==='link'){
     t.push('Come concordato, Le invio il link per il pagamento dell\'ordine '+b+num+b+del+'.');
     t.push(r0 ? 'Al pagamento online verranno addebitati '+b+eurC(pz.primoC)+b+'; i successivi '+(r0.periodi-1)+' canoni '+(r0.intervallo==='year'?'annuali':'mensili')+' da '+eurC(can)+' saranno addebitati in automatico.'
               : 'Importo da pagare: '+b+eurC(pz.primoC||v.dovuto)+b+'.');
@@ -9070,7 +9275,10 @@ function comTestoRata(v,q,tipo,canale,t,me,b,num,del,link,pay){
   if(tipo==='link'){
     t.push('Come concordato, Le invio il link per pagare '+ar+' '+dn+b+num+b+del+': '+b+eurC(q.resC)+b+(isoOk(q.date)?', con scadenza il '+isoFmt(q.date):'')+'.');
     t.push('Può pagare in modo sicuro, con addebito SEPA o carta, da questo link:\n'+link);
-    t.push('Le altre scadenze si pagano con il loro link: nessun addebito automatico.');
+    /* v4.26: anticipo del piano con rate automatiche */
+    var pzA=abbDi(v);
+    t.push(pzA && q.abbAnt ? 'Subito dopo il pagamento potrà attivare l\'addebito automatico '+(pzA.parola==='canoni'?'dei canoni':'delle rate')+' ('+pianoRateTesto(pzA).replace(/^.*attiva l'addebito automatico (delle|dei) /,'').replace(/, con (lo stesso metodo|addebito SEPA o carta)\.$/,'')+').'
+      : 'Le altre scadenze si pagano con il loro link: nessun addebito automatico.');
   } else if(tipo==='avviso'){
     t.push('Le ricordo che il '+isoFmt(q.date)+' scade '+ar+' '+dn+b+num+b+del+', di '+b+eurC(q.resC)+b+'.');
     if(link) t.push('Può pagare online, con addebito SEPA o carta, da questo link:\n'+link);
@@ -9311,6 +9519,7 @@ async function incSegna(v,stato){
    (oltre gli arrotondamenti) il link unico non rispetta il piano firmato e si usano i link per rata */
 function pianoNonUniforme(v){
   var p=v.p||migrate(clone(v.r.payload)), c=rateTot(v.r); if(!c || (p.pay||{}).mode!=='noleggio') return false;
+  if(abbDi(v)) return false;
   var pi=stripePianoLink(p,c); if(pi.err || !pi.ricorrenti.length) return false;
   /* l'anticipo va nel primo pagamento del link (decisione del 04/12): contano solo i canoni */
   var can=pi.ricorrenti[0].importoC, a=(c.sched||[]).filter(function(q){ return (+q.amtC||0)>0 && q.label!=='Anticipo'; });
@@ -9318,7 +9527,24 @@ function pianoNonUniforme(v){
 }
 async function incLink(v,o){
   o=o||{};
-  if(v.x && v.x.token && v.x.stato!=='annullato'){ if(!o.noCom) copiaTesto(payUrl(v.x.token)); return v.x.token; }
+  if(v.x && v.x.token && v.x.stato!=='annullato'){ var lcx=linkCliente(v.r.id)||{token:v.x.token}; if(!o.noCom) copiaTesto(payUrl(lcx.token)); return lcx.token; }
+  /* v4.26: anticipo + rate automatiche */
+  var pzA=abbDi(v);
+  if(pzA){
+    var pA=migrate(clone(v.r.payload)), cA=computeAll(pA), r0A=pzA.ricorrenti[0], wA=pzA.parola==='canoni'?'canoni':'rate', yA=v.y||{};
+    var hA='<p class="pltxt"><b class="no-i18n">'+esc(v.r.numero||'')+' · '+esc(v.r.cliente||'')+'</b><span>'+(pA.pay.mode==='noleggio'?'Noleggio':'Vendita classica')+' · Piano Rateale</span></p><div class="plrows">'+
+      (pzA.accontoC>0?'<div><span>Anticipo (link una tantum)</span><b>'+eurC(pzA.accontoC)+'</b><small>'+((+yA.incassato_c||0)>=pzA.accontoC?'già incassato':(pzA.arrotondamentoC>0?'con '+eurC(pzA.arrotondamentoC)+' di arrotondamento':'si paga per primo'))+'</small></div>':'')+
+      '<div><span>'+r0A.periodi+' '+wA+' con addebito automatico</span><b>'+eurC(r0A.importoC)+'</b><small>'+ogniT(r0A.ogni)+', dal '+esc(isoFmt(pzA.prima))+(pzA.unaTantumC>0?' · la prima '+eurC(r0A.importoC+pzA.unaTantumC):'')+'</small></div>'+
+      '<div class="tot"><span>Totale</span><b>'+eurC(pzA.totaleC)+'</b><small>uguale al totale del documento</small></div></div>'+
+      '<p class="note">Il cliente sceglie addebito SEPA'+((IMP.stripe&&IMP.stripe.carta!==false)?' o carta':'')+(pzA.accontoC>0?'; pagato l\'anticipo passa da solo all\'attivazione delle '+wA+'.':'; oggi non paga nulla.')+' Se la prima scadenza è entro un giorno, la prima '+(wA==='canoni'?'(il primo canone)':'rata')+' si addebita subito.</p>';
+    if(!(await plChiedi(hA,{titolo:'Crea il link delle '+wA+' automatiche', ok:'Crea il link'}))) return null;
+    var tokA=await preparaRate(v.r.id,pA,cA,true);
+    renderSezione(); renderPayKpi();
+    if(!tokA || o.noCom) return tokA;
+    var nvA=incVoci().filter(function(q){ return q.r.id===v.r.id; })[0], antA=nvA&&rateDi(nvA).filter(function(q){ return q.abbAnt && rataLinkAttivo(q) && q.resC>0; })[0];
+    if(antA) comApri(nvA,'link',null,null,antA); else if(nvA) comApri(nvA,'link');
+    return tokA;
+  }
   if(linkPerRata(v) || pianoNonUniforme(v)){
     toast('Le rate del documento hanno importi o date diversi: crea il link della singola rata da Incassi e fatturazione → Rate');
     if(!o.noCom) rateDiDoc(v.r.id);
@@ -9358,11 +9584,24 @@ async function incLink(v,o){
 /* v4.18.1: link Stripe anche da Rate, Abbonamenti e dalla richiesta di pagamento (PG) */
 function vocePerId(id){ return incVoci().filter(function(x){ return x.r.id===id; })[0]||null; }
 function rateCreaLink(id){ var v=vocePerId(id); if(!v){ toast('Documento non trovato'); return; } incLink(v); }
-function rateInviaLink(id){ var v=vocePerId(id); if(v && comLinkAttivo(v)) comApri(v,'link'); }
+function rateInviaLink(id){ var v=vocePerId(id); if(!v) return;
+  /* v4.26: anticipo ancora da pagare: si manda il suo link */
+  var ant=abbDi(v) && rateDi(v).filter(function(q){ return q.abbAnt && rataLinkAttivo(q) && q.resC>0; })[0];
+  if(ant){ comApri(v,'link',null,null,ant); return; }
+  if(comLinkAttivo(v)) comApri(v,'link'); }
 /* v4.19: documento che si paga rata per rata (pagamento digitale per rata, o link per rata già creati) */
 function linkPerRata(v){
+  /* v4.26: il link dell'anticipo del piano con rate automatiche non è un link per rata */
+  if(abbDi(v)) return false;
   if(Object.keys(PAGQ[v.r.id]||{}).some(function(k){ return PAGQ[v.r.id][k].stato!=='annullato'; })) return true;
-  var p=v.p||{}, c=rateTot(v.r); return !!c && stripeModello(p,c)==='rate';
+  var p=v.p||{}, c=rateTot(v.r); return !!c && stripeModello(p,c,v.r.created_at||'')==='rate';
+}
+/* v4.26: piano con rate automatiche del documento: dal link già preparato (pagamenti.piano) oppure dal documento */
+function abbDi(v){
+  var x=v.x||PAG[v.r.id]; if(x && x.stato!=='annullato') return x.piano && x.piano.modello==='abbonamento' ? x.piano : null;
+  if(x && x.stato==='annullato') return null;
+  var p=v.p||{}, c=rateTot(v.r); if(!c || stripeModello(p,c,v.r.created_at||'')!=='abbonamento') return null;
+  var pr=stripePianoRate(p,c); return pr.err?null:pr;
 }
 /* link unico ammesso: niente link per rata e piano rispettato dal link unico */
 function linkUnicoOk(v){ return !linkPerRata(v) && !pianoNonUniforme(v); }
@@ -13586,9 +13825,8 @@ async function pgInvia(){
  applyLock(); refreshCounts();
  }
  /* v4.18.1: il link già creato (anche da Incassi, con un altro metodo nella richiesta) si mostra sempre */
- var tok=null, x0=PAG[DOC.id], q0=primaRataLink(DOC.id);
- if(x0 && x0.token && x0.stato!=='annullato') tok=x0.token;
- else if(q0) tok=q0.token;
+ var tok=null, lc0=linkCliente(DOC.id);
+ if(lc0) tok=lc0.token;
  else if(P.pay.method==='stripe') tok=await preparaPagamento(false);
  pgSendOpen(tok?payUrl(tok):'');
 }
@@ -13613,7 +13851,10 @@ function pgSendOpen(url){
  var met=({bonifico:'bonifico bancario',sdd:'addebito SEPA (SDD) con mandato firmato',riba:'Ri.Ba.',stripe:'pagamento digitale'})[P.pay.method]||'metodo indicato';
  $('psPgNote').innerHTML = url
  ? 'La richiesta <b class="no-i18n">'+esc(P.head.numero||'')+'</b> è bloccata. Il cliente paga da questo link con carta o addebito SEPA e, prima di pagare, accetta le condizioni generali di fornitura su Stripe.'+
-   (primaRataLink(DOC.id) && !(PAG[DOC.id]&&PAG[DOC.id].stato!=='annullato') ? ' Questo link è per <b>'+esc(primaRataLink(DOC.id).voce||'la prima rata')+'</b> ('+eurC(primaRataLink(DOC.id).importo_c)+'): le altre rate hanno il loro link, da Incassi e fatturazione → Rate.' : '')
+   (function(){ var lc=linkCliente(DOC.id); if(!lc) return '';
+     if(lc.tipo==='anticipo') return ' Questo link è per l\'<b>anticipo</b> ('+eurC(lc.importo_c)+'): pagato l\'anticipo, il cliente attiva l\'addebito automatico delle rate.';
+     if(lc.tipo==='rate') return ' Con questo link il cliente attiva l\'addebito automatico delle rate.';
+     return lc.tipo==='rata' ? ' Questo link è per <b>'+esc(lc.voce||'la prima rata')+'</b> ('+eurC(lc.importo_c)+'): le altre rate hanno il loro link, da Incassi e fatturazione → Rate.' : ''; })()
  : 'La richiesta <b class="no-i18n">'+esc(P.head.numero||'')+'</b> è bloccata. Metodo: <b>'+esc(met)+'</b>. Manda al cliente il PDF: con le coordinate per il pagamento.'+
  (pgPuoLink() ? ' Oppure crea il link Stripe: il cliente paga online con carta o addebito SEPA'+(P.pay.mode==='noleggio'?', poi i canoni si addebitano da soli':'')+'.<span class="pslink"><button type="button" class="azb az-crea" id="psCreaLink" onclick="pgCreaLink()">'+svgI(AZ.crea.ic)+'Crea link di pagamento</button></span>' : '');
  var tel=incTel(P.cli||{}), em=(''+(P.cli.email||'')).trim() || (typeof emailFrom==='function'?emailFrom(P.cli.contatti)||'':'');
@@ -13631,6 +13872,8 @@ function pgSendTesto(){
 }
 function pgPianoTesto(){
  var x=DOC.id&&PAG[DOC.id], pz=(x&&x.piano)||{}, ric=pz.ricorrenti||[];
+ /* v4.26: anticipo e rate automatiche */
+ if(x && x.stato!=='annullato' && pz.modello==='abbonamento') return pianoRateTesto(pz)+'\n';
  var q0=DOC.id&&primaRataLink(DOC.id);
  if(q0 && !(x && x.stato!=='annullato')) return 'Questo link è per '+(q0.voce||'la prima rata')+': '+eurC(q0.importo_c)+'. Per le scadenze successive riceverà il link di volta in volta.\n';
  if(!ric.length) return '';
@@ -14193,7 +14436,8 @@ if(typeof EVT_LAB!=='undefined') Object.assign(EVT_LAB,{
   pagamento_link_scaduto:'Sessione di pagamento scaduta', pagamento_rimborsato:'Pagamento rimborsato', pagamento_contestato:'Pagamento contestato',
   canone_pagato:'Canone pagato', canone_non_pagato:'Canone non pagato', abbonamento_chiuso:'Abbonamento chiuso', pagamento_avviso:'Avviso sul pagamento',
   /* v4.24.3: eventi di lp-pagamenti che comparivano con il nome tecnico */
-  pagamento_quota_preparato:'Link di pagamento della rata preparato', condizioni_accettate:'Condizioni accettate dal cliente su Stripe', pagamento_test_clock:'Prova Stripe con orologio simulato'
+  pagamento_quota_preparato:'Link di pagamento della rata preparato', condizioni_accettate:'Condizioni accettate dal cliente su Stripe', pagamento_test_clock:'Prova Stripe con orologio simulato',
+  abbonamento_attivato:'Addebito automatico delle rate attivato', rata_pagata:'Rata pagata con addebito automatico', rata_pagata_fuori_stripe:'Rata pagata fuori da Stripe', abbonamento_recesso:'Rate automatiche fermate (recesso)'
 });
 
 /* v4.11: traduzioni EN/TR dei testi nuovi (solo se la chiave non esiste già) */
@@ -17183,11 +17427,11 @@ async function editEsciOk(){ if(ESCI_OK || !editModificato()) return true; retur
   });
 })();
 
-var APP_VERSION='v4.24.3';
+var APP_VERSION='v4.26';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
-var APP_BUILD='2026-12-11';
+var APP_BUILD='2026-12-14';
 var APP_PUBBLICATA='';
 /* Regole di calcolo con cui viene sigillato il documento. Si incrementa
    ogni volta che cambiano struttura o calcoli: i documenti emessi con una
