@@ -2412,30 +2412,105 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
   .cards .card2.new .c2d b{color:#fff}
   .cards .card2.new:hover{box-shadow:0 12px 30px rgba(22,34,31,.22);filter:saturate(1.05)}
   .cards .card2.c-abb{--k:#7A4FB3;--kb:#F1ECF8;--kd:#5B3A8C}
-  /* v4.27: Home · per ogni sezione il pulsante «Nuovo» e, accanto, righe compatte con più indicazioni (come Pagamenti) */
+  /* v4.27.1: pagine più larghe sugli schermi grandi (i documenti restano in formato A4: .page) */
+  .hub{max-width:1360px;container-type:inline-size;container-name:hub}
+  .listwrap{max-width:1360px}
+  #viewProfilo .listwrap,#viewImpostazioni .listwrap{max-width:1160px}
+  /* Home · per ogni sezione il pulsante «Nuovo» e, accanto, righe compatte come Pagamenti (v4.27, v4.27.1) */
   .fin.fintesta{margin:6px 0 4px}
   .finrep svg{color:#1F7A48}
-  .hubrow{display:grid;grid-template-columns:minmax(220px,1fr) 2.4fr;gap:14px;align-items:stretch}
+  .hubrow{display:grid;grid-template-columns:1fr;gap:12px;align-items:stretch}
   .hubrow.hide{display:none}
-  .hubrow > .card2.new{position:relative;min-height:0;height:100%;background:linear-gradient(135deg,var(--k),var(--kd));border:0;color:#fff;justify-content:center}
-  .hubrow > .card2.new .c2ic{background:rgba(255,255,255,.22);color:#fff}
-  .hubrow > .card2.new .c2d{opacity:.92}
+  .hubrow > .card2.new{position:relative;background:linear-gradient(135deg,var(--k),var(--kd));border:0;color:#fff;
+    min-height:0;flex-direction:row;align-items:center;padding:14px 18px;gap:14px;border-radius:14px}
+  .hubrow > .card2.new .c2ic{background:rgba(255,255,255,.22);color:#fff;width:40px;height:40px;border-radius:11px;flex:0 0 auto}
+  .hubrow > .card2.new .c2ic svg{width:21px;height:21px}
+  .hubrow > .card2.new .c2t{font-size:16px;flex:0 0 auto}
+  .hubrow > .card2.new .c2d{opacity:.9;flex:1 1 auto;min-width:0}
   .hubrow > .card2.new:hover{box-shadow:0 12px 30px rgba(22,34,31,.22);filter:saturate(1.05)}
-  .hublist{display:flex;flex-direction:column;gap:12px;min-width:0}
-  .hublist .fincard{margin:0;flex:1 1 auto;--acc:var(--k);--acc-bg:var(--kb);flex-wrap:wrap;row-gap:10px}
+  .hublist{display:flex;flex-direction:column;gap:10px;min-width:0;container-type:inline-size;container-name:righe}
+  .fin.fintesta .fincard{padding:12px 18px;gap:14px;margin-bottom:10px;border-radius:14px}
+  .fin.fintesta .fincard .fi{width:42px;height:42px;border-radius:12px}
+  .fin.fintesta .fincard .fi svg{width:22px;height:22px}
+  .fin.fintesta .fincard .ft b{font-size:16px}
+  .fin.fintesta .fincard .ft small{font-size:11.5px;margin-top:1px}
+  .fin.fintesta .fincard .pk-c b{font-size:16px}
+  .hublist .fincard{margin:0;flex:1 1 auto;--acc:var(--k);--acc-bg:var(--kb);flex-wrap:wrap;row-gap:8px;padding:12px 16px 12px 18px;gap:14px;border-radius:14px}
   .hublist .fincard.c-abb{--acc:#7A4FB3;--acc-bg:#F1ECF8}
-  .hublist .fincard .fi{width:46px;height:46px;border-radius:12px}
-  .hublist .fincard .fi svg{width:23px;height:23px}
-  .hublist .fincard .ft{flex:1 1 190px}
-  .hublist .fincard .ft b{font-size:16px}
-  .hublist .fincard .fk{order:3;flex:1 1 100%;gap:18px;justify-content:flex-start;margin-left:62px;padding-top:10px;border-top:1px solid #EEF2F1}
+  .hublist .fincard .fi{width:40px;height:40px;border-radius:11px}
+  .hublist .fincard .fi svg{width:21px;height:21px}
+  .hublist .fincard .ft{flex:1 1 180px;min-width:0}
+  .hublist .fincard .ft b{font-size:15.5px}
+  .hublist .fincard .ft small{font-size:11.5px;margin-top:1px}
+  .hublist .fincard .fk{order:3;flex:1 1 100%;gap:16px;justify-content:flex-start;margin-left:54px;padding-top:8px;border-top:1px solid #EEF2F1}
   .hublist .fincard .fgo{order:2}
-  .hublist .fincard .pk-c{flex:1 1 0;min-width:78px}
-  .hublist .fincard .pk-c b{font-size:16px}
-  .hublist .fincard .pk-c small{white-space:normal;line-height:1.25}
-  .fincard.attn::after{content:"";position:absolute;top:12px;right:12px;width:9px;height:9px;border-radius:50%;background:#D2553A;box-shadow:0 0 0 4px #FCE9E4}
-  @media (max-width:900px){ .hubrow{grid-template-columns:1fr} .hubrow > .card2.new{min-height:112px} }
-  @media (max-width:760px){ .hublist .fincard .fk{margin-left:0} }
+  .hublist .fincard .pk-c{flex:1 1 0;min-width:76px}
+  .hublist .fincard .pk-c b{font-size:15.5px}
+  .hublist .fincard .pk-c small{white-space:normal;line-height:1.25;font-size:11px}
+  /* righe larghe: tutto su una riga, come Pagamenti */
+  @container righe (min-width:780px){
+    .hublist .fincard{flex-wrap:nowrap}
+    .hublist .fincard .ft{flex:1 1 200px}
+    .hublist .fincard .fk{order:2;flex:0 1 auto;margin-left:0;padding-top:0;border-top:0;gap:22px}
+    .hublist .fincard .pk-c{flex:0 0 auto;min-width:96px;max-width:185px}
+    .hublist .fincard .fgo{order:3}
+  }
+  /* schermo largo: «Nuovo» grande a sinistra, righe accanto */
+  @container hub (min-width:1200px){
+    .hubrow{grid-template-columns:250px 1fr;gap:14px}
+    .hubrow > .card2.new{flex-direction:column;align-items:flex-start;justify-content:center;padding:20px 22px;gap:10px;border-radius:16px}
+    .hubrow > .card2.new .c2ic{width:46px;height:46px;border-radius:13px}
+    .hubrow > .card2.new .c2ic svg{width:24px;height:24px}
+    .hubrow > .card2.new .c2t{font-size:17px}
+    .hubrow > .card2.new .c2d{flex:0 0 auto}
+    .hubgrps{display:grid;grid-template-columns:2fr 1fr;gap:18px;align-items:start}
+    .hubgrps .hubgrp{margin-top:22px}
+  }
+  /* Clienti e listino: due riquadri affiancati quando c'è spazio */
+  @container hub (min-width:880px){
+    .hubgrps #grpAna{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+    .hubgrps #grpAna > .hubsec{grid-column:1/-1}
+    .hubgrps #grpAna > .hubsplit{display:flex;margin:0 0 12px}
+    .hubgrps #grpAna .bigtile{flex:1 1 auto}
+  }
+  .hubgrps .hubsplit.hide{display:none}
+  .fincard.attn::after{content:"";position:absolute;top:10px;right:10px;width:9px;height:9px;border-radius:50%;background:#D2553A;box-shadow:0 0 0 4px #FCE9E4}
+  /* tablet: numeri su una riga sotto il titolo */
+  @media (min-width:601px) and (max-width:760px){
+    .hub .fincard .fk{display:flex;gap:14px;margin-left:0;padding-top:8px}
+    .hub .fincard .pk-c{flex:1 1 0;min-width:0}
+  }
+  /* telefono: righe compatte, «Nuovo» in una barra sottile, numeri su due colonne */
+  @media (max-width:600px){
+    .finh{flex-wrap:wrap;row-gap:8px}
+    .finh .finr{flex:1 1 100%;justify-content:flex-end;gap:8px}
+    .finh .live{margin-right:auto}
+    .finrie{padding:5px 10px}
+    .hubrow{gap:8px}
+    .hubrow > .card2.new{padding:10px 14px;gap:12px;border-radius:12px}
+    .hubrow > .card2.new .c2ic{width:34px;height:34px;border-radius:10px}
+    .hubrow > .card2.new .c2ic svg{width:18px;height:18px}
+    .hubrow > .card2.new .c2t{font-size:15px}
+    .hubrow > .card2.new .c2d{display:none}
+    .hublist{gap:8px}
+    .hub .fincard{padding:11px 12px 11px 15px;gap:10px;row-gap:0;margin-bottom:8px;border-radius:12px}
+    .hublist .fincard{margin:0}
+    .hub .fincard .fi{width:34px;height:34px;border-radius:10px}
+    .hub .fincard .fi svg{width:18px;height:18px}
+    .hub .fincard .ft b{font-size:15px}
+    .hub .fincard .ft small{display:none}
+    .hub .fincard .fk{margin:8px 0 0;padding-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+    .hub .fincard .pk-c{min-width:0}
+    .hub .fincard .pk-c b{font-size:14.5px}
+    .hub .fincard .pk-c small{font-size:10.5px}
+    .hub .fincard.attn::after{top:8px;right:8px}
+    .hubgrps .bigtile{padding:12px 14px;gap:12px;flex-wrap:nowrap}
+    .hubgrps .bigtile .bi{width:38px;height:38px;border-radius:11px}
+    .hubgrps .bigtile .bi svg{width:20px;height:20px}
+    .hubgrps .bigtile .bt b{font-size:15px}
+    .hubgrps .bigtile .bt small{display:none}
+    .hubgrps .bigtile .bg{width:auto;padding:6px 12px;font-size:12px}
+  }
   /* v4.27: finestra Scarica report */
   .rpcard{width:min(640px,100%)}
   .rpsez > b{display:block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
@@ -2789,6 +2864,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
       </button>
     </div>
   </div>
+    <div class="hubgrps">
     <div class="hubgrp" id="grpAna">
       <div class="hubsec">Clienti e listino</div>
     <div class="hubsplit" id="tileClienti">
@@ -2814,6 +2890,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
         <span class="bt"><b>Gestisci Utenti e Accessi</b><small id="tileUtentiS">Invita utenti, assegna tipologia e ruolo, reimposta password e sospendi accessi</small></span>
         <span class="bg"><b id="cntUtenti">—</b> utenti</span>
       </button>
+    </div>
     </div>
     </div>
     <div id="cloudPanel" class="cloudpanel hide">
@@ -18495,7 +18572,7 @@ async function editEsciOk(){ if(ESCI_OK || !editModificato()) return true; retur
   });
 })();
 
-var APP_VERSION='v4.27';
+var APP_VERSION='v4.27.1';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
