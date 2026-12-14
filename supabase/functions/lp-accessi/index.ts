@@ -29,6 +29,9 @@
 // Le azioni su un altro account (modifica, nuova password, sospensione, azzeramento) richiedono a chi le fa,
 // se ha la verifica in due passaggi attiva, una sessione AAL2 (codice inserito), come la policy mfa_aal2.
 //
+// v4.26.2 (14/12/2026): link con &lingua= (pagina di accesso nella lingua dell'utente); lingua anche in
+// user_metadata.lingua (per il modello Supabase "Password dimenticata"); azione 'lingua' {user_id} che la riallinea.
+//
 // v4.26.1 (14/12/2026, decisione di Edoardo): l'invito parte dal tool, da info@lotuspecas.it, con lo stesso server
 // e gli stessi segreti di lp-email (SMTP_PASS ecc.). L'email contiene un link per scegliere la password (link di
 // recupero di Supabase, valido quanto "Email OTP expiration": 24 ore dal 14/12), mai la password.
@@ -286,7 +289,7 @@ export function testoInvito(lingua: string, v: Invito): { oggetto: string; testo
       att: 'Lotus Pecas Italia Copia Commissioni erişiminiz etkinleştirildi.', rin: 'Lotus Pecas Italia Copia Commissioni erişiminiz için şifre belirleme bağlantısı aşağıdadır.',
       p1: '1. Şifrenizi belirlemek için bu bağlantıyı açın ve «Devam» düğmesine basın:', val: (h) => `Bağlantı ${h} saat geçerlidir ve yalnızca bir kez kullanılabilir.`,
       p2: (app, e) => `2. Ardından her zaman ${app} adresinden e-postanız (${e}) ve belirlediğiniz şifreyle giriş yapın.`,
-      scad: (chi) => `Bağlantının süresi dolduysa ${chi || 'sizi davet eden kişiden'} yeni bir davet isteyin veya giriş sayfasındaki «Şifrenizi mi unuttunuz?» seçeneğini kullanın.`,
+      scad: (chi) => `Bağlantının süresi dolduysa ${chi ? chi + ' adresinden' : 'sizi davet eden kişiden'} yeni bir davet isteyin veya giriş sayfasındaki «Şifrenizi mi unuttunuz?» seçeneğini kullanın.`,
       ass: 'WhatsApp destek: ', ok: 'Lotus Pecas Italia' },
   };
   const t = L[lingua] || L.it;
@@ -306,6 +309,7 @@ function smtpCfg() {
     caCerts: Deno.env.get('SMTP_CA') ? [Deno.env.get('SMTP_CA')!] : undefined,
   };
 }
+const LINGUE = ['it', 'en', 'tr', 'de'];
 const ORE_LINK = Math.max(1, parseInt(Deno.env.get('INVITO_ORE') || '24', 10) || 24);
 
 // LP_TEST: le prove locali importano il modulo senza avviare il server
@@ -346,6 +350,12 @@ if (!Deno.env.get('LP_TEST')) Deno.serve(async (req) => {
     };
     const evento = (uid: string, az: string, dettaglio: Record<string, unknown> = {}) =>
       admin.from('utenti_eventi').insert({ user_id: uid, azione: az, da: chi, dettaglio });
+    // v4.26.2: lingua nei metadati dell'account (senza toccare gli altri campi)
+    const linguaMeta = async (uu: { id: string; user_metadata?: Record<string, unknown> }, lingua: string) => {
+      if ((uu.user_metadata || {}).lingua === lingua) return true;
+      const r = await admin.auth.admin.updateUserById(uu.id, { user_metadata: { ...(uu.user_metadata || {}), lingua } });
+      return !r.error;
+    };
 
     // ---- v4.26.1: invio dell'invito (link per scegliere la password) da info@lotuspecas.it ----
     const inviaInvito = async (uid: string, uEmail: string, nome: string, lingua: string, rinvio: boolean): Promise<Record<string, unknown>> => {
@@ -360,7 +370,8 @@ if (!Deno.env.get('LP_TEST')) Deno.serve(async (req) => {
         await evento(uid, 'invito_non_inviato', { a: uEmail, errore: 'LINK', dettaglio: String(gl.error?.message || '').slice(0, 200) });
         return { inviato: false, errore: 'LINK' };
       }
-      const link = APP + '?accesso=' + encodeURIComponent(String(tok));
+      // v4.26.2: la lingua nel link fa aprire la pagina di accesso nella lingua dell'utente
+      const link = APP + '?accesso=' + encodeURIComponent(String(tok)) + '&lingua=' + (LINGUE.includes(lingua) ? lingua : 'it');
       const t = testoInvito(lingua, { nome, email: uEmail, link, app: APP, chi, ore: ORE_LINK, rinvio });
       const id = '<' + crypto.randomUUID() + '@' + (c.from.split('@')[1] || 'lotuspecas.it') + '>';
       const rispondiA = [...new Set([chi, c.from.toLowerCase()])].filter((x) => EMAIL.test(x));
@@ -430,7 +441,7 @@ if (!Deno.env.get('LP_TEST')) Deno.serve(async (req) => {
       const pw = passwordTemporanea();
       const r = await admin.auth.admin.createUser({
         email, password: pw, email_confirm: true,
-        user_metadata: { cambio_password: true, nome, cognome },
+        user_metadata: { cambio_password: true, nome, cognome, lingua },
         app_metadata: { role: tipo === 'team' ? 'team' : 'partner' },
       });
       if (r.error || !r.data.user) {
@@ -457,6 +468,16 @@ if (!Deno.env.get('LP_TEST')) Deno.serve(async (req) => {
       if ((fm?.factors || []).some((f) => f.status === 'verified')) return json({ error: 'SERVE_AAL2' }, 403);
     }
 
+    // ---- v4.26.2: la lingua del profilo va anche nei metadati dell'account: la usa il modello
+    //      dell'email "Password dimenticata" di Supabase ({{ .Data.lingua }})
+    if (azione === 'lingua') {
+      const { data: pr } = await admin.from('utenti_profilo').select('lingua').eq('user_id', userId).maybeSingle();
+      const lingua = LINGUE.includes(String(pr?.lingua)) ? String(pr!.lingua) : '';
+      if (!lingua) return json({ error: 'PROFILO_ASSENTE' }, 404);
+      const ok = await linguaMeta(u, lingua);
+      return json({ ok, lingua });
+    }
+
     // ---- v4.26.1: INVIO O RINVIO DELL'INVITO; ATTIVITÀ FATTE A MANO -------------------------
     if (azione === 'invia_invito') {
       // la sospensione è il blocco dell'account in Supabase (banned_until), come in 'sospendi'
@@ -464,7 +485,8 @@ if (!Deno.env.get('LP_TEST')) Deno.serve(async (req) => {
       if (bannato) return json({ error: 'SOSPESO' }, 409);
       const { data: pr } = await admin.from('utenti_profilo').select('nome,lingua').eq('user_id', userId).maybeSingle();
       const nome = txt(pr?.nome || (u.user_metadata as any)?.nome, 80);
-      const lingua = ['it', 'en', 'tr', 'de'].includes(String(pr?.lingua)) ? String(pr!.lingua) : 'it';
+      const lingua = LINGUE.includes(String(pr?.lingua)) ? String(pr!.lingua) : 'it';
+      await linguaMeta(u, lingua);
       const invio = await inviaInvito(userId, uEmail, nome, lingua, true);
       return json({ ok: !!invio.inviato, email: uEmail, invio });
     }
