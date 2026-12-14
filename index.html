@@ -2463,16 +2463,8 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
     .hubrow > .card2.new .c2ic svg{width:24px;height:24px}
     .hubrow > .card2.new .c2t{font-size:17px}
     .hubrow > .card2.new .c2d{flex:0 0 auto}
-    .hubgrps{display:grid;grid-template-columns:2fr 1fr;gap:18px;align-items:start}
-    .hubgrps .hubgrp{margin-top:22px}
   }
-  /* Clienti e listino: due riquadri affiancati quando c'è spazio */
-  @container hub (min-width:880px){
-    .hubgrps #grpAna{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
-    .hubgrps #grpAna > .hubsec{grid-column:1/-1}
-    .hubgrps #grpAna > .hubsplit{display:flex;margin:0 0 12px}
-    .hubgrps #grpAna .bigtile{flex:1 1 auto}
-  }
+  /* v4.27.2: Clienti, Listino e Utenti restano uno sotto l'altro a ogni larghezza */
   .hubgrps .hubsplit.hide{display:none}
   .fincard.attn::after{content:"";position:absolute;top:10px;right:10px;width:9px;height:9px;border-radius:50%;background:#D2553A;box-shadow:0 0 0 4px #FCE9E4}
   /* tablet: numeri su una riga sotto il titolo */
@@ -18572,7 +18564,7 @@ async function editEsciOk(){ if(ESCI_OK || !editModificato()) return true; retur
   });
 })();
 
-var APP_VERSION='v4.27.1';
+var APP_VERSION='v4.27.2';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
