@@ -2396,9 +2396,9 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
 .opzsel{font-size:11.5px}
 
   /* ================= v4.18: Home per sezioni, Rate e scadenze, Abbonamenti, ricevute ================= */
-  .hubsec.hs-prev,.cards.k-prev{--k:#2F6FB3;--kb:#EAF1FA;--kd:#1F4F85}
-  .hubsec.hs-ord,.cards.k-ord{--k:#158A88;--kb:#EAF5F4;--kd:#0E5F5D}
-  .hubsec.hs-pg,.cards.k-pg{--k:#1F7A48;--kb:#E5F5EC;--kd:#165C36}
+  .hubsec.hs-prev,.cards.k-prev,.hubrow.k-prev{--k:#2F6FB3;--kb:#EAF1FA;--kd:#1F4F85}
+  .hubsec.hs-ord,.cards.k-ord,.hubrow.k-ord{--k:#158A88;--kb:#EAF5F4;--kd:#0E5F5D}
+  .hubsec.hs-pg,.cards.k-pg,.hubrow.k-pg{--k:#1F7A48;--kb:#E5F5EC;--kd:#165C36}
   .hubsec.hs-prev,.hubsec.hs-ord,.hubsec.hs-pg{display:flex;align-items:center;gap:8px;color:var(--kd)}
   .hubsec.hs-prev::before,.hubsec.hs-ord::before,.hubsec.hs-pg::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--k);flex:0 0 auto}
   .hubsec.hide{display:none}
@@ -2412,6 +2412,50 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
   .cards .card2.new .c2d b{color:#fff}
   .cards .card2.new:hover{box-shadow:0 12px 30px rgba(22,34,31,.22);filter:saturate(1.05)}
   .cards .card2.c-abb{--k:#7A4FB3;--kb:#F1ECF8;--kd:#5B3A8C}
+  /* v4.27: Home · per ogni sezione il pulsante «Nuovo» e, accanto, righe compatte con più indicazioni (come Pagamenti) */
+  .fin.fintesta{margin:6px 0 4px}
+  .finrep svg{color:#1F7A48}
+  .hubrow{display:grid;grid-template-columns:minmax(220px,1fr) 2.4fr;gap:14px;align-items:stretch}
+  .hubrow.hide{display:none}
+  .hubrow > .card2.new{position:relative;min-height:0;height:100%;background:linear-gradient(135deg,var(--k),var(--kd));border:0;color:#fff;justify-content:center}
+  .hubrow > .card2.new .c2ic{background:rgba(255,255,255,.22);color:#fff}
+  .hubrow > .card2.new .c2d{opacity:.92}
+  .hubrow > .card2.new:hover{box-shadow:0 12px 30px rgba(22,34,31,.22);filter:saturate(1.05)}
+  .hublist{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .hublist .fincard{margin:0;flex:1 1 auto;--acc:var(--k);--acc-bg:var(--kb);flex-wrap:wrap;row-gap:10px}
+  .hublist .fincard.c-abb{--acc:#7A4FB3;--acc-bg:#F1ECF8}
+  .hublist .fincard .fi{width:46px;height:46px;border-radius:12px}
+  .hublist .fincard .fi svg{width:23px;height:23px}
+  .hublist .fincard .ft{flex:1 1 190px}
+  .hublist .fincard .ft b{font-size:16px}
+  .hublist .fincard .fk{order:3;flex:1 1 100%;gap:18px;justify-content:flex-start;margin-left:62px;padding-top:10px;border-top:1px solid #EEF2F1}
+  .hublist .fincard .fgo{order:2}
+  .hublist .fincard .pk-c{flex:1 1 0;min-width:78px}
+  .hublist .fincard .pk-c b{font-size:16px}
+  .hublist .fincard .pk-c small{white-space:normal;line-height:1.25}
+  .fincard.attn::after{content:"";position:absolute;top:12px;right:12px;width:9px;height:9px;border-radius:50%;background:#D2553A;box-shadow:0 0 0 4px #FCE9E4}
+  @media (max-width:900px){ .hubrow{grid-template-columns:1fr} .hubrow > .card2.new{min-height:112px} }
+  @media (max-width:760px){ .hublist .fincard .fk{margin-left:0} }
+  /* v4.27: finestra Scarica report */
+  .rpcard{width:min(640px,100%)}
+  .rpsez > b{display:block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .rpvoci{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .rpvoce{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:11px 12px;cursor:pointer;background:#fff}
+  .rpvoce:has(input:checked){border-color:var(--teal);background:#F3FAF9}
+  .rpvoce input{margin-top:3px;width:16px;height:16px;accent-color:var(--teal)}
+  .rpvoce b{display:block;font-size:13.5px}
+  .rpvoce small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+  .rpgrid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;align-items:end}
+  .rpgrid .rplib.hide{display:none}
+  .rpseg{display:flex;flex-wrap:wrap;gap:6px;background:none;padding:0;border:0}
+  .rpseg button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+  .rpseg button.on{border-color:var(--teal);background:var(--teal);color:#fff}
+  .rpfut span{font-size:13px}
+  @media (max-width:640px){ .rpvoci{grid-template-columns:1fr} .rpgrid{grid-template-columns:1fr 1fr} .rpgrid > label:first-child{grid-column:1/-1} }
+  /* v4.27: avviso fisso «nuovo utente entrato» (si chiude solo a mano) */
+  .acccard{border-color:#cdd6f0;padding-bottom:13px}
+  .acccard .acccoin .cashic{color:#fff;background:radial-gradient(circle at 35% 30%,#8fb0ec,#3d6fd1 60%,#28509f);box-shadow:inset 0 -3px 0 rgba(0,0,0,.14),0 3px 8px rgba(61,111,209,.35);animation:none}
+  .acccard .casht b{color:#28509f}
   .card2.attn::after{content:"";position:absolute;top:16px;right:16px;width:10px;height:10px;border-radius:50%;background:#D2553A;box-shadow:0 0 0 4px #FCE9E4}
   .f-rate{--acc:#B7791F;--acc-bg:#FFF4DD}
   /* schede di Incassi */
@@ -2622,44 +2666,8 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
         </div>
       </div>
     </div>
-    <div class="hubsec hs-prev" id="secPrev">Preventivi</div>
-    <div class="cards k-prev">
-      <button class="card2 new" type="button" onclick="newPreventivo()">
-        <div class="c2ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></div><div class="c2t">Nuovo preventivo</div>
-        <div class="c2d">L'idea dei costi per il prospect · si accetta dal link</div></button>
-      <button class="card2" type="button" onclick="showList('p_all','preventivo')">
-        <div class="c2ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></div><div class="c2t">Preventivi</div>
-        <div class="c2d"><b id="cntPrevInv">0</b> inviati · <b id="cntPrevBoz">0</b> bozze · conversione <b id="cntPrevConv">—</b></div></button>
-      <button class="card2" type="button" onclick="showList('bozza','ordine')">
-        <div class="c2ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></div><div class="c2t">Accettati · da completare</div>
-        <div class="c2d"><b id="cntPrevAcc">0</b> ordini nati da preventivi, in bozza</div></button>
-    </div>
-    <div class="hubsec hs-ord" id="secDoc">Ordini</div>
-    <div class="cards k-ord">
-      <button class="card2 new" type="button" onclick="newDoc()">
-        <div class="c2ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></div><div class="c2t">Nuovo ordine</div>
-        <div class="c2d">Copia Commissioni senza preventivo · numero all'emissione</div></button>
-      <button class="card2" type="button" onclick="showList('emesso')">
-        <div class="c2ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M9 15l2 2 4-4"/></svg></div><div class="c2t">Ordini emessi</div>
-        <div class="c2d"><b id="cntEmessi">0</b> da firmare e firmati<span class="hide" id="cntEmessiPgW"> · di cui <b id="cntEmessiPg">0</b> <span id="cntEmessiPgT">richieste di pagamento</span></span></div></button>
-      <button class="card2" type="button" onclick="showList('bozza')">
-        <div class="c2ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div><div class="c2t">Bozze di ordine</div>
-        <div class="c2d"><b id="cntBozze">0</b> bozze in memoria</div></button>
-    </div>
-  <div class="hubsec hs-pg hide" id="secPg">Pagamenti e abbonamenti</div>
-  <div class="cards k-pg hide" id="cardsPg">
-    <button class="card2 new" type="button" onclick="newPagamento()">
-      <div class="c2ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg></div><div class="c2t">Nuova richiesta di pagamento</div>
-      <div class="c2d">Senza preventivo né ordine · il cliente paga dal link</div></button>
-    <button class="card2" type="button" onclick="showList('g_all','pagamento')">
-      <div class="c2ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg></div><div class="c2t">Richieste di pagamento</div>
-      <div class="c2d"><b id="cntPgInv">0</b> da pagare · <b id="cntPgBoz">0</b> bozze</div></button>
-    <button class="card2 c-abb" id="tileAbb" type="button" onclick="RATE_DOC=null;openIncassi(false,'abbonamenti')">
-      <div class="c2ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></div><div class="c2t">Abbonamenti</div>
-      <div class="c2d"><b id="cntAbbAtt">0</b> attivi · <b id="cntAbbMese">€ 0,00</b> al mese · <b id="cntAbbRin">0</b> da rinnovare</div></button>
-  </div>
-    <section class="fin fintop hide" id="finBox" aria-label="Incassi e fatturazione">
-      <div class="finh"><span>Incassi e fatturazione</span><span class="finr"><span class="live" title="I numeri si aggiornano da soli"><i aria-hidden="true"></i><span id="finAgg">In tempo reale</span></span><button type="button" class="finrie" onclick="openIncassi(false,'riepilogo')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx="1"/><rect x="12" y="8" width="3" height="10" rx="1"/><rect x="17" y="5" width="3" height="13" rx="1"/></svg><span>Riepilogo</span></button></span></div>
+    <section class="fin fintop fintesta hide" id="finBox" aria-label="Incassi e fatturazione">
+      <div class="finh"><span>Incassi e fatturazione</span><span class="finr"><span class="live" title="I numeri si aggiornano da soli"><i aria-hidden="true"></i><span id="finAgg">In tempo reale</span></span><button type="button" class="finrie" onclick="openIncassi(false,'riepilogo')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx="1"/><rect x="12" y="8" width="3" height="10" rx="1"/><rect x="17" y="5" width="3" height="13" rx="1"/></svg><span>Riepilogo</span></button><button type="button" class="finrie finrep" onclick="rpApri()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span>Scarica report</span></button></span></div>
       <button type="button" class="fincard f-pay" id="payKpi" onclick="openIncassi(false,'pagamenti')">
         <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg></span>
         <span class="ft"><b>Pagamenti</b><small>Incassi dei documenti firmati · Stripe, bonifico, Ri.Ba., SDD</small></span>
@@ -2692,6 +2700,95 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
         <span class="fgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
       </button>
     </section>
+
+    <div class="hubsec hs-prev" id="secPrev">Preventivi</div>
+    <div class="hubrow k-prev">
+    <button class="card2 new" type="button" onclick="newPreventivo()">
+      <div class="c2ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></div><div class="c2t">Nuovo preventivo</div>
+      <div class="c2d">L'idea dei costi per il prospect · si accetta dal link</div></button>
+      <div class="hublist">
+        <button type="button" class="fincard hr" onclick="showList('p_all','preventivo')">
+          <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></span>
+          <span class="ft"><b>Preventivi</b><small>Inviati al cliente, in bozza e decisi</small></span>
+          <span class="fk">
+            <span class="pk-c"><b id="cntPrevInv">0</b><small>inviati, in attesa</small></span>
+            <span class="pk-c"><b id="hkPrevVal">€ 0,00</b><small>in attesa · imponibile</small></span>
+            <span class="pk-c"><b id="cntPrevBoz">0</b><small>bozze</small></span>
+            <span class="pk-c ok"><b id="cntPrevConv">—</b><small>conversione</small></span>
+            <span class="pk-c warn hide" id="hkPrevScW"><b id="hkPrevSc">0</b><small>scadono entro 7 giorni</small></span>
+          </span>
+          <span class="fgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+        </button>
+        <button type="button" class="fincard hr" id="hrAcc" onclick="showList('bozza','ordine')">
+          <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span>
+          <span class="ft"><b>Accettati · da completare</b><small>Ordini nati dai preventivi accettati, ancora in bozza</small></span>
+          <span class="fk">
+            <span class="pk-c"><b id="cntPrevAcc">0</b><small>ordini in bozza</small></span>
+            <span class="pk-c"><b id="hkAccVal">€ 0,00</b><small>imponibile</small></span>
+            <span class="pk-c"><b id="hkAccOld">—</b><small id="hkAccOldN">giorni di attesa, il più vecchio</small></span>
+          </span>
+          <span class="fgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+        </button>
+      </div>
+    </div>
+    <div class="hubsec hs-ord" id="secDoc">Ordini</div>
+    <div class="hubrow k-ord">
+    <button class="card2 new" type="button" onclick="newDoc()">
+      <div class="c2ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></div><div class="c2t">Nuovo ordine</div>
+      <div class="c2d">Copia Commissioni senza preventivo · numero all'emissione</div></button>
+      <div class="hublist">
+        <button type="button" class="fincard hr" onclick="showList('emesso')">
+          <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M9 15l2 2 4-4"/></svg></span>
+          <span class="ft"><b>Ordini emessi</b><small>Da firmare e firmati, con le richieste di pagamento inviate</small></span>
+          <span class="fk">
+            <span class="pk-c" id="hkDaFirmW"><b id="hkDaFirm">0</b><small>da firmare</small></span>
+            <span class="pk-c ok"><b id="hkFirm">0</b><small>firmati</small></span>
+            <span class="pk-c"><b id="hkFirmMese">€ 0,00</b><small id="hkFirmMeseN">firmati nel mese · imponibile</small></span>
+            <span class="pk-c hide" id="cntEmessiPgW"><b id="cntEmessiPg">0</b><small id="cntEmessiPgT">richieste di pagamento</small></span>
+          </span>
+          <span class="fgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+        </button>
+        <button type="button" class="fincard hr" onclick="showList('bozza')">
+          <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
+          <span class="ft"><b>Bozze di ordine</b><small>Ordini in preparazione, non ancora emessi</small></span>
+          <span class="fk">
+            <span class="pk-c"><b id="cntBozze">0</b><small>bozze in memoria</small></span>
+            <span class="pk-c"><b id="hkBozVal">€ 0,00</b><small>imponibile</small></span>
+            <span class="pk-c"><b id="hkBozUlt">—</b><small>ultima modifica</small></span>
+          </span>
+          <span class="fgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+        </button>
+      </div>
+    </div>
+  <div class="hubsec hs-pg hide" id="secPg">Pagamenti e abbonamenti</div>
+  <div class="hubrow k-pg hide" id="cardsPg">
+    <button class="card2 new" type="button" onclick="newPagamento()">
+      <div class="c2ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg></div><div class="c2t">Nuova richiesta di pagamento</div>
+      <div class="c2d">Senza preventivo né ordine · il cliente paga dal link</div></button>
+    <div class="hublist">
+      <button type="button" class="fincard hr" onclick="showList('g_all','pagamento')">
+        <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg></span>
+        <span class="ft"><b>Richieste di pagamento</b><small>Senza preventivo né ordine · il cliente paga dal link</small></span>
+        <span class="fk">
+          <span class="pk-c"><b id="cntPgInv">0</b><small>da pagare</small></span>
+          <span class="pk-c"><b id="hkPgDov">€ 0,00</b><small>importo da pagare</small></span>
+          <span class="pk-c ok"><b id="hkPgPag">0</b><small>pagate</small></span>
+          <span class="pk-c"><b id="cntPgBoz">0</b><small>bozze</small></span>
+        </span>
+        <span class="fgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+      </button>
+      <button type="button" class="fincard hr c-abb" id="tileAbb" onclick="RATE_DOC=null;openIncassi(false,'abbonamenti')">
+        <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></span>
+        <span class="ft"><b>Abbonamenti</b><small>Noleggi, canoni Stripe e software ad abbonamento</small></span>
+        <span class="fk">
+          <span class="pk-c"><b id="cntAbbAtt">0</b><small>attivi</small></span>
+          <span class="pk-c"><b id="cntAbbMese">€ 0,00</b><small>al mese</small></span>
+          <span class="pk-c" id="hkAbbRinW"><b id="cntAbbRin">0</b><small>da rinnovare</small></span>
+        </span>
+        <span class="fgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+      </button>
+    </div>
+  </div>
     <div class="hubgrp" id="grpAna">
       <div class="hubsec">Clienti e listino</div>
     <div class="hubsplit" id="tileClienti">
@@ -2809,6 +2906,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
         <button type="button" data-p="anno" onclick="riePer('anno')">Anno <b class="no-i18n" id="rieAnno"></b></button>
         <button type="button" data-p="tutto" onclick="riePer('tutto')">Tutto</button>
       </div>
+      <button type="button" class="finrie finrep hide" id="rieReport" onclick="rpApri()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span>Scarica report</span></button>
       <input id="incSearch" class="lin listsearch" type="search" placeholder="Cerca cliente, numero o referente" oninput="renderSezione()">
       <label class="lsort incsort" id="incSortBox"><span>Ordina per</span><select id="incSort" class="lin" onchange="incOrdina(this.value)"></select></label>
       <label class="grpsw" id="incGrpSw" title="Raggruppa i pagamenti per chi ha venduto"><input type="checkbox" id="incGrp" onchange="incRaggruppa(this.checked)"><span>Per venditore</span></label>
@@ -6987,6 +7085,7 @@ async function onSignedIn(session){
   /* lingua del profilo: la stessa su ogni dispositivo */
   if(ME.v42 && ME.profilo.lingua && ME.profilo.lingua!==LANG) setLang(ME.profilo.lingua,true);
   if(ME.v42 && ME.profilo.lingua) linguaMetaSync(ME.profilo.lingua);
+  try{ accMostra(false); setTimeout(function(){ accControlla(); },3000); }catch(e){}   /* v4.27 */
   if(ME.v42 && !ME.profilo.guida_vista) setTimeout(function(){ openGuida(false); },500);
   loadMittenti();
   emdStato();
@@ -7717,7 +7816,11 @@ function renderPayKpi(){
   var ft=$('ftIncassare'); if(ft) ft.classList.toggle('hide',!(stripeOn() || Object.keys(PAG).length));
   /* v4.18: Rate e scadenze, Abbonamenti; riquadri con qualcosa da fare */
   try{ renderRateHome(v); }catch(e){ console.error(e); }
-  var pa=$('cntPrevAcc'), tp=pa&&pa.closest('.card2'); if(tp) tp.classList.toggle('attn', (+pa.textContent||0)>0);
+  var pa=$('cntPrevAcc'), tp=pa&&pa.closest('.card2,.fincard'); if(tp) tp.classList.toggle('attn', (+pa.textContent||0)>0);
+  /* v4.27: richieste di pagamento: importo ancora da pagare e richieste pagate */
+  var pgv=v.filter(function(x){ return tipoRec(x.r)==='pagamento'; });
+  setText('hkPgDov', eurC(pgv.filter(function(x){ return x.stato==='aperto'; }).reduce(function(a,x){ return a+x.dovuto; },0)));
+  setText('hkPgPag', pgv.filter(function(x){ return x.stato==='incassato'; }).length);
 }
 /* dopo l'emissione (e dalla condivisione): prepara il link di pagamento */
 async function preparaPagamento(manuale){
@@ -8532,6 +8635,7 @@ function renderRateHome(v){
   var a=abbKpi(abbVoci(v));
   setText('cntAbbAtt',a.att.length); setText('cntAbbMese',eurC(a.mese)); setText('cntAbbRin',a.rin.length+a.pb.length);
   var t=$('tileAbb'); if(t) t.classList.toggle('attn',(a.rin.length+a.pb.length)>0);
+  var rw=$('hkAbbRinW'); if(rw) rw.classList.toggle('warn',(a.rin.length+a.pb.length)>0);
   return {rate:k, abb:a};
 }
 
@@ -8836,7 +8940,7 @@ function renderSezione(){
   document.querySelectorAll('.sezt').forEach(function(b){ var on=b.getAttribute('data-sez')===sz; b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false'); });
   [['riepilogo','sezRiepilogo'],['pagamenti','sezPagamenti'],['rate','sezRate'],['abbonamenti','sezAbb'],['fatture','sezFatture']].forEach(function(k){ var el=$(k[1]); if(el) el.classList.toggle('hide',k[0]!==sz); });
   var q=$('incSearch'), sb=$('incSortBox'), gs=$('incGrpSw'), rp=$('riePeriodo');
-  if(q) q.classList.toggle('hide',!lista); if(sb) sb.classList.toggle('hide',!(sz==='pagamenti'||sz==='fatture')); if(gs) gs.classList.toggle('hide',sz!=='pagamenti'); if(rp) rp.classList.toggle('hide',lista);
+  if(q) q.classList.toggle('hide',!lista); if(sb) sb.classList.toggle('hide',!(sz==='pagamenti'||sz==='fatture')); if(gs) gs.classList.toggle('hide',sz!=='pagamenti'); if(rp) rp.classList.toggle('hide',lista); var rr=$('rieReport'); if(rr) rr.classList.toggle('hide',sz!=='riepilogo');
   if(lista){ var sel=$('incSort');
     if(sel && sel.getAttribute('data-ctx')!==ctx){ sel.innerHTML=ORD_K[ctx].map(function(k){ return '<option value="'+k+'">'+esc((ctx==='inc'&&ORD_T_INC[k])||ORD_T[k])+'</option>'; }).join(''); sel.setAttribute('data-ctx',ctx); }
     if(sel) sel.value=INC_ORD[ctx];
@@ -14205,6 +14309,29 @@ function prevHubCounts(pv, ord){
   var dec=n('accettato')+n('rifiutato')+n('scaduto');
   setText('cntPrevConv', dec?Math.round(n('accettato')/dec*100)+'%':'—');
   setText('cntPrevAcc', ord.filter(function(r){ return r.preventivoId && r.status==='bozza'; }).length);
+  try{ hubKpi(pv,ord); }catch(e){ console.warn(e); }
+}
+/* v4.27: indicazioni in più nelle righe della Home (imponibile dei documenti: r.importo, in euro) */
+function hubImp(a){ return a.reduce(function(s,r){ return s+Math.round((+r.importo||0)*100); },0); }
+function hubKpi(pv,ord){
+  var oggi=oggiIso(), g7=isoAdd(oggi,7), mese=oggi.slice(0,7);
+  var inv=pv.filter(function(r){ return r.status==='inviato'; });
+  setText('hkPrevVal', eurC(hubImp(inv)));
+  var sc=inv.filter(function(r){ return isoOk(r.validoFino) && r.validoFino>=oggi && r.validoFino<=g7; });
+  setText('hkPrevSc', sc.length); var w=$('hkPrevScW'); if(w) w.classList.toggle('hide',!sc.length);
+  var acc=ord.filter(function(r){ return r.preventivoId && r.status==='bozza'; });
+  setText('hkAccVal', eurC(hubImp(acc)));
+  var vecchio=acc.map(function(r){ return (''+(r.created_at||r.data||'')).slice(0,10); }).filter(isoOk).sort()[0];
+  setText('hkAccOld', vecchio?String(Math.max(0,giorniDa(vecchio))):'—');
+  var em=ord.filter(function(r){ return r.status==='emesso'; }), fi=ord.filter(function(r){ return r.status==='firmato'; });
+  setText('hkDaFirm', em.length); setText('hkFirm', fi.length);
+  var dw=$('hkDaFirmW'); if(dw) dw.classList.toggle('warn', em.some(function(r){ var d=(''+(r.updated_at||r.data||'')).slice(0,10); return isoOk(d) && giorniDa(d)>7; }));
+  var fm=fi.filter(function(r){ return (dataFirmaDoc(r)||'').slice(0,7)===mese; });
+  setText('hkFirmMese', eurC(hubImp(fm))); setText('hkFirmMeseN', T('firmati nel mese · imponibile')+' · '+fm.length);
+  var bz=ord.filter(function(r){ return r.status==='bozza'; });
+  setText('hkBozVal', eurC(hubImp(bz)));
+  var ult=bz.map(function(r){ return (''+(r.updated_at||'')).slice(0,10); }).filter(isoOk).sort().slice(-1)[0];
+  setText('hkBozUlt', ult?(ult===oggi?T('oggi'):isoFmt(ult)):'—');
 }
 
 /* ================= pagina del cliente: ?p=<token> (senza PIN) ================= */
@@ -17506,6 +17633,484 @@ if(typeof EVT_LAB!=='undefined') Object.assign(EVT_LAB,{
   );
   I18N_FRAG=null;
 })();
+/* ================= v4.27: REPORT SCARICABILI (Excel e PDF, 4 lingue) =================
+   Richiesta di Edoardo (14/12/2026): accanto a Riepilogo, report da scaricare, scegliendo cosa, periodo, formato e
+   lingua. Tutto calcolato nel browser dai dati che l'utente vede già (documenti, incassi, rate, fatture): niente
+   query nuove, niente librerie esterne. Excel: file .xlsx scritto qui (fogli formattati, filtri, intestazioni
+   bloccate, importi e date come numeri). PDF: jsPDF con il font LP Report Sans (vendor/: Liberation Sans ridotto e
+   rinominato, licenza OFL, vedi vendor/LPReportSans-OFL.txt) per avere anche i caratteri turchi e tedeschi. I dati (clienti, numeri, riferimenti) restano come sono. */
+var RP_L={
+ it:{titolo:'Report incassi e documenti', gen:'Generato il', da:'da', per:'Periodo', lingua:'Italiano', riep:'Riepilogo', pagina:'Pagina', di:'di',
+   s_inc:'Incassi', s_rate:'Scadenze e rate', s_fat:'Fatture', s_doc:'Preventivi e ordini', tot:'Totale', righe:'righe', nessuna:'Nessuna riga nel periodo.',
+   k_inc:'Incassato nel periodo', k_ninc:'incassi', k_dov:'Da incassare ad oggi', k_sca:'Scaduto ad oggi', k_rp:'Rate con scadenza nel periodo', k_rf:'Rate del periodo ancora da pagare',
+   k_fat:'Fatturato nel periodo', k_nfat:'fatture', k_de:'Da fatturare ad oggi', k_np:'Fatture non pagate', k_pi:'Preventivi inviati', k_pa:'Preventivi accettati', k_conv:'Conversione',
+   k_of:'Ordini firmati nel periodo', k_ofv:'imponibile', note:'Importi in euro. Incassi: data in cui è arrivato il pagamento della rata. Scadenze: rate con scadenza nel periodo',
+   note_fut:' e rate future ancora da pagare', note2:'. Fatture: emesse nel periodo, più gli incassi ancora da fatturare.',
+   c:{data_inc:'Data incasso', doc:'Documento', tipo:'Tipo', cli:'Cliente', piva:'P. IVA / C.F.', voce:'Rata', met:'Metodo', rif:'Riferimento', vend:'Venditore', imp_inc:'Importo incassato',
+     scad:'Scadenza', imp:'Importo', pag:'Pagato', res:'Residuo', stato:'Stato', gg:'Giorni di ritardo', pag_il:'Pagata il',
+     num:'Numero', data:'Data', importo:'Importo', sdi:'Stato SDI', stp:'Pagamento', 
+     impon:'Imponibile', iva:'IVA', totale:'Totale', valido:'Valida fino al', firm:'Firmato il', acc:'Accettato il'},
+   t:{ordine:'Ordine', preventivo:'Preventivo', pagamento:'Richiesta di pagamento'}, de_emettere:'Da emettere'},
+ en:{titolo:'Collections and documents report', gen:'Generated on', da:'by', per:'Period', lingua:'English', riep:'Summary', pagina:'Page', di:'of',
+   s_inc:'Collections', s_rate:'Due dates and instalments', s_fat:'Invoices', s_doc:'Quotes and orders', tot:'Total', righe:'rows', nessuna:'No rows in the period.',
+   k_inc:'Collected in the period', k_ninc:'collections', k_dov:'To collect as of today', k_sca:'Overdue as of today', k_rp:'Instalments due in the period', k_rf:'Instalments in the period still to pay',
+   k_fat:'Invoiced in the period', k_nfat:'invoices', k_de:'To invoice as of today', k_np:'Unpaid invoices', k_pi:'Quotes sent', k_pa:'Quotes accepted', k_conv:'Conversion',
+   k_of:'Orders signed in the period', k_ofv:'taxable', note:'Amounts in euro. Collections: date the instalment payment arrived. Due dates: instalments due in the period',
+   note_fut:' and future instalments still to pay', note2:'. Invoices: issued in the period, plus collections not yet invoiced.',
+   c:{data_inc:'Collection date', doc:'Document', tipo:'Type', cli:'Customer', piva:'VAT no. / Tax code', voce:'Instalment', met:'Method', rif:'Reference', vend:'Seller', imp_inc:'Amount collected',
+     scad:'Due date', imp:'Amount', pag:'Paid', res:'Outstanding', stato:'Status', gg:'Days overdue', pag_il:'Paid on',
+     num:'Number', data:'Date', importo:'Amount', sdi:'SDI status', stp:'Payment',
+     impon:'Taxable', iva:'VAT', totale:'Total', valido:'Valid until', firm:'Signed on', acc:'Accepted on'},
+   t:{ordine:'Order', preventivo:'Quote', pagamento:'Payment request'}, de_emettere:'To be issued'},
+ de:{titolo:'Bericht Zahlungseingänge und Dokumente', gen:'Erstellt am', da:'von', per:'Zeitraum', lingua:'Deutsch', riep:'Übersicht', pagina:'Seite', di:'von',
+   s_inc:'Zahlungseingänge', s_rate:'Fälligkeiten und Raten', s_fat:'Rechnungen', s_doc:'Angebote und Bestellungen', tot:'Summe', righe:'Zeilen', nessuna:'Keine Zeilen im Zeitraum.',
+   k_inc:'Eingegangen im Zeitraum', k_ninc:'Zahlungseingänge', k_dov:'Offen zum heutigen Tag', k_sca:'Überfällig zum heutigen Tag', k_rp:'Im Zeitraum fällige Raten', k_rf:'Raten im Zeitraum, noch offen',
+   k_fat:'Abgerechnet im Zeitraum', k_nfat:'Rechnungen', k_de:'Noch abzurechnen', k_np:'Unbezahlte Rechnungen', k_pi:'Gesendete Angebote', k_pa:'Angenommene Angebote', k_conv:'Abschlussquote',
+   k_of:'Im Zeitraum unterschriebene Bestellungen', k_ofv:'netto', note:'Beträge in Euro. Zahlungseingänge: Datum, an dem die Zahlung der Rate eingegangen ist. Fälligkeiten: im Zeitraum fällige Raten',
+   note_fut:' und künftige, noch offene Raten', note2:'. Rechnungen: im Zeitraum ausgestellt, dazu noch nicht abgerechnete Zahlungseingänge.',
+   c:{data_inc:'Eingangsdatum', doc:'Dokument', tipo:'Art', cli:'Kunde', piva:'USt-IdNr. / St.-Nr.', voce:'Rate', met:'Methode', rif:'Referenz', vend:'Verkäufer', imp_inc:'Eingegangener Betrag',
+     scad:'Fälligkeit', imp:'Betrag', pag:'Bezahlt', res:'Offen', stato:'Status', gg:'Tage überfällig', pag_il:'Bezahlt am',
+     num:'Nummer', data:'Datum', importo:'Betrag', sdi:'SDI-Status', stp:'Zahlung',
+     impon:'Netto', iva:'MwSt.', totale:'Summe', valido:'Gültig bis', firm:'Unterschrieben am', acc:'Angenommen am'},
+   t:{ordine:'Bestellung', preventivo:'Angebot', pagamento:'Zahlungsanforderung'}, de_emettere:'Auszustellen'},
+ tr:{titolo:'Tahsilat ve belge raporu', gen:'Oluşturulma tarihi', da:'oluşturan', per:'Dönem', lingua:'Türkçe', riep:'Özet', pagina:'Sayfa', di:'/',
+   s_inc:'Tahsilatlar', s_rate:'Vadeler ve taksitler', s_fat:'Faturalar', s_doc:'Teklifler ve siparişler', tot:'Toplam', righe:'satır', nessuna:'Dönemde satır yok.',
+   k_inc:'Dönemde tahsil edilen', k_ninc:'tahsilat', k_dov:'Bugün itibarıyla tahsil edilecek', k_sca:'Bugün itibarıyla vadesi geçmiş', k_rp:'Dönemde vadesi gelen taksitler', k_rf:'Dönem taksitlerinden ödenmemiş',
+   k_fat:'Dönemde faturalanan', k_nfat:'fatura', k_de:'Bugün itibarıyla faturalanacak', k_np:'Ödenmemiş faturalar', k_pi:'Gönderilen teklifler', k_pa:'Kabul edilen teklifler', k_conv:'Dönüşüm',
+   k_of:'Dönemde imzalanan siparişler', k_ofv:'matrah', note:'Tutarlar euro cinsindendir. Tahsilatlar: taksit ödemesinin geldiği tarih. Vadeler: dönemde vadesi gelen taksitler',
+   note_fut:' ve henüz ödenmemiş gelecek taksitler', note2:'. Faturalar: dönemde düzenlenenler ve henüz faturalanmamış tahsilatlar.',
+   c:{data_inc:'Tahsilat tarihi', doc:'Belge', tipo:'Tür', cli:'Müşteri', piva:'Vergi no.', voce:'Taksit', met:'Yöntem', rif:'Referans', vend:'Satıcı', imp_inc:'Tahsil edilen tutar',
+     scad:'Vade', imp:'Tutar', pag:'Ödenen', res:'Kalan', stato:'Durum', gg:'Gecikme (gün)', pag_il:'Ödeme tarihi',
+     num:'Numara', data:'Tarih', importo:'Tutar', sdi:'SDI durumu', stp:'Ödeme',
+     impon:'Matrah', iva:'KDV', totale:'Toplam', valido:'Geçerlilik', firm:'İmza tarihi', acc:'Kabul tarihi'},
+   t:{ordine:'Sipariş', preventivo:'Teklif', pagamento:'Ödeme talebi'}, de_emettere:'Düzenlenecek'}
+};
+var RP_LOC={it:'it-IT',en:'en-GB',de:'de-DE',tr:'tr-TR'};
+/* testo dell'interfaccia (stati, metodi, etichette delle rate) nella lingua del report, dal dizionario dell'app */
+function rpT(s,l){ if(s==null||s==='') return ''; if(l==='it') return ''+s; var o=LANG; try{ LANG=l; return T(''+s); } finally { LANG=o; } }
+function rpEur(c,l){ if(l==='it' || !RP_LOC[l]) return eurC(+c||0);   /* come nell'app: € 1.234,56 */
+  try{ return new Intl.NumberFormat(RP_LOC[l],{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:'always'}).format((+c||0)/100); }
+  catch(e){ return new Intl.NumberFormat(RP_LOC[l],{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2}).format((+c||0)/100); } }
+function rpData(iso,l){ if(!isoOk((''+(iso||'')).slice(0,10))) return ''; var s=(''+iso).slice(0,10), d=s.slice(8,10), m=s.slice(5,7), y=s.slice(0,4);
+  return (l==='de'||l==='tr')?d+'.'+m+'.'+y:d+'/'+m+'/'+y; }
+/* periodo: le stesse scelte del Riepilogo, più un intervallo libero */
+function rpPeriodo(k,da,a){
+  var oggi=oggiIso(), y=+oggi.slice(0,4), ym=oggi.slice(0,7), p={k:k, a:oggi};
+  if(k==='30g') p.da=isoAdd(oggi,-29);
+  else if(k==='3m') p.da=ymAdd(ym,-2)+'-01';
+  else if(k==='anno'){ p.da=y+'-01-01'; p.a=y+'-12-31'; }
+  else if(k==='annoprec'){ p.da=(y-1)+'-01-01'; p.a=(y-1)+'-12-31'; }
+  else if(k==='mese'){ p.da=ym+'-01'; p.a=isoAdd(ymAdd(ym,1)+'-01',-1); }
+  else if(k==='meseprec'){ p.da=ymAdd(ym,-1)+'-01'; p.a=isoAdd(ym+'-01',-1); }
+  else if(k==='tutto'){ p.da='0000-01-01'; p.a='9999-12-31'; }
+  else if(k==='libero'){ p.da=isoOk(da)?da:ym+'-01'; p.a=isoOk(a)?a:oggi; if(p.a<p.da){ var t=p.a; p.a=p.da; p.da=t; } }
+  else { k='12m'; p.k=k; p.da=ymAdd(ym,-11)+'-01'; }
+  return p;
+}
+function rpPeriodoTxt(p,l){ var L=RP_L[l];
+  if(p.k==='tutto') return ({it:'Da sempre',en:'All time',de:'Gesamter Zeitraum',tr:'Tüm zamanlar'})[l];
+  return rpData(p.da,l)+' – '+rpData(p.a,l); }
+function rpIn(d,p){ d=(''+(d||'')).slice(0,10); return isoOk(d) && d>=p.da && d<=p.a; }
+function rpCli(v){ var c=v.cli||{}; return (c.ragione||v.r.cliente||'').trim(); }
+function rpPiva(v){ var c=v.cli||{}; return (c.piva||c.cf||'').trim(); }
+function rpTipo(r,l){ return RP_L[l].t[tipoRec(r)]||tipoRec(r); }
+function rpVend(r){ try{ return incVenditore(r).t||''; }catch(e){ return r.owner_email||''; } }
+/* tutti i dati dei report (senza lingua): righe con valori grezzi, centesimi e date ISO */
+function rpDati(p,opz){
+  opz=opz||{}; var oggi=oggiIso(), voci=incVoci(), rate=rateDelle(voci);
+  var inc=rate.filter(function(q){ return q.pagC>0 && rpIn(q.il||q.date,p); }).map(function(q){ var v=q.v;
+    return {d:(''+(q.il||q.date)).slice(0,10), doc:v.r.numero||'', tipo:v.r, cli:rpCli(v), piva:rpPiva(v), voce:q.label||'', met:q.met||v.metodo||'', rif:q.rif||'', vend:rpVend(v.r), c:q.pagC}; })
+    .sort(function(a,b){ return a.d.localeCompare(b.d) || a.doc.localeCompare(b.doc); });
+  var rr=rate.filter(function(q){ return rpIn(q.date,p) || (opz.futuro && q.resC>0 && (''+q.date)>p.a); }).map(function(q){ var v=q.v, late=(q.resC>0 && q.date<oggi)?giorniDa(q.date):0;
+    return {d:q.date, doc:v.r.numero||'', cli:rpCli(v), voce:q.label||'', amt:q.amtC, pag:q.pagC, res:q.resC, st:q.st, stT:RATA_T[q.st]||q.st, gg:late, il:q.pagC>0?(''+(q.il||'')).slice(0,10):'', met:q.pagC>0?(q.met||''):''}; })
+    .sort(function(a,b){ return (''+a.d).localeCompare(''+b.d) || a.doc.localeCompare(b.doc); });
+  var fr=fatRighe(voci), fat=[];
+  fr.forEach(function(q){ var v=q.v;
+    if(q.t==='f'){ if(!rpIn(q.f.data,p) || q.f.stato==='annullata') return;
+      fat.push({num:q.f.numero||'', d:q.f.data||'', sc:q.f.scadenza||'', cli:rpCli(v), doc:v.r.numero||'', c:+q.f.importo_c||0, sdi:FAT_T[q.f.stato]||q.f.stato, pagT:FAT_PAG_T[q.p.stato]||q.p.stato, res:+q.p.res||0, de:false}); }
+    else fat.push({num:'', d:'', sc:'', cli:rpCli(v), doc:v.r.numero||'', c:+q.imp||0, sdi:'', pagT:'', res:0, de:true}); });
+  fat.sort(function(a,b){ return (a.de?1:0)-(b.de?1:0) || (''+a.d).localeCompare(''+b.d) || a.num.localeCompare(b.num); });
+  var docs=Store.list().filter(function(r){ return rpIn(r.data,p); }).map(function(r){ var c=rateTot(r)||{}, tp=tipoRec(r), st=r.status;
+    var stT=(tp==='preventivo'?PREV_STATI:tp==='pagamento'?PG_STATI:ORD_STATI)[st]||st;
+    return {num:r.numero||'', tipo:r, st:st, stT:stT, d:r.data||'', cli:(r.cliente||'').trim(), imp:+c.impC||0, iva:+c.ivaC||0, tot:+c.totC||0,
+      val:tp==='preventivo'?(r.validoFino||''):'', firm:(tp!=='preventivo' && st==='firmato')?dataFirmaDoc(r):'', acc:r.accettato&&r.accettato.at?(''+r.accettato.at).slice(0,10):'', vend:rpVend(r)}; })
+    .sort(function(a,b){ return (''+a.d).localeCompare(''+b.d) || a.num.localeCompare(b.num); });
+  var som=function(a,f){ return a.reduce(function(s,x){ return s+(+f(x)||0); },0); };
+  var ap=voci.filter(function(v){ return v.stato==='aperto' && v.dovuto>0; });
+  var pv=docs.filter(function(x){ return tipoRec(x.tipo)==='preventivo'; }), dec=pv.filter(function(x){ return ['accettato','rifiutato','scaduto'].indexOf(x.st)>=0; });
+  var of=Store.list().filter(function(r){ return tipoRec(r)!=='preventivo' && r.status==='firmato' && rpIn(dataFirmaDoc(r),p); });
+  var k={inc:som(inc,function(x){ return x.c; }), ninc:inc.length, dov:som(ap,function(v){ return v.dovuto; }), ndov:ap.length,
+    sca:som(ap.filter(function(v){ return v.scaduto; }),function(v){ return v.dovuto; }), nsca:ap.filter(function(v){ return v.scaduto; }).length,
+    rp:som(rr.filter(function(x){ return rpIn(x.d,p); }),function(x){ return x.amt; }), rf:som(rr.filter(function(x){ return rpIn(x.d,p); }),function(x){ return x.res; }),
+    fat:som(fat.filter(function(x){ return !x.de; }),function(x){ return x.c; }), nfat:fat.filter(function(x){ return !x.de; }).length,
+    de:som(fat.filter(function(x){ return x.de; }),function(x){ return x.c; }), np:som(fat.filter(function(x){ return !x.de; }),function(x){ return x.res; }),
+    pi:pv.filter(function(x){ return x.st!=='bozza'; }).length, pa:pv.filter(function(x){ return x.st==='accettato'; }).length,
+    conv:dec.length?pv.filter(function(x){ return x.st==='accettato'; }).length/dec.length:null,
+    of:of.length, ofv:som(of,function(r){ var c=rateTot(r)||{}; return c.impC; })};
+  return {p:p, inc:inc, rate:rr, fat:fat, docs:docs, k:k, futuro:!!opz.futuro};
+}
+
+/* ---- file .xlsx senza librerie: zip non compresso (store) + XML di Office Open XML ---- */
+var RP_CRC=null;
+function rpCrc(u8){ if(!RP_CRC){ RP_CRC=new Uint32Array(256); for(var n=0;n<256;n++){ var c=n; for(var k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; RP_CRC[n]=c>>>0; } }
+  var crc=0xFFFFFFFF; for(var i=0;i<u8.length;i++) crc=RP_CRC[(crc^u8[i])&0xFF]^(crc>>>8); return (crc^0xFFFFFFFF)>>>0; }
+function rpZip(files){
+  var enc=new TextEncoder(), parti=[], centr=[], off=0, now=new Date();
+  var dt=((now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1))&0xFFFF, dd=(((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate())&0xFFFF;
+  files.forEach(function(f){
+    var nome=enc.encode(f.n), dati=typeof f.d==='string'?enc.encode(f.d):f.d, crc=rpCrc(dati), h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(6,0x0800,true); h.setUint16(8,0,true); h.setUint16(10,dt,true); h.setUint16(12,dd,true);
+    h.setUint32(14,crc,true); h.setUint32(18,dati.length,true); h.setUint32(22,dati.length,true); h.setUint16(26,nome.length,true); h.setUint16(28,0,true);
+    parti.push(new Uint8Array(h.buffer),nome,dati);
+    var c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint16(8,0x0800,true); c.setUint16(10,0,true); c.setUint16(12,dt,true); c.setUint16(14,dd,true);
+    c.setUint32(16,crc,true); c.setUint32(20,dati.length,true); c.setUint32(24,dati.length,true); c.setUint16(28,nome.length,true); c.setUint16(30,0,true); c.setUint16(32,0,true);
+    c.setUint16(34,0,true); c.setUint16(36,0,true); c.setUint32(38,0,true); c.setUint32(42,off,true);
+    centr.push(new Uint8Array(c.buffer),nome); off+=30+nome.length+dati.length; });
+  var lc=centr.reduce(function(s,x){ return s+x.length; },0), e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true); e.setUint16(8,files.length,true); e.setUint16(10,files.length,true); e.setUint32(12,lc,true); e.setUint32(16,off,true);
+  var tutte=parti.concat(centr,[new Uint8Array(e.buffer)]), tot=tutte.reduce(function(s,x){ return s+x.length; },0), out=new Uint8Array(tot), pos=0;
+  tutte.forEach(function(x){ out.set(x,pos); pos+=x.length; }); return out;
+}
+function rpX(s){ return (''+(s==null?'':s)).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function rpCol(i){ var s=''; i++; while(i>0){ var m=(i-1)%26; s=String.fromCharCode(65+m)+s; i=Math.floor((i-1)/26); } return s; }
+function rpSerial(iso){ var s=(''+iso).slice(0,10); return Math.round((Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))-Date.UTC(1899,11,30))/86400000); }
+/* stili: 0 normale · 1 intestazione · 2 testo · 3 euro · 4 data · 5 totale (etichetta) · 6 totale euro · 7 titolo · 8 sottotitolo
+   9 intero · 10 percentuale · 11 euro in rosso · 12 etichetta KPI · 13 euro KPI · 14 numero KPI · 15 percentuale KPI · 16 nota */
+function rpStili(dataFmt){
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+  '<numFmts count="3"><numFmt numFmtId="164" formatCode="#,##0.00\\ &quot;€&quot;"/><numFmt numFmtId="165" formatCode="'+dataFmt+'"/><numFmt numFmtId="166" formatCode="0.0%"/></numFmts>'+
+  '<fonts count="7"><font><sz val="10"/><name val="Arial"/><family val="2"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/><family val="2"/></font>'+
+  '<font><b/><sz val="10"/><name val="Arial"/><family val="2"/></font><font><b/><sz val="15"/><color rgb="FF0E5F5D"/><name val="Arial"/><family val="2"/></font>'+
+  '<font><sz val="10"/><color rgb="FF5B6B68"/><name val="Arial"/><family val="2"/></font><font><sz val="10"/><color rgb="FFB4462E"/><name val="Arial"/><family val="2"/></font>'+
+  '<font><b/><sz val="12"/><color rgb="FF16221F"/><name val="Arial"/><family val="2"/></font></fonts>'+
+  '<fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'+
+  '<fill><patternFill patternType="solid"><fgColor rgb="FF158A88"/><bgColor indexed="64"/></patternFill></fill>'+
+  '<fill><patternFill patternType="solid"><fgColor rgb="FFEAF5F4"/><bgColor indexed="64"/></patternFill></fill>'+
+  '<fill><patternFill patternType="solid"><fgColor rgb="FFF5F8F7"/><bgColor indexed="64"/></patternFill></fill></fills>'+
+  '<borders count="3"><border><left/><right/><top/><bottom/><diagonal/></border>'+
+  '<border><left/><right/><top/><bottom style="thin"><color rgb="FFD9E3E1"/></bottom><diagonal/></border>'+
+  '<border><left/><right/><top style="medium"><color rgb="FF158A88"/></top><bottom/><diagonal/></border></borders>'+
+  '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
+  '<cellXfs count="17">'+
+  '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'+
+  '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>'+
+  '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>'+
+  '<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="top"/></xf>'+
+  '<xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="top"/></xf>'+
+  '<xf numFmtId="0" fontId="2" fillId="3" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>'+
+  '<xf numFmtId="164" fontId="2" fillId="3" borderId="2" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/>'+
+  '<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/>'+
+  '<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/>'+
+  '<xf numFmtId="1" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf>'+
+  '<xf numFmtId="166" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>'+
+  '<xf numFmtId="164" fontId="5" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="top"/></xf>'+
+  '<xf numFmtId="0" fontId="0" fillId="4" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>'+
+  '<xf numFmtId="164" fontId="6" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>'+
+  '<xf numFmtId="1" fontId="6" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>'+
+  '<xf numFmtId="166" fontId="6" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>'+
+  '<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>'+
+  '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+}
+/* cella: {v, t:'s'|'e'(euro, centesimi)|'d'(data ISO)|'n'|'p'|'r'(euro rosso), s:stile} */
+function rpCella(ref,c){
+  if(c==null || c.v==null || c.v==='') return c&&c.s?'<c r="'+ref+'" s="'+c.s+'"/>':'';
+  var s=c.s!=null?c.s:{s:2,e:3,d:4,n:9,p:10,r:11}[c.t||'s'];
+  if(c.t==='e'||c.t==='r') return '<c r="'+ref+'" s="'+s+'"><v>'+((+c.v||0)/100).toFixed(2)+'</v></c>';
+  if(c.t==='d') return isoOk((''+c.v).slice(0,10))?'<c r="'+ref+'" s="'+s+'"><v>'+rpSerial(c.v)+'</v></c>':'';
+  if(c.t==='n'||c.t==='p') return '<c r="'+ref+'" s="'+s+'"><v>'+(+c.v||0)+'</v></c>';
+  return '<c r="'+ref+'" s="'+s+'" t="inlineStr"><is><t xml:space="preserve">'+rpX(c.v)+'</t></is></c>';
+}
+/* foglio: {nome, titolo, sotto, cols:[{h,w,t}], righe:[[valori]], tot:[{v,t}]|null, kpi:[[etichetta, valore, tipo]]|null, nota} */
+function rpFoglio(f){
+  var x=[], r=1, cols=f.cols||[], ncol=Math.max(cols.length,2), last=rpCol(ncol-1);
+  var riga=function(celle,ht){ x.push('<row r="'+r+'"'+(ht?' ht="'+ht+'" customHeight="1"':'')+'>'+celle.map(function(c,i){ return rpCella(rpCol(i)+r,c); }).join('')+'</row>'); r++; };
+  riga([{v:f.titolo,s:7}],24); if(f.sotto) riga([{v:f.sotto,s:8}]); r++;
+  var hr=0, fine=0;
+  var unisci=[];
+  if(f.kpi){ f.kpi.forEach(function(k){ riga([{v:k[0],s:12},{v:k[1],t:k[2],s:k[2]==='e'?13:k[2]==='p'?15:14}],22); }); if(f.nota){ r++; unisci.push('A'+r+':B'+r); riga([{v:f.nota,s:16},{v:'',s:16}],64); } }
+  else {
+    hr=r; riga(cols.map(function(c){ return {v:c.h,s:1}; }),30);
+    if(!f.righe.length) riga([{v:f.vuoto||'',s:8}]);
+    f.righe.forEach(function(rr){ riga(rr.map(function(v,i){ var t=(cols[i]||{}).t||'s'; if(v&&typeof v==='object') return v; return {v:v,t:t}; })); });
+    fine=r-1;
+    if(f.tot && f.righe.length){ riga(f.tot.map(function(c){ return c?{v:c.v,t:c.t,s:c.t==='e'?6:5}:{v:'',s:5}; })); }
+    if(f.nota){ r++; riga([{v:f.nota,s:16}]); }
+  }
+  var colsXml='<cols>'+(f.kpi?'<col min="1" max="1" width="46" customWidth="1"/><col min="2" max="2" width="22" customWidth="1"/>'
+    :cols.map(function(c,i){ return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+(c.w||14)+'" customWidth="1"/>'; }).join(''))+'</cols>';
+  var vista=hr?'<sheetViews><sheetView workbookViewId="0"><pane ySplit="'+hr+'" topLeftCell="A'+(hr+1)+'" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A'+(hr+1)+'" sqref="A'+(hr+1)+'"/></sheetView></sheetViews>'
+    :'<sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews>';
+  var af=hr&&fine>hr?'<autoFilter ref="A'+hr+':'+last+fine+'"/>':'';
+  f._af=hr&&fine>hr?'$A$'+hr+':$'+last+'$'+fine:'';
+  var mc=unisci.length?'<mergeCells count="'+unisci.length+'">'+unisci.map(function(u){ return '<mergeCell ref="'+u+'"/>'; }).join('')+'</mergeCells>':'';
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'+
+    '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>'+vista+'<sheetFormatPr defaultRowHeight="15"/>'+colsXml+'<sheetData>'+x.join('')+'</sheetData>'+af+mc+
+    '<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>';
+}
+function rpNomeFoglio(s,usati){ var n=(''+s).replace(/[\[\]:*?\/\\]/g,' ').slice(0,31).trim()||'Foglio', b=n, i=2; while(usati[n.toLowerCase()]){ n=(b.slice(0,28)+' '+i++); } usati[n.toLowerCase()]=1; return n; }
+function rpXlsx(fogli,lingua){
+  var usati={}, nomi=fogli.map(function(f){ return rpNomeFoglio(f.nome,usati); }), xml=fogli.map(rpFoglio);
+  var files=[
+    {n:'[Content_Types].xml', d:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+
+      '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>'+
+      fogli.map(function(f,i){ return '<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'; }).join('')+'</Types>'},
+    {n:'_rels/.rels', d:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'+
+      '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>'},
+    {n:'docProps/core.xml', d:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'+
+      '<dc:title>'+rpX(fogli[0]&&fogli[0].titolo||'Report')+'</dc:title><dc:creator>Copia Commissioni · Lotus Pecas Italia</dc:creator><dc:language>'+rpX(lingua||'it')+'</dc:language>'+
+      '<dcterms:created xsi:type="dcterms:W3CDTF">'+new Date().toISOString().replace(/\.\d+Z$/,'Z')+'</dcterms:created></cp:coreProperties>'},
+    {n:'docProps/app.xml', d:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Copia Commissioni</Application></Properties>'},
+    {n:'xl/workbook.xml', d:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>'+
+      nomi.map(function(n,i){ return '<sheet name="'+rpX(n)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>'; }).join('')+'</sheets>'+
+      (fogli.some(function(f){ return f._af; })?'<definedNames>'+fogli.map(function(f,i){ return f._af?'<definedName name="_xlnm._FilterDatabase" localSheetId="'+i+'" hidden="1">\''+rpX(nomi[i].replace(/'/g,"''"))+'\'!'+f._af+'</definedName>':''; }).join('')+'</definedNames>':'')+'</workbook>'},
+    {n:'xl/_rels/workbook.xml.rels', d:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+      fogli.map(function(f,i){ return '<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>'; }).join('')+
+      '<Relationship Id="rId'+(fogli.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+    {n:'xl/styles.xml', d:rpStili((lingua==='de'||lingua==='tr')?'dd.mm.yyyy':'dd/mm/yyyy')}
+  ];
+  xml.forEach(function(s,i){ files.push({n:'xl/worksheets/sheet'+(i+1)+'.xml', d:s}); });
+  return new Blob([rpZip(files)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+
+/* tabelle dei report nella lingua scelta: stesse colonne per Excel e PDF (w = larghezza Excel, mm = larghezza PDF) */
+function rpTabelle(D,l,sel){
+  var L=RP_L[l], C=L.c, out=[];
+  if(sel.inc) out.push({k:'inc', nome:L.s_inc, cols:[{h:C.data_inc,t:'d',w:13,mm:21},{h:C.doc,w:16,mm:24},{h:C.tipo,w:23,mm:35},{h:C.cli,w:40,mm:51},{h:C.piva,w:17,mm:25},
+      {h:C.voce,w:16,mm:22},{h:C.met,w:24,mm:37},{h:C.rif,w:20,mm:27},{h:C.vend,w:22,mm:0},{h:C.imp_inc,t:'e',w:17,mm:31}],
+    righe:D.inc.map(function(x){ return [x.d,x.doc,rpTipo(x.tipo,l),x.cli,x.piva,rpT(x.voce,l),rpT(x.met,l),x.rif,x.vend,x.c]; }),
+    tot:{col:9, v:D.k.inc}});
+  if(sel.rate) out.push({k:'rate', nome:L.s_rate, cols:[{h:C.scad,t:'d',w:13,mm:21},{h:C.doc,w:16,mm:24},{h:C.cli,w:40,mm:50},{h:C.voce,w:16,mm:22},{h:C.imp,t:'e',w:15,mm:24},
+      {h:C.pag,t:'e',w:15,mm:24},{h:C.res,t:'e',w:15,mm:24},{h:C.stato,w:22,mm:35},{h:C.gg,t:'n',w:12,mm:16},{h:C.pag_il,t:'d',w:13,mm:0},{h:C.met,w:24,mm:33}],
+    righe:D.rate.map(function(x){ return [x.d,x.doc,x.cli,rpT(x.voce,l),x.amt,x.pag,(x.res>0&&x.gg>0)?{v:x.res,t:'r'}:x.res,rpT(x.stT,l),x.gg||'',x.il,rpT(x.met,l)]; }),
+    tot:{multi:[[4,D.rate.reduce(function(s,x){ return s+x.amt; },0)],[5,D.rate.reduce(function(s,x){ return s+x.pag; },0)],[6,D.rate.reduce(function(s,x){ return s+x.res; },0)]]}});
+  if(sel.fat) out.push({k:'fat', nome:L.s_fat, cols:[{h:C.num,w:14,mm:22},{h:C.data,t:'d',w:13,mm:21},{h:C.scad,t:'d',w:13,mm:21},{h:C.cli,w:40,mm:56},{h:C.doc,w:16,mm:24},
+      {h:C.importo,t:'e',w:15,mm:27},{h:C.sdi,w:22,mm:36},{h:C.stp,w:20,mm:34},{h:C.res,t:'e',w:15,mm:32}],
+    righe:D.fat.map(function(x){ return [x.de?L.de_emettere:x.num,x.d,x.sc,x.cli,x.doc,x.c,x.de?'':rpT(x.sdi,l),x.de?'':rpT(x.pagT,l),x.de?'':x.res]; }),
+    tot:{multi:[[5,D.fat.reduce(function(s,x){ return s+x.c; },0)],[8,D.fat.reduce(function(s,x){ return s+(x.de?0:x.res); },0)]]}});
+  if(sel.doc) out.push({k:'doc', nome:L.s_doc, cols:[{h:C.num,w:16,mm:23},{h:C.tipo,w:23,mm:35},{h:C.stato,w:16,mm:22},{h:C.data,t:'d',w:13,mm:20},{h:C.cli,w:40,mm:46},
+      {h:C.impon,t:'e',w:15,mm:25},{h:C.iva,t:'e',w:13,mm:21},{h:C.totale,t:'e',w:15,mm:25},{h:C.valido,t:'d',w:13,mm:0},{h:C.firm,t:'d',w:13,mm:21},{h:C.acc,t:'d',w:13,mm:0},{h:C.vend,w:22,mm:35}],
+    righe:D.docs.map(function(x){ return [x.num,rpTipo(x.tipo,l),rpT(x.stT,l),x.d,x.cli,x.imp,x.iva,x.tot,x.val,x.firm,x.acc,x.vend]; }),
+    tot:{multi:[[5,D.docs.reduce(function(s,x){ return s+x.imp; },0)],[6,D.docs.reduce(function(s,x){ return s+x.iva; },0)],[7,D.docs.reduce(function(s,x){ return s+x.tot; },0)]]}});
+  return out;
+}
+function rpKpi(D,l,sel){
+  var L=RP_L[l], k=D.k, out=[];
+  if(sel.inc) out.push([L.k_inc+' ('+k.ninc+' '+L.k_ninc+')',k.inc,'e']);
+  if(sel.inc||sel.rate){ out.push([L.k_dov,k.dov,'e']); out.push([L.k_sca,k.sca,'e']); }
+  if(sel.rate){ out.push([L.k_rp,k.rp,'e']); out.push([L.k_rf,k.rf,'e']); }
+  if(sel.fat){ out.push([L.k_fat+' ('+k.nfat+' '+L.k_nfat+')',k.fat,'e']); out.push([L.k_de,k.de,'e']); out.push([L.k_np,k.np,'e']); }
+  if(sel.doc){ out.push([L.k_pi,k.pi,'n']); out.push([L.k_pa,k.pa,'n']); if(k.conv!=null) out.push([L.k_conv,k.conv,'p']);
+    out.push([L.k_of,k.of,'n']); out.push([L.k_of+' · '+L.k_ofv,k.ofv,'e']); }
+  return out;
+}
+function rpNota(D,l){ var L=RP_L[l]; return L.note+(D.futuro?L.note_fut:'')+L.note2; }
+function rpIntest(D,l){ var L=RP_L[l], chi=(USER&&USER.email)||'';
+  return L.per+': '+rpPeriodoTxt(D.p,l)+' · '+L.gen+' '+new Date().toLocaleString(RP_LOC[l],{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+(chi?' · '+chi:''); }
+function rpLibro(D,l,sel){
+  var L=RP_L[l], sotto=rpIntest(D,l), fogli=[{nome:L.riep, titolo:L.titolo, sotto:sotto, kpi:rpKpi(D,l,sel), nota:rpNota(D,l)}];
+  rpTabelle(D,l,sel).forEach(function(t){
+    var tot=null; if(t.righe.length){ tot=t.cols.map(function(){ return null; }); tot[0]={v:L.tot+' · '+t.righe.length+' '+L.righe,t:'s'};
+      (t.tot.multi||[[t.tot.col,t.tot.v]]).forEach(function(m){ tot[m[0]]={v:m[1],t:'e'}; }); }
+    fogli.push({nome:t.nome, titolo:t.nome, sotto:sotto, cols:t.cols, righe:t.righe, tot:tot, vuoto:L.nessuna}); });
+  return fogli;
+}
+
+/* ---- PDF del report: A4 orizzontale, font Liberation Sans (anche ş ğ ı İ ä ö ü ß), tabelle con intestazione ripetuta ---- */
+var RP_FONT=null;
+function rpB64(buf){ var u=new Uint8Array(buf), s='', i, ch=0x8000; for(i=0;i<u.length;i+=ch) s+=String.fromCharCode.apply(null,u.subarray(i,i+ch)); return btoa(s); }
+async function rpFont(){
+  if(RP_FONT) return RP_FONT;
+  var f=async function(n){ var r=await fetch('vendor/'+n,{cache:'force-cache'}); if(!r.ok) throw new Error('font '+n); return rpB64(await r.arrayBuffer()); };
+  RP_FONT={r:await f('LPReportSans-Regular.ttf'), b:await f('LPReportSans-Bold.ttf')}; return RP_FONT;
+}
+function rpTaglia(pdf,s,w){ s=''+(s==null?'':s); if(pdf.getTextWidth(s)<=w) return s;
+  while(s.length>1 && pdf.getTextWidth(s+'…')>w) s=s.slice(0,-1); return s+'…'; }
+function rpCellaTxt(v,t,l){ if(v&&typeof v==='object'){ t=v.t; v=v.v; } if(v==null||v==='') return '';
+  if(t==='e'||t==='r') return rpEur(v,l); if(t==='d') return rpData(v,l); if(t==='p') return (Math.round(v*1000)/10).toLocaleString(RP_LOC[l])+' %'; return ''+v; }
+async function rpPdf(D,l,sel){
+  var F=await rpFont(), pdf=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+  pdf.addFileToVFS('LiberationSans-Regular.ttf',F.r); pdf.addFont('LiberationSans-Regular.ttf','LS','normal');
+  pdf.addFileToVFS('LiberationSans-Bold.ttf',F.b); pdf.addFont('LiberationSans-Bold.ttf','LS','bold');
+  var L=RP_L[l], W=297, H=210, M=12, y=0, logo=null; try{ logo=await logoPng(); }catch(e){}
+  var col={ink:[22,34,31], mut:[91,107,104], teal:[21,138,136], tealD:[14,95,93], tint:[234,245,244], zebra:[245,248,247], line:[217,227,225], red:[180,70,46]};
+  var fnt=function(st,sz,c){ pdf.setFont('LS',st); pdf.setFontSize(sz); pdf.setTextColor.apply(pdf,c||col.ink); };
+  var testa=function(){
+    if(logo) try{ pdf.addImage(logo,'PNG',M,9,34,8,'lplogo','FAST'); }catch(e){}
+    fnt('bold',14,col.tealD); pdf.text(L.titolo,W-M,13,{align:'right'});
+    fnt('normal',8.5,col.mut); pdf.text(rpTaglia(pdf,rpIntest(D,l),180),W-M,18,{align:'right'});
+    pdf.setDrawColor.apply(pdf,col.teal); pdf.setLineWidth(0.6); pdf.line(M,22,W-M,22); y=29; };
+  var nuova=function(){ pdf.addPage(); testa(); };
+  testa();
+  /* riepilogo: riquadri */
+  var kpi=rpKpi(D,l,sel), bw=(W-2*M-3*4)/4, bh=17;
+  fnt('bold',11.5,col.ink); pdf.text(L.riep,M,y); y+=4;
+  kpi.forEach(function(k,i){ var cx=M+(i%4)*(bw+4); if(i%4===0 && i) y+=bh+4; if(y+bh>H-16){ nuova(); }
+    pdf.setFillColor.apply(pdf,col.tint); pdf.roundedRect(cx,y,bw,bh,2,2,'F');
+    fnt('normal',7.6,col.mut); pdf.text(pdf.splitTextToSize(k[0],bw-6).slice(0,2),cx+3,y+5);
+    fnt('bold',12.5,col.ink); pdf.text(rpCellaTxt(k[1],k[2],l),cx+3,y+bh-3); });
+  y+=bh+6; fnt('normal',7.5,col.mut); var nl=pdf.splitTextToSize(rpNota(D,l),W-2*M); pdf.text(nl,M,y); y+=nl.length*3.4+4;
+  /* tabelle */
+  rpTabelle(D,l,sel).forEach(function(t){
+    var cols=[], idx=[]; t.cols.forEach(function(c,i){ if(c.mm>0){ cols.push(c); idx.push(i); } });
+    var rh=6.2, hh=9, intest=function(){ var x=M; pdf.setFillColor.apply(pdf,col.teal); pdf.rect(M,y,W-2*M,hh,'F'); fnt('bold',7.8,[255,255,255]);
+      cols.forEach(function(c){ var dx=(c.t==='e'||c.t==='n')?x+c.mm-2:x+2, ln=pdf.splitTextToSize(c.h,c.mm-4).slice(0,2);
+        pdf.text(ln,dx,y+(ln.length>1?3.6:5.6),{align:(c.t==='e'||c.t==='n')?'right':'left'}); x+=c.mm; }); y+=hh; };
+    if(y+14+hh+rh*3>H-14) nuova();
+    fnt('bold',11.5,col.tealD); pdf.text(t.nome+'  ',M,y); var tw=pdf.getTextWidth(t.nome+'  ');
+    fnt('normal',8.5,col.mut); pdf.text(t.righe.length+' '+L.righe,M+tw,y); y+=3.5; intest();
+    if(!t.righe.length){ fnt('normal',8.5,col.mut); pdf.text(L.nessuna,M+2,y+5); y+=10; return; }
+    t.righe.forEach(function(r,ri){
+      if(y+rh>H-14){ nuova(); intest(); }
+      if(ri%2){ pdf.setFillColor.apply(pdf,col.zebra); pdf.rect(M,y,W-2*M,rh,'F'); }
+      var x=M; cols.forEach(function(c,ci){ var v=r[idx[ci]], rosso=v&&typeof v==='object'&&v.t==='r', s=rpCellaTxt(v,c.t,l), dx=(c.t==='e'||c.t==='n')?x+c.mm-2:x+2;
+        fnt('normal',7.8,rosso?col.red:col.ink); pdf.text(rpTaglia(pdf,s,c.mm-4),dx,y+4.3,{align:(c.t==='e'||c.t==='n')?'right':'left'}); x+=c.mm; });
+      y+=rh; });
+    if(y+rh+2>H-14){ nuova(); intest(); }
+    pdf.setDrawColor.apply(pdf,col.teal); pdf.setLineWidth(0.4); pdf.line(M,y,W-M,y); pdf.setFillColor.apply(pdf,col.tint); pdf.rect(M,y,W-2*M,rh+1,'F');
+    fnt('bold',8,col.ink); pdf.text(L.tot+' · '+t.righe.length+' '+L.righe,M+2,y+4.6);
+    var tots={}; (t.tot.multi||[[t.tot.col,t.tot.v]]).forEach(function(m){ tots[m[0]]=m[1]; });
+    var x=M; cols.forEach(function(c,ci){ if(tots[idx[ci]]!=null) pdf.text(rpEur(tots[idx[ci]],l),x+c.mm-2,y+4.6,{align:'right'}); x+=c.mm; });
+    y+=rh+9; });
+  var n=pdf.internal.getNumberOfPages();
+  for(var i=1;i<=n;i++){ pdf.setPage(i); fnt('normal',7.5,col.mut); pdf.setDrawColor.apply(pdf,col.line); pdf.setLineWidth(0.2); pdf.line(M,H-10,W-M,H-10);
+    pdf.text('Copia Commissioni · Lotus Pecas Italia Srl · '+rpPeriodoTxt(D.p,l),M,H-6); pdf.text(L.pagina+' '+i+' '+L.di+' '+n,W-M,H-6,{align:'right'}); }
+  pdf.setProperties({title:L.titolo, subject:rpPeriodoTxt(D.p,l), creator:'Copia Commissioni', author:(USER&&USER.email)||''});
+  return pdf.output('blob');
+}
+
+/* ---- finestra «Scarica report» ---- */
+var RP_OPZ=(function(){ var d={inc:true,rate:true,fat:true,doc:false,per:'12m',da:'',a:'',fut:true,fmt:'xlsx',l:''};
+  try{ var x=JSON.parse(localStorage.getItem('lp_rp')||'null'); if(x&&typeof x==='object') Object.keys(d).forEach(function(k){ if(x[k]!=null) d[k]=x[k]; }); }catch(e){}
+  return d; })();
+var RP_VOCI=[['inc','Incassi','Ogni incasso del periodo: data, documento, cliente, rata, metodo, riferimento e importo.'],
+  ['rate','Scadenze e rate','Ogni rata dei piani: scadenza, importo, pagato, residuo, stato e giorni di ritardo.'],
+  ['fat','Fatture','Fatture emesse nel periodo e incassi ancora da fatturare: numero, date, importo, stato SDI e pagamento.'],
+  ['doc','Preventivi e ordini','Documenti con data nel periodo: numero, tipo, stato, cliente, imponibile, IVA, totale, firma e venditore.']];
+var RP_PER=[['mese','Mese in corso'],['meseprec','Mese scorso'],['30g','Ultimi 30 giorni'],['3m','Ultimi 3 mesi'],['12m','Ultimi 12 mesi'],['anno','Anno in corso'],['annoprec','Anno scorso'],['tutto','Da sempre'],['libero','Date a scelta']];
+function rpApri(){
+  var m=$('rpModal');
+  if(!m){ m=document.createElement('div'); m.className='modal hide'; m.id='rpModal'; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); m.setAttribute('aria-labelledby','rpTitle');
+    m.innerHTML='<div class="mbackdrop" onclick="rpChiudi()"></div><div class="mcard rpcard"><div class="mhead"><span id="rpTitle">Scarica report</span><button class="mx" type="button" onclick="rpChiudi()" aria-label="Chiudi">&times;</button></div>'+
+      '<div class="mbody">'+
+      '<div class="rpsez"><b>Cosa vuoi scaricare</b><div class="rpvoci">'+RP_VOCI.map(function(v){ return '<label class="rpvoce"><input type="checkbox" data-rp="'+v[0]+'"><span><b>'+esc(v[1])+'</b><small>'+esc(v[2])+'</small></span></label>'; }).join('')+'</div></div>'+
+      '<div class="rpsez rpgrid"><label class="bf"><span>Periodo</span><select class="in" id="rpPer" onchange="rpPerCambio()">'+RP_PER.map(function(p){ return '<option value="'+p[0]+'">'+esc(p[1])+'</option>'; }).join('')+'</select></label>'+
+        '<label class="bf rplib"><span>Dal</span><input class="in" type="date" id="rpDa"></label><label class="bf rplib"><span>Al</span><input class="in" type="date" id="rpA"></label></div>'+
+      '<label class="switch rpfut"><input type="checkbox" id="rpFut"> <span>Nelle scadenze, aggiungi anche le rate future ancora da pagare</span></label>'+
+      '<div class="rpsez"><b>Formato</b><div class="incseg rpseg" id="rpFmt"><button type="button" data-v="xlsx">Excel (.xlsx)</button><button type="button" data-v="pdf">PDF</button><button type="button" data-v="both">Excel e PDF</button></div></div>'+
+      '<div class="rpsez"><b>Lingua del report</b><div class="incseg rpseg no-i18n" id="rpLang">'+LANGS.map(function(x){ return '<button type="button" data-v="'+x.k+'" lang="'+x.k+'">'+esc(x.t)+'</button>'; }).join('')+'</div></div>'+
+      '<p class="note">Il report contiene i documenti che vedi nell\'app. Excel: un foglio per report, con filtri e importi come numeri. PDF: pronto da stampare o inviare.</p>'+
+      '<div class="errmsg" id="rpErr"></div></div>'+
+      '<div class="mfoot"><button class="tb ghost dark" type="button" onclick="rpChiudi()">Annulla</button><button class="tb solid" type="button" id="rpOk" onclick="rpScarica()">Scarica</button></div></div>';
+    document.body.appendChild(m);
+    m.querySelectorAll('.rpseg').forEach(function(g){ g.addEventListener('click',function(ev){ var b=ev.target.closest('button'); if(!b) return;
+      g.querySelectorAll('button').forEach(function(x){ var on=x===b; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on?'true':'false'); }); }); });
+  }
+  var o=RP_OPZ;
+  m.querySelectorAll('[data-rp]').forEach(function(c){ c.checked=!!o[c.getAttribute('data-rp')]; });
+  $('rpPer').value=o.per; $('rpDa').value=o.da||oggiIso().slice(0,7)+'-01'; $('rpA').value=o.a||oggiIso(); $('rpFut').checked=!!o.fut;
+  var sel=function(id,v){ $(id).querySelectorAll('button').forEach(function(x){ var on=x.getAttribute('data-v')===v; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on?'true':'false'); }); };
+  sel('rpFmt',o.fmt); sel('rpLang',o.l||LANG); setText('rpErr',''); rpPerCambio();
+  m.classList.remove('hide');
+}
+function rpChiudi(){ var m=$('rpModal'); if(m) m.classList.add('hide'); }
+function rpPerCambio(){ var lib=$('rpPer').value==='libero'; document.querySelectorAll('#rpModal .rplib').forEach(function(e){ e.classList.toggle('hide',!lib); }); }
+function rpScelto(id){ var b=document.querySelector('#'+id+' button.on'); return b?b.getAttribute('data-v'):''; }
+function rpNomeFile(D,l,ext){ var p=D.p, per=p.k==='tutto'?'completo':(p.da+'_'+p.a); return 'Report_CopiaCommissioni_'+per+'_'+l.toUpperCase()+'.'+ext; }
+async function rpScarica(){
+  var sel={}; document.querySelectorAll('#rpModal [data-rp]').forEach(function(c){ sel[c.getAttribute('data-rp')]=c.checked; });
+  if(!sel.inc && !sel.rate && !sel.fat && !sel.doc){ setText('rpErr','Scegli almeno un report.'); return; }
+  var per=$('rpPer').value, l=rpScelto('rpLang')||LANG, fmt=rpScelto('rpFmt')||'xlsx', fut=$('rpFut').checked;
+  if(per==='libero' && !(isoOk($('rpDa').value) && isoOk($('rpA').value))){ setText('rpErr','Indica le date di inizio e fine.'); return; }
+  RP_OPZ={inc:sel.inc,rate:sel.rate,fat:sel.fat,doc:sel.doc,per:per,da:$('rpDa').value,a:$('rpA').value,fut:fut,fmt:fmt,l:l};
+  try{ localStorage.setItem('lp_rp',JSON.stringify(RP_OPZ)); }catch(e){}
+  var b=$('rpOk'); b.disabled=true; setText('rpErr','');
+  try{
+    var D=rpDati(rpPeriodo(per,$('rpDa').value,$('rpA').value),{futuro:fut}), n=0;
+    if(fmt==='xlsx'||fmt==='both'){ scaricaFile(new File([rpXlsx(rpLibro(D,l,sel),l)],rpNomeFile(D,l,'xlsx'),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); n++; }
+    if(fmt==='pdf'||fmt==='both'){ if(!pdfLibOk()) throw new Error(T('Libreria PDF non disponibile'));
+      var pb=await rpPdf(D,l,sel); setTimeout(function(){ scaricaFile(new File([pb],rpNomeFile(D,l,'pdf'),{type:'application/pdf'})); }, n?600:0); n++; }
+    rpChiudi(); toast(n>1?'Report scaricati: Excel e PDF':'Report scaricato');
+  }catch(e){ console.error(e); setText('rpErr','Report non creato: '+((e&&e.message)||e)); }
+  finally{ b.disabled=false; }
+}
+
+/* ================= v4.27: AVVISO FISSO QUANDO UN NUOVO UTENTE ENTRA (14/12/2026) =================
+   Per chi gestisce utenti (amministratori; titolari partner per i loro colleghi): ogni 60 secondi (subito al ritorno
+   sulla scheda) l'app rilegge l'elenco utenti e confronta con l'ultima situazione vista su questo dispositivo.
+   Un utente che era «in attesa del primo accesso» e ora ha scelto la password ed è entrato → avviso che resta finché
+   non lo chiudi. Gli avvisi non chiusi restano anche ricaricando la pagina (sul dispositivo). Il primo controllo in
+   assoluto registra solo il punto di partenza. Nessuna modifica al database. */
+var ACC={at:0, busy:false, uid:null}, ACC_OGNI=60000;
+function accKey(uid,k){ return 'lp_acc_'+k+'_'+uid; }
+function accGet(uid,k){ try{ return JSON.parse(localStorage.getItem(accKey(uid,k))||'null'); }catch(e){ return null; } }
+function accSet(uid,k,v){ try{ localStorage.setItem(accKey(uid,k),JSON.stringify(v)); }catch(e){} }
+function accPuo(){ return !!(USER && sbConnected && SB && !SHARE && !PW_OBBLIGO && typeof gestisceUtenti==='function' && gestisceUtenti()); }
+function accNuovi(prima, righe){
+  var ev=[], snapAt=prima&&prima.at||0, m=(prima&&prima.m)||{};
+  righe.forEach(function(u){ if(!u.registrato || !u.user_id || u.io || u.sospeso) return;
+    var p=m[u.user_id], dentro=!u.primo_accesso && !!u.ultimo_accesso;
+    if(!dentro) return;
+    if(p && p.pa) ev.push(u);                                                  /* era in attesa, ora è entrato */
+    else if(!p && snapAt && u.creato && Date.parse(u.creato)>snapAt-120000) ev.push(u);   /* creato ed entrato mentre eri via */
+  });
+  return ev;
+}
+async function accControlla(){
+  if(ACC.busy || !accPuo()) return; ACC.busy=true;
+  try{
+    var uid=USER.id, r=await SB.rpc('utenti_lista'); if(r.error) throw r.error;
+    var righe=r.data||[], prima=accGet(uid,'snap'), m={};
+    righe.forEach(function(u){ if(u.user_id) m[u.user_id]={pa:!!u.primo_accesso}; });
+    accSet(uid,'snap',{at:Date.now(), m:m});
+    if(prima){ var ev=accNuovi(prima,righe);
+      if(ev.length){ var lista=accGet(uid,'avvisi')||[];
+        ev.forEach(function(u){ if(lista.some(function(a){ return a.id===u.user_id; })) return;
+          lista.push({id:u.user_id, email:u.email, nome:((u.nome||'')+' '+(u.cognome||'')).trim(), az:u.ragione||'', tipo:u.tipo||'', at:u.ultimo_accesso}); });
+        accSet(uid,'avvisi',lista); accMostra(true);
+        try{ if(UT && UT.loaded){ UT.loaded=false; } }catch(e){} } }
+  } catch(e){ console.warn('avviso nuovi utenti',e); }
+  finally { ACC.at=Date.now(); ACC.busy=false; }
+}
+/* mostra gli avvisi non ancora chiusi (anche dopo un ricaricamento) */
+function accMostra(suona){
+  if(!USER) return; var lista=accGet(USER.id,'avvisi')||[]; if(!lista.length) return;
+  var st=$('cashStack'); if(!st){ st=document.createElement('div'); st.id='cashStack'; st.className='cashstack'; st.setAttribute('aria-live','polite'); document.body.appendChild(st); }
+  var nuovi=0;
+  lista.forEach(function(a){ if(st.querySelector('[data-acc="'+a.id+'"]')) return; accCard(st,a); nuovi++; });
+  if(nuovi && suona) accSuono();
+}
+function accCard(st,a){
+  var b=document.createElement('div'); b.className='cashcard acccard'; b.setAttribute('role','button'); b.tabIndex=0; b.setAttribute('data-acc',a.id);
+  var quando=a.at?new Date(a.at).toLocaleString(locLang(),{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+  b.innerHTML='<span class="cashcoin acccoin"><span class="cashic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/><path d="m16 11 2 2 4-4"/></svg></span></span>'+
+    '<span class="casht"><b>Nuovo utente entrato</b><span class="cashcli no-i18n">'+esc(a.nome||a.email)+'</span>'+
+    '<small class="no-i18n">'+esc([a.nome?a.email:'', a.az].filter(Boolean).join(' · '))+'</small>'+
+    '<small class="cashdett">Ha scelto la password ed è entrato nell\'app</small>'+(quando?'<small class="no-i18n">'+esc(quando)+'</small>':'')+'</span>'+
+    '<span class="cashbtns"><button type="button" class="cashx" title="Chiudi" aria-label="Chiudi">×</button></span>';
+  var chiudi=function(){ var l=(accGet(USER.id,'avvisi')||[]).filter(function(x){ return x.id!==a.id; }); accSet(USER.id,'avvisi',l);
+    b.classList.add('out'); setTimeout(function(){ b.remove(); },360); };
+  b.querySelector('.cashx').addEventListener('click',function(ev){ ev.stopPropagation(); chiudi(); });
+  var apri=async function(){ await openUtenti(); var u=(UT.rows||[]).filter(function(x){ return x.user_id===a.id; })[0]; if(u) openUtente(u); };
+  b.addEventListener('click',apri);
+  b.addEventListener('keydown',function(ev){ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); apri(); } });
+  st.insertBefore(b, st.firstChild);
+}
+/* due note morbide (non il suono dei pagamenti); segue lo stesso interruttore */
+function accSuono(){
+  if(!CASH.suono) return; var ctx=cashAudio(); if(!ctx) return;
+  try{ if(ctx.state==='suspended') ctx.resume(); var t=ctx.currentTime+0.03;
+    [[t,659.25],[t+0.16,987.77]].forEach(function(n){ var o=ctx.createOscillator(), g=ctx.createGain(); o.type='sine'; o.frequency.value=n[1];
+      g.gain.setValueAtTime(0.0001,n[0]); g.gain.exponentialRampToValueAtTime(0.18,n[0]+0.02); g.gain.exponentialRampToValueAtTime(0.0001,n[0]+0.7);
+      o.connect(g); g.connect(ctx.destination); o.start(n[0]); o.stop(n[0]+0.75); }); }catch(e){}
+}
+function accTick(){ if(document.visibilityState==='hidden') return; if(accPuo() && Date.now()-ACC.at>=ACC_OGNI) accControlla(); }
+if(typeof document!=='undefined'){
+  setInterval(accTick, 10000);
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible' && accPuo() && Date.now()-ACC.at>8000) accControlla(); });
+}
+
 /* ================= v4.26.2: CONTROLLO COMPLETO DELLE TRADUZIONI (14/12/2026) =================
    Scansione DE dell'app in produzione (Home, elenchi, Incassi, Anagrafica, Profilo, Utenti, Impostazioni, Listino,
    6 documenti firmati/emessi/inviati, scheda utente, guida) + controllo dei testi composti (v4.25–v4.26.1).
@@ -17757,6 +18362,67 @@ if(typeof EVT_LAB!=='undefined') Object.assign(EVT_LAB,{
   );
   I18N_FRAG=null;
 })();
+/* ================= v4.27: TRADUZIONI DI HOME, REPORT E AVVISO NUOVI UTENTI (14/12/2026) ================= */
+(function(){
+  var N={
+    "Scarica report":["Download report", "Raporu indir", "Bericht herunterladen"],
+    "Inviati al cliente, in bozza e decisi":["Sent to the customer, drafts and decided", "Müşteriye gönderilen, taslak ve sonuçlanan", "An den Kunden gesendet, Entwürfe und entschieden"],
+    "inviati, in attesa":["sent, awaiting reply", "gönderildi, yanıt bekleniyor", "gesendet, ausstehend"],
+    "in attesa · imponibile":["awaiting · taxable", "bekleyen · matrah", "ausstehend · netto"],
+    "conversione":["conversion", "dönüşüm", "Abschlussquote"],
+    "scadono entro 7 giorni":["expire within 7 days", "7 gün içinde sona eriyor", "laufen in 7 Tagen ab"],
+    "Ordini nati dai preventivi accettati, ancora in bozza":["Orders created from accepted quotes, still in draft", "Kabul edilen tekliflerden oluşan, hâlâ taslak siparişler", "Aus angenommenen Angeboten entstandene Bestellungen, noch im Entwurf"],
+    "ordini in bozza":["draft orders", "taslak sipariş", "Bestellungen im Entwurf"],
+    "giorni di attesa, il più vecchio":["days waiting, oldest", "bekleme günü, en eskisi", "Tage Wartezeit, die älteste"],
+    "firmati":["signed", "imzalı", "unterschrieben"],
+    "firmati nel mese · imponibile":["signed this month · taxable", "bu ay imzalanan · matrah", "in diesem Monat unterschrieben · netto"],
+    "Da firmare e firmati, con le richieste di pagamento inviate":["To be signed and signed, including payment requests sent", "İmzalanacak ve imzalı, gönderilen ödeme talepleri dahil", "Zu unterschreiben und unterschrieben, einschließlich gesendeter Zahlungsanforderungen"],
+    "Ordini in preparazione, non ancora emessi":["Orders being prepared, not yet issued", "Hazırlanan, henüz düzenlenmemiş siparişler", "Bestellungen in Vorbereitung, noch nicht ausgestellt"],
+    "ultima modifica":["last edited", "son değişiklik", "zuletzt geändert"],
+    "oggi":["today", "bugün", "heute"],
+    "da pagare":["to pay", "ödenecek", "zu zahlen"],
+    "importo da pagare":["amount to pay", "ödenecek tutar", "zu zahlender Betrag"],
+    "Noleggi, canoni Stripe e software ad abbonamento":["Rentals, Stripe fees and subscription software", "Kiralamalar, Stripe ücretleri ve abonelikli yazılımlar", "Mieten, Stripe-Gebühren und Abo-Software"],
+    "Cosa vuoi scaricare":["What do you want to download", "Ne indirmek istiyorsunuz", "Was möchten Sie herunterladen"],
+    "Incassi":["Collections", "Tahsilatlar", "Zahlungseingänge"],
+    "Scadenze e rate":["Due dates and instalments", "Vadeler ve taksitler", "Fälligkeiten und Raten"],
+    "Preventivi e ordini":["Quotes and orders", "Teklifler ve siparişler", "Angebote und Bestellungen"],
+    "Ogni incasso del periodo: data, documento, cliente, rata, metodo, riferimento e importo.":["Every collection in the period: date, document, customer, instalment, method, reference and amount.", "Dönemdeki her tahsilat: tarih, belge, müşteri, taksit, yöntem, referans ve tutar.", "Jeder Zahlungseingang im Zeitraum: Datum, Dokument, Kunde, Rate, Methode, Referenz und Betrag."],
+    "Ogni rata dei piani: scadenza, importo, pagato, residuo, stato e giorni di ritardo.":["Every instalment of the plans: due date, amount, paid, outstanding, status and days overdue.", "Planlardaki her taksit: vade, tutar, ödenen, kalan, durum ve gecikme günleri.", "Jede Rate der Pläne: Fälligkeit, Betrag, bezahlt, offen, Status und Tage überfällig."],
+    "Fatture emesse nel periodo e incassi ancora da fatturare: numero, date, importo, stato SDI e pagamento.":["Invoices issued in the period and collections not yet invoiced: number, dates, amount, SDI status and payment.", "Dönemde düzenlenen faturalar ve henüz faturalanmamış tahsilatlar: numara, tarihler, tutar, SDI durumu ve ödeme.", "Im Zeitraum ausgestellte Rechnungen und noch nicht abgerechnete Zahlungseingänge: Nummer, Daten, Betrag, SDI-Status und Zahlung."],
+    "Documenti con data nel periodo: numero, tipo, stato, cliente, imponibile, IVA, totale, firma e venditore.":["Documents dated in the period: number, type, status, customer, taxable, VAT, total, signature and seller.", "Tarihi dönem içinde olan belgeler: numara, tür, durum, müşteri, matrah, KDV, toplam, imza ve satıcı.", "Dokumente mit Datum im Zeitraum: Nummer, Art, Status, Kunde, netto, MwSt., Summe, Unterschrift und Verkäufer."],
+    "Mese in corso":["This month", "Bu ay", "Aktueller Monat"],
+    "Mese scorso":["Last month", "Geçen ay", "Letzter Monat"],
+    "Ultimi 30 giorni":["Last 30 days", "Son 30 gün", "Letzte 30 Tage"],
+    "Ultimi 3 mesi":["Last 3 months", "Son 3 ay", "Letzte 3 Monate"],
+    "Ultimi 12 mesi":["Last 12 months", "Son 12 ay", "Letzte 12 Monate"],
+    "Anno in corso":["This year", "Bu yıl", "Laufendes Jahr"],
+    "Anno scorso":["Last year", "Geçen yıl", "Letztes Jahr"],
+    "Da sempre":["All time", "Tüm zamanlar", "Gesamter Zeitraum"],
+    "Date a scelta":["Custom dates", "Özel tarihler", "Eigene Daten"],
+    "Dal":["From", "Başlangıç", "Vom"],
+    "Al":["To", "Bitiş", "Bis"],
+    "Nelle scadenze, aggiungi anche le rate future ancora da pagare":["In due dates, also add future instalments still to pay", "Vadelere henüz ödenmemiş gelecek taksitleri de ekle", "Bei den Fälligkeiten auch künftige, noch offene Raten aufnehmen"],
+    "Formato":["Format", "Biçim", "Format"],
+    "Excel (.xlsx)":["Excel (.xlsx)", "Excel (.xlsx)", "Excel (.xlsx)"],
+    "Excel e PDF":["Excel and PDF", "Excel ve PDF", "Excel und PDF"],
+    "Lingua del report":["Report language", "Rapor dili", "Sprache des Berichts"],
+    "Il report contiene i documenti che vedi nell'app. Excel: un foglio per report, con filtri e importi come numeri. PDF: pronto da stampare o inviare.":["The report contains the documents you see in the app. Excel: one sheet per report, with filters and amounts as numbers. PDF: ready to print or send.", "Rapor, uygulamada gördüğünüz belgeleri içerir. Excel: her rapor için bir sayfa, filtreler ve sayı olarak tutarlar. PDF: yazdırmaya veya göndermeye hazır.", "Der Bericht enthält die Dokumente, die Sie in der App sehen. Excel: ein Blatt pro Bericht, mit Filtern und Beträgen als Zahlen. PDF: bereit zum Drucken oder Versenden."],
+    "Scarica":["Download", "İndir", "Herunterladen"],
+    "Scegli almeno un report.":["Choose at least one report.", "En az bir rapor seçin.", "Wählen Sie mindestens einen Bericht."],
+    "Indica le date di inizio e fine.":["Enter the start and end dates.", "Başlangıç ve bitiş tarihlerini girin.", "Geben Sie Start- und Enddatum ein."],
+    "Report scaricati: Excel e PDF":["Reports downloaded: Excel and PDF", "Raporlar indirildi: Excel ve PDF", "Berichte heruntergeladen: Excel und PDF"],
+    "Report scaricato":["Report downloaded", "Rapor indirildi", "Bericht heruntergeladen"],
+    "Nuovo utente entrato":["New user signed in", "Yeni kullanıcı giriş yaptı", "Neuer Benutzer angemeldet"],
+    "Ha scelto la password ed è entrato nell'app":["Chose their password and signed in to the app", "Şifresini seçti ve uygulamaya giriş yaptı", "Hat sein Passwort gewählt und sich in der App angemeldet"]
+  };
+  for(var k in N){ var a=I18N[k]; if(!a) I18N[k]=N[k]; else { for(var i=0;i<3;i++) if(a[i]==null) a[i]=N[k][i]; } }
+  I18N_RX.push(
+    [/^firmati nel mese · imponibile · (\d+)$/,'signed this month · taxable · $1','bu ay imzalanan · matrah · $1','in diesem Monat unterschrieben · netto · $1'],
+    [/^Report non creato: (.+)$/,'Report not created: $1','Rapor oluşturulamadı: $1','Bericht nicht erstellt: $1']
+  );
+  I18N_FRAG=null;
+})();
 /* ================= v4.20: USCITA DA UNA BOZZA CON MODIFICHE NON SALVATE (10/12/2026) =================
    Richiesta di Edoardo: uscendo da una bozza, o tornando indietro, l'app chiede se salvare.
    Vale per la freccia dell'editor, la Home, ogni passaggio a un'altra schermata, l'apertura di un altro
@@ -17829,7 +18495,7 @@ async function editEsciOk(){ if(ESCI_OK || !editModificato()) return true; retur
   });
 })();
 
-var APP_VERSION='v4.26.2';
+var APP_VERSION='v4.27';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
