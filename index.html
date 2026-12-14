@@ -2503,6 +2503,63 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
     .hubgrps .bigtile .bt small{display:none}
     .hubgrps .bigtile .bg{width:auto;padding:6px 12px;font-size:12px}
   }
+  /* ================= v4.27.3: Home · numeri in colonne fisse, stati e pulsante d'azione nelle righe =================
+     Righe larghe: 3 colonne di numeri da --hcol e una colonna --hcta per il pulsante, allineate fra tutte le righe
+     (il numero in più, se compare, va a sinistra). Righe strette: il pulsante diventa una barra in fondo alla riga. */
+  .hub{--hcol:150px;--hcta:144px}
+  .frw{position:relative;min-width:0}
+  .frw:has(> .fincard.hide){display:none}
+  .fin.fintesta .frw{margin-bottom:10px}
+  .fin.fintesta .frw > .fincard{margin-bottom:0}
+  .hublist > .frw{display:flex;flex-direction:column}
+  .hublist > .frw > .fincard{flex:1 1 auto}
+  .hub .fincard .fsp{display:none}
+  .hub .fincard.attn::after{display:none}
+  .hub .fincard .pk-c.zero b{color:var(--muted);font-weight:500}
+  .hub .fincard .pk-c.todo{position:relative;padding-left:14px}
+  .hub .fincard .pk-c.todo::before{content:"";position:absolute;left:0;top:7px;width:8px;height:8px;border-radius:50%;background:#D99A1E}
+  .hub .fincard .pk-c.todo b,.hub .fincard .pk-c.todo small{color:#8A5A00}
+  .hub .fincard .pk-c.warn small{color:#B4462E}
+  .hub .fincard .pk-c.pk-x{visibility:hidden}
+  .fcta{position:absolute;z-index:2;left:18px;right:16px;bottom:11px;height:38px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#fff;
+    color:var(--ink);font:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;transition:background .15s,border-color .15s}
+  .fcta:hover{border-color:currentColor;background:#F7FAF9}
+  .fcta:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+  .fcta.fc-warn{color:#B4462E;border-color:#E9B8AC}
+  .fcta.fc-fat{color:#3F4AA8;border-color:#C9CDEB}
+  .fcta.fc-prev{color:#1F4F85;border-color:#BFD3EA}
+  .fcta.fc-ord{color:#0E5F5D;border-color:#B9DAD8}
+  .frw:has(> .fcta:not(.hide)) > .fincard{padding-bottom:58px}
+  @container hub (min-width:940px){
+    .fin.fintesta .fincard{flex-wrap:nowrap;padding-right:16px}
+    .fin.fintesta .fincard .fk{display:flex;flex:0 0 auto;gap:16px;align-items:flex-start}
+    .fin.fintesta .fincard .pk-c{flex:0 0 var(--hcol);width:var(--hcol);min-width:0;max-width:none}
+    .fin.fintesta .fincard .pk-c small{white-space:normal;line-height:1.25}
+    .fin.fintesta .fincard .fsp{display:block;flex:0 0 var(--hcta)}
+    .fin.fintesta .frw:has(> .fcta:not(.hide)) > .fincard{padding-bottom:12px}
+    .fin.fintesta .fcta{left:auto;right:50px;bottom:auto;top:50%;transform:translateY(-50%);width:var(--hcta)}
+  }
+  @container righe (min-width:900px){
+    .hublist .fincard{flex-wrap:nowrap;padding-right:16px}
+    .hublist .fincard .fk{order:2;flex:0 0 auto;gap:16px;margin-left:0;padding-top:0;border-top:0}
+    .hublist .fincard .pk-c{flex:0 0 var(--hcol);width:var(--hcol);min-width:0;max-width:none}
+    .hublist .fincard .fsp{display:block;order:2;flex:0 0 var(--hcta)}
+    .hublist .fincard .fgo{order:3}
+    .hublist .frw:has(> .fcta:not(.hide)) > .fincard{padding-bottom:12px}
+    .hublist .fcta{left:auto;right:50px;bottom:auto;top:50%;transform:translateY(-50%);width:var(--hcta)}
+  }
+  /* «Nuovo» accanto alle righe: icona a sinistra, titolo e riga di spiegazione a destra (più basso) */
+  @container hub (min-width:1200px){
+    .hubrow > .card2.new{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:14px;row-gap:2px;align-content:center;align-items:start;padding:14px 18px}
+    .hubrow > .card2.new .c2ic{grid-row:1 / span 2;align-self:center;width:40px;height:40px;border-radius:11px}
+    .hubrow > .card2.new .c2ic svg{width:21px;height:21px}
+    .hubrow > .card2.new .c2t{font-size:16px}
+    .hubrow > .card2.new .c2d{font-size:12.5px;line-height:1.35}
+  }
+  @media (max-width:600px){
+    .fcta{left:15px;right:12px;bottom:10px;height:36px}
+    .frw:has(> .fcta:not(.hide)) > .fincard{padding-bottom:54px}
+  }
   /* v4.27: finestra Scarica report */
   .rpcard{width:min(640px,100%)}
   .rpsez > b{display:block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
@@ -2739,92 +2796,95 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
         <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg></span>
         <span class="ft"><b>Pagamenti</b><small>Incassi dei documenti firmati · Stripe, bonifico, Ri.Ba., SDD</small></span>
         <span class="fk">
+          <span class="pk-c warn hide" id="pkKoW"><b id="pkKo">0</b><small>falliti o contestati</small></span>
           <span class="pk-c"><b id="pkDa">€ 0,00</b><small id="pkDaN">da incassare</small></span>
+          <span class="pk-c ok"><b id="pkIn">€ 0,00</b><small id="pkInN">incassato nel mese</small></span>
           <span class="pk-c"><b id="pkEl">0</b><small>addebiti in corso</small></span>
-          <span class="pk-c ok"><b id="pkIn">€ 0,00</b><small>incassato</small></span>
-          <span class="pk-c warn hide" id="pkKoW"><b id="pkKo">0</b><small>scaduti o da verificare</small></span>
         </span>
-        <span class="fgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+        <span class="fsp" aria-hidden="true"></span><span class="fgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
       </button>
+      <div class="frw">
       <button type="button" class="fincard f-rate" id="rateKpi" onclick="RATE_DOC=null;openIncassi(false,'rate')">
         <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/></svg></span>
         <span class="ft"><b>Rate e scadenze</b><small>Ogni rata dei piani di pagamento · avvisi, solleciti e ricevute</small></span>
         <span class="fk">
-          <span class="pk-c" id="rkScW"><b id="rkSc">0</b><small id="rkScN">scadute</small></span>
-          <span class="pk-c"><b id="rkIn">0</b><small id="rkInN">in scadenza · 7 giorni</small></span>
+          <span class="pk-c" id="rkScW"><b id="rkSc">€ 0,00</b><small id="rkScN">nessuna scaduta</small></span>
           <span class="pk-c"><b id="rk30">€ 0,00</b><small id="rk30N">prossimi 30 giorni</small></span>
+          <span class="pk-c"><b id="rkIn">0</b><small id="rkInN">in scadenza · 7 giorni</small></span>
         </span>
-        <span class="fgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+        <span class="fsp" aria-hidden="true"></span><span class="fgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
       </button>
+      <button type="button" class="fcta fc-warn hide" id="ctaRate" onclick="homeAzione('rate')">Sollecita</button>
+      </div>
+      <div class="frw">
       <button type="button" class="fincard f-fat hide" id="tileFatt" onclick="openIncassi(false,'fatture')">
         <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15l-2.5-1.5L15 22l-2.5-1.5L10 22l-2.5-1.5L5 22V3a1 1 0 0 1 1-1z"/><path d="M14 2v6h6"/><path d="M8.5 12h7M8.5 16h5"/></svg></span>
         <span class="ft"><b>Fatture</b><small>Fatture elettroniche collegate ai pagamenti · emissione via API (Sibill) in arrivo</small></span>
         <span class="fk">
-          <span class="pk-c"><b id="fhDe">0</b><small>da emettere</small></span>
+          <span class="pk-c" id="fhDeW"><b id="fhDe">0</b><small>da emettere</small></span>
           <span class="pk-c"><b id="fhNp">€ 0,00</b><small>non pagate</small></span>
-          <span class="pk-c warn hide" id="fhKoW"><b id="fhKo">0</b><small>scadute o scartate</small></span>
+          <span class="pk-c" id="fhKoW"><b id="fhKo">0</b><small>scadute o scartate</small></span>
         </span>
-        <span class="fgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+        <span class="fsp" aria-hidden="true"></span><span class="fgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
       </button>
+      <button type="button" class="fcta fc-fat hide" id="ctaFat" onclick="homeAzione('fatture')">Registra fattura</button>
+      </div>
     </section>
 
     <div class="hubsec hs-prev" id="secPrev">Preventivi</div>
     <div class="hubrow k-prev">
     <button class="card2 new" type="button" onclick="newPreventivo()">
       <div class="c2ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></div><div class="c2t">Nuovo preventivo</div>
-      <div class="c2d">L'idea dei costi per il prospect · si accetta dal link</div></button>
+      <div class="c2d">Si accetta dal link</div></button>
       <div class="hublist">
+        <div class="frw">
         <button type="button" class="fincard hr" onclick="showList('p_all','preventivo')">
           <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></span>
           <span class="ft"><b>Preventivi</b><small>Inviati al cliente, in bozza e decisi</small></span>
           <span class="fk">
-            <span class="pk-c"><b id="cntPrevInv">0</b><small>inviati, in attesa</small></span>
-            <span class="pk-c"><b id="hkPrevVal">€ 0,00</b><small>in attesa · imponibile</small></span>
-            <span class="pk-c"><b id="cntPrevBoz">0</b><small>bozze</small></span>
-            <span class="pk-c ok"><b id="cntPrevConv">—</b><small>conversione</small></span>
             <span class="pk-c warn hide" id="hkPrevScW"><b id="hkPrevSc">0</b><small>scadono entro 7 giorni</small></span>
+            <span class="pk-c"><b id="hkPrevVal">€ 0,00</b><small id="hkPrevValN">inviati, in attesa</small></span>
+            <span class="pk-c"><b id="cntPrevBoz">0</b><small>bozze</small></span>
+            <span class="pk-c" id="cntPrevAccW"><b id="cntPrevAcc">0</b><small>accettati, da completare</small></span>
           </span>
-          <span class="fgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+          <span class="fsp" aria-hidden="true"></span><span class="fgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
         </button>
-        <button type="button" class="fincard hr" id="hrAcc" onclick="showList('bozza','ordine')">
-          <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span>
-          <span class="ft"><b>Accettati · da completare</b><small>Ordini nati dai preventivi accettati, ancora in bozza</small></span>
-          <span class="fk">
-            <span class="pk-c"><b id="cntPrevAcc">0</b><small>ordini in bozza</small></span>
-            <span class="pk-c"><b id="hkAccVal">€ 0,00</b><small>imponibile</small></span>
-            <span class="pk-c"><b id="hkAccOld">—</b><small id="hkAccOldN">giorni di attesa, il più vecchio</small></span>
-          </span>
-          <span class="fgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
-        </button>
+        <button type="button" class="fcta fc-prev hide" id="ctaAcc" onclick="homeAzione('accettati')">Completa</button>
+        </div>
       </div>
     </div>
     <div class="hubsec hs-ord" id="secDoc">Ordini</div>
     <div class="hubrow k-ord">
     <button class="card2 new" type="button" onclick="newDoc()">
       <div class="c2ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></div><div class="c2t">Nuovo ordine</div>
-      <div class="c2d">Copia Commissioni senza preventivo · numero all'emissione</div></button>
+      <div class="c2d">Senza preventivo · numero assegnato all'emissione</div></button>
       <div class="hublist">
+        <div class="frw">
         <button type="button" class="fincard hr" onclick="showList('emesso')">
           <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M9 15l2 2 4-4"/></svg></span>
-          <span class="ft"><b>Ordini emessi</b><small>Da firmare e firmati, con le richieste di pagamento inviate</small></span>
+          <span class="ft"><b>Ordini emessi</b><small>Da firmare e firmati<span class="hide" id="cntEmessiPgW"> · <span id="cntEmessiPg" class="no-i18n">0</span> <span id="cntEmessiPgT">richieste di pagamento</span></span></small></span>
           <span class="fk">
             <span class="pk-c" id="hkDaFirmW"><b id="hkDaFirm">0</b><small>da firmare</small></span>
-            <span class="pk-c ok"><b id="hkFirm">0</b><small>firmati</small></span>
-            <span class="pk-c"><b id="hkFirmMese">€ 0,00</b><small id="hkFirmMeseN">firmati nel mese · imponibile</small></span>
-            <span class="pk-c hide" id="cntEmessiPgW"><b id="cntEmessiPg">0</b><small id="cntEmessiPgT">richieste di pagamento</small></span>
+            <span class="pk-c"><b id="hkFirmMese">€ 0,00</b><small id="hkFirmMeseN">firmati nel mese</small></span>
+            <span class="pk-c"><b id="hkFirm">0</b><small>firmati in totale</small></span>
           </span>
-          <span class="fgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+          <span class="fsp" aria-hidden="true"></span><span class="fgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
         </button>
+        <button type="button" class="fcta fc-ord hide" id="ctaFirma" onclick="homeAzione('firma')">Promemoria firma</button>
+        </div>
+        <div class="frw">
         <button type="button" class="fincard hr" onclick="showList('bozza')">
           <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
           <span class="ft"><b>Bozze di ordine</b><small>Ordini in preparazione, non ancora emessi</small></span>
           <span class="fk">
-            <span class="pk-c"><b id="cntBozze">0</b><small>bozze in memoria</small></span>
-            <span class="pk-c"><b id="hkBozVal">€ 0,00</b><small>imponibile</small></span>
+            <span class="pk-c"><b id="hkBozVal">€ 0,00</b><small id="hkBozValN">imponibile</small></span>
             <span class="pk-c"><b id="hkBozUlt">—</b><small>ultima modifica</small></span>
+            <span class="pk-c pk-x" aria-hidden="true"></span>
           </span>
-          <span class="fgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+          <span class="fsp" aria-hidden="true"></span><span class="fgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
         </button>
+        <button type="button" class="fcta fc-ord hide" id="ctaBoz" onclick="homeAzione('bozza')">Riprendi</button>
+        </div>
       </div>
     </div>
   <div class="hubsec hs-pg hide" id="secPg">Pagamenti e abbonamenti</div>
@@ -2837,22 +2897,21 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
         <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg></span>
         <span class="ft"><b>Richieste di pagamento</b><small>Senza preventivo né ordine · il cliente paga dal link</small></span>
         <span class="fk">
-          <span class="pk-c"><b id="cntPgInv">0</b><small>da pagare</small></span>
-          <span class="pk-c"><b id="hkPgDov">€ 0,00</b><small>importo da pagare</small></span>
+          <span class="pk-c"><b id="hkPgDov">€ 0,00</b><small><span id="cntPgInv" class="no-i18n">0</span> da pagare</small></span>
           <span class="pk-c ok"><b id="hkPgPag">0</b><small>pagate</small></span>
           <span class="pk-c"><b id="cntPgBoz">0</b><small>bozze</small></span>
         </span>
-        <span class="fgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+        <span class="fsp" aria-hidden="true"></span><span class="fgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
       </button>
       <button type="button" class="fincard hr c-abb" id="tileAbb" onclick="RATE_DOC=null;openIncassi(false,'abbonamenti')">
         <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></span>
         <span class="ft"><b>Abbonamenti</b><small>Noleggi, canoni Stripe e software ad abbonamento</small></span>
         <span class="fk">
+          <span class="pk-c" id="hkAbbRinW"><b id="cntAbbRin">0</b><small>da rinnovare</small></span>
           <span class="pk-c"><b id="cntAbbAtt">0</b><small>attivi</small></span>
           <span class="pk-c"><b id="cntAbbMese">€ 0,00</b><small>al mese</small></span>
-          <span class="pk-c" id="hkAbbRinW"><b id="cntAbbRin">0</b><small>da rinnovare</small></span>
         </span>
-        <span class="fgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+        <span class="fsp" aria-hidden="true"></span><span class="fgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
       </button>
     </div>
   </div>
@@ -7377,7 +7436,6 @@ function refreshCounts(){ var tutti=Store.list();
   var ao=a.concat(pgl.filter(pgInOrdini)), pgEm=pgl.filter(function(r){ return r.status==='inviato'; }).length;
   setText('cntEmessi',a.filter(function(r){return r.status==='emesso'||r.status==='firmato';}).length+pgEm);
   setText('cntEmessiPg',pgEm); setText('cntEmessiPgT',pgEm===1?'richiesta di pagamento':'richieste di pagamento'); var ep=$('cntEmessiPgW'); if(ep) ep.classList.toggle('hide',!pgEm);
-  setText('cntBozze',a.filter(function(r){return r.status==='bozza';}).length);
   Object.keys(FILTERS).forEach(function(k){ setText('fc_'+k, (k.indexOf('p_')===0?pv:k.indexOf('g_')===0?pgl:ao).filter(FILTERS[k]).length); });
  prevHubCounts(pv,a);
  /* v4.17: Home · Pagamenti diretti, solo per il team */
@@ -7874,18 +7932,22 @@ function renderPayKpi(){
       npF=rf.filter(function(q){ return q.t==='f' && FAT_APERTE.indexOf(q.p.stato)>=0; }),
       koF=rf.filter(function(q){ return q.t==='f' && (q.p.stato==='scaduta' || q.f.stato==='scartata'); });
     setKpi('fhDe',deF.length); setKpi('fhNp',eurC(npF.reduce(function(a,q){ return a+(q.p.res||0); },0)));
-    setKpi('fhKo',koF.length); $('fhKoW').classList.toggle('hide',!koF.length); }
+    setKpi('fhKo',koF.length); $('fhKoW').classList.toggle('warn',koF.length>0);
+    homeCta('ctaFat', deF.length>0); }
   var ap=v.filter(function(x){ return x.stato==='aperto'; });
   setKpi('pkDa',eurC(ap.reduce(function(a,x){ return a+x.dovuto; },0))); setText('pkDaN','da incassare · '+docN(ap.length));
   setKpi('pkEl',v.filter(function(x){ return x.stato==='elaborazione'; }).length);
-  setKpi('pkIn',eurC(v.reduce(function(a,x){ return a+x.inc; },0)));
-  var ko=v.filter(function(x){ return x.scaduto || x.k==='fallito' || x.k==='contestato'; });
+  /* v4.27.3: incassato del mese corrente (stessi movimenti del Riepilogo); lo scaduto è solo in Rate e scadenze */
+  var meseIn=oggiIso().slice(0,7), incM=0;
+  v.forEach(function(x){ incEventi(x).forEach(function(e){ if((''+e.at).slice(0,7)===meseIn) incM+=e.c; }); });
+  setKpi('pkIn',eurC(incM));
+  var ko=v.filter(function(x){ return x.k==='fallito' || x.k==='contestato'; });
   setKpi('pkKo',ko.length); $('pkKoW').classList.toggle('hide',!ko.length);
   setText('finAgg', PAY_AT ? 'Aggiornato alle '+new Date(PAY_AT).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}) : 'In tempo reale');
   var ft=$('ftIncassare'); if(ft) ft.classList.toggle('hide',!(stripeOn() || Object.keys(PAG).length));
   /* v4.18: Rate e scadenze, Abbonamenti; riquadri con qualcosa da fare */
   try{ renderRateHome(v); }catch(e){ console.error(e); }
-  var pa=$('cntPrevAcc'), tp=pa&&pa.closest('.card2,.fincard'); if(tp) tp.classList.toggle('attn', (+pa.textContent||0)>0);
+  try{ homeStati(); }catch(e){ console.warn(e); }
   /* v4.27: richieste di pagamento: importo ancora da pagare e richieste pagate */
   var pgv=v.filter(function(x){ return tipoRec(x.r)==='pagamento'; });
   setText('hkPgDov', eurC(pgv.filter(function(x){ return x.stato==='aperto'; }).reduce(function(a,x){ return a+x.dovuto; },0)));
@@ -8697,7 +8759,8 @@ function renderAbb(){
 /* Home: riquadro Rate e scadenze, riquadro Abbonamenti, conteggi delle schede */
 function renderRateHome(v){
   var rate=rateDelle(v), k=rateKpi(rate);
-  setKpi('rkSc',k.sc.length); setText('rkScN', k.sc.length?eurC(rateSomma(k.sc))+' '+T('scadute'):T('nessuna scaduta'));
+  setKpi('rkSc',eurC(rateSomma(k.sc))); setText('rkScN', k.sc.length?k.sc.length+' '+T(k.sc.length===1?'rata scaduta':'rate scadute'):T('nessuna scaduta'));
+  homeCta('ctaRate', k.sc.length>0);
   setKpi('rkIn',k.in.length); setText('rkInN', T('in scadenza · 7 giorni'));
   setKpi('rk30',eurC(rateSomma(k.g30))); setText('rk30N', T('prossimi 30 giorni')+' · '+T(rateN(k.g30.length)));
   var w=$('rkScW'); if(w) w.classList.toggle('warn',k.sc.length>0);
@@ -14374,11 +14437,29 @@ function listHeader(){
 function listNuovo(){ return LIST_TIPO==='preventivo'?newPreventivo():LIST_TIPO==='pagamento'?newPagamento():newDoc(); }
 function prevHubCounts(pv, ord){
   var n=function(s){ return pv.filter(function(r){ return r.status===s; }).length; };
-  setText('cntPrevInv', n('inviato')); setText('cntPrevBoz', n('bozza'));
-  var dec=n('accettato')+n('rifiutato')+n('scaduto');
-  setText('cntPrevConv', dec?Math.round(n('accettato')/dec*100)+'%':'—');
-  setText('cntPrevAcc', ord.filter(function(r){ return r.preventivoId && r.status==='bozza'; }).length);
+  setText('cntPrevBoz', n('bozza'));
+  setText('hkPrevValN', n('inviato')+' '+T(n('inviato')===1?'inviato, in attesa':'inviati, in attesa'));
+  /* v4.27.3: la conversione resta nel Riepilogo; gli accettati da completare sono un numero della riga Preventivi */
+  var nAcc=ord.filter(function(r){ return r.preventivoId && r.status==='bozza'; }).length;
+  setText('cntPrevAcc', nAcc); homeTodo('cntPrevAccW', nAcc>0); homeCta('ctaAcc', nAcc>0);
   try{ hubKpi(pv,ord); }catch(e){ console.warn(e); }
+}
+/* v4.27.3: Home · pulsante d'azione nelle righe, stati dei numeri (zero spento, da fare in ambra, problema in rosso) */
+var HUB_BOZ=null;
+function homeCta(id,on){ var b=$(id); if(b) b.classList.toggle('hide',!on); }
+function homeTodo(id,on){ var e=$(id); if(e) e.classList.toggle('todo',!!on); }
+function homeStati(){
+  var fd=$('fhDe'); homeTodo('fhDeW', fd && (+fd.textContent||0)>0);
+  document.querySelectorAll('#viewHub .fincard .pk-c > b').forEach(function(b){
+    var t=(b.textContent||'').trim(); b.parentNode.classList.toggle('zero', t===''||t==='0'||t==='€ 0,00'||t==='—');
+  });
+}
+function homeAzione(k){
+  if(k==='rate'){ RATE_DOC=null; RATE_F.stato='scadute'; RATE_F.vista='scad'; openIncassi(false,'rate'); }
+  else if(k==='fatture'){ FAT_F.stato='daemettere'; openIncassi(false,'fatture'); }
+  else if(k==='accettati') showList('bozza','ordine');
+  else if(k==='firma') showList('emesso');
+  else if(k==='bozza'){ if(HUB_BOZ) openDoc(HUB_BOZ); else showList('bozza'); }
 }
 /* v4.27: indicazioni in più nelle righe della Home (imponibile dei documenti: r.importo, in euro) */
 function hubImp(a){ return a.reduce(function(s,r){ return s+Math.round((+r.importo||0)*100); },0); }
@@ -14388,17 +14469,17 @@ function hubKpi(pv,ord){
   setText('hkPrevVal', eurC(hubImp(inv)));
   var sc=inv.filter(function(r){ return isoOk(r.validoFino) && r.validoFino>=oggi && r.validoFino<=g7; });
   setText('hkPrevSc', sc.length); var w=$('hkPrevScW'); if(w) w.classList.toggle('hide',!sc.length);
-  var acc=ord.filter(function(r){ return r.preventivoId && r.status==='bozza'; });
-  setText('hkAccVal', eurC(hubImp(acc)));
-  var vecchio=acc.map(function(r){ return (''+(r.created_at||r.data||'')).slice(0,10); }).filter(isoOk).sort()[0];
-  setText('hkAccOld', vecchio?String(Math.max(0,giorniDa(vecchio))):'—');
   var em=ord.filter(function(r){ return r.status==='emesso'; }), fi=ord.filter(function(r){ return r.status==='firmato'; });
   setText('hkDaFirm', em.length); setText('hkFirm', fi.length);
-  var dw=$('hkDaFirmW'); if(dw) dw.classList.toggle('warn', em.some(function(r){ var d=(''+(r.updated_at||r.data||'')).slice(0,10); return isoOk(d) && giorniDa(d)>7; }));
+  var dw=$('hkDaFirmW'), vecchi=em.some(function(r){ var d=(''+(r.updated_at||r.data||'')).slice(0,10); return isoOk(d) && giorniDa(d)>7; });
+  if(dw) dw.classList.toggle('warn', vecchi); homeTodo('hkDaFirmW', em.length>0 && !vecchi); homeCta('ctaFirma', em.length>0);
   var fm=fi.filter(function(r){ return (dataFirmaDoc(r)||'').slice(0,7)===mese; });
-  setText('hkFirmMese', eurC(hubImp(fm))); setText('hkFirmMeseN', T('firmati nel mese · imponibile')+' · '+fm.length);
+  setText('hkFirmMese', eurC(hubImp(fm))); setText('hkFirmMeseN', fm.length+' '+T('firmati nel mese'));
   var bz=ord.filter(function(r){ return r.status==='bozza'; });
   setText('hkBozVal', eurC(hubImp(bz)));
+  setText('hkBozValN', bz.length?bz.length+' '+T(bz.length===1?'bozza':'bozze')+' · '+T('imponibile'):T('imponibile'));
+  var bzU=bz.slice().sort(function(a,b){ return (''+(b.updated_at||'')).localeCompare(''+(a.updated_at||'')); })[0];
+  HUB_BOZ=bzU?bzU.id:null; homeCta('ctaBoz', bz.length>0);
   var ult=bz.map(function(r){ return (''+(r.updated_at||'')).slice(0,10); }).filter(isoOk).sort().slice(-1)[0];
   setText('hkBozUlt', ult?(ult===oggi?T('oggi'):isoFmt(ult)):'—');
 }
@@ -18564,7 +18645,33 @@ async function editEsciOk(){ if(ESCI_OK || !editModificato()) return true; retur
   });
 })();
 
-var APP_VERSION='v4.27.2';
+/* ================= v4.27.3: TRADUZIONI DELLA HOME OTTIMIZZATA (14/12/2026) ================= */
+(function(){
+  var N={
+    "falliti o contestati":["failed or disputed", "başarısız veya itiraz edilmiş", "fehlgeschlagen oder angefochten"],
+    "incassato nel mese":["collected this month", "bu ay tahsil edilen", "in diesem Monat eingegangen"],
+    "rata scaduta":["overdue instalment", "vadesi geçmiş taksit", "überfällige Rate"],
+    "rate scadute":["overdue instalments", "vadesi geçmiş taksit", "überfällige Raten"],
+    "inviato, in attesa":["sent, awaiting reply", "gönderildi, yanıt bekleniyor", "gesendet, ausstehend"],
+    "accettati, da completare":["accepted, to complete", "kabul edildi, tamamlanacak", "angenommen, zu vervollständigen"],
+    "firmati nel mese":["signed this month", "bu ay imzalanan", "in diesem Monat unterschrieben"],
+    "firmati in totale":["signed in total", "toplam imzalı", "insgesamt unterschrieben"],
+    "Da firmare e firmati":["To be signed and signed", "İmzalanacak ve imzalı", "Zu unterschreiben und unterschrieben"],
+    "bozza":["draft", "taslak", "Entwurf"],
+    "bozze":["drafts", "taslak", "Entwürfe"],
+    "imponibile":["taxable", "matrah", "netto"],
+    "Si accetta dal link":["Accepted from the link", "Bağlantıdan kabul edilir", "Wird über den Link angenommen"],
+    "Senza preventivo · numero assegnato all'emissione":["Without a quote · number assigned on issue", "Teklifsiz · numara düzenlenirken verilir", "Ohne Angebot · Nummer bei Ausstellung"],
+    "Sollecita":["Send reminder", "Hatırlat", "Mahnen"],
+    "Registra fattura":["Record invoice", "Faturayı kaydet", "Rechnung erfassen"],
+    "Promemoria firma":["Signature reminder", "İmza hatırlatması", "An Unterschrift erinnern"],
+    "Riprendi":["Resume", "Devam et", "Fortsetzen"],
+    "Completa":["Complete", "Tamamla", "Vervollständigen"]
+  };
+  for(var k in N){ var a=I18N[k]; if(!a) I18N[k]=N[k]; else { if(a[0]==null) a[0]=N[k][0]; if(a[1]==null) a[1]=N[k][1]; if(a[2]==null) a[2]=N[k][2]; } }
+})();
+
+var APP_VERSION='v4.27.3';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
