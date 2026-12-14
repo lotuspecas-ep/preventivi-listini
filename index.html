@@ -1364,6 +1364,12 @@
   .utstato{padding:8px 11px;border-radius:9px;background:var(--tint2);border:1px solid var(--line);font-size:12px;color:var(--muted);margin-bottom:4px}
   .utbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
   .utatt{margin-top:12px;font-size:12.5px}
+  .utinv:empty{display:none}
+  .utinv{margin-top:10px;font-size:12.5px;line-height:1.55}
+  .utinv .warn,#utPw .warn{color:#8A5A12}
+  #utPw .accok,#utPw .accko{margin:0 0 10px;padding:8px 10px;border-radius:8px;font-size:13px}
+  #utPw .accok{background:#E8F5EE;color:#1F6B45}
+  #utPw .accko{background:#FFF3E6;color:#8A4A12}
   .utatt summary{cursor:pointer;font-weight:600;color:var(--teal-deep)}
   .tipopick.ruoli label small{min-height:2.6em}
   .accpw .pwrow a.tb{text-decoration:none}
@@ -2550,6 +2556,11 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
       <input id="remail" type="email" class="lin" placeholder="Email dell'account" autocomplete="username">
       <button class="lbtn" type="button" onclick="doReset()">Invia link di reset</button>
       <button class="linkbtn" type="button" onclick="authMode('authLogin')">Torna all'accesso</button>
+    </div>
+    <div id="authInvito" class="aform hide">
+      <p class="mfat">Benvenuto in Copia Commissioni. Premi «Continua» per scegliere la password del tuo accesso.</p>
+      <button class="lbtn" type="button" onclick="doAccesso()">Continua</button>
+      <button class="linkbtn" type="button" onclick="accessoTogli();authMode('authLogin')">Ho già una password: accedi</button>
     </div>
     <div id="authNewPw" class="aform hide">
       <input id="npass" type="password" class="lin" placeholder="Nuova password (min. 12 caratteri, lettere e numeri)" autocomplete="new-password">
@@ -4168,11 +4179,13 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
       <div id="utAzioni" class="utazioni hide">
         <div class="cesec">Accesso</div>
         <div class="utbtns">
+          <button class="tb ghost dark" type="button" id="utInvito" onclick="utInvita()">Invia invito via email</button>
           <button class="tb ghost dark" type="button" id="utReset" onclick="utAzione('reset')">Nuova password temporanea</button>
           <button class="tb ghost dark" type="button" id="utMfa" onclick="utAzione('azzera_mfa')">Azzera verifica in due passaggi</button>
           <button class="tb ghost dark" type="button" id="utSosp" onclick="utAzione('sospendi')">Sospendi accesso</button>
           <button class="tb ghost dark hide" type="button" id="utRiatt" onclick="utAzione('riattiva')">Riattiva accesso</button>
         </div>
+        <div class="note utinv" id="utInv"></div>
         <details class="utatt" id="utAttBox" ontoggle="if(this.open) utAttivita()"><summary>Ultime attività</summary><ul class="tline" id="utAtt"></ul></details>
       </div>
       <div class="accpw hide" id="utPw"></div>
@@ -6289,7 +6302,7 @@ async function syncDown(){
 /* ---- Auth ---- */
 function authMsg(t,ok){ var e=$('lerr'); if(e){ e.textContent=t||''; e.classList.toggle('okmsg',!!ok); } }
 function authMode(m){
-  ['authLogin','authReset','authNewPw','authMfa','authMfaSet'].forEach(function(id){ var el=$(id); if(el) el.classList.toggle('hide',id!==m); });
+  ['authLogin','authReset','authNewPw','authMfa','authMfaSet','authInvito'].forEach(function(id){ var el=$(id); if(el) el.classList.toggle('hide',id!==m); });
   authMsg('');
 }
 async function doLogin(){
@@ -6324,6 +6337,21 @@ async function doNewPw(){
 var ME={team:false,partner:null,rete:[],v41:false,v42:false,profilo:null,admin:false}, PW_OBBLIGO=false, MITT={};
 /* v4.13.2: link "password dimenticata" (type=recovery) o link scaduto: letti subito, prima che Supabase pulisca l'indirizzo */
 var PW_RECUPERO=/(^|[#&])type=recovery(&|$)/.test(location.hash||''), RECUPERO_SCADUTO=/(^|[#&])error_code=otp_expired(&|$)/.test(location.hash||'');
+/* v4.26.1: link dell'invito (?accesso=…, da lp-accessi). Il codice si usa solo quando l'utente preme "Continua":
+   gli antivirus della posta che aprono i link non lo consumano */
+var ACCESSO_TOKEN=(function(){ try{ return new URLSearchParams(location.search).get('accesso')||''; }catch(e){ return ''; } })();
+function accessoTogli(){ ACCESSO_TOKEN=''; try{ var q=new URLSearchParams(location.search); q.delete('accesso'); var s=q.toString(); history.replaceState(null,'',location.pathname+(s?'?'+s:'')); }catch(e){} }
+async function doAccesso(){
+  var tok=ACCESSO_TOKEN; if(!tok){ authMode('authLogin'); return; }
+  authMsg('Verifica del link…',true);
+  try{ var sb=await sbClient(); PW_RECUPERO=true;
+    var r=await sb.auth.verifyOtp({token_hash:tok, type:'recovery'});
+    accessoTogli();
+    if(r.error) throw r.error;
+    /* l'evento PASSWORD_RECOVERY porta alla scelta della password (onSignedIn) */
+  }catch(e){ PW_RECUPERO=false; accessoTogli(); authMode('authReset');
+    authMsg('Il link è scaduto o è già stato usato: chiedi un nuovo invito a chi ti ha invitato, oppure inserisci qui la tua email per ricevere un link per reimpostare la password.'); }
+}
 var APRI_DOPO=(function(){ try{ return new URLSearchParams(location.search).get('apri')||''; }catch(e){ return ''; } })();
 var MSG_PW_MFA='Per scegliere la nuova password inserisci prima il codice di 6 cifre dell\'app di autenticazione.';
 var LIV_T={standard:'Standard',pro:'Pro',premium:'Premium',cliente:'Cliente finale'};
@@ -6499,7 +6527,9 @@ async function cambiaPassword(){
 var ATT_LAB={email_inviata:'Email inviata da info@lotuspecas.it',email_non_inviata:'Email non inviata (errore del server di posta)',mfa_azzerata:'Verifica in due passaggi azzerata',lingua_modificata:'Lingua dell\'interfaccia cambiata',conferma_password_errata:'Password sbagliata in una conferma (eliminazione dal listino)',account_creato:'Account creato',permessi_modificati:'Tipologia o ruolo modificati',password_reimpostata:'Password temporanea assegnata',
   sospeso:'Accesso sospeso',riattivato:'Accesso riattivato',profilo_aggiornato:'Profilo aggiornato',password_cambiata:'Password cambiata',
   guida_vista:'Guida introduttiva completata',primo_accesso:'Primo accesso',login:'Accesso all\'app',logout:'Uscita dall\'app',
-  user_updated_password:'Password cambiata',user_recovery_requested:'Richiesta di reimpostazione password',user_signedup:'Registrazione'};
+  user_updated_password:'Password cambiata',user_recovery_requested:'Richiesta di reimpostazione password',user_signedup:'Registrazione',
+  invito_inviato:'Invito inviato via email da info@lotuspecas.it',invito_non_inviato:'Invito non inviato (errore)',password_whatsapp:'Password temporanea mandata su WhatsApp',
+  password_copiata:'Password temporanea copiata',invito_email_app:'Invito preparato nel programma di posta'};
 async function renderAttivita(host,uid){
   var ul=$(host); if(!ul) return;
   if(!ME.v42){ ul.innerHTML='<li class="note">Le attività si attivano con l\'aggiornamento del database (patch 2l).</li>'; return; }
@@ -6512,6 +6542,7 @@ async function renderAttivita(host,uid){
     var d=e.dettaglio||{}, extra=[];
     if(e.tipo==='documento' && d.numero) extra.push(d.numero+(d.a?' → '+d.a:''));
     if(/^email_/.test(e.azione) && d.a) extra.push('→ '+[].concat(d.a).join(', ')+(d.oggetto?' · '+d.oggetto:'')+(d.errore?' · '+d.errore:''));
+    if(/^invito_|^password_whatsapp$/.test(e.azione) && (d.a||d.errore)) extra.push((d.a?'→ '+d.a:'')+(d.rinvio?' · nuovo link':'')+(d.errore?' · '+d.errore:''));
     if(e.azione==='permessi_modificati' && d.dopo) extra.push((TIPI[d.dopo.tipo]||'')+(RUOLI[d.dopo.ruolo]?' · '+RUOLI[d.dopo.ruolo].t:''));
     if(e.azione==='lingua_modificata' && d.dopo) extra.push([d.prima,d.dopo].map(function(k){ return (LANGS.filter(function(x){ return x.k===k; })[0]||{t:k||'—'}).t; }).join(' → '));
     if(e.da && e.da.toLowerCase()!==io && e.tipo!=='accesso') extra.push('da '+e.da);
@@ -6571,7 +6602,7 @@ async function openUtenti(){
   showView('utenti'); $('utBody').innerHTML='<tr><td colspan="5" class="note">Caricamento…</td></tr>';
   if(!CLI.loaded) await loadClienti();
   await loadUtenti(true); renderUtenti();
-  setText('utNote', isAdmin() ? 'Gli inviti non partono in automatico: dopo l\'invito l\'app prepara l\'email con il link e il messaggio WhatsApp con la password temporanea.'
+  setText('utNote', isAdmin() ? 'L\'invito parte da info@lotuspecas.it con il link per scegliere la password (valido 24 ore). La password temporanea, se serve, la mandi su WhatsApp. Dal profilo dell\'utente puoi rinviarlo: la password non cambia finché l\'utente non ne sceglie una.'
     : 'Gestisci i colleghi della tua azienda'+(gestisceRete()?' e gli utenti della tua rete':'')+'. Gli utenti del team Lotus Pecas li gestisce Lotus Pecas.');
 }
 function utStato(u){
@@ -6710,8 +6741,14 @@ function openUtente(u,preset){
   $('utMfa').classList.toggle('hide',!(u&&u.registrato&&!u.io));
   if(u&&u.registrato){ $('utSosp').classList.toggle('hide',!!u.sospeso); $('utRiatt').classList.toggle('hide',!u.sospeso);
     var st=utStato(u); $('utStato').innerHTML='<span class="accst '+(st.k==='ok'?'ok':st.k==='sospesi'?'ko':'wait')+'">'+esc(st.t)+'</span> '+(u.ultimo_accesso?'Ultimo accesso '+esc(new Date(u.ultimo_accesso).toLocaleString('it-IT')):'Mai entrato')+' · account dal '+esc(new Date(u.creato).toLocaleDateString('it-IT'));
-    $('utStato').classList.remove('hide'); $('utAttBox').open=false; $('utAtt').innerHTML=''; }
-  else $('utStato').classList.add('hide');
+    $('utStato').classList.remove('hide'); $('utAttBox').open=false; $('utAtt').innerHTML='';
+    /* v4.26.1: invito via email dal tool; il rinvio manda un nuovo link, la password non cambia */
+    setText('utInvito', u.primo_accesso?'Invia o rinvia invito via email':'Invia link per scegliere la password');
+    $('utInvito').title=u.primo_accesso?'Nuovo link per scegliere la password (valido 24 ore): la password attuale non cambia finché l\'utente non ne sceglie una; il link precedente smette di funzionare.'
+      :'L\'utente riceve un link per scegliere una nuova password; quella attuale resta valida finché non la cambia.';
+    $('utInvito').classList.toggle('hide',!!u.sospeso);
+    utInvRiepilogo(u); }
+  else { $('utStato').classList.add('hide'); $('utInv').innerHTML=''; }
   setText('utOk', !u?'Invita':(u.registrato?(utLinguaModificabile(u)?'Salva':'Salva permessi'):'Crea accesso'));
   $('utOk').classList.remove('hide');
   $('utPw').classList.add('hide'); setText('utErr','');
@@ -6721,6 +6758,7 @@ function closeUtente(){ $('utModal').classList.add('hide'); if(!document.querySe
 var UT_ERR={NON_AUTORIZZATO:'Non hai i permessi per questa operazione.',ACCOUNT_ESISTENTE:'Esiste già un account con questa email: cercalo nell\'elenco e modificane i permessi.',
   EMAIL_ALTRO_PARTNER:'Questa email è già collegata a un altro partner.',EMAIL_NON_VALIDA:'Email non valida.',ACCOUNT_ASSENTE:'Account non trovato.',EMAIL_NON_ABILITATA:'Email non abilitata per questo partner.',
   SERVE_AAL2:'Per questa azione serve una sessione con il codice della verifica in due passaggi: esci e rientra.',NON_SU_SE_STESSI:'Per il tuo account usa Profilo → Verifica in due passaggi.',
+  SOSPESO:'L\'accesso è sospeso: riattivalo prima di mandare l\'invito.',
   AZIONE:'La funzione "lp-accessi" su Supabase non è aggiornata: va pubblicata la versione v4.13.2.'};
 /* chiamata alla funzione lp-accessi; se non è pubblicata lo dice chiaramente */
 async function lpAccessi(body){
@@ -6777,7 +6815,8 @@ async function salvaUtente(){
   if(r.nofn){ utNoFn(); return; }
   if(r.error){ setText('utErr',UT_ERR[r.error]||('Operazione non riuscita: '+r.error)); return; }
   await loadUtenti(true); renderUtentiOvunque(); loadMittenti();
-  if(body.azione==='invita'){ utMostraPw(body.email,r.data.password,body.telefono,body.nome); $('utOk').classList.add('hide'); toast('Utente creato'); }
+  if(body.azione==='invita'){ var inv=r.data.invio||null; utMostraPw(body.email,r.data.password,body.telefono,body.nome,r.data.user_id,inv||{inviato:false,errore:'VECCHIA_FUNZIONE'}); $('utOk').classList.add('hide');
+    toast(inv&&inv.inviato?'Utente creato · invito inviato da info@lotuspecas.it':'Utente creato · invito non inviato'); }
   else { closeUtente(); toast('Permessi aggiornati: valgono subito'); }
 }
 async function utAzione(az){
@@ -6789,26 +6828,72 @@ async function utAzione(az){
   if(r.nofn){ utNoFn(); return; }
   if(r.error){ setText('utErr',UT_ERR[r.error]||('Operazione non riuscita: '+r.error)); return; }
   await loadUtenti(true); renderUtentiOvunque();
-  if(az==='reset'){ utMostraPw(u.email,r.data.password,u.telefono,u.nome); toast('Nuova password temporanea'); }
+  if(az==='reset'){ utMostraPw(u.email,r.data.password,u.telefono,u.nome,u.user_id,null); toast('Nuova password temporanea'); utInvRiepilogo(u); }
   else if(az==='azzera_mfa'){ toast(r.data.rimossi?'Verifica in due passaggi azzerata: al prossimo accesso la collega di nuovo':'Non aveva la verifica in due passaggi attiva'); }
   else { UT.edit=UT.rows.filter(function(x){ return x.user_id===u.user_id; })[0]||u; $('utSosp').classList.toggle('hide',az==='sospendi'); $('utRiatt').classList.toggle('hide',az!=='sospendi');
     toast(az==='sospendi'?'Accesso sospeso':'Accesso riattivato'); }
 }
 function utAttivita(){ if(UT.edit&&UT.edit.user_id) renderAttivita('utAtt',UT.edit.user_id); }
+/* ---- v4.26.1: invito via email dal tool e registro di quello che si manda a mano ---- */
+var UT_INV_ERR={NON_CONFIGURATA:'Server di posta non configurato su Supabase (segreto SMTP_PASS di lp-email).',TROPPI_INVII:'Troppi inviti in poco tempo: riprova tra qualche minuto.',
+  LINK:'Supabase non ha creato il link di accesso: riprova.',SMTP_ACCESSO:'Il server di posta ha rifiutato l\'accesso di info@lotuspecas.it.',SMTP_DESTINATARIO:'Il server di posta ha rifiutato l\'indirizzo del destinatario.',
+  SMTP_RIFIUTATO:'Il server di posta ha rifiutato il messaggio.',SMTP_CONNESSIONE:'Server di posta non raggiungibile.',SMTP_TEMPO:'Il server di posta non ha risposto in tempo.'};
+function utInvErr(e){ return UT_INV_ERR[e]||('errore '+(e||'sconosciuto')); }
+async function utInvita(){
+  var u=UT.edit; if(!u || !u.user_id) return; setText('utErr','');
+  var b=$('utInvito'); b.disabled=true; var r=await lpAccessi({azione:'invia_invito',user_id:u.user_id}); b.disabled=false;
+  if(r.nofn){ utNoFn(); return; }
+  if(r.error==='AZIONE'){ setText('utErr','La funzione "lp-accessi" su Supabase non è aggiornata: per l\'invito via email va pubblicata la versione v4.26.1.'); return; }
+  if(r.error){ setText('utErr',UT_ERR[r.error]||('Invito non inviato: '+r.error)); return; }
+  var inv=(r.data||{}).invio||{};
+  if(!inv.inviato) setText('utErr','Invito non inviato: '+utInvErr(inv.errore));
+  else toast('Invito inviato a '+u.email+' da info@lotuspecas.it');
+  utInvRiepilogo(u);
+}
+/* riepilogo nella scheda: ultimo invito via email, password su WhatsApp, password copiata, invito nel programma di posta */
+async function utInvRiepilogo(u){
+  var box=$('utInv'); if(!box || !u || !u.user_id) return; box.innerHTML='';
+  if(!ME.v42) return;
+  var r; try{ r=await SB.rpc('utente_eventi',{p_user:u.user_id}); }catch(e){ return; }
+  if(!UT.edit || UT.edit.user_id!==u.user_id) return;
+  var arr=(r && !r.error && r.data)||[], ult=function(az){ return arr.filter(function(e){ return e.azione===az; })[0]||null; };
+  var dt=function(s){ return new Date(s).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); };
+  var chi=function(e){ return e.da && USER && e.da.toLowerCase()!==USER.email.toLowerCase() ? ' · da '+e.da : ''; };
+  var ri=[], ok=ult('invito_inviato'), ko=ult('invito_non_inviato'), wa=ult('password_whatsapp'), cp=ult('password_copiata'), ma=ult('invito_email_app'), pw=ult('password_reimpostata')||ult('account_creato');
+  if(ok){ var sc=(ok.dettaglio||{}).scade; ri.push('<b>Invito via email</b> '+esc(dt(ok.at))+esc(chi(ok))+(sc?(Date.parse(sc)>Date.now()?' · link valido fino al '+esc(dt(sc)):' · <span class="warn">link scaduto</span>'):'')); }
+  if(ko && (!ok || ko.at>ok.at)) ri.push('<b class="warn">Ultimo invito non riuscito</b> '+esc(dt(ko.at))+' · '+esc(utInvErr((ko.dettaglio||{}).errore)));
+  if(!ok && !ko) ri.push('<b>Invito via email</b> mai inviato dal tool');
+  if(wa) ri.push('<b>Password su WhatsApp</b> '+esc(dt(wa.at))+esc(chi(wa)));
+  if(cp) ri.push('<b>Password copiata</b> '+esc(dt(cp.at))+esc(chi(cp)));
+  if(ma) ri.push('<b>Invito nel programma di posta</b> '+esc(dt(ma.at))+esc(chi(ma)));
+  if(pw && (wa||cp) && pw.at>((wa&&wa.at)||'') && pw.at>((cp&&cp.at)||'')) ri.push('<span class="warn">Dopo l\'ultimo invio è stata creata una nuova password temporanea</span>');
+  box.innerHTML=ri.map(function(x){ return '<div>'+x+'</div>'; }).join('');
+}
+function utSegna(uid,cosa,a){
+  if(!uid) return;
+  lpAccessi({azione:'segna',user_id:uid,cosa:cosa,a:a||''}).then(function(){ if(UT.edit && UT.edit.user_id===uid) utInvRiepilogo(UT.edit); });
+}
+function utCopiaPw(uid,pw){ copyText(pw); utSegna(uid,'password_copiata'); }
 function renderUtentiOvunque(){ if($('viewUtenti').classList.contains('active')) renderUtenti(); if(CLI.editing) ceReteRender(); setText('cntUtenti',UT.rows.filter(function(u){ return u.registrato; }).length); }
-/* invito su due canali: email con link e utente, password su WhatsApp */
-function utMostraPw(email,pw,tel,nome){
+/* invito su due canali: email con link e utente, password su WhatsApp.
+   v4.26.1: l'email (link per scegliere la password) la manda il tool da info@lotuspecas.it; qui restano la password
+   temporanea (Copia, WhatsApp) e, se l'invio non è riuscito, l'email preparata nel programma di posta. Tutto registrato. */
+function utMostraPw(email,pw,tel,nome,uid,invio){
   var url=location.origin+location.pathname, saluto=nome?'Ciao '+nome+',':'Buongiorno,';
   var mail='mailto:'+encodeURIComponent(email)+'?subject='+encodeURIComponent('Il tuo accesso a Copia Commissioni · Lotus Pecas Italia')+'&body='+encodeURIComponent(
     saluto+'\n\nè attivo il tuo accesso a Copia Commissioni di Lotus Pecas Italia.\n\nIndirizzo: '+url+'\nEmail: '+email+
     '\n\nLa password temporanea ti arriva separatamente. Al primo accesso ti chiederemo di sceglierne una personale e di completare il profilo.\n\nAssistenza WhatsApp: +39 334 752 1694\n\nCordiali saluti');
   var num=(tel||'').replace(/[^0-9]/g,''); if(num && num.length<=10) num='39'+num;
   var wa=num?waLink('Password temporanea per Copia Commissioni ('+email+'): '+pw+'\nAl primo accesso sceglierai la tua. Se hai attivato la verifica in due passaggi, prima ti chiederemo il codice dell\'app di autenticazione.',num):'';
-  $('utPw').innerHTML='<b>Password temporanea per '+esc(email)+'</b><div class="pwrow"><code class="mono no-i18n">'+esc(pw)+'</code>'+
-    '<button type="button" class="tb ghost dark" onclick="copyText(\''+esc(pw)+'\')">Copia</button></div>'+
-    '<div class="pwrow"><a class="tb ghost dark" href="'+esc(mail)+'">Invia invito via email</a>'+
-    (wa?'<a class="tb wa" href="'+esc(wa)+'" target="_blank" rel="noopener">Invia password su WhatsApp</a>':'')+'</div>'+
-    '<small>L\'email contiene il link e l\'utente, non la password: mandala su WhatsApp o a voce. Visibile solo adesso; al primo accesso l\'utente ne sceglie una sua (se ha la verifica in due passaggi, dopo il codice dell\'app). Se non ha più il telefono usa anche "Azzera verifica in due passaggi".</small>';
+  var id=/^[0-9a-f-]{36}$/i.test(uid||'')?uid:'', inv=invio||null, okInv=!!(inv&&inv.inviato);
+  var stato=!inv ? '' : okInv ? '<div class="accok">✓ Invito inviato da info@lotuspecas.it a <span class="no-i18n">'+esc(email)+'</span>: link per scegliere la password, valido 24 ore.</div>'
+    : '<div class="accko">Invito via email non inviato: '+esc(inv.errore==='VECCHIA_FUNZIONE'?'la funzione lp-accessi su Supabase non è aggiornata (v4.26.1)':utInvErr(inv.errore))+'. Riprova dal profilo dell\'utente («Invia invito via email») oppure prepara l\'email qui sotto.</div>';
+  $('utPw').innerHTML=stato+'<b>Password temporanea per '+esc(email)+'</b><div class="pwrow"><code class="mono no-i18n">'+esc(pw)+'</code>'+
+    '<button type="button" class="tb ghost dark" onclick="utCopiaPw(\''+esc(id)+'\',\''+esc(pw)+'\')">Copia</button></div>'+
+    '<div class="pwrow">'+(inv&&!okInv?'<a class="tb ghost dark" href="'+esc(mail)+'" onclick="utSegna(\''+esc(id)+'\',\'email_app\')">Prepara l\'invito nel programma di posta</a>':'')+
+    (wa?'<a class="tb wa" href="'+esc(wa)+'" target="_blank" rel="noopener" onclick="utSegna(\''+esc(id)+'\',\'whatsapp\',\''+esc(num)+'\')">Invia password su WhatsApp</a>':'')+'</div>'+
+    '<small>'+(okInv?'Con il link l\'utente sceglie la sua password: quella temporanea serve solo se preferisci mandarla su WhatsApp o a voce. ':'L\'email contiene il link e l\'utente, non la password: mandala su WhatsApp o a voce. ')+
+    'Visibile solo adesso; al primo accesso l\'utente ne sceglie una sua (se ha la verifica in due passaggi, dopo il codice dell\'app). Copia e WhatsApp restano nelle attività dell\'utente.</small>';
   $('utPw').classList.remove('hide');
   try{ $('utPw').scrollIntoView({block:'nearest',behavior:'smooth'}); }catch(e){}
 }
@@ -6892,7 +6977,10 @@ async function authInit(){
       if(session && (ev==='SIGNED_IN'||ev==='INITIAL_SESSION') && (!USER||USER.id!==session.user.id)) setTimeout(function(){ onSignedIn(session); },0);
     });
     var s=await sb.auth.getSession();
+    /* v4.26.1: link dell'invito aperto da un browser già collegato con un altro utente: non si usa qui */
+    if(ACCESSO_TOKEN && s.data&&s.data.session){ accessoTogli(); toast('Hai aperto un link di invito mentre sei già collegato: per usarlo esci, oppure aprilo in una finestra privata.'); }
     if(s.data&&s.data.session&&!USER) onSignedIn(s.data.session);
+    else if(!(s.data&&s.data.session) && ACCESSO_TOKEN){ authMode('authInvito'); }
     else if(!(s.data&&s.data.session) && RECUPERO_SCADUTO){
       RECUPERO_SCADUTO=false; try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){}
       authMode('authReset'); authMsg('Il link per reimpostare la password è scaduto o è già stato usato: inserisci la tua email e chiedine uno nuovo.'); }
@@ -16915,7 +17003,21 @@ if(typeof EVT_LAB!=='undefined') Object.assign(EVT_LAB,{
     "Nome e Cognome":["Full name", "Ad soyad", "Vor- und Nachname"],
     "Canone di noleggio":["Rental fee", "Kira bedeli", "Mietrate"],
     "(senza descrizione)":["(no description)", "(açıklama yok)", "(ohne Beschreibung)"],
-    "Password sbagliata in una conferma (eliminazione dal listino)":["Wrong password in a confirmation (deletion from the price list)", "Bir onayda yanlış şifre (fiyat listesinden silme)", "Falsches Passwort bei einer Bestätigung (Löschen aus der Preisliste)"]
+    "Password sbagliata in una conferma (eliminazione dal listino)":["Wrong password in a confirmation (deletion from the price list)", "Bir onayda yanlış şifre (fiyat listesinden silme)", "Falsches Passwort bei einer Bestätigung (Löschen aus der Preisliste)"],
+    "Benvenuto in Copia Commissioni. Premi «Continua» per scegliere la password del tuo accesso.":["Welcome to Copia Commissioni. Press “Continue” to choose the password for your access.", "Copia Commissioni'ye hoş geldiniz. Erişim şifrenizi seçmek için “Devam” düğmesine basın.", "Willkommen bei Copia Commissioni. Drücken Sie „Weiter“, um das Passwort für Ihren Zugang zu wählen."],
+    "Ho già una password: accedi":["I already have a password: sign in", "Zaten bir şifrem var: giriş yap", "Ich habe bereits ein Passwort: anmelden"],
+    "Verifica del link…":["Checking the link…", "Bağlantı doğrulanıyor…", "Link wird geprüft…"],
+    "Il link è scaduto o è già stato usato: chiedi un nuovo invito a chi ti ha invitato, oppure inserisci qui la tua email per ricevere un link per reimpostare la password.":["The link has expired or has already been used: ask whoever invited you for a new invitation, or enter your email here to receive a password reset link.", "Bağlantının süresi dolmuş veya zaten kullanılmış: sizi davet eden kişiden yeni bir davet isteyin ya da şifre sıfırlama bağlantısı almak için e-postanızı buraya girin.", "Der Link ist abgelaufen oder wurde bereits verwendet: Bitten Sie die Person, die Sie eingeladen hat, um eine neue Einladung, oder geben Sie hier Ihre E-Mail ein, um einen Link zum Zurücksetzen des Passworts zu erhalten."],
+    "Hai aperto un link di invito mentre sei già collegato: per usarlo esci, oppure aprilo in una finestra privata.":["You opened an invitation link while already signed in: to use it, sign out or open it in a private window.", "Zaten oturum açıkken bir davet bağlantısı açtınız: kullanmak için çıkış yapın veya özel bir pencerede açın.", "Sie haben einen Einladungslink geöffnet, obwohl Sie bereits angemeldet sind: Melden Sie sich ab oder öffnen Sie ihn in einem privaten Fenster."],
+    "Invia invito via email":["Send invitation by email", "Daveti e-postayla gönder", "Einladung per E-Mail senden"],
+    "Invia o rinvia invito via email":["Send or resend invitation by email", "Daveti e-postayla gönder veya yeniden gönder", "Einladung per E-Mail senden oder erneut senden"],
+    "Invia link per scegliere la password":["Send link to choose the password", "Şifre seçme bağlantısını gönder", "Link zum Wählen des Passworts senden"],
+    "Invito inviato via email da info@lotuspecas.it":["Invitation sent by email from info@lotuspecas.it", "Davet info@lotuspecas.it adresinden e-postayla gönderildi", "Einladung per E-Mail von info@lotuspecas.it gesendet"],
+    "Invito non inviato (errore)":["Invitation not sent (error)", "Davet gönderilmedi (hata)", "Einladung nicht gesendet (Fehler)"],
+    "Password temporanea mandata su WhatsApp":["Temporary password sent on WhatsApp", "Geçici şifre WhatsApp'tan gönderildi", "Temporäres Passwort per WhatsApp gesendet"],
+    "Password temporanea copiata":["Temporary password copied", "Geçici şifre kopyalandı", "Temporäres Passwort kopiert"],
+    "Invito preparato nel programma di posta":["Invitation prepared in the mail program", "Davet e-posta programında hazırlandı", "Einladung im E-Mail-Programm vorbereitet"],
+    "Prepara l'invito nel programma di posta":["Prepare the invitation in the mail program", "Daveti e-posta programında hazırla", "Einladung im E-Mail-Programm vorbereiten"],
   };
   for(var k in N){ var a=I18N[k]; if(!a) I18N[k]=N[k]; else { if(a[0]==null) a[0]=N[k][0]; if(a[1]==null) a[1]=N[k][1]; if(a[2]==null) a[2]=N[k][2]; } }
   /* correzioni EN/TR della revisione */
@@ -17427,7 +17529,7 @@ async function editEsciOk(){ if(ESCI_OK || !editModificato()) return true; retur
   });
 })();
 
-var APP_VERSION='v4.26';
+var APP_VERSION='v4.26.1';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
@@ -18340,7 +18442,9 @@ async function accAccount(azione,email){
       throw new Error((body&&body.error)||err.message); }
     ACC_FN=true;
     if(data && data.password){
-      box.innerHTML='<b>Password temporanea per '+esc(email)+'</b><div class="pwrow"><code class="mono">'+esc(data.password)+'</code>'+
+      var inv=data.invio||null;   /* v4.26.1: l'invito via email parte dalla funzione lp-accessi */
+      box.innerHTML=(inv?(inv.inviato?'<small>✓ Invito inviato da info@lotuspecas.it (link per scegliere la password, valido 24 ore).</small>':'<small>Invito via email non inviato: '+esc(utInvErr(inv.errore))+'.</small>'):'')+
+        '<b>Password temporanea per '+esc(email)+'</b><div class="pwrow"><code class="mono">'+esc(data.password)+'</code>'+
         '<button type="button" class="tb ghost dark" onclick="copyText(\''+esc(data.password)+'\')">Copia</button>'+
         '<button type="button" class="tb ghost dark" onclick="accInvito(\''+esc(email)+'\')">Invia invito</button></div>'+
         '<small>Comunicala su un altro canale (telefono, WhatsApp), non nella stessa email dell\'invito. Visibile solo adesso; al primo accesso il partner ne sceglie una sua.</small>';
