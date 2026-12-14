@@ -2703,6 +2703,61 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
   }
   @media (max-width:520px){ .rrow,.rdbody .rrow,.arow{grid-template-columns:1fr} .sezbar{overflow-x:auto} .sezt{flex:0 0 auto} }
 
+
+  /* ================= v4.28: ADATTAMENTO TELEFONO, TABLET E DESKTOP ================= */
+  /* il titolo nascosto della colonna Azioni (sr-only, assoluto) usciva dalla tabella e allargava la pagina */
+  .lcard2,.tblwrap{position:relative}
+  /* filtri a schede: scorrono nella loro riga invece di allargare la pagina */
+  .segtabs{max-width:100%;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .segtabs::-webkit-scrollbar{display:none}
+  .segtabs button{flex:0 0 auto;white-space:nowrap}
+  @media (max-width:760px){ .tblwrap table.listtbl2{min-width:0} }
+  /* Utenti e accessi: righe a scheda fino a 980 px, stati su una riga, data come il resto */
+  .accst{white-space:nowrap}
+  .uttbl tbody td{font-size:13px}
+  .uttbl .c-last .utlab{display:none}
+  @media (max-width:980px){
+    .uttbl thead{display:none}
+    .uttbl,.uttbl tbody{display:block;width:100%}
+    .uttbl tr.utgrp,.uttbl tr.utvuoto{display:block}
+    .uttbl tr.utgrp td,.uttbl tr.utvuoto td{display:block;width:100%}
+    .uttbl tr.lrow{display:grid !important;grid-template-columns:auto auto 1fr auto !important;gap:6px 8px;align-items:center;padding:12px 14px 12px 34px;border-bottom:1px solid #E6EEED;background:#fff}
+    .uttbl tr.lrow td{display:block;width:auto;padding:0 !important;border:0 !important;background:transparent !important;min-width:0}
+    .uttbl tr.lrow td.c-cli{grid-column:1 / 4;grid-row:1}
+    .uttbl tr.lrow td.c-act{grid-column:4;grid-row:1 / 3;margin:0;text-align:right}
+    .uttbl tr.lrow td:nth-child(2){grid-column:1;grid-row:2;display:flex;gap:4px;flex-wrap:wrap}
+    .uttbl tr.lrow td:nth-child(3){grid-column:2;grid-row:2}
+    .uttbl tr.lrow td.c-last{grid-column:3;grid-row:2;color:var(--muted);font-size:12px}
+    .uttbl .c-last .utlab{display:inline}
+    .uttbl .utcell small{overflow-wrap:anywhere}
+  }
+  @media (max-width:640px){
+    .uttbl tr.lrow{padding-left:14px;grid-template-columns:auto auto 1fr !important}
+    .uttbl tr.lrow td.c-cli{grid-column:1 / -1}
+    .uttbl tr.lrow td.c-act{grid-column:1 / -1;grid-row:3}
+    .uttbl tr.lrow td.c-act .abtn{width:100%;margin:4px 0 0}
+    /* filtri a schede su più righe, tutti visibili */
+    .ltools .segtabs{display:flex;flex-wrap:wrap;width:100%;overflow:visible}
+    .ltools .segtabs button{flex:1 1 auto;justify-content:center}
+  }
+  /* Anagrafica su tablet: righe a scheda come sul telefono (la tabella a 6 colonne non ci stava) */
+  @media (min-width:761px) and (max-width:980px){
+    #viewClienti .listtbl2 thead{display:none}
+    #viewClienti .listtbl2,#viewClienti .listtbl2 tbody,#viewClienti .listtbl2 td{display:block;width:100%}
+    #viewClienti .listtbl2 tr{display:grid !important;grid-template-columns:1fr auto;gap:2px 14px;padding:12px 16px;border-bottom:1px solid var(--line)}
+    #viewClienti .listtbl2 tbody td{padding:2px 0;border:0}
+    #viewClienti .listtbl2 td.c-cli,#viewClienti .listtbl2 td.c-act{grid-column:1 / -1}
+    #viewClienti .listtbl2 td.c-act{text-align:left;margin-top:6px}
+  }
+  /* elenchi documenti: i filtri vanno a capo sul telefono invece di nascondersi a destra */
+  @media (max-width:640px){ .filters{flex-wrap:wrap;overflow:visible} .filters .ftab{flex:1 1 auto;justify-content:center} }
+  /* Incassi: le cinque sezioni in griglia sul telefono (prima Fatture restava fuori schermo) */
+  @media (max-width:520px){
+    .sezbar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;border-bottom:0;overflow:visible}
+    .sezt{justify-content:center;padding:9px 6px;font-size:13px;border:1px solid #C3D3D0;border-radius:10px;background:rgba(255,255,255,.55)}
+    .sezt.on{border-color:var(--sacc);background:#fff;box-shadow:inset 0 -3px 0 var(--sacc)}
+    .sezt.on::before{display:none}
+  }
   /* ================= v4.28: PORTALE CLIENTE ================= */
   body.portal-mode{background:#E6EEED}
   #viewPortale .ptwrap{max-width:860px;margin:0 auto;padding:0 14px 40px}
@@ -2772,6 +2827,39 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
   .ptguide .ptgh{font-size:12px;color:var(--muted);margin-top:auto}
   .ptguide .ptgh b{color:var(--teal-deep)}
   .ptcontact .ptend{gap:8px}
+  /* piani di pagamento per documento (come Incassi → Rate, senza totali) */
+  .ptplan{background:#fff;border-radius:16px;box-shadow:0 2px 12px rgba(22,34,31,.07);border:1px solid #E1EAE8;border-left:5px solid var(--teal);margin-bottom:10px;overflow:hidden}
+  .ptplan.late{border-left-color:#D2553A}
+  .ptplan.done{border-left-color:#2E9A5E}
+  .ptph{appearance:none;border:0;background:transparent;font:inherit;color:inherit;text-align:left;width:100%;display:flex;align-items:flex-start;gap:12px;padding:16px 18px 6px;cursor:pointer}
+  .ptpt{flex:1 1 auto;min-width:0}
+  .ptpt b{display:block;font-size:16px;font-weight:750;overflow-wrap:anywhere}
+  .ptpt small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+  .ptchev{flex:0 0 auto;color:var(--muted);transition:transform .15s}
+  .ptchev svg{width:22px;height:22px}
+  .ptplan.open .ptchev{transform:rotate(180deg)}
+  .ptpb{padding:6px 18px 0}
+  .ptpb .rtl{gap:4px}
+  .ptpb .rq{width:14px;height:14px;border-radius:4px}
+  .ptpc{display:block;font-size:13px;color:var(--muted);margin-top:7px}
+  .ptpc b{color:var(--ink);font-size:14px}
+  .ptpn{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 18px 0}
+  .ptpn small{display:block;font-size:11px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .ptplan.late .ptpn small{color:var(--danger)}
+  .ptpn b{display:block;font-size:15.5px;font-weight:750;margin-top:2px}
+  .ptpn span{display:block;font-size:14px;font-variant-numeric:tabular-nums;margin-top:1px}
+  .ptpn.ok{justify-content:flex-start;align-items:center}
+  .ptpn.ok span.ptd{display:inline;margin:0}
+  .ptpm{max-width:220px;text-align:right}
+  .ptpst{padding:10px 18px 0}
+  .ptplan>:last-child{padding-bottom:16px}
+  .ptpd{border-top:1px solid #EDF2F1;margin-top:14px;padding:4px 18px 16px;background:#FBFDFC}
+  .ptpr{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-bottom:1px dashed #E3EBEA}
+  .ptpr .ptt{font-size:14px}
+  .ptpr .ptamt{font-size:16px}
+  .ptpr .ptbtn{min-height:38px;padding:8px 13px;font-size:13px}
+  .ptpact{padding-top:12px}
+  @media (max-width:560px){ .ptpm{max-width:none;text-align:left;width:100%} .ptpn .ptbtn{flex:1 1 100%} .ptph{padding:14px 14px 4px} .ptpb,.ptpn,.ptpst{padding-left:14px;padding-right:14px} .ptpd{padding-left:14px;padding-right:14px} }
   .ptfoot{text-align:center;font-size:12px;color:var(--muted);margin-top:28px;line-height:1.7}
   .ptfoot a{color:var(--teal-deep);font-weight:650}
   .ptmsg{text-align:center;padding:40px 18px}
@@ -2786,7 +2874,8 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
     .pthead h1{font-size:20px}
     .pttabs button{font-size:12px;padding:8px 2px}
     .ptcard{padding:14px}
-    .ptli{padding:12px 14px}
+    .ptli{padding:12px 14px;gap:6px}
+    .ptli .ptbtn{min-height:38px;padding:8px 12px;font-size:13px}
     .ptend{width:100%;justify-content:space-between}
     .ptnext .ptend .ptbtn{flex:1 1 auto}
   }
@@ -7026,7 +7115,7 @@ function utRigaHtml(u){
   return '<td class="c-cli"><div class="utcell"><span class="utav">'+esc(iniziali(nome,u.email))+'</span><span><b class="no-i18n">'+esc(nome||u.email)+'</b><small class="no-i18n">'+esc(nome?u.email:(u.telefono||''))+'</small></span></div></td>'+
     '<td>'+(RUOLI[u.ruolo]?'<span class="livtag ruolo">'+esc(RUOLI[u.ruolo].t)+'</span>':'')+(u.tipo!=='team'&&!u.partner_id?'<span class="livtag">azienda da collegare</span>':'')+'</td>'+
     '<td><span class="accst '+(st.k==='ok'?'ok':st.k==='sospesi'?'ko':'wait')+'">'+esc(st.t)+'</span></td>'+
-    '<td>'+(u.ultimo_accesso?esc(new Date(u.ultimo_accesso).toLocaleDateString('it-IT')):'<span class="note">mai</span>')+'</td>'+
+    '<td class="c-last"><span class="utlab">Ultimo accesso </span>'+(u.ultimo_accesso?esc(new Date(u.ultimo_accesso).toLocaleDateString('it-IT')):'<span class="note">mai</span>')+'</td>'+
     '<td class="c-act">'+(u.io?'<button type="button" class="abtn" data-a="me">Il mio profilo</button>':'<button type="button" class="abtn primary" data-a="edit">'+(u.registrato?'Gestisci':'Crea accesso')+'</button>')+'</td>';
 }
 function renderUtenti(){
@@ -7134,7 +7223,7 @@ function openUtente(u,preset){
   $('utAzioni').classList.toggle('hide',nuovo);
   $('utMfa').classList.toggle('hide',!(u&&u.registrato&&!u.io));
   if(u&&u.registrato){ $('utSosp').classList.toggle('hide',!!u.sospeso); $('utRiatt').classList.toggle('hide',!u.sospeso);
-    var st=utStato(u); $('utStato').innerHTML='<span class="accst '+(st.k==='ok'?'ok':st.k==='sospesi'?'ko':'wait')+'">'+esc(st.t)+'</span> '+(u.ultimo_accesso?'Ultimo accesso '+esc(new Date(u.ultimo_accesso).toLocaleString('it-IT')):'Mai entrato')+' · account dal '+esc(new Date(u.creato).toLocaleDateString('it-IT'));
+    var st=utStato(u); $('utStato').innerHTML='<span class="accst '+(st.k==='ok'?'ok':st.k==='sospesi'?'ko':'wait')+'">'+esc(st.t)+'</span> '+(u.ultimo_accesso?'Ultimo accesso '+esc(new Date(u.ultimo_accesso).toLocaleString('it-IT')):'Mai entrato')+(u.creato&&!isNaN(new Date(u.creato))?' · account dal '+esc(new Date(u.creato).toLocaleDateString('it-IT')):'');
     $('utStato').classList.remove('hide'); $('utAttBox').open=false; $('utAtt').innerHTML='';
     /* v4.26.1: invito via email dal tool; il rinvio manda un nuovo link, la password non cambia */
     setText('utInvito', u.primo_accesso?'Invia o rinvia invito via email':'Invia link per scegliere la password');
@@ -18952,39 +19041,83 @@ function portaleRender(){
   $('ptSub').innerHTML=(fisc?'<span>'+esc(fisc)+'</span>':'')+(c.citta?'<span>'+esc(c.citta+(c.prov?' ('+c.prov+')':''))+'</span>':'')+
     '<span>Aggiornata alle '+esc((PORT.at||new Date()).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}))+'</span>'+
     '<button class="ptref" type="button" onclick="portaleAggiorna()">'+(PORT.stato==='carico'?'Aggiornamento…':'Aggiorna')+'</button>';
-  var n={pagamenti:ap.length, fatture:(FAT||[]).length, documenti:(PORT.docs||[]).length, assistenza:0};
+  var n={pagamenti:portaleOra(ap).length, fatture:(FAT||[]).length, documenti:(PORT.docs||[]).length, assistenza:0};
   var h='<nav class="pttabs" role="tablist" aria-label="Sezioni">'+PORT_SEZ.map(function(t){
     var cnt=n[t[0]], badge=t[0]==='pagamenti'&&cnt?'<span class="ptn'+(ko?' ko':'')+'">'+cnt+'</span>':'';
     return '<button type="button" role="tab" aria-selected="'+(PORT.sez===t[0])+'" class="'+(PORT.sez===t[0]?'on':'')+'" onclick="portaleSez(\''+t[0]+'\')">'+ptSvg(t[2])+'<span>'+esc(t[1])+'</span>'+badge+'</button>'; }).join('')+'</nav>';
   h+='<section class="ptsec">'+({pagamenti:portalePagamentiHtml, fatture:portaleFattureHtml, documenti:portaleDocumentiHtml, assistenza:portaleAssistenzaHtml}[PORT.sez]||portalePagamentiHtml)()+'</section>';
   b.innerHTML=h;
 }
+/* da pagare adesso: scadute, in scadenza entro 30 giorni o con il link per pagare */
+function portaleOra(ap){ var lim30=isoAdd(oggiIso(),30);
+  return (ap||portaleAperte()).filter(function(q){ return ['scaduta','insoluta','scadenza'].indexOf(q.st)>=0 || !!portaleLinkRata(q) || (q.date&&q.date<=lim30); }); }
 function portalePagamentiHtml(){
   var ap=portaleAperte(), pg=portalePagate(), h='';
   if(!PORT.docs.length) return '<div class="ptcard ptempty"><b>Nessun documento</b>Qui troverai rate, pagamenti e ricevute dei tuoi ordini firmati con Lotus Pecas Italia.</div>';
-  /* adesso: scadute, in scadenza nei prossimi 30 giorni o con il link per pagare; poi le altre in elenco compatto */
-  var lim30=isoAdd(oggiIso(),30), ora=ap.filter(function(q){ return ['scaduta','insoluta','scadenza'].indexOf(q.st)>=0 || !!portaleLinkRata(q) || (q.date&&q.date<=lim30); }),
-      poi=ap.filter(function(q){ return ora.indexOf(q)<0; });
+  /* in evidenza: la rata più urgente (scaduta, in scadenza entro 30 giorni o con il link per pagare) */
+  var ora=portaleOra(ap);
   h+='<h2>Da pagare adesso'+(ora.length?' <small>'+(ora.length===1?'1 rata':ora.length+' rate')+'</small>':'')+'</h2>';
   if(!ap.length) h+='<div class="ptcard ptempty"><b>Sei in regola</b>Non ci sono rate da pagare.</div>';
-  else if(!ora.length) h+='<div class="ptcard ptempty"><b>Sei in regola</b>Nessuna rata in scadenza nei prossimi 30 giorni.</div>'+portaleRataHtml(poi[0],true);
-  else { h+=portaleRataHtml(ora[0],true); ora.slice(1).forEach(function(q){ h+=portaleRataHtml(q,false); }); }
-  var resto=ora.length?poi:poi.slice(1);
-  if(resto.length){ var limP=PORT.tuttePross?resto.length:5;
-    h+='<h2>Prossime scadenze <small>'+(resto.length===1?'1 rata':resto.length+' rate')+'</small></h2><div class="ptlist">'+resto.slice(0,limP).map(function(q){
-      return '<div class="ptli"><div class="ptmain"><div class="ptt">'+esc(q.label)+'</div><div class="ptd">'+esc(ricDocTxt(q.v))+'</div>'+
-        '<div class="ptd">Scadenza <b>'+esc(isoFmt(q.date))+'</b> · '+portaleChip(q)+(portaleMetodo(q)?' · '+esc(portaleMetodo(q)):'')+'</div></div>'+
-        '<div class="ptend"><span class="ptamt">'+esc(eurC(q.resC))+'</span></div></div>'; }).join('')+
-      (resto.length>limP?'<button class="ptmore" type="button" onclick="PORT.tuttePross=true;portaleRender()">Mostra tutte le '+resto.length+' scadenze</button>':'')+'</div>'; }
+  else if(!ora.length) h+='<div class="ptcard ptempty"><b>Sei in regola</b>Nessuna rata da pagare nei prossimi 30 giorni.</div>';
+  else { h+=portaleRataHtml(ora[0],true); if(ora.length>1) h+='<p class="ptnote">'+(ora.length===2?'Un\'altra rata è':'Altre '+(ora.length-1)+' rate sono')+' da pagare adesso: le trovi nei piani qui sotto.</p>'; }
+  var pi=portalePiani();
+  if(pi.length) h+='<h2>I tuoi piani di pagamento <small>'+(pi.length===1?'1 documento':pi.length+' documenti')+'</small></h2>'+pi.map(portalePianoHtml).join('');
   h+='<h2>Pagamenti ricevuti'+(pg.length?' <small>'+(pg.length===1?'1 pagamento':pg.length+' pagamenti')+'</small>':'')+'</h2>';
   if(!pg.length) return h+'<div class="ptcard ptempty">Ancora nessun pagamento registrato.</div>';
-  var lim=PORT.tuttiPag?pg.length:8;
+  var lim=PORT.tuttiPag?pg.length:5;
   h+='<div class="ptlist">'+pg.slice(0,lim).map(function(q){ var k=PORT.rate.indexOf(q);
     return '<div class="ptli"><div class="ptmain"><div class="ptt">'+esc(q.label)+'</div><div class="ptd">'+esc(ricDocTxt(q.v))+'</div>'+
       '<div class="ptd">Pagato il '+esc(isoFmt(q.il||q.date))+(q.met?' · '+esc(q.met):'')+'</div></div>'+
       '<div class="ptend"><span class="ptamt">'+esc(eurC(q.pagC))+'</span><button class="ptbtn sec" type="button" onclick="portaleRicevuta('+k+')">'+ptSvg(PT_IC.ric)+'Ricevuta</button></div></div>'; }).join('')+
     (pg.length>lim?'<button class="ptmore" type="button" onclick="PORT.tuttiPag=true;portaleRender()">Mostra tutti i '+pg.length+' pagamenti</button>':'')+'</div>';
   return h+'<p class="ptnote">La ricevuta conferma il pagamento ricevuto e non è una fattura: le fatture elettroniche sono nella sezione Fatture.</p>';
+}
+/* ---- piani di pagamento per documento: come Incassi → Rate, senza totali ----
+   quadratini (verde pagata, rosso scaduta, giallo in scadenza, grigio da pagare, azzurro addebito automatico),
+   rate pagate su totale rate, prossima rata con data e importo; a richiesta tutte le rate del documento */
+function portalePiani(){
+  var ord=function(x){ var nx=x.rate.filter(function(q){ return q.resC>0; })[0], ko=x.rate.some(function(q){ return q.st==='scaduta'||q.st==='insoluta'; });
+    return (ko?'0':nx?'1':'2')+(nx?(nx.date||'9'):'')+(nx?'':String(99999999-(+(''+(x.v.r.data||'0')).replace(/\D/g,'')||0)).padStart(8,'0')); };
+  return (PORT.voci||[]).map(function(v){ var r=[]; try{ r=rateDi(v)||[]; }catch(e){} return {v:v, rate:r}; })
+    .filter(function(x){ return x.rate.length; }).sort(function(a,b){ return ord(a).localeCompare(ord(b)); });
+}
+function portaleMetodoDoc(v){
+  var pay=(v.p&&v.p.pay)||{};
+  if(v.x) return v.x.piano&&v.x.piano.modello==='abbonamento' ? 'Rate con addebito automatico' : 'Pagamento online';
+  return {sdd:'Addebito SEPA', riba:'Ri.Ba.', bonifico:'Bonifico', stripe:'Pagamento online'}[pay.method] || '';
+}
+function portalePiano(id){ PORT.aperti=PORT.aperti||{}; PORT.aperti[id]=!PORT.aperti[id]; portaleRender();
+  if(PORT.aperti[id]){ var r=(PORT.docs||[]).filter(function(x){ return x.id===id; })[0]; portaleEvento('documento',{doc:id, numero:r&&r.numero, sezione:'piano'}); } }
+function portalePianoHtml(x){
+  var v=x.v, rate=x.rate, id=v.r.id, aperto=!!(PORT.aperti&&PORT.aperti[id]), pay=(v.p&&v.p.pay)||{}, bk=pay.bank||{};
+  var np=rate.filter(function(q){ return q.st==='pagata'; }).length, sc=rate.filter(function(q){ return q.st==='scaduta'||q.st==='insoluta'; }),
+      nx=rate.filter(function(q){ return q.resC>0; })[0], link=nx?portaleLinkRata(nx):'';
+  var sq=rate.map(function(q){ return '<i class="rq rs-'+esc(q.st)+(q.st!=='pagata'&&q.pagC>0?' parz':'')+'" title="'+esc(q.label+' · '+isoFmt(q.date)+' · '+(RATA_T[q.st]||q.st))+'"></i>'; }).join('');
+  var tipo=tipoRec(v.r)==='pagamento'?'Richiesta di pagamento':'Ordine', sub=[(pay.mode==='noleggio'||v.r.payMode==='noleggio')?'Noleggio':'', portaleMetodoDoc(v)].filter(Boolean).join(' · ');
+  var h='<div class="ptplan'+(sc.length?' late':'')+(!nx?' done':'')+(aperto?' open':'')+'" data-doc="'+esc(id)+'">'+
+    '<button type="button" class="ptph" aria-expanded="'+aperto+'" onclick="portalePiano(\''+esc(id)+'\')">'+
+      '<span class="ptpt"><b>'+esc(tipo+' '+(v.r.numero||''))+'</b><small>'+esc((v.r.data?'del '+isoFmt(v.r.data):'')+(sub?' · '+sub:''))+'</small></span>'+
+      '<span class="ptchev">'+ptSvg('<path d="m6 9 6 6 6-6"/>')+'</span></button>'+
+    '<div class="ptpb"><span class="rtl" aria-hidden="true">'+sq+'</span><span class="ptpc"><b>'+np+'/'+rate.length+'</b> pagate</span></div>';
+  if(nx) h+='<div class="ptpn"><div class="ptmain"><small>'+(sc.length?'Prima rata scaduta':'Prossima rata')+'</small><b>'+esc(nx.label)+'</b>'+
+      '<span>'+esc(isoFmt(nx.date))+' · '+esc(eurC(nx.resC))+'</span></div>'+
+      (link?'<a class="ptbtn" href="'+esc(link)+'" onclick="portalePaga('+PORT.rate.indexOf(nx)+')">'+ptSvg(PT_IC.paga)+esc(portaleAzioneLabel(nx))+'</a>':'<span class="ptd ptpm">'+esc(portaleMetodo(nx))+'</span>')+'</div>';
+  else h+='<div class="ptpn ok"><span class="ptchip st-pagata">Piano completato</span><span class="ptd">tutte le rate sono pagate</span></div>';
+  if(sc.length || (nx&&nx.st==='scadenza')) h+='<div class="ptpst">'+(sc.length?'<span class="ptchip st-scaduta">'+esc(sc.length===1?'1 rata scaduta':sc.length+' rate scadute')+'</span>':'<span class="ptchip st-scadenza">In scadenza</span>')+'</div>';
+  if(aperto){
+    h+='<div class="ptpd">'+rate.map(function(q){ var k=PORT.rate.indexOf(q), l=portaleLinkRata(q);
+      return '<div class="ptpr"><div class="ptmain"><div class="ptt">'+esc(q.label)+'</div><div class="ptd">'+esc(isoFmt(q.date))+' · '+portaleChip(q)+
+        (q.pagC>0&&q.il?' · pagata il '+esc(isoFmt(q.il)):'')+'</div></div>'+
+        '<div class="ptend"><span class="ptamt">'+esc(eurC(q.resC>0?q.resC:q.amtC))+'</span>'+
+        (l?'<a class="ptbtn" href="'+esc(l)+'" onclick="portalePaga('+k+')">'+ptSvg(PT_IC.paga)+'Paga</a>':'')+
+        (q.pagC>0?'<button class="ptbtn sec" type="button" onclick="portaleRicevuta('+k+')">'+ptSvg(PT_IC.ric)+'Ricevuta</button>':'')+'</div></div>'; }).join('');
+    if(nx && !nx.stripe && pay.method==='bonifico' && bk.iban)
+      h+='<details class="pthow"><summary>Coordinate per il bonifico</summary><dl>'+
+        '<dt>Intestatario</dt><dd>Lotus Pecas Italia Srl</dd><dt>IBAN</dt><dd>'+esc(bk.iban)+' <button class="ptp-lnk" type="button" onclick="portaleCopia(\''+esc(bk.iban)+'\')">Copia</button></dd>'+
+        (bk.banca?'<dt>Banca</dt><dd>'+esc(bk.banca)+'</dd>':'')+'<dt>Importo</dt><dd>'+esc(eurC(nx.resC))+'</dd><dt>Causale</dt><dd>'+esc(portaleCausale(nx))+'</dd></dl></details>';
+    h+='<div class="ptpact"><button class="ptbtn sec" type="button" onclick="portaleDoc(\''+esc(id)+'\')">'+ptSvg(PT_IC.apri)+'Apri il documento</button></div></div>';
+  }
+  return h+'</div>';
 }
 var PT_FAT_T={emessa:'Emessa', inviata:'Inviata allo SdI', consegnata:'Consegnata', scartata:'In verifica'};
 function portaleFattureHtml(){
