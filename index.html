@@ -3072,6 +3072,232 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
   .ptchip.as-scadenza{background:#FFF3D6;color:#7A4E00}
   .ptchip.as-scaduta{background:#FBE9E5;color:#A1321F}
   .ptsub .ptchip{min-height:22px;align-self:center}
+  /* ================= v4.32 · Report e Gestionale del team =================
+     Componenti nuovi con prefisso tm…, tutti nella scala delle regole UI v1 (corpi 12–24, pesi 400/600/700,
+     pulsanti alti --ctl, schede con raggio 16). Le due sezioni della Home riusano la struttura delle altre righe
+     (hubrow, fincard) con i corpi portati in scala. */
+  .hubsec.hs-rep,.hubrow.k-rep{--k:#9A5B13;--kb:#FBF1E2;--kd:#7A4609}
+  .hubsec.hs-ges,.hubrow.k-ges{--k:#46607A;--kb:#EDF1F5;--kd:#33495E}
+  .hubsec.hs-rep,.hubsec.hs-ges{display:flex;align-items:center;gap:8px;color:var(--kd);font-size:12px}
+  .hubsec.hs-rep::before,.hubsec.hs-ges::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--k);flex:0 0 auto}
+  .hubsec.hs-rep.hide,.hubsec.hs-ges.hide{display:none}
+  .hubrow.k-tm > .card2.new{background:var(--kd)}
+  .hubrow.k-tm > .card2.new .c2t{font-size:16px}
+  .hubrow.k-tm > .card2.new .c2d{font-size:13px;line-height:1.35;opacity:1}
+  .hubrow.k-tm .hublist .fincard .ft b{font-size:16px}
+  .hubrow.k-tm .hublist .fincard .ft small{font-size:12px}
+  .hubrow.k-tm .hublist .fincard .pk-c b{font-size:16px;font-weight:600}
+  .hubrow.k-tm .hublist .fincard .pk-c small{font-size:12px}
+  .hubrow.k-tm .hublist .fincard .pk-c.zero b{font-weight:400}
+  .hubrow.k-tm .fcta{height:40px;font-size:13px}
+  .fcta.fc-rep{color:#7A4609;border-color:#E3C79E}
+  .fcta.fc-ges{color:#33495E;border-color:#BFCBD8}
+  @media (max-width:600px){
+    .hubrow.k-tm > .card2.new .c2t{font-size:15px}
+    .hubrow.k-tm .hublist .fincard .ft b{font-size:15px}
+    .hubrow.k-tm .hublist .fincard .pk-c b{font-size:14px}
+    .hubrow.k-tm .fcta{height:44px}
+    .hubrow.k-tm .frw:has(> .fcta:not(.hide)) > .fincard{padding-bottom:64px}
+  }
+  /* promemoria del report in testa alla Home */
+  .tmrem{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px 16px;margin:0 0 16px;padding:12px 16px;border:1px solid #E3C79E;border-left:4px solid #9A5B13;
+    border-radius:16px;background:#FFFAF2}
+  .tmrem.hide{display:none}
+  .tmrem b{display:block;font-size:15px;line-height:1.35;font-weight:600;color:var(--ink)}
+  .tmrem span.tmremd{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:var(--muted)}
+  .tmrem .tmacts{justify-content:flex-end}
+  /* pagina */
+  .tmwrap{max-width:1360px;margin:28px auto;padding:0 16px}
+  .tmwrap .lht .tmsub{margin-top:2px;font-size:13px;line-height:1.4;color:var(--muted)}
+  .tmbar{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+  .tmbar .tmgrow{flex:1 1 auto}
+  .tmacts{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+  /* pulsanti: una sola altezza, mai a capo */
+  button.tmb,a.tmb{display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;min-height:var(--ctl);margin:0;padding:0 16px;border:1px solid transparent;border-radius:10px;
+    background:var(--teal);color:#fff;font:inherit;font-size:14px;font-weight:600;line-height:1.2;white-space:nowrap;text-decoration:none;cursor:pointer;transition:background .12s,border-color .12s,color .12s}
+  button.tmb:hover,a.tmb:hover{background:var(--teal-deep)}
+  button.tmb:focus-visible,a.tmb:focus-visible{outline:3px solid color-mix(in srgb,var(--teal) 40%,transparent);outline-offset:2px}
+  button.tmb:disabled{background:#E4ECEA;color:#5C6B68;cursor:default}
+  .tmb.soft{background:var(--tint);color:var(--teal-deep)}
+  button.tmb.soft:hover,a.tmb.soft:hover{background:#DCEFED}
+  .tmb.ghost{background:#fff;color:var(--teal-deep);border-color:var(--line)}
+  button.tmb.ghost:hover,a.tmb.ghost:hover{background:#fff;border-color:var(--teal)}
+  .tmb.red{background:#fff;color:#A1321F;border-color:#E9B8AC}
+  button.tmb.red:hover{background:#FDF3F0;border-color:#A1321F}
+  .tmb.ico{width:var(--ctl);padding:0}
+  .tmb svg{width:18px;height:18px;flex:0 0 auto}
+  /* schede di sezione (segmentate) */
+  .tmtabs{display:inline-flex;align-items:stretch;flex-wrap:wrap;gap:4px;box-sizing:border-box;min-height:var(--ctl);padding:3px;border-radius:12px;background:#E6EEED}
+  .tmtabs button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:calc(var(--ctl) - 6px);margin:0;padding:0 14px;border:0;border-radius:9px;background:transparent;
+    font:inherit;font-size:14px;font-weight:600;line-height:1.2;color:var(--muted);white-space:nowrap;cursor:pointer}
+  .tmtabs button:hover{color:var(--ink)}
+  .tmtabs button.on{background:#fff;color:var(--teal-deep);box-shadow:0 1px 2px rgba(22,34,31,.10)}
+  .tmtabs button .tmn{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;box-sizing:border-box;padding:0 6px;border-radius:999px;background:#D5E2E0;color:var(--ink);
+    font-size:12px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+  .tmtabs button .tmn.todo{background:#FFE7B0;color:#6B4400}
+  /* campi */
+  .tmf{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .tmf > span{font-size:12px;line-height:1.3;font-weight:600;color:var(--muted)}
+  .tmin{box-sizing:border-box;width:100%;min-height:var(--ctl);margin:0;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:14px;line-height:1.4}
+  .tmin:focus{outline:0;border-color:var(--teal);box-shadow:0 0 0 3px color-mix(in srgb,var(--teal) 18%,transparent)}
+  textarea.tmin{display:block;min-height:88px;resize:vertical}
+  select.tmin{appearance:auto}
+  .tmgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+  .tmgrid .full{grid-column:1 / -1}
+  .tmgrid.tre{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tmhint{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
+  .tmhint b{font-weight:600;color:var(--ink)}
+  .tmerr{min-height:20px;font-size:13px;line-height:1.5;font-weight:600;color:#A1321F}
+  .tmerr:empty{min-height:0}
+  .tmok{font-size:13px;line-height:1.5;color:var(--muted)}
+  /* schede, righe, etichette */
+  .tmcard{background:#fff;border:1px solid #DCE6E4;border-radius:16px;box-shadow:0 1px 2px rgba(22,34,31,.04);padding:16px 20px;margin-bottom:12px}
+  .tmh2{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:24px 2px 12px;font-size:16px;line-height:1.3;font-weight:700;color:var(--ink)}
+  .tmh2:first-child{margin-top:0}
+  .tmh2 small{font-size:13px;font-weight:400;color:var(--muted)}
+  .tmh2 .tmgrow{flex:1 1 auto}
+  .tmlist{background:#fff;border:1px solid #DCE6E4;border-radius:16px;box-shadow:0 1px 2px rgba(22,34,31,.04);overflow:hidden;margin-bottom:12px}
+  .tmrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 16px;padding:12px 20px;border-top:1px solid #EDF2F1}
+  .tmrow:first-child{border-top:0}
+  .tmmain{min-width:0}
+  .tmt{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:15px;line-height:1.35;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+  .tmd{margin-top:2px;font-size:13px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
+  .tmd b{font-weight:600;color:var(--ink)}
+  .tmtxt{margin-top:4px;font-size:14px;line-height:1.5;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+  .tmempty{padding:28px 16px;text-align:center;font-size:14px;line-height:1.5;color:var(--muted)}
+  .tmempty b{display:block;margin-bottom:4px;font-size:15px;font-weight:600;color:var(--ink)}
+  .tmchip{display:inline-flex;align-items:center;min-height:22px;box-sizing:border-box;padding:0 8px;border-radius:999px;background:#EEF3F2;color:var(--muted);font-size:12px;font-weight:600;line-height:1;white-space:nowrap}
+  .tmchip.s-richiesta,.tmchip.p-media,.tmchip.s-bozza,.tmchip.s-dafare{background:#FFF3D6;color:#6B4400}
+  .tmchip.s-approvata,.tmchip.s-inviato,.tmchip.s-ok{background:#E3F4E8;color:#1E6B3A}
+  .tmchip.s-rifiutata,.tmchip.p-alta{background:#FBE9E5;color:#A1321F}
+  .tmchip.s-annullata,.tmchip.p-bassa{background:#EEF3F2;color:var(--muted)}
+  .tmchip.t-ferie{background:#DCEFE4;color:#1E6B3A}
+  .tmchip.t-permesso{background:#E8EEF8;color:#2F4F86}
+  .tmchip.t-malattia{background:#FBE9E5;color:#A1321F}
+  .tmchip.t-l104{background:#F1ECF8;color:#5B3A91}
+  .tmchip.t-recupero{background:#FFF3D6;color:#6B4400}
+  .tmchip.t-assente{background:#E6ECEE;color:#47554F}
+  .tmchip.t-straordinario{background:#FDEBD3;color:#7A4609}
+  .tmchip.t-lavorato{background:#E2F4F3;color:#0E5F5D}
+  .tmchip.t-chiusura{background:#EDE7DF;color:#5A4632}
+  .tmchip.t-festivo{background:#EEF1F1;color:#47554F}
+  a.tmlink{color:var(--teal-deep);font-size:13px;font-weight:600;text-decoration:underline;overflow-wrap:anywhere}
+  .tmfiles{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .tmfiles .tmb{max-width:100%}
+  /* REPORT · settimana */
+  .tmweek{display:flex;align-items:center;gap:8px}
+  .tmweek .tmwk{min-width:0;padding:0 8px;font-size:15px;line-height:1.3;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+  .tmday{background:#fff;border:1px solid #DCE6E4;border-radius:16px;padding:12px 16px 16px;margin-bottom:12px}
+  .tmday.oggi{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal)}
+  .tmday.off{background:#F7F9F9}
+  .tmdayh{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-bottom:8px}
+  .tmdayh b{font-size:15px;line-height:1.3;font-weight:700;color:var(--ink)}
+  .tmdayh .tmdayd{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .tmdayh .tmgrow{flex:1 1 auto}
+  .tmsave{position:sticky;bottom:0;z-index:4;display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:16px -4px 0;padding:12px 16px;border:1px solid #DCE6E4;border-radius:16px 16px 0 0;background:#fff;
+    box-shadow:0 -6px 18px rgba(22,34,31,.08)}
+  .tmsave .tmok{flex:1 1 200px;min-width:0}
+  .tmro{padding:8px 12px;border-radius:10px;background:#F4F8F7;font-size:14px;line-height:1.5;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+  .tmro.vuoto{color:var(--muted)}
+  /* GESTIONALE · calendario del mese */
+  .tmcalwrap{position:relative;border:1px solid #DCE6E4;border-radius:16px;background:#fff;overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:12px}
+  table.tmcal{border-collapse:separate;border-spacing:0;width:100%;min-width:max-content;font-size:12px;line-height:1.2;color:var(--ink)}
+  .tmcal th,.tmcal td{box-sizing:border-box;height:40px;padding:0;border-bottom:1px solid #EDF2F1;border-right:1px solid #F1F5F4;text-align:center;vertical-align:middle}
+  .tmcal thead th{height:44px;background:#F6FAF9;font-size:12px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+  .tmcal thead th small{display:block;margin-top:2px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .tmcal th.tmcn{position:sticky;left:0;z-index:2;min-width:148px;max-width:200px;padding:0 12px;border-right:1px solid #DCE6E4;background:#fff;text-align:left}
+  .tmcal thead th.tmcn{background:#F6FAF9;z-index:3}
+  .tmcal th.tmcn b{display:block;font-size:13px;line-height:1.3;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tmcal th.tmcn small{display:block;font-size:12px;font-weight:400;color:var(--muted);white-space:nowrap}
+  .tmcal tbody tr td,.tmtbl tbody tr td{background:#fff}   /* niente righe alterne ereditate dalle tabelle del documento */
+  .tmcal td{min-width:32px;font-size:12px;font-weight:700}
+  .tmcal td.pu{cursor:pointer}
+  .tmcal td.pu:hover{box-shadow:inset 0 0 0 2px var(--teal)}
+  .tmcal td.pu:focus-visible{outline:0;box-shadow:inset 0 0 0 2px var(--teal-deep)}
+  .tmcal .we{background:#F3F6F6}
+  .tmcal .fest{background:#EEF1F1;color:#47554F;font-weight:400}
+  .tmcal .oggi{box-shadow:inset 0 -3px 0 var(--teal)}
+  .tmcal thead th.oggi{color:var(--teal-deep)}
+  .tmcal td.k-ferie{background:#DCEFE4;color:#1E6B3A}
+  .tmcal td.k-permesso{background:#E8EEF8;color:#2F4F86}
+  .tmcal td.k-malattia{background:#FBE9E5;color:#A1321F}
+  .tmcal td.k-l104{background:#F1ECF8;color:#5B3A91}
+  .tmcal td.k-recupero{background:#FFF3D6;color:#6B4400}
+  .tmcal td.k-assente{background:#E6ECEE;color:#47554F}
+  .tmcal td.k-lavorato{background:#E2F4F3;color:#0E5F5D}
+  .tmcal td.k-chiusura{background:#EDE7DF;color:#5A4632}
+  .tmcal td.k-straordinario{color:#7A4609}
+  .tmcal td.att{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.75) 0 4px,rgba(255,255,255,0) 4px 8px);box-shadow:inset 0 0 0 1px currentColor}
+  .tmcal td .tmx{display:block;font-size:11px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+  .tmleg{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 2px 16px;font-size:13px;line-height:1.4;color:var(--muted)}
+  .tmleg span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+  .tmleg i{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;box-sizing:border-box;padding:0 4px;border-radius:6px;font-style:normal;font-size:12px;font-weight:700}
+  .tmleg i.att{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.75) 0 4px,rgba(255,255,255,0) 4px 8px);box-shadow:inset 0 0 0 1px currentColor;background-color:#DCEFE4;color:#1E6B3A}
+  .tmleg i.k-ferie{background:#DCEFE4;color:#1E6B3A} .tmleg i.k-permesso{background:#E8EEF8;color:#2F4F86} .tmleg i.k-malattia{background:#FBE9E5;color:#A1321F}
+  .tmleg i.k-l104{background:#F1ECF8;color:#5B3A91} .tmleg i.k-recupero{background:#FFF3D6;color:#6B4400} .tmleg i.k-assente{background:#E6ECEE;color:#47554F}
+  .tmleg i.k-lavorato{background:#E2F4F3;color:#0E5F5D} .tmleg i.k-chiusura{background:#EDE7DF;color:#5A4632} .tmleg i.k-straordinario{background:#FDEBD3;color:#7A4609} .tmleg i.fest{background:#EEF1F1;color:#47554F}
+  .tmtoday{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 2px 16px;font-size:14px;line-height:1.4;color:var(--ink)}
+  .tmtoday b{font-weight:600}
+  /* tabelle di riepilogo */
+  .tmtblwrap{position:relative;border:1px solid #DCE6E4;border-radius:16px;background:#fff;overflow-x:auto;margin-bottom:12px}
+  table.tmtbl{border-collapse:collapse;width:100%;min-width:max-content;font-size:13px;line-height:1.3;color:var(--ink)}
+  .tmtbl th,.tmtbl td{padding:12px 12px;border-bottom:1px solid #EDF2F1;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tmtbl thead th{background:#F6FAF9;font-size:12px;font-weight:600;color:var(--muted)}
+  .tmtbl th:first-child,.tmtbl td:first-child{position:sticky;left:0;background:#fff;text-align:left;font-weight:600}
+  .tmtbl thead th:first-child{background:#F6FAF9}
+  .tmtbl td.z{color:var(--muted);font-weight:400}
+  .tmtbl td.tot,.tmtbl th.tot{font-weight:700;border-left:1px solid #DCE6E4}
+  .tmtbl tr:last-child td{border-bottom:0}
+  /* scelta del tipo e delle ore */
+  .tmpick{display:flex;flex-wrap:wrap;gap:8px}
+  .tmpick button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--ctl);margin:0;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);
+    font:inherit;font-size:14px;font-weight:600;line-height:1.2;white-space:nowrap;cursor:pointer}
+  .tmpick button:hover{border-color:var(--teal)}
+  .tmpick button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+  .tmsum{padding:12px 16px;border-radius:12px;background:var(--tint2);font-size:14px;line-height:1.5;color:var(--ink)}
+  .tmsum b{font-weight:700}
+  .tmsum.warn{background:#FFF7E6;color:#6B4400}
+  .tmmsg{box-sizing:border-box;width:100%;min-height:200px}
+  .tmhours{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+  .tmorario{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+  .tmorario .tmf > span{text-align:center}
+  .tmorario .tmin{padding:8px 4px;text-align:center}
+  .tmlinkrow{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr) auto;align-items:center;gap:8px;margin-bottom:8px}
+  .tmfilerow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:4px 0;font-size:13px;line-height:1.4;color:var(--ink)}
+  .tmfilerow span{overflow-wrap:anywhere}
+  .tmfilerow small{font-size:12px;color:var(--muted)}
+  /* finestre del modulo: stessa struttura delle altre, testi in scala */
+  .modal.tmmodal .mcard{width:min(640px,100%)}
+  .modal.tmmodal .mhead{font-size:16px;font-weight:700;color:var(--ink)}
+  .modal.tmmodal .mhead .mx{width:var(--ctl);height:var(--ctl);border-radius:10px}
+  .modal.tmmodal .mbody{gap:16px;font-size:14px;line-height:1.5;color:var(--ink)}
+  .modal.tmmodal .tmfoot{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .modal.tmmodal .tmfoot .tmerr{flex:1 1 200px;min-width:0}
+  .tmsupbox{max-height:220px;overflow:auto;padding:12px 16px;border:1px solid #DCE6E4;border-radius:12px;background:#F6FAF9;font-size:13px;line-height:1.5;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+  .tmsteps{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none;font-size:14px;line-height:1.5}
+  .tmsteps li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:start}
+  .tmsteps li i{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:999px;background:var(--tint);color:var(--teal-deep);font-style:normal;font-size:12px;font-weight:700}
+  .tmsteps li.fatto i{background:#E3F4E8;color:#1E6B3A}
+  @media (max-width:760px){
+    .tmwrap{margin:16px auto}
+    .tmcard{padding:14px 16px}
+    .tmrow{grid-template-columns:minmax(0,1fr);padding:12px 16px}
+    .tmrow .tmacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));width:100%}
+    .tmrem{grid-template-columns:minmax(0,1fr)}
+    .tmrem .tmacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .tmgrid,.tmgrid.tre,.tmhours{grid-template-columns:minmax(0,1fr)}
+    .tmtabs{display:flex;width:100%}
+    .tmtabs button{flex:1 1 auto;padding:0 10px}
+    .tmsave{margin:16px -16px 0;border-radius:0;border-left:0;border-right:0}
+    .tmsave .tmacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+    .tmlinkrow{grid-template-columns:minmax(0,1fr) auto}
+    .tmlinkrow .tmin:nth-child(2){grid-column:1}
+    .tmlinkrow .tmb{grid-row:1;grid-column:2}
+    .tmcal td{min-width:36px}
+    .tmcal th.tmcn{min-width:112px;max-width:128px;padding:0 8px}
+    .modal.tmmodal .tmfoot .tmb{flex:1 1 140px}
+    .tmorario{grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
 </style>
 </head>
 <body class="locked">
@@ -3171,6 +3397,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
         </div>
       </div>
     </div>
+  <div class="tmrem hide" id="tmRem" role="status"></div>
     <section class="fin fintop fintesta hide" id="finBox" aria-label="Incassi e fatturazione">
       <div class="finh"><span>Incassi e fatturazione</span><span class="finr"><span class="live" title="I numeri si aggiornano da soli"><i aria-hidden="true"></i><span id="finAgg">In tempo reale</span></span><button type="button" class="finrie" onclick="openIncassi(false,'riepilogo')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx="1"/><rect x="12" y="8" width="3" height="10" rx="1"/><rect x="17" y="5" width="3" height="13" rx="1"/></svg><span>Riepilogo</span></button><button type="button" class="finrie finrep" onclick="rpApri()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span>Scarica report</span></button></span></div>
       <button type="button" class="fincard f-pay" id="payKpi" onclick="openIncassi(false,'pagamenti')">
@@ -3294,6 +3521,48 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
         </span>
         <span class="fsp" aria-hidden="true"></span><span class="fgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
       </button>
+    </div>
+  </div>
+  <div class="hubsec hs-rep hide" id="secRep">Report</div>
+  <div class="hubrow k-rep k-tm hide" id="cardsRep">
+    <button class="card2 new" type="button" onclick="tmReportApri()">
+      <div class="c2ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div><div class="c2t">Report della settimana</div>
+      <div class="c2d">Attività giorno per giorno, note e segnalazioni</div></button>
+    <div class="hublist">
+      <div class="frw">
+      <button type="button" class="fincard hr" onclick="tmReportApri()">
+        <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span>
+        <span class="ft"><b>Report settimanali</b><small id="tmhRepSub">Dettaglio giornaliero, note con priorità, link e allegati</small></span>
+        <span class="fk">
+          <span class="pk-c" id="tmhRepW"><b id="tmhRep">—</b><small>questa settimana</small></span>
+          <span class="pk-c" id="tmhAlteW"><b id="tmhAlte" class="no-i18n">0</b><small>note ad alta priorità</small></span>
+          <span class="pk-c" id="tmhSegW"><b id="tmhSeg" class="no-i18n">0</b><small>segnalazioni da registrare</small></span>
+        </span>
+        <span class="fsp" aria-hidden="true"></span><span class="fgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+      </button>
+      <button type="button" class="fcta fc-rep hide" id="tmCtaRep" onclick="tmReportApri()">Compila</button>
+      </div>
+    </div>
+  </div>
+  <div class="hubsec hs-ges hide" id="secGes">Gestionale</div>
+  <div class="hubrow k-ges k-tm hide" id="cardsGes">
+    <button class="card2 new" type="button" onclick="tmVoceNuova()">
+      <div class="c2ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></div><div class="c2t">Nuova richiesta</div>
+      <div class="c2d">Ferie, permessi, malattia e ore</div></button>
+    <div class="hublist">
+      <div class="frw">
+      <button type="button" class="fincard hr" onclick="tmGestApri()">
+        <span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg></span>
+        <span class="ft"><b>Calendario del team</b><small>Ferie, permessi, chiusure aziendali e ore per le buste paga</small></span>
+        <span class="fk">
+          <span class="pk-c" id="tmhAssW"><b id="tmhAss" class="no-i18n">0</b><small>assenti oggi</small></span>
+          <span class="pk-c" id="tmhAttW"><b id="tmhAtt" class="no-i18n">0</b><small id="tmhAttN">richieste in attesa</small></span>
+          <span class="pk-c" id="tmhChiW"><b id="tmhChi" class="no-i18n">—</b><small>prossima chiusura</small></span>
+        </span>
+        <span class="fsp" aria-hidden="true"></span><span class="fgo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+      </button>
+      <button type="button" class="fcta fc-ges hide" id="tmCtaGes" onclick="tmGestApri('richieste')">Approva</button>
+      </div>
     </div>
   </div>
     <div class="hubgrps">
@@ -3764,6 +4033,24 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
     </div>
     <div class="ntlist" id="ntList"></div>
     <div class="ntmore hide" id="ntMore"><button class="tb ghost dark" type="button" onclick="notifCaricaLista(false)">Mostra altre</button></div>
+  </div>
+</div>
+<div id="viewReport" class="view">
+  <div class="tmwrap">
+    <div class="lhead">
+      <button class="tb ghost dark navback" type="button" onclick="navIndietro()">← <span class="navlab">Home</span></button>
+      <div class="lht"><h1 class="ltitle2">Report settimanale</h1><div class="tmsub" id="tmrSub"></div></div>
+    </div>
+    <div id="tmrBody"></div>
+  </div>
+</div>
+<div id="viewTeam" class="view">
+  <div class="tmwrap">
+    <div class="lhead">
+      <button class="tb ghost dark navback" type="button" onclick="navIndietro()">← <span class="navlab">Home</span></button>
+      <div class="lht"><h1 class="ltitle2">Gestionale del team</h1><div class="tmsub">Calendario, ferie e permessi, ore per le buste paga</div></div>
+    </div>
+    <div id="tmgBody"></div>
   </div>
 </div>
 <div id="viewEditor" class="view">
@@ -4693,6 +4980,20 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
   </div>
 </div>
 
+<div class="modal tmmodal hide" id="tmModal" role="dialog" aria-modal="true" aria-labelledby="tmModalT">
+  <div class="mbackdrop" onclick="tmModalChiudi()"></div>
+  <div class="mcard">
+    <div class="mhead"><span id="tmModalT"></span><button class="mx" type="button" onclick="tmModalChiudi()" aria-label="Chiudi">&times;</button></div>
+    <div class="mbody" id="tmModalB"></div>
+  </div>
+</div>
+<div class="modal tmmodal hide" id="tmSupModal" role="dialog" aria-modal="true" aria-labelledby="tmSupT">
+  <div class="mbackdrop"></div>
+  <div class="mcard">
+    <div class="mhead"><span id="tmSupT">Registra la segnalazione su Supsis</span></div>
+    <div class="mbody" id="tmSupB"></div>
+  </div>
+</div>
 <div class="modal hide" id="ptAssModal" role="dialog" aria-modal="true" aria-labelledby="ptAssTitle">
   <div class="mbackdrop" onclick="portAssChiudi()"></div>
   <div class="mcard">
@@ -6798,7 +7099,8 @@ var LSKEY='lp_docs_v2';
 function toast(msg){ var t=$('toast'); if(!t)return; t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(function(){ t.classList.remove('show'); },3000); }
 function showView(name){
   var prima=vistaAttiva(); if(!NAV_SKIP && prima && prima!==name) navPush(prima);
-  ['viewHub','viewList','viewEditor','viewShare','viewListino','viewClienti','viewProfilo','viewUtenti','viewImpostazioni','viewPagamento','viewIncassi','viewPortale','viewNotifiche'].forEach(function(v){ var el=$(v); if(el) el.classList.toggle('active', v==='view'+name.charAt(0).toUpperCase()+name.slice(1)); });
+  if(prima==='report' && name!=='report' && typeof TMR!=='undefined' && TMR.sporco) tmrSalva(true);   /* v4.32: uscendo dal report la bozza si salva */
+  ['viewHub','viewList','viewEditor','viewShare','viewListino','viewClienti','viewProfilo','viewUtenti','viewImpostazioni','viewPagamento','viewIncassi','viewPortale','viewNotifiche','viewReport','viewTeam'].forEach(function(v){ var el=$(v); if(el) el.classList.toggle('active', v==='view'+name.charAt(0).toUpperCase()+name.slice(1)); });
   try{ window.scrollTo(0,0); }catch(e){}
   navEtichette();
 }
@@ -6821,6 +7123,8 @@ function navStato(v){
     if(NAV_ANCORA && Date.now()-NAV_ANCORA.at<5000) s.anc={id:NAV_ANCORA.id, top:NAV_ANCORA.top}; }
   else if(v==='editor'){ s.id=(DOC&&DOC.id)||''; s.num=(P&&P.head&&P.head.numero)||''; s.tipo=(DOC&&DOC.tipo)||''; }
   else if(v==='clienti'){ s.tab=(typeof CLI!=='undefined'&&CLI.tab)||''; }
+  else if(v==='report'){ s.sett=TMR.sett; s.user=TMR.user; s.tab=TMR.tab; }
+  else if(v==='team'){ s.tab=TMG.tab; }
   return s;
 }
 function navPush(v){
@@ -6836,7 +7140,7 @@ function navEti(x){ var s=x.s||{};
   return x.v==='hub'?'Home' : x.v==='list'?(s.t==='preventivo'?'Preventivi':s.t==='pagamento'?'Richieste di pagamento':'Ordini')
     : x.v==='incassi'?({riepilogo:'Riepilogo',pagamenti:'Pagamenti',rate:'Rate',abbonamenti:'Abbonamenti',fatture:'Fatture'}[s.sez]||'Incassi')
     : x.v==='editor'?(s.num||'Documento') : x.v==='clienti'?'Anagrafica' : x.v==='listino'?'Listino' : x.v==='profilo'?'Profilo'
-    : x.v==='utenti'?'Utenti' : x.v==='impostazioni'?'Impostazioni' : x.v==='notifiche'?'Notifiche' : 'Home'; }
+    : x.v==='utenti'?'Utenti' : x.v==='impostazioni'?'Impostazioni' : x.v==='notifiche'?'Notifiche' : x.v==='report'?'Report' : x.v==='team'?'Gestionale' : 'Home'; }
 function navEtichette(){
   var t=null; for(var i=NAV.length-1;i>=0;i--){ if(NAV[i].v!==vistaAttiva() || NAV[i].v==='editor'){ t=NAV[i]; break; } }
   var lab=t?navEti(t):'Home';
@@ -6855,6 +7159,8 @@ async function navApri(x){
   else if(x.v==='utenti'){ await openUtenti(); }
   else if(x.v==='impostazioni'){ await openImpostazioni(); }
   else if(x.v==='notifiche'){ await openNotifiche(); }
+  else if(x.v==='report'){ if(!tmPuo()) return false; await tmReportApri(s.sett, s.user, s.tab); }
+  else if(x.v==='team'){ if(!tmPuo()) return false; await tmGestApri(s.tab); }
   else { goHome(); }
   if(s.y || s.anc) setTimeout(function(){ try{
     var el=s.anc && x.v==='incassi' ? document.querySelector('#viewIncassi [data-doc="'+(window.CSS&&CSS.escape?CSS.escape(s.anc.id):s.anc.id)+'"]') : null;
@@ -6888,7 +7194,7 @@ if(typeof window!=='undefined') window.addEventListener('popstate',function(){
   }
   goBack().then(function(ok){ if(ok===false){ try{ history.pushState({lpNav:true},''); }catch(e){} } });
 });
-function goHome(){ refreshCounts(); showView('hub'); if(typeof aggiornaPagamenti==='function') aggiornaPagamenti(false); }
+function goHome(){ refreshCounts(); showView('hub'); if(typeof aggiornaPagamenti==='function') aggiornaPagamenti(false); if(typeof tmHome==='function') tmHome(); }
 function cacheKey(){ return LSKEY+'_'+(USER?USER.id:'anon'); }
 function lsLoad(){ try{ return JSON.parse(localStorage.getItem(cacheKey())||'[]'); }catch(e){ return []; } }
 function lsSaveAll(a){ try{ localStorage.setItem(cacheKey(), JSON.stringify(a)); return true; }catch(e){ return false; } }
@@ -7640,6 +7946,7 @@ async function onSignedIn(session){
   if(ME.v42 && !ME.profilo.guida_vista) setTimeout(function(){ openGuida(false); },500);
   loadMittenti();
   emdStato();
+  tmHome();   /* v4.32: Report e Gestionale (solo team) */
   loadClienti(true);
   loadImpostazioni().then(function(){ renderPayKpi(); return loadPagamenti(); }).then(function(){ return loadIncassi(); }).then(function(){ return loadFatture(); }).then(function(){ PAY_AT=Date.now(); renderPayKpi(); });
   setTimeout(function(){ runHealth(false); },400);
@@ -7648,7 +7955,7 @@ async function onSignedIn(session){
   try{ await syncDown(); }catch(e){ setSync('Errore di sincronizzazione: '+(e.message||e)); }
 }
 function onSignedOut(){
-  EMD=null;
+  EMD=null; tmHomeReset();
   USER=null; sbConnected=false; CURRENT_ROLE=''; ME={team:false,partner:null,rete:[],v41:false,v42:false,profilo:null,admin:false}; MITT={}; PW_OBBLIGO=false; PW_RECUPERO=false;
   if(typeof UT!=='undefined'){ UT.rows=[]; UT.loaded=false; } ['tileUtenti','payKpi','finBox','tileFatt'].forEach(function(id){ var el=$(id); if(el) el.classList.add('hide'); }); PAG={}; IMP={stripe:null,ok:false}; PAY_AT=0; toggleUserMenu(false);
   L.items=[]; L.sconti=[]; L.partnerLiv=null; CLI.rows=[]; CLI.loaded=false;
@@ -10320,7 +10627,7 @@ function emdErrTesto(r){ var t=EMD_ERR[r.error]||('Email non inviata: '+(r.error
 async function emdStato(){
   if(!(USER && sbConnected && SB && isTeam())){ EMD=null; return; }
   var r=await emdChiama({azione:'stato'});
-  EMD = r.data ? {pronta:!!r.data.pronta, mittente:r.data.mittente||'info@lotuspecas.it', copia:r.data.copia||null}
+  EMD = r.data ? {pronta:!!r.data.pronta, mittente:r.data.mittente||'info@lotuspecas.it', copia:r.data.copia||null, riservata:!!r.data.riservata}
       : r.nofn ? {pronta:false, nofn:true} : {pronta:false, errore:r.error};
   emdUI();
 }
@@ -19274,6 +19581,1260 @@ async function editEsciOk(){ if(ESCI_OK || !editModificato()) return true; retur
   for(var k in N){ var a=I18N[k]; if(!a) I18N[k]=N[k]; else { if(a[0]==null) a[0]=N[k][0]; if(a[1]==null) a[1]=N[k][1]; if(a[2]==null) a[2]=N[k][2]; } }
 })();
 
+/* ================= v4.32: REPORT E GESTIONALE DEL TEAM (15/12/2026) =================
+   Due sezioni della Home riservate al team Lotus Pecas (patch 3k): i Partner non le vedono e il database le rifiuta.
+   REPORT: settimana con dettaglio giornaliero, note con priorità, link e allegati (3 MB), segnalazioni da registrare
+   su Supsis, promemoria per utente (predefinito venerdì alle 11:00), lettura di tutti i report per gli amministratori.
+   GESTIONALE: calendario del team, richieste di ferie e permessi con email e WhatsApp precompilati, approvazione
+   degli amministratori, chiusure e festività, riepilogo annuale, file per le buste paga.
+   Decisioni di Edoardo: le assenze stanno in una sola tabella (dal report o dal calendario è lo stesso dato);
+   malattia e Legge 104 si registrano sempre ma ai colleghi compaiono come «assente» (lo decide il database);
+   indirizzo, numero WhatsApp e link di Supsis stanno nelle impostazioni (chiave «team»), non nel codice. */
+var TM={ok:null, home:null, io:null, admin:false, dip:[], dipAt:0, chius:[], chiusAt:0, voci:[], vociDal:'', vociAl:'', rem:null, remT:null};
+var TM_SUPSIS='https://supsis.com/it';
+var TM_MAX_FILE=3*1024*1024, TM_MAX_ALL=10;
+var TM_ASS=['ferie','permesso','malattia','l104','recupero','assente'];
+var TM_TIPI={ferie:{t:'Ferie',c:'F'}, permesso:{t:'Permesso',c:'P'}, malattia:{t:'Malattia',c:'M'}, l104:{t:'Legge 104',c:'104'}, recupero:{t:'Recupero',c:'R'},
+  straordinario:{t:'Straordinario',c:'S'}, lavorato:{t:'Lavoro di sabato, domenica o festivo',c:'L'}, assente:{t:'Assente',c:'A'}};
+var TM_STATI={richiesta:'In attesa', approvata:'Approvata', rifiutata:'Rifiutata', annullata:'Annullata'};
+var TM_IC={piu:'<path d="M12 5v14M5 12h14"/>', sx:'<path d="m15 6-6 6 6 6"/>', dx:'<path d="m9 6 6 6-6 6"/>', mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  wa:'<path d="M21 11.5a8.4 8.4 0 0 1-12.6 7.3L3 20l1.3-5.2A8.4 8.4 0 1 1 21 11.5z"/>', copia:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  apri:'<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>', file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
+  camp:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>', giu:'<path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/>', ok:'<path d="m5 12 5 5 9-10"/>'};
+function tmSvg(p){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'; }
+function tmPuo(){ return !!(USER && sbConnected && SB && !SHARE && isTeam() && !PW_OBBLIGO); }
+function tmImp(){ return (IMP && IMP.team) || {}; }
+function tmSupsisUrl(){ var u=(''+(tmImp().supsis_url||'')).trim(); return /^https:\/\//i.test(u)?u:TM_SUPSIS; }
+/* chiamata al database: l'errore del database («TEAM: …») arriva così com'è a chi lavora */
+async function tmRpc(nome,args,zitto){
+  var r; try{ r=await SB.rpc(nome,args||{}); }catch(e){ r={error:e}; }
+  if(r.error){ var m=((r.error.message||'')+'').replace(/^TEAM:\s*/,''); TM.err=m||'Operazione non riuscita';
+    if(notifRpcManca(r.error)){ TM.ok=false; TM.err='Sezione non ancora attiva sul database (patch 3k).'; }
+    if(!zitto) toast(TM.err); return null; }
+  TM.err=''; return r.data;
+}
+/* ---- date ---- */
+function tmDt(iso){ return new Date(+iso.slice(0,4), +iso.slice(5,7)-1, +iso.slice(8,10)); }
+function tmIso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function tmPiu(iso,n){ var d=tmDt(iso); d.setDate(d.getDate()+n); return tmIso(d); }
+function tmDow(iso){ var g=tmDt(iso).getDay(); return g===0?7:g; }            /* 1 = lunedì … 7 = domenica */
+function tmLun(iso){ return tmPiu(iso,1-tmDow(iso)); }
+function tmLoc(){ return {en:'en-GB',tr:'tr-TR',de:'de-DE'}[LANG]||'it-IT'; }
+function tmCap(s){ return s?s.charAt(0).toUpperCase()+s.slice(1):s; }
+function tmGiornoNome(iso,breve){ return tmCap(tmDt(iso).toLocaleDateString(tmLoc(),{weekday:breve?'short':'long'}).replace('.','')); }
+function tmMeseNome(anno,mese,breve){ return tmCap(new Date(anno,mese-1,1).toLocaleDateString(tmLoc(),{month:breve?'short':'long'}).replace('.','')); }
+function tmGM(iso){ return iso.slice(8,10)+'/'+iso.slice(5,7); }
+function tmData(iso){ return tmGiornoNome(iso,true).toLowerCase()+' '+isoFmt(iso); }
+function tmPeriodo(dal,al){ return (!al||al===dal) ? isoFmt(dal) : isoFmt(dal)+' – '+isoFmt(al); }
+function tmNum(n){ return (+n||0).toLocaleString('it-IT',{maximumFractionDigits:2}); }
+function tmOre(n){ return tmNum(n)+' h'; }
+function tmSettimanaTxt(lun){ var dom=tmPiu(lun,6), a=tmDt(lun), b=tmDt(dom);
+  return a.getDate()+(a.getMonth()!==b.getMonth()?' '+tmMeseNome(a.getFullYear(),a.getMonth()+1,true).toLowerCase():'')+' – '+b.getDate()+' '+tmMeseNome(b.getFullYear(),b.getMonth()+1).toLowerCase()+' '+b.getFullYear(); }
+function tmNomeDip(d,breve){ if(!d) return '—'; var c=(d.cognome||'').trim(); return (d.nome||'')+(c?' '+(breve?c.charAt(0)+'.':c):''); }
+function tmIoNome(){ var p=(ME&&ME.profilo)||{}; return ((p.nome||'')+' '+(p.cognome||'')).trim() || (USER&&USER.email) || ''; }
+/* ---- festività nazionali (legge 260/1949; dal 2026 anche il 4 ottobre, legge 151/2025) e chiusure ---- */
+var TM_FEST={};
+function tmPasqua(y){ var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,
+  l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1; return tmIso(new Date(y,mo-1,da)); }
+function tmFestNaz(y){
+  if(TM_FEST[y]) return TM_FEST[y];
+  var f={}, p=tmPasqua(y); f[y+'-01-01']='Capodanno'; f[y+'-01-06']='Epifania'; f[p]='Pasqua'; f[tmPiu(p,1)]='Lunedì dell\'Angelo'; f[y+'-04-25']='Festa della Liberazione';
+  f[y+'-05-01']='Festa del Lavoro'; f[y+'-06-02']='Festa della Repubblica'; f[y+'-08-15']='Ferragosto'; if(y>=2026) f[y+'-10-04']='San Francesco d\'Assisi';
+  f[y+'-11-01']='Ognissanti'; f[y+'-12-08']='Immacolata Concezione'; f[y+'-12-25']='Natale'; f[y+'-12-26']='Santo Stefano';
+  return (TM_FEST[y]=f);
+}
+function tmFestivo(iso){ var n=tmFestNaz(+iso.slice(0,4))[iso]; if(n) return n;
+  for(var i=0;i<TM.chius.length;i++){ var c=TM.chius[i]; if(c.tipo==='festivo' && c.dal<=iso && c.al>=iso) return c.titolo; } return ''; }
+function tmChiusura(iso){ for(var i=0;i<TM.chius.length;i++){ var c=TM.chius[i]; if(c.tipo==='chiusura' && c.dal<=iso && c.al>=iso) return c.titolo; } return ''; }
+function tmOrario(d,iso){ var o=(d&&d.orario)||{}, h=+o[tmDow(iso)]; return isFinite(h)&&h>0?h:0; }
+function tmInAzienda(d,iso){ return !(d.dal && iso<d.dal) && !(d.al && iso>d.al); }
+/* ---- conteggi di un dipendente in un periodo: giorni e ore, come servono alle buste paga ----
+   Contano solo le voci approvate. Giornata intera = ore dell'orario di quel giorno. La chiusura aziendale vale come
+   ferie per chi non ha altro segnato. Sabati, domeniche e festivi si contano solo se segnati come lavorati. */
+function tmVociDi(dipId,voci){ return (voci||TM.voci).filter(function(v){ return v.dipendente_id===dipId; }); }
+function tmGiorno(d,iso,vv){
+  var sched=tmInAzienda(d,iso)?tmOrario(d,iso):0, fest=tmFestivo(iso), lav=sched>0&&!fest, chi=lav?tmChiusura(iso):'';
+  var qui=vv.filter(function(v){ return v.dal<=iso && v.al>=iso && (v.stato==='approvata'||v.stato==='richiesta'); });
+  return {iso:iso, sched:sched, fest:fest, lav:lav, chi:chi, ass:qui.filter(function(v){ return TM_ASS.indexOf(v.tipo)>=0; }), extra:qui.filter(function(v){ return TM_ASS.indexOf(v.tipo)<0; })};
+}
+function tmConteggi(d,dal,al,voci){
+  var vv=tmVociDi(d.id,voci), z=function(){ return {ferie:0,permesso:0,malattia:0,l104:0,recupero:0,assente:0,chiusura:0}; };
+  var c={giorniLav:0, oreLav:0, giorniLavorati:0, oreLavorate:0, giorni:z(), ore:z(), straord:0, lavOre:0, lavGiorni:0, festGodute:0, festDom:0, attesa:0, righe:[]};
+  for(var iso=dal; iso<=al; iso=tmPiu(iso,1)){
+    var g=tmGiorno(d,iso,vv), riga={iso:iso, sched:g.sched, fest:g.fest, codice:'', oreAss:0, straord:0, lavExtra:0, lavorate:0};
+    g.ass.concat(g.extra).forEach(function(v){ if(v.stato==='richiesta') c.attesa++; });
+    if(g.fest && g.sched>0) c.festGodute++;
+    if(g.fest && tmDow(iso)===7 && tmInAzienda(d,iso) && tmFestNaz(+iso.slice(0,4))[iso] && tmFestNaz(+iso.slice(0,4))[iso]!=='Pasqua') c.festDom++;
+    if(g.fest) riga.codice='FEST';
+    if(g.lav){
+      c.giorniLav++; c.oreLav+=g.sched;
+      var ok=g.ass.filter(function(v){ return v.stato==='approvata'; }), piena=ok.filter(function(v){ return v.ore==null; })[0], tolte=0;
+      if(piena){ c.giorni[piena.tipo]++; c.ore[piena.tipo]+=g.sched; tolte=g.sched; riga.codice=TM_TIPI[piena.tipo].c; }
+      else {
+        if(g.chi){ c.giorni.chiusura++; c.ore.chiusura+=g.sched; tolte=g.sched; riga.codice='C'; }
+        else ok.forEach(function(v){ var h=Math.min(+v.ore||0, g.sched-tolte); if(h>0){ c.ore[v.tipo]+=h; tolte+=h; riga.codice=(riga.codice?riga.codice+'+':'')+TM_TIPI[v.tipo].c; } });
+      }
+      riga.oreAss=tolte; riga.lavorate=g.sched-tolte; c.oreLavorate+=riga.lavorate; if(riga.lavorate>0) c.giorniLavorati++;
+    }
+    g.extra.forEach(function(v){ if(v.stato!=='approvata') return; var h=+v.ore||0;
+      if(v.tipo==='straordinario'){ c.straord+=h; riga.straord+=h; } else { c.lavOre+=h; c.lavGiorni++; riga.lavExtra+=h; riga.codice=(riga.codice&&riga.codice!=='FEST'?riga.codice+'+':'')+'L'; } });
+    c.righe.push(riga);
+  }
+  c.giorniAss=c.giorni.ferie+c.giorni.permesso+c.giorni.malattia+c.giorni.l104+c.giorni.recupero+c.giorni.assente+c.giorni.chiusura;
+  return c;
+}
+/* giorni e ore di una richiesta (per il riepilogo nella finestra e nel messaggio) */
+function tmDurata(d,v){
+  var g=0, h=0, primo='', ultimo='';
+  for(var iso=v.dal; iso<=(v.al||v.dal); iso=tmPiu(iso,1)){
+    var s=d&&tmInAzienda(d,iso)?tmOrario(d,iso):0, lav=s>0 && !tmFestivo(iso);
+    if(v.tipo==='straordinario'||v.tipo==='lavorato'){ g++; h+=+v.ore||0; continue; }
+    if(!lav) continue;
+    g++; h+=v.ore!=null?Math.min(+v.ore,s):s; if(!primo) primo=iso; ultimo=iso;
+  }
+  return {giorni:g, ore:h, primo:primo, ultimo:ultimo};
+}
+/* ---- dati condivisi fra Report e Gestionale ---- */
+async function tmDipendenti(forza){
+  if(!forza && TM.dip.length && Date.now()-TM.dipAt<60000) return TM.dip;
+  var d=await tmRpc('team_dipendenti_lista',{},true); if(d){ TM.dip=d; TM.dipAt=Date.now(); } return TM.dip;
+}
+async function tmChiusure(forza){
+  if(!forza && TM.chiusAt && Date.now()-TM.chiusAt<60000) return TM.chius;
+  var d=await tmRpc('team_chiusure_lista',{},true); if(d){ TM.chius=d; TM.chiusAt=Date.now(); } return TM.chius;
+}
+async function tmVoci(dal,al){ var d=await tmRpc('team_voci_lista',{p_dal:dal,p_al:al}); if(d){ TM.voci=d; TM.vociDal=dal; TM.vociAl=al; } return d; }
+async function tmIo(crea){ var d=await tmRpc('team_io',{p_crea:!!crea},!crea); if(d){ TM.io=d.dipendente; TM.admin=!!d.admin; } return TM.io; }
+function tmDip(id){ return TM.dip.filter(function(x){ return x.id===id; })[0]||null; }
+/* ---- HOME: le due sezioni e il promemoria ---- */
+function tmHomeMostra(vis){ ['secRep','cardsRep','secGes','cardsGes'].forEach(function(id){ var e=$(id); if(e) e.classList.toggle('hide',!vis); }); if(!vis){ var r=$('tmRem'); if(r) r.classList.add('hide'); } }
+function tmHomeReset(){ TM.ok=null; TM.home=null; TM.io=null; TM.admin=false; TM.dip=[]; TM.voci=[]; TM.chius=[]; TM.dipAt=0; TM.chiusAt=0; clearTimeout(TM.remT); tmHomeMostra(false); }
+async function tmHome(){
+  if(!tmPuo()){ tmHomeMostra(false); return; }
+  if(TM.ok===false) return;
+  var d=await tmRpc('team_home',{},true);
+  if(!d){ if(TM.ok===null) TM.ok=false; tmHomeMostra(false); return; }
+  TM.ok=true; TM.home=d; TM.admin=!!d.admin; tmHomeRender();
+}
+function tmPk(id,cls){ var e=$(id); if(e){ e.classList.remove('zero','todo','warn','ok'); if(cls) e.classList.add(cls); } }
+function tmHomeRender(){
+  var h=TM.home; if(!h) return; tmHomeMostra(true);
+  var st=h.report?h.report.stato:'', dov=tmRemDovuto();
+  setText('tmhRep', st==='inviato'?'Inviato':st==='bozza'?'Bozza':'Da compilare'); tmPk('tmhRepW', st==='inviato'?'ok':(dov?'todo':'zero'));
+  setText('tmhAlte', h.note_alte||0); tmPk('tmhAlteW', h.note_alte?'todo':'zero');
+  setText('tmhSeg', h.segn_aperte||0); tmPk('tmhSegW', h.segn_aperte?'todo':'zero');
+  var ts=$('tmhRepSub'); if(ts) ts.innerHTML=h.report_team ? '<span>Team:</span> <span class="no-i18n">'+(h.report_team.inviati||0)+'/'+(h.report_team.totale||0)+'</span> <span>report inviati questa settimana</span>' : '<span>Dettaglio giornaliero, note con priorità, link e allegati</span>';
+  var cr=$('tmCtaRep'); if(cr){ cr.classList.toggle('hide', !(st!=='inviato' && dov)); cr.textContent=st==='bozza'?'Completa e invia':'Compila'; }
+  var na=(h.assenti_oggi||[]).length; setText('tmhAss',na); tmPk('tmhAssW',na?'':'zero');
+  var q=h.admin?(h.da_approvare||0):(h.mie_attesa||0); setText('tmhAtt',q); setText('tmhAttN',h.admin?'richieste da approvare':'mie richieste in attesa'); tmPk('tmhAttW',q?'todo':'zero');
+  setText('tmhChi', h.chiusura?tmGM(h.chiusura.dal)+(h.chiusura.al!==h.chiusura.dal?' – '+tmGM(h.chiusura.al):''):'—'); tmPk('tmhChiW',h.chiusura?'':'zero');
+  var cg=$('tmCtaGes'); if(cg) cg.classList.toggle('hide', !(h.admin && h.da_approvare>0));
+  tmRemRender();
+}
+/* promemoria del report: dal giorno e dall'ora scelti (predefinito venerdì alle 11:00) finché il report non è inviato;
+   il lunedì e fino alla scadenza successiva ricorda quello della settimana scorsa, se manca */
+function tmRemQuando(){ var h=TM.home, p=(h&&h.promemoria)||{on:true,giorno:5,ora:'11:00'}; if(!h||!p.on) return null;
+  var d=tmDt(tmPiu(h.settimana,(+p.giorno||5)-1)), o=(''+p.ora).split(':'); d.setHours(+o[0]||11, +o[1]||0, 0, 0); return d; }
+function tmRemDovuto(){ var q=tmRemQuando(), h=TM.home; return !!(q && h && Date.now()>=q.getTime() && !(h.report && h.report.stato==='inviato')); }
+function tmRemScorsa(){ var q=tmRemQuando(), h=TM.home; return !!(q && h && Date.now()<q.getTime() && h.report_prec!=='inviato' && h.report_prec!==undefined && tmRemAttivoDa(h)); }
+function tmRemAttivoDa(h){ try{ var k=localStorage.getItem('lp_tm_da_'+(USER?USER.id:'')); if(!k){ localStorage.setItem('lp_tm_da_'+USER.id, h.settimana); return false; } return k<h.settimana; }catch(e){ return false; } }
+function tmRemChiave(s){ return 'lp_tm_rem_'+(USER?USER.id:'')+'_'+s; }
+function tmRemRender(){
+  var box=$('tmRem'), h=TM.home; if(!box||!h) return;
+  var ora=tmRemDovuto(), scorsa=!ora&&tmRemScorsa(), sett=ora?h.settimana:tmPiu(h.settimana,-7), rinvio=0;
+  try{ rinvio=+localStorage.getItem(tmRemChiave(sett))||0; }catch(e){}
+  clearTimeout(TM.remT);
+  var q=tmRemQuando(); if(q && !ora){ var ms=q.getTime()-Date.now(); if(ms>0 && ms<2147000000) TM.remT=setTimeout(function(){ tmRemRender(); tmHomeRender(); tmRemAvviso(); }, ms+500); }
+  if(!(ora||scorsa) || Date.now()<rinvio){ box.classList.add('hide'); box.innerHTML=''; return; }
+  box.innerHTML='<div class="tmmain"><b>'+(ora?'È ora del report settimanale':'Il report della settimana scorsa non è stato inviato')+'</b>'+
+    '<span class="tmremd"><span>Settimana</span> <span class="no-i18n">'+esc(tmSettimanaTxt(sett))+'</span></span></div>'+
+    '<div class="tmacts"><button class="tmb ghost" type="button" onclick="tmRemRinvia(\''+sett+'\')">Più tardi</button>'+
+    '<button class="tmb" type="button" onclick="tmReportApri(\''+sett+'\')">'+(ora&&h.report&&h.report.stato==='bozza'?'Completa e invia':'Compila ora')+'</button></div>';
+  box.classList.remove('hide');
+}
+function tmRemRinvia(sett){ try{ localStorage.setItem(tmRemChiave(sett), String(Date.now()+2*3600*1000)); }catch(e){} tmRemRender(); toast('Te lo ricordo fra due ore'); }
+/* avviso a comparsa quando scatta l'ora con l'app aperta su un'altra pagina */
+function tmRemAvviso(){ if(tmRemDovuto() && vistaAttiva()!=='hub' && vistaAttiva()!=='report') toast('È ora del report settimanale: lo trovi in Home → Report'); }
+/* ---- finestra comune ---- */
+var TM_MODAL=null;
+function tmModalApri(titolo,html,chiudi){ TM_MODAL={chiudi:chiudi||null}; $('tmModalT').textContent=titolo; $('tmModalB').innerHTML=html;
+  $('tmModal').classList.remove('hide'); document.documentElement.classList.add('modal-open'); }
+function tmModalChiudi(){ var m=$('tmModal'); if(!m || m.classList.contains('hide')) return; m.classList.add('hide'); $('tmModalB').innerHTML='';
+  if(!document.querySelector('.modal:not(.hide)')) document.documentElement.classList.remove('modal-open');
+  var c=TM_MODAL&&TM_MODAL.chiudi; TM_MODAL=null; if(c) try{ c(); }catch(e){} }
+function tmErr(id,t){ var e=$(id); if(e) e.textContent=t||''; }
+function tmVal(id){ var e=$(id); return e?(''+e.value).trim():''; }
+/* dimensione di un file in parole */
+function tmPeso(b){ b=+b||0; return b>=1048576?tmNum(Math.round(b/104857.6)/10)+' MB':Math.max(1,Math.round(b/1024))+' KB'; }
+/* ================= REPORT SETTIMANALE ================= */
+var TMR={sett:'', user:null, nome:'', dip:null, giorni:{}, sintesi:'', stato:'', inviato:'', agg:'', note:[], we:false, sporco:false, t:null, salv:'', busy:false, tab:'sett', team:null, carico:false, mio:true};
+var TMN=null, TMS=null;
+var TM_PRI={alta:'Priorità alta', media:'Priorità media', bassa:'Priorità bassa'};
+var TM_EXT={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',heic:'image/heic',gif:'image/gif',txt:'text/plain',csv:'text/csv',zip:'application/zip',
+  doc:'application/msword',xls:'application/vnd.ms-excel',ppt:'application/vnd.ms-powerpoint',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation'};
+async function tmReportApri(sett,user,tab){
+  if(!tmPuo()) return;
+  if(TMR.sporco) await tmrSalva(true);
+  TMR.sett=tmLun(isoOk(sett)?sett:isoToday()); TMR.user=user||null; TMR.tab=tab||(user?'sett':(TMR.tab==='team'&&!TM.admin?'sett':TMR.tab||'sett')); if(user) TMR.tab='sett';
+  showView('report'); TMR.carico=true; tmrRender();
+  await Promise.all([tmChiusure(), tmIo(), tmDipendenti()]);
+  await tmrCarica();
+}
+async function tmrCarica(){
+  TMR.carico=true;
+  var s=TMR.sett, d=await tmRpc('team_report_get',{p_settimana:s, p_user:TMR.user});
+  if(s!==TMR.sett) return;
+  if(!d){ TMR.carico=false; TMR.errore=TM.err; tmrRender(); return; }
+  TMR.errore=''; TMR.mio=!!d.mio; var r=d.report||{};
+  TMR.giorni=JSON.parse(JSON.stringify(r.giorni||{})); TMR.sintesi=r.sintesi||''; TMR.stato=r.stato||''; TMR.inviato=r.inviato_il||''; TMR.agg=r.updated_at||''; TMR.note=d.note||[];
+  TMR.sporco=false; TMR.salv='';
+  TMR.dip=TMR.mio ? TM.io : (TM.dip.filter(function(x){ return x.user_id && x.user_id===TMR.user; })[0]||null);
+  if(TMR.dip) await tmVoci(s, tmPiu(s,6));
+  if(TM.admin) TMR.team=await tmRpc('team_report_elenco',{p_dal:s, p_al:tmPiu(s,6)},true);
+  if(!TMR.mio && TMR.team){ var u=(TMR.team.utenti||[]).filter(function(x){ return x.user_id===TMR.user; })[0]; TMR.nome=u?((u.nome||'')+' '+(u.cognome||'')).trim()||u.email:''; }
+  [5,6].forEach(function(i){ var k=tmPiu(s,i); if(TMR.giorni[k] && (TMR.giorni[k].att||'').trim()) TMR.we=true; });
+  TMR.carico=false; tmrRender();
+}
+function tmrSett(n){ tmReportApri(n===0?isoToday():tmPiu(TMR.sett,7*n), TMR.user, TMR.tab); }
+function tmrTab(t){ if(TMR.sporco) tmrSalva(true); TMR.tab=t; tmrRender(); }
+function tmrNoteDi(tipo){ return TMR.note.filter(function(n){ return n.tipo===tipo; }); }
+function tmrStatoChip(){ return TMR.stato==='inviato'?'<span class="tmchip s-inviato">Inviato</span>':TMR.stato==='bozza'?'<span class="tmchip s-bozza">Bozza</span>':'<span class="tmchip s-dafare">Da compilare</span>'; }
+function tmrRender(){
+  var b=$('tmrBody'); if(!b) return;
+  $('tmrSub').innerHTML=TMR.mio||!TMR.nome ? '<span>Attività della settimana, note e segnalazioni</span>' : '<span>Report di</span> <b class="no-i18n">'+esc(TMR.nome)+'</b> <span>· sola lettura</span>';
+  var nn=tmrNoteDi('nota').length, ns=tmrNoteDi('segnalazione'), nsa=ns.filter(function(x){ return !x.supsis_il; }).length;
+  var h='<div class="tmbar"><div class="tmweek"><button class="tmb ghost ico" type="button" onclick="tmrSett(-1)" aria-label="Settimana precedente" title="Settimana precedente">'+tmSvg(TM_IC.sx)+'</button>'+
+    '<span class="tmwk no-i18n">'+esc(tmSettimanaTxt(TMR.sett))+'</span>'+
+    '<button class="tmb ghost ico" type="button" onclick="tmrSett(1)" aria-label="Settimana successiva" title="Settimana successiva">'+tmSvg(TM_IC.dx)+'</button></div>'+
+    (TMR.sett!==tmLun(isoToday())?'<button class="tmb ghost" type="button" onclick="tmrSett(0)">Questa settimana</button>':'')+tmrStatoChip()+'<span class="tmgrow"></span>'+
+    (TMR.mio?'<div class="tmacts"><button class="tmb ghost" type="button" onclick="tmPromApri()">'+tmSvg(TM_IC.camp)+'Promemoria</button>'+
+      '<button class="tmb soft" type="button" onclick="tmNotaForm(\'nota\')">'+tmSvg(TM_IC.piu)+'Nota</button>'+
+      '<button class="tmb" type="button" onclick="tmNotaForm(\'segnalazione\')">'+tmSvg(TM_IC.piu)+'Segnalazione</button></div>'
+     :'<button class="tmb ghost" type="button" onclick="tmReportApri(TMR.sett,null,\'team\')">Torna al team</button>')+'</div>';
+  var tabs=[['sett','Settimana',0],['note','Note',nn],['segn','Segnalazioni',ns.length,nsa]]; if(TM.admin && TMR.mio) tabs.push(['team','Team',0]);
+  h+='<div class="tmbar"><div class="tmtabs" role="tablist">'+tabs.map(function(t){ return '<button type="button" role="tab" aria-selected="'+(TMR.tab===t[0])+'" class="'+(TMR.tab===t[0]?'on':'')+'" onclick="tmrTab(\''+t[0]+'\')"><span>'+t[1]+'</span>'+
+    (t[2]?'<span class="tmn no-i18n'+(t[3]?' todo':'')+'">'+t[2]+'</span>':'')+'</button>'; }).join('')+'</div></div>';
+  if(TMR.carico) h+='<div class="tmcard tmempty">Caricamento…</div>';
+  else if(TMR.errore) h+='<div class="tmcard tmempty"><b>Report non disponibile</b><span class="no-i18n">'+esc(TMR.errore)+'</span></div>';
+  else h+=({sett:tmrSettHtml, note:tmrNoteHtml, segn:tmrSegnHtml, team:tmrTeamHtml}[TMR.tab]||tmrSettHtml)();
+  b.innerHTML=h; tmrStatoTxt();
+}
+/* ---- settimana: un riquadro per giorno ---- */
+function tmrChipVoce(v){ return '<span class="tmchip t-'+esc(v.tipo)+'"><span>'+esc(TM_TIPI[v.tipo].t)+'</span>'+(v.ore!=null?'<span class="no-i18n">&nbsp;· '+esc(tmOre(v.ore))+'</span>':'')+'</span>'+
+  (v.stato==='richiesta'?'<span class="tmchip s-richiesta">In attesa</span>':''); }
+function tmrGiornoHtml(iso){
+  var g=TMR.giorni[iso]||{}, d=TMR.dip, info=d?tmGiorno(d,iso,tmVociDi(d.id)):{ass:[],extra:[],fest:tmFestivo(iso),chi:'',sched:tmDow(iso)<6?8:0}, off=!!info.fest||(!info.sched&&tmDow(iso)<6);
+  if(!info.chi && !info.fest && tmDow(iso)<6) info.chi=tmChiusura(iso);
+  var chips=(info.fest?'<span class="tmchip t-festivo"><span>Festivo</span><span>&nbsp;·&nbsp;</span><span>'+esc(info.fest)+'</span></span>':'')+
+    (info.chi?'<span class="tmchip t-chiusura"><span>Chiusura aziendale</span><span class="no-i18n">&nbsp;· '+esc(info.chi)+'</span></span>':'')+info.ass.concat(info.extra).map(tmrChipVoce).join('');
+  var h='<div class="tmday'+(iso===isoToday()?' oggi':'')+(off?' off':'')+'"><div class="tmdayh"><b class="no-i18n">'+esc(tmGiornoNome(iso))+'</b><span class="tmdayd no-i18n">'+esc(tmGM(iso))+'</span>'+chips+'<span class="tmgrow"></span>'+
+    (TMR.mio&&d?'<button class="tmb ghost" type="button" onclick="tmVoceNuova({giorno:\''+iso+'\',origine:\'report\'})">Segna assenza o ore</button>':'')+'</div>';
+  if(TMR.mio) h+='<textarea class="tmin" data-g="'+iso+'" rows="3" placeholder="Attività svolte, clienti seguiti, risultati" aria-label="Attività del giorno" oninput="tmrInput(this)">'+esc(g.att||'')+'</textarea>';
+  else h+='<div class="tmro no-i18n'+((g.att||'').trim()?'':' vuoto')+'">'+((g.att||'').trim()?esc(g.att):'—')+'</div>';
+  return h+'</div>';
+}
+function tmrSettHtml(){
+  var h='', n=TMR.we?7:5;
+  if(TMR.mio && !TM.io) h+='<div class="tmcard"><div class="tmt">Non sei ancora nell\'elenco dei dipendenti</div><div class="tmd">Il report funziona lo stesso. Per segnare assenze e ore dal report aggiungiti all\'elenco.</div>'+
+    '<div class="tmacts" style="margin-top:12px"><button class="tmb soft" type="button" onclick="tmAggiungimi()">Aggiungimi all\'elenco</button></div></div>';
+  for(var i=0;i<n;i++) h+=tmrGiornoHtml(tmPiu(TMR.sett,i));
+  if(TMR.mio && !TMR.we) h+='<div class="tmbar"><button class="tmb ghost" type="button" onclick="TMR.we=true;tmrRender()">Aggiungi sabato e domenica</button></div>';
+  h+='<div class="tmh2">Sintesi della settimana <small>facoltativa</small></div>';
+  if(TMR.mio) h+='<textarea class="tmin" id="tmrSintesi" rows="3" placeholder="Risultati, problemi aperti, priorità della prossima settimana" aria-label="Sintesi della settimana" oninput="tmrInput(this)">'+esc(TMR.sintesi)+'</textarea>'+
+    '<div class="tmsave"><span class="tmok" id="tmrStato" role="status"></span><div class="tmacts"><button class="tmb ghost" type="button" onclick="tmrSalva(false)">'+(TMR.stato==='inviato'?'Salva modifiche':'Salva bozza')+'</button>'+
+    (TMR.stato==='inviato'?'':'<button class="tmb" type="button" onclick="tmrInvia()">Invia report</button>')+'</div></div>';
+  else h+='<div class="tmro no-i18n'+(TMR.sintesi.trim()?'':' vuoto')+'">'+(TMR.sintesi.trim()?esc(TMR.sintesi):'—')+'</div>';
+  return h;
+}
+function tmOraMin(ts){ try{ return new Date(ts).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
+function tmQuando(ts){ if(!ts) return ''; var d=new Date(ts); return isoFmt(tmIso(d))+' '+tmOraMin(ts); }
+function tmrStatoTxt(){
+  var e=$('tmrStato'); if(!e) return;
+  e.innerHTML = TMR.busy ? '<span>Salvataggio…</span>' : TMR.sporco ? '<span>Modifiche non ancora salvate</span>'
+    : TMR.stato==='inviato' ? '<span>Inviato il</span> <b class="no-i18n">'+esc(tmQuando(TMR.inviato))+'</b>'+(TMR.salv?' <span>· modifiche salvate alle</span> <span class="no-i18n">'+esc(TMR.salv)+'</span>':'')
+    : TMR.salv ? '<span>Bozza salvata alle</span> <span class="no-i18n">'+esc(TMR.salv)+'</span>' : TMR.stato==='bozza' ? '<span>Bozza salvata il</span> <span class="no-i18n">'+esc(tmQuando(TMR.agg))+'</span>'
+    : '<span>Scrivi le attività: la bozza si salva da sola.</span>';
+}
+function tmrInput(el){
+  if(el.id==='tmrSintesi') TMR.sintesi=el.value; else { var k=el.getAttribute('data-g'); (TMR.giorni[k]=TMR.giorni[k]||{}).att=el.value; }
+  TMR.sporco=true; tmrStatoTxt(); clearTimeout(TMR.t); TMR.t=setTimeout(function(){ tmrSalva(true); },1500);
+}
+function tmrPulito(){ var o={}; Object.keys(TMR.giorni).forEach(function(k){ var a=((TMR.giorni[k]||{}).att||''); if(a.trim() && k>=TMR.sett && k<=tmPiu(TMR.sett,6)) o[k]={att:a}; }); return o; }
+async function tmrSalva(zitto,stato){
+  if(!TMR.mio || TMR.busy) return false; clearTimeout(TMR.t);
+  var s=TMR.sett; TMR.busy=true; tmrStatoTxt();
+  var r=await tmRpc('team_report_salva',{p:{settimana:s, giorni:tmrPulito(), sintesi:TMR.sintesi, stato:stato||TMR.stato||'bozza'}}, zitto);
+  TMR.busy=false;
+  if(r && s===TMR.sett){ var era=TMR.stato; TMR.stato=r.stato; TMR.inviato=r.inviato_il||''; TMR.agg=r.updated_at||''; TMR.sporco=false; TMR.salv=tmOraMin(Date.now());
+    if(era!==TMR.stato){ tmrRender(); tmHome(); } else tmrStatoTxt(); if(!zitto) toast(stato==='inviato'?'Report inviato':'Salvato'); return true; }
+  tmrStatoTxt(); return false;
+}
+async function tmrInvia(){
+  var pieni=Object.keys(tmrPulito()).length;
+  if(!pieni && !TMR.sintesi.trim()){ toast('Scrivi almeno l\'attività di un giorno prima di inviare'); return; }
+  await tmrSalva(false,'inviato');
+}
+async function tmAggiungimi(){ var d=await tmIo(true); if(d){ toast('Sei nell\'elenco dei dipendenti'); TM.dipAt=0; await tmDipendenti(true); if(vistaAttiva()==='report') tmrCarica(); else if(vistaAttiva()==='team') tmgCarica(); } }
+/* ---- note e segnalazioni ---- */
+function tmConferma(btn,fn){
+  if(btn.getAttribute('data-ok')==='1'){ btn.disabled=true; fn(); return; }
+  var t=btn.textContent; btn.setAttribute('data-ok','1'); btn.textContent=T('Conferma'); setTimeout(function(){ if(btn.isConnected && !btn.disabled){ btn.removeAttribute('data-ok'); btn.textContent=t; } },4000);
+}
+function tmrNotaHtml(n){
+  var i=TMR.note.indexOf(n), seg=n.tipo==='segnalazione', h='<div class="tmrow"><div class="tmmain"><div class="tmt">';
+  if(seg) h+='<span class="no-i18n">'+esc(n.titolo)+'</span>';
+  h+='<span class="tmchip p-'+esc(n.priorita)+'">'+TM_PRI[n.priorita]+'</span>'+(n.giorno?'<span class="tmchip no-i18n">'+esc(tmGiornoNome(n.giorno,true)+' '+tmGM(n.giorno))+'</span>':'')+
+    (seg ? (n.supsis_il?'<span class="tmchip s-ok"><span>Registrata su Supsis</span>'+(n.supsis_rif?'<span class="no-i18n">&nbsp;· '+esc(n.supsis_rif)+'</span>':'')+'</span>':'<span class="tmchip s-dafare">Da registrare su Supsis</span>')
+         : (n.chiusa?'<span class="tmchip s-ok">Fatta</span>':''))+'</div>';
+  h+='<div class="tmtxt no-i18n">'+esc(n.testo)+'</div>';
+  if((n.link||[]).length) h+='<div class="tmd">'+n.link.map(function(l){ return '<a class="tmlink no-i18n" href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer">'+esc(l.titolo||l.url)+'</a>'; }).join(' · ')+'</div>';
+  if((n.allegati||[]).length) h+='<div class="tmfiles">'+n.allegati.map(function(a,k){ return '<button class="tmb ghost" type="button" onclick="tmFileApri('+i+','+k+')">'+tmSvg(TM_IC.file)+'<span class="no-i18n">'+esc(a.nome)+' · '+esc(tmPeso(a.size))+'</span></button>'; }).join('')+'</div>';
+  h+='</div>';
+  if(TMR.mio){ h+='<div class="tmacts">';
+    if(seg) h+='<button class="tmb'+(n.supsis_il?' ghost':'')+'" type="button" onclick="tmSupApri('+i+')">'+(n.supsis_il?'Apri di nuovo Supsis':'Registra su Supsis')+'</button>';
+    else h+='<button class="tmb ghost" type="button" onclick="tmNotaFatta('+i+')">'+(n.chiusa?'Riapri':'Segna come fatta')+'</button>';
+    h+='<button class="tmb ghost" type="button" onclick="tmNotaForm(\''+n.tipo+'\','+i+')">Modifica</button><button class="tmb red" type="button" onclick="tmConferma(this,function(){ tmNotaElimina('+i+'); })">Elimina</button></div>'; }
+  return h+'</div>';
+}
+function tmrNoteHtml(){
+  var a=tmrNoteDi('nota').slice().sort(function(x,y){ var p={alta:0,media:1,bassa:2}; return (x.chiusa-y.chiusa)||(p[x.priorita]-p[y.priorita])||(''+x.created_at).localeCompare(''+y.created_at); });
+  if(!a.length) return '<div class="tmcard tmempty"><b>Nessuna nota in questa settimana</b>'+(TMR.mio?'Con «Nota» aggiungi un appunto con priorità, link e allegati fino a 3 MB l\'uno.':'')+'</div>';
+  return '<div class="tmlist">'+a.map(tmrNotaHtml).join('')+'</div>';
+}
+function tmrSegnHtml(){
+  var a=tmrNoteDi('segnalazione').slice().sort(function(x,y){ return (!!x.supsis_il-!!y.supsis_il)||(''+y.created_at).localeCompare(''+x.created_at); });
+  var h='<p class="tmhint" style="margin:0 2px 12px">Problemi di prodotto, richieste dei clienti, anomalie. Ogni segnalazione va registrata anche sul portale Supsis: dopo il salvataggio ti ci porto io, con il testo già copiato.</p>';
+  if(!a.length) return h+'<div class="tmcard tmempty"><b>Nessuna segnalazione in questa settimana</b></div>';
+  return h+'<div class="tmlist">'+a.map(tmrNotaHtml).join('')+'</div>';
+}
+async function tmFileApri(i,k){ var n=TMR.note[i], a=n&&n.allegati[k]; if(!a) return;
+  try{ var s=await SB.storage.from('team').createSignedUrl(a.path,600); if(s.error||!s.data) throw (s.error||new Error('file non trovato')); window.open(s.data.signedUrl,'_blank','noopener'); }
+  catch(e){ toast('File non disponibile: '+((e&&e.message)||e)); } }
+async function tmNotaFatta(i){ var n=TMR.note[i]; if(!n) return; var r=await tmRpc('team_nota_salva',{p:Object.assign({},n,{chiusa:!n.chiusa})}); if(r){ TMR.note[i]=r; tmrRender(); tmHome(); } }
+async function tmNotaElimina(i){ var n=TMR.note[i]; if(!n) return; var r=await tmRpc('team_nota_elimina',{p_id:n.id}); if(!r) { tmrRender(); return; }
+  var p=(r.allegati||[]).map(function(a){ return a.path; }).filter(Boolean); if(p.length){ try{ await SB.storage.from('team').remove(p); }catch(e){} }
+  TMR.note.splice(i,1); tmrRender(); tmHome(); toast('Eliminata'); }
+function tmNotaForm(tipo,i){
+  var n=i!=null?TMR.note[i]:null;
+  TMN=n ? {id:n.id, tipo:n.tipo, titolo:n.titolo||'', testo:n.testo||'', priorita:n.priorita, giorno:n.giorno||'', link:JSON.parse(JSON.stringify(n.link||[])), allegati:JSON.parse(JSON.stringify(n.allegati||[])), nuovi:[], tolti:[], supsis:!!n.supsis_il, chiusa:!!n.chiusa}
+        : {id:'', tipo:tipo, titolo:'', testo:'', priorita:'media', giorno:'', link:[], allegati:[], nuovi:[], tolti:[], supsis:false, chiusa:false};
+  tmModalApri(TMN.tipo==='segnalazione'?(n?'Modifica la segnalazione':'Nuova segnalazione'):(n?'Modifica la nota':'Nuova nota'),'',function(){ TMN=null; });
+  tmNotaRender(); setTimeout(function(){ var e=$(TMN&&TMN.tipo==='segnalazione'?'tmnTitolo':'tmnTesto'); if(e) e.focus(); },40);
+}
+function tmNotaLeggi(){ var s=TMN; if(!s) return; if($('tmnTitolo')) s.titolo=$('tmnTitolo').value; if($('tmnTesto')) s.testo=$('tmnTesto').value; if($('tmnGiorno')) s.giorno=$('tmnGiorno').value;
+  document.querySelectorAll('#tmModalB .tmlinkrow').forEach(function(r,k){ if(s.link[k]){ s.link[k].url=r.querySelector('[data-k="url"]').value.trim(); s.link[k].titolo=r.querySelector('[data-k="titolo"]').value.trim(); } }); }
+function tmNotaRender(){
+  var s=TMN, b=$('tmModalB'); if(!s||!b) return; var seg=s.tipo==='segnalazione', h='';
+  if(seg) h+='<p class="tmhint">Dopo il salvataggio la segnalazione va registrata sul portale Supsis: si apre un passaggio guidato con il testo già copiato.</p>'+
+    '<label class="tmf"><span>Titolo *</span><input class="tmin" id="tmnTitolo" maxlength="200" placeholder="In breve, che cosa succede" value="'+esc(s.titolo)+'"></label>';
+  h+='<label class="tmf"><span>'+(seg?'Descrizione *':'Testo *')+'</span><textarea class="tmin" id="tmnTesto" rows="5" placeholder="'+(seg?'Cliente, prodotto e versione, che cosa succede, come riprodurlo':'Che cosa c\'è da ricordare o da fare')+'">'+esc(s.testo)+'</textarea></label>';
+  h+='<div class="tmf"><span>Priorità</span><div class="tmpick">'+['alta','media','bassa'].map(function(p){ return '<button type="button" class="'+(s.priorita===p?'on':'')+'" aria-pressed="'+(s.priorita===p)+'" onclick="tmNotaLeggi();TMN.priorita=\''+p+'\';tmNotaRender()">'+{alta:'Alta',media:'Media',bassa:'Bassa'}[p]+'</button>'; }).join('')+'</div></div>';
+  h+='<label class="tmf"><span>Giorno</span><select class="tmin" id="tmnGiorno"><option value="">Tutta la settimana</option>'+[0,1,2,3,4,5,6].map(function(k){ var g=tmPiu(TMR.sett,k);
+    return '<option class="no-i18n" value="'+g+'"'+(s.giorno===g?' selected':'')+'>'+esc(tmGiornoNome(g)+' '+tmGM(g))+'</option>'; }).join('')+'</select></label>';
+  h+='<div class="tmf"><span>Link</span><div>'+s.link.map(function(l,k){ return '<div class="tmlinkrow"><input class="tmin" data-k="url" inputmode="url" placeholder="https://…" aria-label="Indirizzo del link" value="'+esc(l.url||'')+'">'+
+    '<input class="tmin" data-k="titolo" placeholder="Titolo (facoltativo)" aria-label="Titolo del link" value="'+esc(l.titolo||'')+'"><button class="tmb ghost" type="button" onclick="tmNotaLeggi();TMN.link.splice('+k+',1);tmNotaRender()">Togli</button></div>'; }).join('')+
+    (s.link.length<10?'<button class="tmb ghost" type="button" onclick="tmNotaLeggi();TMN.link.push({url:\'\',titolo:\'\'});tmNotaRender()">'+tmSvg(TM_IC.piu)+'Aggiungi link</button>':'')+'</div></div>';
+  var nf=s.allegati.length+s.nuovi.length;
+  h+='<div class="tmf"><span>Allegati</span><div>'+s.allegati.map(function(a,k){ return '<div class="tmfilerow"><span class="no-i18n">'+esc(a.nome)+' <small>'+esc(tmPeso(a.size))+'</small></span><button class="tmb ghost" type="button" onclick="tmNotaLeggi();TMN.tolti.push(TMN.allegati.splice('+k+',1)[0].path);tmNotaRender()">Togli</button></div>'; }).join('')+
+    s.nuovi.map(function(f,k){ return '<div class="tmfilerow"><span class="no-i18n">'+esc(f.name)+' <small>'+esc(tmPeso(f.size))+'</small></span><button class="tmb ghost" type="button" onclick="tmNotaLeggi();TMN.nuovi.splice('+k+',1);tmNotaRender()">Togli</button></div>'; }).join('')+
+    (nf<TM_MAX_ALL?'<button class="tmb ghost" type="button" onclick="$(\'tmnFile\').click()">'+tmSvg(TM_IC.piu)+'Aggiungi file</button>':'')+
+    '<input type="file" id="tmnFile" multiple hidden onchange="tmNotaFile(this)"><p class="tmhint" style="margin-top:8px">Fino a 3 MB per file, al massimo 10 file: PDF, immagini, documenti Office, testo, CSV, ZIP.</p></div></div>';
+  h+='<div class="tmfoot"><span class="tmerr" id="tmnErr" role="alert"></span><button class="tmb ghost" type="button" onclick="tmModalChiudi()">Annulla</button>'+
+    '<button class="tmb" type="button" id="tmnSalva" onclick="tmNotaSalva()">'+(seg&&!s.supsis?'Salva e registra su Supsis':'Salva')+'</button></div>';
+  b.innerHTML=h;
+}
+function tmNotaFile(inp){
+  var s=TMN; if(!s) return; tmNotaLeggi(); var err='';
+  [].slice.call(inp.files||[]).forEach(function(f){
+    var ext=(f.name.split('.').pop()||'').toLowerCase();
+    if(s.allegati.length+s.nuovi.length>=TM_MAX_ALL){ err='Al massimo 10 file per nota.'; return; }
+    if(!TM_EXT[ext]){ err='Tipo di file non ammesso: '+f.name; return; }
+    if(f.size>TM_MAX_FILE){ err='«'+f.name+'» pesa '+tmPeso(f.size)+': il limite è 3 MB per file.'; return; }
+    if(!f.size){ err='«'+f.name+'» è vuoto.'; return; }
+    s.nuovi.push(f);
+  });
+  tmNotaRender(); tmErr('tmnErr',err);
+}
+async function tmNotaSalva(){
+  var s=TMN; if(!s||s.busy) return; tmNotaLeggi();
+  if(s.tipo==='segnalazione' && !s.titolo.trim()){ tmErr('tmnErr','Dai un titolo alla segnalazione.'); $('tmnTitolo').focus(); return; }
+  if(!s.testo.trim()){ tmErr('tmnErr','Scrivi il testo.'); $('tmnTesto').focus(); return; }
+  var link=s.link.filter(function(l){ return l.url; }), ko=link.filter(function(l){ return !/^https?:\/\/\S+$/i.test(l.url); })[0];
+  if(ko){ tmErr('tmnErr','Il link deve iniziare con https://'); return; }
+  s.busy=true; var bt=$('tmnSalva'); if(bt){ bt.disabled=true; bt.textContent=T('Salvataggio…'); } tmErr('tmnErr','');
+  var caricati=[];
+  for(var i=0;i<s.nuovi.length;i++){ var f=s.nuovi[i], ext=(f.name.split('.').pop()||'').toLowerCase(), path=USER.id+'/'+randHex(8)+'/'+f.name.replace(/[^A-Za-z0-9._ -]/g,'_');
+    var up; try{ up=await SB.storage.from('team').upload(path,f,{contentType:TM_EXT[ext]||f.type||'application/octet-stream',upsert:false}); }catch(e){ up={error:e}; }
+    if(up.error){ var m=(up.error.message||'')+''; s.busy=false; if(caricati.length){ try{ await SB.storage.from('team').remove(caricati.map(function(x){ return x.path; })); }catch(e){} }
+      tmNotaRender(); tmErr('tmnErr', /bucket not found/i.test(m)?'Archivio dei file non ancora attivo (patch 3k).':/exceeded|too large|payload/i.test(m)?'File troppo grande: il limite è 3 MB.':/mime|type/i.test(m)?'Tipo di file non ammesso.':'Caricamento non riuscito: '+m); return; }
+    caricati.push({path:path, nome:f.name, size:f.size, tipo:TM_EXT[ext]||f.type||''}); }
+  var r=await tmRpc('team_nota_salva',{p:{id:s.id||null, settimana:TMR.sett, tipo:s.tipo, titolo:s.titolo.trim(), testo:s.testo, priorita:s.priorita, giorno:s.giorno||null, link:link, allegati:s.allegati.concat(caricati), chiusa:s.chiusa}},true);
+  if(!r){ s.busy=false; if(caricati.length){ try{ await SB.storage.from('team').remove(caricati.map(function(x){ return x.path; })); }catch(e){} } tmNotaRender(); tmErr('tmnErr',TM.err); return; }
+  if(s.tolti.length){ try{ await SB.storage.from('team').remove(s.tolti); }catch(e){} }
+  var k=-1; TMR.note.forEach(function(x,j){ if(x.id===r.id) k=j; }); if(k>=0) TMR.note[k]=r; else { TMR.note.push(r); k=TMR.note.length-1; }
+  var seg=r.tipo==='segnalazione'; TMR.tab=seg?'segn':'note'; tmModalChiudi(); tmrRender(); tmHome();
+  if(seg && !r.supsis_il) tmSupApri(k); else toast('Salvata');
+}
+/* ---- segnalazione → Supsis: passaggio obbligato. La finestra si chiude solo dopo aver aperto il portale. ---- */
+function tmSupTesto(n){
+  var t='SEGNALAZIONE · '+n.titolo+'\nPriorità: '+{alta:'alta',media:'media',bassa:'bassa'}[n.priorita]+'\nSegnalata da: '+tmIoNome()+(USER&&USER.email?' ('+USER.email+')':'')+' · '+isoFmt((n.created_at||'').slice(0,10)||isoToday())+
+    (n.giorno?'\nGiorno: '+isoFmt(n.giorno):'')+'\n\n'+n.testo.trim();
+  if((n.link||[]).length) t+='\n\nLink:\n'+n.link.map(function(l){ return '- '+(l.titolo?l.titolo+': ':'')+l.url; }).join('\n');
+  if((n.allegati||[]).length) t+='\n\nAllegati ('+n.allegati.length+'): '+n.allegati.map(function(a){ return a.nome; }).join(', ')+' — nel report di Copia Commissioni';
+  return t;
+}
+function tmSupApri(i){
+  var n=TMR.note[i]; if(!n) return; TMS={i:i, id:n.id, testo:tmSupTesto(n), aperto:!!n.supsis_il, rif:n.supsis_rif||'', gia:!!n.supsis_il};
+  try{ if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(TMS.testo).then(function(){ if(TMS){ TMS.copiato=true; tmSupRender(); } },function(){}); }catch(e){}
+  $('tmSupModal').classList.remove('hide'); document.documentElement.classList.add('modal-open'); tmSupRender();
+}
+function tmSupRender(){
+  var s=TMS, b=$('tmSupB'); if(!s||!b) return;
+  b.innerHTML='<p class="tmhint">'+(s.gia?'Questa segnalazione risulta già portata su Supsis. Puoi riaprire il portale o aggiornare il riferimento del ticket.'
+      :'<b>La segnalazione è salvata nel report, ma non basta:</b> va registrata anche sul portale Supsis. Questa finestra si chiude dopo che hai aperto il portale.')+'</p>'+
+    '<ol class="tmsteps"><li class="'+(s.copiato||s.aperto?'fatto':'')+'"><i class="no-i18n">1</i><div><span>Il testo della segnalazione è copiato: su Supsis ti basta incollarlo.</span>'+
+      '<div class="tmsupbox no-i18n" tabindex="0">'+esc(s.testo)+'</div><div class="tmacts" style="margin-top:8px"><button class="tmb ghost" type="button" onclick="copiaTesto(TMS.testo);TMS.copiato=true">'+tmSvg(TM_IC.copia)+'Copia di nuovo il testo</button></div></div></li>'+
+    '<li class="'+(s.aperto?'fatto':'')+'"><i class="no-i18n">2</i><div><span>Apri Supsis, crea la segnalazione e incolla il testo.</span>'+
+      '<div class="tmacts" style="margin-top:8px"><a class="tmb" id="tmSupLink" href="'+esc(tmSupsisUrl())+'" target="_blank" rel="noopener" onclick="tmSupClic()">'+tmSvg(TM_IC.apri)+'Apri Supsis</a></div></div></li>'+
+    '<li><i class="no-i18n">3</i><div><label class="tmf"><span>Numero o riferimento del ticket su Supsis (facoltativo)</span><input class="tmin" id="tmSupRif" maxlength="80" value="'+esc(s.rif)+'"'+(s.aperto?'':' disabled')+'></label></div></li></ol>'+
+    '<div class="tmfoot"><span class="tmerr" id="tmSupErr" role="alert">'+(s.aperto?'':'<span>Per chiudere, apri prima Supsis dal pulsante qui sopra.</span>')+'</span>'+
+    '<button class="tmb'+(s.aperto?'':' ghost')+'" type="button" id="tmSupFine" onclick="tmSupFatto()"'+(s.aperto?'':' disabled')+'>Fatto</button></div>';
+}
+/* il clic sul link è il gesto dell'utente: copia di nuovo il testo (alcuni browser lo permettono solo qui) e registra l'apertura */
+function tmSupClic(){
+  var s=TMS; if(!s) return;
+  try{ var a=document.createElement('textarea'); a.value=s.testo; a.setAttribute('readonly',''); a.style.position='fixed'; a.style.top='0'; a.style.opacity='0'; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); }catch(e){}
+  try{ if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s.testo).catch(function(){}); }catch(e){}
+  s.rif=tmVal('tmSupRif')||s.rif; s.aperto=true; s.copiato=true;
+  tmRpc('team_nota_supsis',{p_id:s.id},true).then(function(r){ if(r && TMR.note[s.i] && TMR.note[s.i].id===r.id){ TMR.note[s.i]=r; tmHome(); } });
+  setTimeout(tmSupRender,50);
+}
+async function tmSupFatto(){
+  var s=TMS; if(!s||!s.aperto) return; var rif=tmVal('tmSupRif');
+  var r=await tmRpc('team_nota_supsis',{p_id:s.id, p_rif:rif||null},true); if(!r){ tmErr('tmSupErr',TM.err); return; }
+  if(TMR.note[s.i] && TMR.note[s.i].id===r.id) TMR.note[s.i]=r;
+  TMS=null; $('tmSupModal').classList.add('hide'); if(!document.querySelector('.modal:not(.hide)')) document.documentElement.classList.remove('modal-open');
+  tmrRender(); tmHome(); toast('Segnalazione registrata');
+}
+/* ---- amministratori: i report del team nella settimana ---- */
+function tmrTeamHtml(){
+  var t=TMR.team; if(!t) return '<div class="tmcard tmempty">Caricamento…</div>';
+  var per={}; (t.report||[]).forEach(function(r){ if(r.settimana===TMR.sett) per[r.user_id]=r; });
+  var inv=(t.utenti||[]).filter(function(u){ return per[u.user_id] && per[u.user_id].stato==='inviato'; }).length;
+  var GG=['','lun','mar','mer','gio','ven','sab','dom'];
+  return '<div class="tmh2"><span>Report del team</span><small><span class="no-i18n">'+inv+'/'+(t.utenti||[]).length+'</span> <span>inviati in questa settimana</span></small></div><div class="tmlist">'+(t.utenti||[]).map(function(u){
+    var r=per[u.user_id], nome=((u.nome||'')+' '+(u.cognome||'')).trim()||u.email;
+    return '<div class="tmrow"><div class="tmmain"><div class="tmt"><span class="no-i18n">'+esc(nome)+'</span>'+(u.io?'<span class="tmchip">tu</span>':'')+
+      (r?(r.stato==='inviato'?'<span class="tmchip s-inviato">Inviato</span>':'<span class="tmchip s-bozza">Bozza</span>'):'<span class="tmchip s-dafare">Non compilato</span>')+
+      (r&&r.alte?'<span class="tmchip p-alta"><span class="no-i18n">'+r.alte+'&nbsp;</span><span>note ad alta priorità</span></span>':'')+
+      (r&&r.segnalazioni?'<span class="tmchip"><span class="no-i18n">'+r.segnalazioni+'&nbsp;</span><span>segnalazioni</span></span>':'')+'</div>'+
+      '<div class="tmd">'+(r&&r.inviato_il?'<span>Inviato il</span> <span class="no-i18n">'+esc(tmQuando(r.inviato_il))+'</span> · ':'')+'<span>Promemoria</span> <span class="no-i18n">'+
+        (u.prom_on?esc(tmGiornoNome(tmPiu('2026-01-05',(+u.prom_giorno||5)-1),true).toLowerCase()+' '+u.prom_ora):'')+'</span>'+(u.prom_on?'':'<span>spento</span>')+'</div></div>'+
+      '<div class="tmacts"><button class="tmb ghost" type="button" onclick="tmPromApri(\''+esc(u.user_id)+'\')">Promemoria</button>'+
+      '<button class="tmb'+(r?'':' ghost')+'" type="button"'+(r||u.io?'':' disabled')+' onclick="tmReportApri(TMR.sett,'+(u.io?'null':'\''+esc(u.user_id)+'\'')+',\'sett\')">'+(u.io?'Il mio report':'Apri il report')+'</button></div></div>'; }).join('')+'</div>';
+}
+/* ---- promemoria (per sé; gli amministratori anche per i colleghi) ---- */
+var TMP=null;
+async function tmPromApri(uid){
+  var p=await tmRpc('team_promemoria',{p_user:uid||null}); if(!p) return; TMP=p;
+  var u=uid&&TMR.team?(TMR.team.utenti||[]).filter(function(x){ return x.user_id===uid; })[0]:null, GN=[1,2,3,4,5,6,7].map(function(g){ return tmGiornoNome(tmPiu('2026-01-05',g-1)); });
+  tmModalApri('Promemoria del report',
+    (u&&!u.io?'<p class="tmhint"><span>Promemoria di</span> <b class="no-i18n">'+esc(((u.nome||'')+' '+(u.cognome||'')).trim()||u.email)+'</b></p>':'<p class="tmhint">All\'ora scelta la Home ti ricorda di compilare e inviare il report della settimana, finché non lo invii.</p>')+
+    '<label class="tmf"><span>Stato</span><select class="tmin" id="tmpOn"><option value="1"'+(p.on?' selected':'')+'>Attivo</option><option value="0"'+(p.on?'':' selected')+'>Spento</option></select></label>'+
+    '<div class="tmgrid"><label class="tmf"><span>Giorno</span><select class="tmin" id="tmpGiorno">'+GN.map(function(n,k){ return '<option class="no-i18n" value="'+(k+1)+'"'+(+p.giorno===k+1?' selected':'')+'>'+esc(n)+'</option>'; }).join('')+'</select></label>'+
+    '<label class="tmf"><span>Ora</span><input class="tmin" type="time" id="tmpOra" step="300" value="'+esc(p.ora)+'"></label></div>'+
+    '<div class="tmfoot"><span class="tmerr" id="tmpErr" role="alert"></span><button class="tmb ghost" type="button" onclick="tmModalChiudi()">Annulla</button><button class="tmb" type="button" onclick="tmPromSalva()">Salva</button></div>', function(){ TMP=null; });
+}
+async function tmPromSalva(){
+  var p=TMP; if(!p) return; var ora=tmVal('tmpOra'); if(!/^\d{2}:\d{2}$/.test(ora)){ tmErr('tmpErr','Scegli l\'ora.'); return; }
+  var mio=!USER||p.user_id===USER.id, r=await tmRpc('team_promemoria_salva',{p_on:tmVal('tmpOn')==='1', p_giorno:+tmVal('tmpGiorno'), p_ora:ora, p_user:mio?null:p.user_id},true);
+  if(!r){ tmErr('tmpErr',TM.err); return; }
+  tmModalChiudi(); toast('Promemoria salvato'); if(mio) tmHome();
+  if(TM.admin && vistaAttiva()==='report'){ TMR.team=await tmRpc('team_report_elenco',{p_dal:TMR.sett, p_al:tmPiu(TMR.sett,6)},true); if(TMR.tab==='team') tmrRender(); }
+}
+/* ================= GESTIONALE DEL TEAM ================= */
+var TMG={tab:'cal', anno:0, mese:0, rie:'ferie', rieAnno:0, utenti:null, carico:false, bmese:''};
+var TMV=null, TMD=null;
+async function tmGestApri(tab){
+  if(!tmPuo()) return;
+  var o=tmDt(isoToday()); if(!TMG.anno){ TMG.anno=o.getFullYear(); TMG.mese=o.getMonth()+1; TMG.rieAnno=o.getFullYear(); }
+  if(tab) TMG.tab=tab; if(!TM.admin && (TMG.tab==='dip'||TMG.tab==='imp')) TMG.tab='cal';
+  showView('team'); TMG.carico=true; tmgRender();
+  await Promise.all([tmChiusure(true), tmIo(), tmDipendenti(true)]);
+  if(!TM.admin && (TMG.tab==='dip'||TMG.tab==='imp')) TMG.tab='cal';
+  await tmgCarica();
+}
+function tmgPeriodo(){
+  if(TMG.tab==='riepilogo') return [TMG.rieAnno+'-01-01', TMG.rieAnno+'-12-31'];
+  if(TMG.tab==='richieste') return [tmPiu(isoToday(),-120), tmPiu(isoToday(),400)];
+  var m=String(TMG.mese).padStart(2,'0'); return [TMG.anno+'-'+m+'-01', TMG.anno+'-'+m+'-'+String(new Date(TMG.anno,TMG.mese,0).getDate()).padStart(2,'0')];
+}
+async function tmgCarica(){
+  TMG.carico=true; var p=tmgPeriodo(), t=TMG.tab;
+  if(t==='dip' && TM.admin && !TMG.utenti){ var e=await tmRpc('team_report_elenco',{p_dal:tmLun(isoToday()), p_al:isoToday()},true); TMG.utenti=(e&&e.utenti)||[]; }
+  if(t==='imp' && TM.admin) await loadImpostazioni();
+  if(t!=='dip' && t!=='imp') await tmVoci(p[0],p[1]);
+  if(t!==TMG.tab) return;
+  TMG.carico=false; tmgRender(); tmHome();
+}
+function tmgTab(t){ TMG.tab=t; TMG.carico=true; tmgRender(); tmgCarica(); }
+function tmgMese(n){ if(n===0){ var o=tmDt(isoToday()); TMG.anno=o.getFullYear(); TMG.mese=o.getMonth()+1; } else { var d=new Date(TMG.anno,TMG.mese-1+n,1); TMG.anno=d.getFullYear(); TMG.mese=d.getMonth()+1; } tmgTab('cal'); }
+function tmgRender(){
+  var b=$('tmgBody'); if(!b) return;
+  var att=(TM.home&&(TM.admin?TM.home.da_approvare:TM.home.mie_attesa))||0;
+  var tabs=[['cal','Calendario'],['richieste','Richieste',att],['riepilogo','Riepilogo']]; if(TM.admin){ tabs.push(['dip','Dipendenti']); tabs.push(['imp','Impostazioni']); }
+  var h='<div class="tmbar"><div class="tmtabs" role="tablist">'+tabs.map(function(t){ return '<button type="button" role="tab" aria-selected="'+(TMG.tab===t[0])+'" class="'+(TMG.tab===t[0]?'on':'')+'" onclick="tmgTab(\''+t[0]+'\')"><span>'+t[1]+'</span>'+
+    (t[2]?'<span class="tmn todo no-i18n">'+t[2]+'</span>':'')+'</button>'; }).join('')+'</div><span class="tmgrow"></span>'+
+    '<button class="tmb" type="button" onclick="tmVoceNuova()">'+tmSvg(TM_IC.piu)+'Nuova richiesta</button></div>';
+  if(!TMG.carico && !TM.io) h+='<div class="tmcard"><div class="tmt">Non sei ancora nell\'elenco dei dipendenti</div><div class="tmd">Per chiedere ferie e permessi e comparire nel calendario aggiungiti all\'elenco.</div>'+
+    '<div class="tmacts" style="margin-top:12px"><button class="tmb soft" type="button" onclick="tmAggiungimi()">Aggiungimi all\'elenco</button></div></div>';
+  if(TMG.carico) h+='<div class="tmcard tmempty">Caricamento…</div>';
+  else h+=({cal:tmgCalHtml, richieste:tmgRichHtml, riepilogo:tmgRieHtml, dip:tmgDipHtml, imp:tmgImpHtml}[TMG.tab]||tmgCalHtml)();
+  b.innerHTML=h;
+  /* su schermi stretti il calendario scorre in orizzontale: si parte da oggi, non dal primo del mese */
+  var w=$('tmgCal'), o=w&&w.querySelector('thead th.oggi'), n=w&&w.querySelector('thead th.tmcn');
+  if(o && n && w.scrollWidth>w.clientWidth) w.scrollLeft=Math.max(0, o.offsetLeft-n.offsetWidth-o.offsetWidth);
+}
+/* ---- calendario del mese: una riga per dipendente ---- */
+function tmgDipVisibili(dal,al){ return TM.dip.filter(function(d){ return (d.attivo && !(d.dal&&d.dal>al) && !(d.al&&d.al<dal)) || TM.voci.some(function(v){ return v.dipendente_id===d.id; }); }); }
+function tmgCella(d,iso,vv,oggi){
+  var g=tmGiorno(d,iso,vv), cls=[], txt='', tit=[], puo=TM.admin||d.io;
+  if(!g.sched && !g.fest) cls.push('we');
+  if(g.fest){ cls.push('fest'); tit.push(g.fest); }
+  var a=g.lav ? (g.ass.filter(function(v){ return v.ore==null&&v.stato==='approvata'; })[0]||g.ass.filter(function(v){ return v.ore==null; })[0]||g.ass[0]) : null, ex=g.extra[0];
+  if(a){ cls.push('k-'+a.tipo); if(a.stato==='richiesta') cls.push('att'); txt=TM_TIPI[a.tipo].c+(a.ore!=null?'<span class="tmx">'+esc(tmNum(a.ore))+'</span>':'');
+    tit.push(TM_TIPI[a.tipo].t+(a.ore!=null?' '+tmOre(a.ore):'')+(a.stato==='richiesta'?' · in attesa':'')); }
+  else if(g.chi){ cls.push('k-chiusura'); txt='C'; tit.push(g.chi); }
+  if(ex){ var su=ex.tipo==='lavorato'; if(!a&&!g.chi){ cls.push(su?'k-lavorato':'k-straordinario'); if(ex.stato==='richiesta'&&su) cls.push('att'); }
+    txt+=(a||g.chi?'':(su?'L':''))+'<span class="tmx">'+(su?'':'+')+esc(tmNum(ex.ore))+'</span>'; tit.push(TM_TIPI[ex.tipo].t+' '+tmOre(ex.ore)+(ex.stato==='richiesta'?' · in attesa':'')); }
+  if(iso===oggi) cls.push('oggi'); if(puo) cls.push('pu');
+  return '<td class="no-i18n '+cls.join(' ')+'"'+(puo?' tabindex="0" data-d="'+esc(d.id)+'" data-g="'+iso+'"':'')+(tit.length?' title="'+esc(tit.join(' · '))+'"':'')+'>'+txt+'</td>';
+}
+function tmgCalHtml(){
+  var y=TMG.anno, m=TMG.mese, n=new Date(y,m,0).getDate(), oggi=isoToday(), mm=String(m).padStart(2,'0'), gg=[], p=tmgPeriodo();
+  for(var i=1;i<=n;i++) gg.push(y+'-'+mm+'-'+String(i).padStart(2,'0'));
+  var h='<div class="tmbar"><div class="tmweek"><button class="tmb ghost ico" type="button" onclick="tmgMese(-1)" aria-label="Mese precedente" title="Mese precedente">'+tmSvg(TM_IC.sx)+'</button>'+
+    '<span class="tmwk no-i18n">'+esc(tmMeseNome(y,m)+' '+y)+'</span><button class="tmb ghost ico" type="button" onclick="tmgMese(1)" aria-label="Mese successivo" title="Mese successivo">'+tmSvg(TM_IC.dx)+'</button></div>'+
+    (oggi.slice(0,7)!==y+'-'+mm?'<button class="tmb ghost" type="button" onclick="tmgMese(0)">Oggi</button>':'')+'</div>';
+  var ao=(TM.home&&TM.home.assenti_oggi)||[];
+  if(oggi.slice(0,7)===y+'-'+mm) h+='<div class="tmtoday"><b>Oggi</b>'+(ao.length?ao.map(function(a){ return '<span class="tmchip t-'+esc(a.tipo)+'"><span class="no-i18n">'+esc(a.nome+(a.cognome?' '+a.cognome.charAt(0)+'.':''))+'&nbsp;·&nbsp;</span><span>'+
+      esc(TM_TIPI[a.tipo].t)+'</span>'+(a.ore!=null?'<span class="no-i18n">&nbsp;'+esc(tmOre(a.ore))+'</span>':'')+'</span>'; }).join(''):'<span>nessun assente</span>')+
+    (tmFestivo(oggi)?'<span class="tmchip t-festivo">'+esc(tmFestivo(oggi))+'</span>':'')+(tmChiusura(oggi)?'<span class="tmchip t-chiusura no-i18n">'+esc(tmChiusura(oggi))+'</span>':'')+'</div>';
+  var dd=tmgDipVisibili(p[0],p[1]);
+  if(!dd.length) return h+'<div class="tmcard tmempty"><b>Nessun dipendente in elenco</b>'+(TM.admin?'Aggiungili dalla scheda Dipendenti.':'Chiedi a un amministratore di compilare l\'elenco.')+'</div>';
+  h+='<div class="tmcalwrap" id="tmgCal"><table class="tmcal"><thead><tr><th class="tmcn" scope="col">Dipendente</th>'+gg.map(function(iso){ var fest=tmFestivo(iso), w=tmDow(iso);
+    return '<th scope="col" class="no-i18n'+(w>=6?' we':'')+(fest?' fest':'')+(iso===oggi?' oggi':'')+'"'+(fest?' title="'+esc(fest)+'"':'')+'>'+(+iso.slice(8))+'<small>'+esc(tmGiornoNome(iso,true).charAt(0))+'</small></th>'; }).join('')+'</tr></thead><tbody>';
+  dd.forEach(function(d){ var vv=tmVociDi(d.id), c=tmConteggi(d,p[0],p[1]);
+    h+='<tr><th class="tmcn" scope="row"><b class="no-i18n" title="'+esc(tmNomeDip(d))+'">'+esc(tmNomeDip(d,true))+'</b><small>'+(c.giorniAss?'<span class="no-i18n">'+c.giorniAss+'</span> <span>'+(c.giorniAss===1?'giorno':'giorni')+'</span>':'<span class="no-i18n">—</span>')+'</small></th>'+
+      gg.map(function(iso){ return tmgCella(d,iso,vv,oggi); }).join('')+'</tr>'; });
+  h+='</tbody></table></div>';
+  h+='<div class="tmleg"><span><i class="k-ferie">F</i><span>Ferie</span></span><span><i class="k-permesso">P</i><span>Permesso (con le ore)</span></span>'+
+    (TM.admin?'<span><i class="k-malattia">M</i><span>Malattia</span></span><span><i class="k-l104">104</i><span>Legge 104</span></span>':'')+
+    '<span><i class="k-assente">A</i><span>Assente</span></span><span><i class="k-recupero">R</i><span>Recupero</span></span><span><i class="k-lavorato">L</i><span>Sabato, domenica o festivo lavorato</span></span>'+
+    '<span><i class="k-straordinario">+2</i><span>Straordinario (ore)</span></span><span><i class="k-chiusura">C</i><span>Chiusura aziendale</span></span><span><i class="fest">25</i><span>Festivo</span></span><span><i class="att">F</i><span>In attesa di approvazione</span></span></div>';
+  if(!TM.admin) h+='<p class="tmhint" style="margin:0 2px">Malattia e Legge 104 dei colleghi compaiono come «Assente»: il motivo lo vedono solo l\'interessato e gli amministratori.</p>';
+  return h;
+}
+function tmgClicCella(td){
+  var d=td.getAttribute('data-d'), g=td.getAttribute('data-g'); if(!d||!g) return;
+  var v=TM.voci.filter(function(x){ return x.dipendente_id===d && x.dal<=g && x.al>=g && x.tipo!=='assente' && (x.stato==='richiesta'||x.stato==='approvata'); })[0];
+  if(v) tmVoceApri(v.id); else tmVoceNuova({dip:d, giorno:g});
+}
+document.addEventListener('click',function(e){ var td=e.target&&e.target.closest?e.target.closest('#tmgCal td.pu'):null; if(td) tmgClicCella(td); });
+document.addEventListener('keydown',function(e){ if(e.key!=='Enter'&&e.key!==' ') return; var td=e.target&&e.target.matches&&e.target.matches('#tmgCal td.pu')?e.target:null; if(td){ e.preventDefault(); tmgClicCella(td); } });
+/* ---- richieste ---- */
+function tmgVoceRiga(v,modo){
+  var d=tmDip(v.dipendente_id), du=tmDurata(d,v), extra=v.tipo==='straordinario'||v.tipo==='lavorato', mal=v.tipo==='malattia';
+  var h='<div class="tmrow"><div class="tmmain"><div class="tmt"><span class="tmchip t-'+esc(v.tipo)+'">'+esc(TM_TIPI[v.tipo].t)+'</span><span class="no-i18n">'+esc(tmNomeDip(d))+' · '+esc(tmPeriodo(v.dal,v.al))+'</span>'+
+    '<span class="tmchip s-'+esc(v.stato)+'">'+(mal&&v.stato==='approvata'?'Comunicata':TM_STATI[v.stato])+'</span></div>'+
+    '<div class="tmd">'+(extra?'<b class="no-i18n">'+esc(tmOre(v.ore))+'</b>':'<b class="no-i18n">'+du.giorni+'</b> <span>'+(du.giorni===1?'giorno lavorativo':'giorni lavorativi')+'</span> · <b class="no-i18n">'+esc(tmOre(du.ore))+'</b>')+
+      (v.dalle&&v.alle?' <span class="no-i18n">· '+esc(v.dalle+'–'+v.alle)+'</span>':'')+(v.nota?' <span class="no-i18n">· '+esc(v.nota)+'</span>':'')+'</div>'+
+    (v.stato==='rifiutata'&&v.motivo?'<div class="tmd"><span>Motivo del rifiuto:</span> <span class="no-i18n">'+esc(v.motivo)+'</span></div>':'')+
+    ((v.inviata||[]).length?'<div class="tmd">'+v.inviata.slice(-2).map(function(x){ return '<span>'+(x.canale==='whatsapp'?'WhatsApp aperto il':x.canale==='posta'?'Bozza di posta aperta il':'Email inviata il')+'</span> <span class="no-i18n">'+esc(tmQuando(x.at))+'</span>'; }).join(' · ')+'</div>':'')+'</div><div class="tmacts">';
+  if(modo==='approva') h+='<button class="tmb" type="button" onclick="tmVoceDecidi(\''+v.id+'\',true)">Approva</button><button class="tmb red" type="button" onclick="tmVoceRifiuta(\''+v.id+'\')">Rifiuta</button>';
+  if(modo==='mia' && v.stato==='richiesta') h+='<button class="tmb soft" type="button" onclick="tmVoceMsg(\''+v.id+'\')">Invia di nuovo</button>';
+  if(TM.admin || (v.mia && (v.stato==='richiesta'||mal))) h+='<button class="tmb ghost" type="button" onclick="tmVoceApri(\''+v.id+'\')">Modifica</button>';
+  if(TM.admin || (v.mia && (v.stato==='richiesta'||mal||v.stato==='rifiutata'||v.stato==='annullata'||v.dal>isoToday())))
+    h+='<button class="tmb red" type="button" onclick="tmConferma(this,function(){ tmVoceElimina(\''+v.id+'\'); })">'+(TM.admin||v.stato!=='approvata'||mal?'Elimina':'Annulla')+'</button>';
+  return h+'</div></div>';
+}
+function tmgRichHtml(){
+  var vv=TM.voci.filter(function(v){ return v.tipo!=='assente'; }), h='';
+  if(TM.admin){ var da=vv.filter(function(v){ return v.stato==='richiesta'; }).sort(function(a,b){ return a.dal.localeCompare(b.dal); });
+    h+='<div class="tmh2"><span>Da approvare</span>'+(da.length?'<small class="no-i18n">'+da.length+'</small>':'')+'</div>'+(da.length?'<div class="tmlist">'+da.map(function(v){ return tmgVoceRiga(v,'approva'); }).join('')+'</div>':'<div class="tmcard tmempty">Nessuna richiesta in attesa.</div>'); }
+  var mie=vv.filter(function(v){ return v.mia; }).sort(function(a,b){ return b.dal.localeCompare(a.dal); });
+  h+='<div class="tmh2"><span>Le mie richieste e comunicazioni</span></div>'+(mie.length?'<div class="tmlist">'+mie.map(function(v){ return tmgVoceRiga(v,'mia'); }).join('')+'</div>'
+    :'<div class="tmcard tmempty"><b>Ancora nessuna richiesta</b>Con «Nuova richiesta» chiedi ferie e permessi, comunichi una malattia o segni le ore in più.</div>');
+  if(TM.admin){ var alt=vv.filter(function(v){ return !v.mia && v.stato!=='richiesta'; }).sort(function(a,b){ return b.dal.localeCompare(a.dal); });
+    if(alt.length) h+='<div class="tmh2"><span>Voci del team</span><small>ultimi 4 mesi e prossimi 12</small></div><div class="tmlist">'+alt.map(function(v){ return tmgVoceRiga(v,'team'); }).join('')+'</div>'; }
+  return h;
+}
+async function tmVoceDecidi(id,ok,motivo){ var r=await tmRpc('team_voce_decidi',{p_id:id, p_ok:ok, p_motivo:motivo||''}); if(!r) return false; toast(ok?'Approvata':'Rifiutata'); await tmgCarica(); return true; }
+function tmVoceRifiuta(id){
+  tmModalApri('Rifiuta la richiesta','<label class="tmf"><span>Motivo (lo legge chi ha fatto la richiesta)</span><textarea class="tmin" id="tmvMotivo" rows="3"></textarea></label>'+
+    '<div class="tmfoot"><span class="tmerr" id="tmvErr" role="alert"></span><button class="tmb ghost" type="button" onclick="tmModalChiudi()">Annulla</button>'+
+    '<button class="tmb red" type="button" onclick="tmVoceDecidi(\''+id+'\',false,tmVal(\'tmvMotivo\')).then(function(ok){ if(ok) tmModalChiudi(); })">Rifiuta</button></div>');
+  setTimeout(function(){ var e=$('tmvMotivo'); if(e) e.focus(); },40);
+}
+async function tmVoceElimina(id){ var r=await tmRpc('team_voce_elimina',{p_id:id}); if(r){ toast(r.stato==='annullata'?'Annullata':'Eliminata'); tmModalChiudi(); } tmVoceDopo(); }
+function tmVoceDopo(){ var v=vistaAttiva(); if(v==='team') tmgCarica(); else if(v==='report') tmrCarica(); else tmHome(); }
+/* ---- nuova richiesta o voce: tipo, periodo, ore scelte in due tocchi, poi il messaggio per chi approva ---- */
+var TM_ORE_PRESET={straordinario:[0.5,1,1.5,2,3], lavorato:[4,6,8]};
+function tmHHMM(t){ var m=/^(\d{1,2}):(\d{2})/.exec(t||''); return m?(+m[1])*60+(+m[2]):null; }
+function tmMinHH(n){ n=Math.max(0,Math.min(24*60-1,Math.round(n))); return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0'); }
+async function tmVoceNuova(o){
+  o=o||{}; if(!tmPuo()) return;
+  await Promise.all([tmChiusure(), tmIo(), tmDipendenti()]);
+  var dip=o.dip||(TM.io&&TM.io.id)||'';
+  if(!dip && !TM.admin){ toast('Non sei ancora nell\'elenco dei dipendenti: aggiungiti dal Gestionale'); tmGestApri('cal'); return; }
+  var g=o.giorno||isoToday();
+  TMV={id:'', dip:dip, tipo:o.tipo||'ferie', dal:g, al:g, intera:true, ore:null, dalle:'', alle:'', nota:'', proto:'', origine:o.origine||'', passo:1, voce:null, stato:''};
+  tmModalApri('Nuova richiesta','',function(){ TMV=null; }); tmVoceRender();
+}
+function tmVoceApri(id){
+  var v=TM.voci.filter(function(x){ return x.id===id; })[0]; if(!v) return;
+  var mod=TM.admin || (v.mia && (v.stato==='richiesta'||v.tipo==='malattia'));
+  var pr=/Protocollo del certificato:\s*(\S+)/.exec(v.nota||'');
+  TMV={id:v.id, dip:v.dipendente_id, tipo:v.tipo, dal:v.dal, al:v.al, intera:v.ore==null, ore:v.ore, dalle:v.dalle||'', alle:v.alle||'', nota:(v.nota||'').replace(/\s*Protocollo del certificato:\s*\S+/,'').trim(), proto:pr?pr[1]:'',
+    origine:v.origine, passo:1, voce:v, stato:v.stato, sola:!mod};
+  tmModalApri(mod?'Modifica la voce':'Dettaglio','',function(){ TMV=null; }); tmVoceRender();
+}
+function tmVoceLeggi(){ var s=TMV; if(!s||s.passo!==1||s.sola) return;
+  if($('tmvDip')) s.dip=$('tmvDip').value; if($('tmvDal')) s.dal=$('tmvDal').value; if($('tmvAl')) s.al=$('tmvAl').value; if($('tmvNota')) s.nota=$('tmvNota').value; if($('tmvProto')) s.proto=$('tmvProto').value.trim();
+  if($('tmvDalle')) s.dalle=$('tmvDalle').value; if($('tmvAlle')) s.alle=$('tmvAlle').value; if($('tmvOre') && $('tmvOre').value!=='') s.ore=+(''+$('tmvOre').value).replace(',','.')||null;
+  if(!isoOk(s.al) || s.al<s.dal || tmVoceExtra()) s.al=s.dal; }
+function tmVoceExtra(){ return !!TMV && (TMV.tipo==='straordinario'||TMV.tipo==='lavorato'); }
+function tmVoceTipo(t){ var s=TMV; tmVoceLeggi(); s.tipo=t;
+  if(tmVoceExtra()){ s.intera=false; s.al=s.dal; if(!s.ore) s.ore=TM_ORE_PRESET[t][1]; if(!s.dalle){ s.dalle=t==='straordinario'?'18:00':'09:00'; } s.alle=tmMinHH(tmHHMM(s.dalle)+s.ore*60); }
+  else if(t==='permesso'){ if(s.intera && !s.id){ s.intera=false; s.ore=2; s.dalle='09:00'; s.alle='11:00'; s.al=s.dal; } }
+  else if(!s.id){ s.intera=true; }
+  tmVoceRender(); }
+function tmVoceModo(intera){ var s=TMV; tmVoceLeggi(); s.intera=intera; if(!intera){ if(!s.ore) s.ore=2; if(!s.dalle) s.dalle='09:00'; s.alle=tmMinHH(tmHHMM(s.dalle)+s.ore*60); s.al=s.dal; } tmVoceRender(); }
+function tmVoceOre(h){ var s=TMV; tmVoceLeggi(); s.ore=h; if(!s.dalle) s.dalle='09:00'; s.alle=tmMinHH(tmHHMM(s.dalle)+h*60); tmVoceRender(); }
+/* dalle/alle → ore (e viceversa): basta toccare uno dei due */
+function tmVoceFascia(quale){ var s=TMV; tmVoceLeggi(); var a=tmHHMM(s.dalle), b=tmHHMM(s.alle);
+  if(quale==='dalle' && a!=null && s.ore){ s.alle=tmMinHH(a+s.ore*60); } else if(a!=null && b!=null && b>a){ s.ore=Math.round((b-a)/15)/4; }
+  tmVoceRender(); }
+function tmVoceDip(){ return tmDip(TMV&&TMV.dip); }
+function tmVoceRiepilogo(){
+  var s=TMV, d=tmVoceDip(), v={tipo:s.tipo, dal:s.dal, al:s.al||s.dal, ore:s.intera?null:s.ore};
+  if(!isoOk(s.dal)) return '<div class="tmsum warn">Scegli il giorno.</div>';
+  if(!d) return '<div class="tmsum warn">Scegli il dipendente.</div>';
+  var du=tmDurata(d,v), salt=[], lim=0;
+  for(var iso=v.dal; iso<=v.al && lim<120; iso=tmPiu(iso,1), lim++){ var f=tmFestivo(iso); if(f && tmOrario(d,iso)>0) salt.push(f+' ('+tmGM(iso)+')'); }
+  if(tmVoceExtra()) return '<div class="tmsum"><b class="no-i18n">'+esc(tmOre(s.ore||0))+'</b> <span class="no-i18n">· '+esc(tmData(s.dal))+(s.dalle&&s.alle?' · '+esc(s.dalle+'–'+s.alle):'')+'</span></div>';
+  if(!du.giorni) return '<div class="tmsum warn">Nel periodo non ci sono giorni lavorativi: sabati, domeniche e festivi non contano.</div>';
+  return '<div class="tmsum"><b class="no-i18n">'+du.giorni+'</b> <span>'+(du.giorni===1?'giorno lavorativo':'giorni lavorativi')+'</span> · <b class="no-i18n">'+esc(tmOre(du.ore))+'</b> <span class="no-i18n">· '+
+    esc(du.primo===du.ultimo?tmData(du.primo):tmData(du.primo)+' – '+tmData(du.ultimo))+(!s.intera&&s.dalle&&s.alle?' · '+esc(s.dalle+'–'+s.alle):'')+'</span>'+
+    (salt.length?'<br><span>Non contano:</span> <span class="no-i18n">'+esc(salt.join(', '))+'</span>':'')+'</div>';
+}
+function tmVoceRender(){
+  var s=TMV, b=$('tmModalB'); if(!s||!b) return;
+  if(s.passo===2){ tmVoceMsgRender(); return; }
+  var d=tmVoceDip(), extra=tmVoceExtra(), h='';
+  if(s.sola){ var v=s.voce;
+    b.innerHTML='<div class="tmt"><span class="tmchip t-'+esc(v.tipo)+'">'+esc(TM_TIPI[v.tipo].t)+'</span><span class="no-i18n">'+esc(tmNomeDip(d))+' · '+esc(tmPeriodo(v.dal,v.al))+'</span><span class="tmchip s-'+esc(v.stato)+'">'+TM_STATI[v.stato]+'</span></div>'+
+      tmVoceRiepilogo()+(v.nota?'<div class="tmtxt no-i18n">'+esc(v.nota)+'</div>':'')+'<p class="tmhint">Questa voce è già stata decisa: per cambiarla chiedi a un amministratore.</p>'+
+      '<div class="tmfoot">'+(v.mia&&v.dal>isoToday()?'<button class="tmb red" type="button" onclick="tmConferma(this,function(){ tmVoceElimina(\''+v.id+'\'); })">Annulla la richiesta</button>':'')+'<button class="tmb" type="button" onclick="tmModalChiudi()">Chiudi</button></div>'; return; }
+  if(TM.admin) h+='<label class="tmf"><span>Dipendente</span><select class="tmin" id="tmvDip" onchange="tmVoceLeggi();tmVoceRender()"'+(s.id?' disabled':'')+'><option value="">Scegli…</option>'+TM.dip.filter(function(x){ return x.attivo||x.id===s.dip; }).map(function(x){
+    return '<option class="no-i18n" value="'+esc(x.id)+'"'+(x.id===s.dip?' selected':'')+'>'+esc(tmNomeDip(x))+'</option>'; }).join('')+'</select></label>';
+  var pick=function(k){ return '<button type="button" class="'+(s.tipo===k?'on':'')+'" aria-pressed="'+(s.tipo===k)+'" onclick="tmVoceTipo(\''+k+'\')">'+{ferie:'Ferie',permesso:'Permesso',malattia:'Malattia',l104:'Legge 104',recupero:'Recupero',straordinario:'Straordinario',lavorato:'Sabato, domenica o festivo lavorato'}[k]+'</button>'; };
+  h+='<div class="tmf"><span>Assenza</span><div class="tmpick">'+['ferie','permesso','malattia','l104','recupero'].map(pick).join('')+'</div></div>'+
+     '<div class="tmf"><span>Ore in più</span><div class="tmpick">'+['straordinario','lavorato'].map(pick).join('')+'</div></div>';
+  if(!extra) h+='<div class="tmf"><span>Durata</span><div class="tmpick"><button type="button" class="'+(s.intera?'on':'')+'" aria-pressed="'+s.intera+'" onclick="tmVoceModo(true)">Giornata intera</button>'+
+    '<button type="button" class="'+(s.intera?'':'on')+'" aria-pressed="'+(!s.intera)+'" onclick="tmVoceModo(false)">A ore</button></div></div>';
+  if(s.intera && !extra) h+='<div class="tmgrid"><label class="tmf"><span>Dal</span><input class="tmin" type="date" id="tmvDal" value="'+esc(s.dal)+'" onchange="tmVoceLeggi();tmVoceRender()"></label>'+
+    '<label class="tmf"><span>Al</span><input class="tmin" type="date" id="tmvAl" value="'+esc(s.al)+'" min="'+esc(s.dal)+'" onchange="tmVoceLeggi();tmVoceRender()"></label></div>';
+  else {
+    var sched=d&&isoOk(s.dal)?tmOrario(d,s.dal):8, pre=extra?TM_ORE_PRESET[s.tipo]:[1,2,3,4].concat(sched/2>0&&[1,2,3,4].indexOf(sched/2)<0?[sched/2]:[]).sort(function(a,b){ return a-b; });
+    h+='<label class="tmf"><span>Giorno</span><input class="tmin" type="date" id="tmvDal" value="'+esc(s.dal)+'" onchange="tmVoceLeggi();tmVoceRender()"></label>'+
+      '<div class="tmf"><span>Quante ore</span><div class="tmpick">'+pre.map(function(x){ return '<button type="button" class="no-i18n'+(+s.ore===x?' on':'')+'" aria-pressed="'+(+s.ore===x)+'" onclick="tmVoceOre('+x+')">'+esc(tmOre(x))+'</button>'; }).join('')+'</div></div>'+
+      '<div class="tmgrid tre"><label class="tmf"><span>Dalle</span><input class="tmin" type="time" step="900" id="tmvDalle" value="'+esc(s.dalle)+'" onchange="tmVoceFascia(\'dalle\')"></label>'+
+      '<label class="tmf"><span>Alle</span><input class="tmin" type="time" step="900" id="tmvAlle" value="'+esc(s.alle)+'" onchange="tmVoceFascia(\'alle\')"></label>'+
+      '<label class="tmf"><span>Ore</span><input class="tmin" type="number" inputmode="decimal" min="0.25" max="24" step="0.25" id="tmvOre" value="'+esc(s.ore==null?'':s.ore)+'" onchange="tmVoceLeggi();tmVoceRender()"></label></div>';
+  }
+  h+=tmVoceRiepilogo();
+  if(s.tipo==='malattia') h+='<label class="tmf"><span>Numero di protocollo del certificato (facoltativo)</span><input class="tmin" id="tmvProto" maxlength="40" value="'+esc(s.proto)+'"></label>';
+  h+='<label class="tmf"><span>Nota (facoltativa)</span><textarea class="tmin" id="tmvNota" rows="2" maxlength="600">'+esc(s.nota)+'</textarea></label>';
+  var perAltri=TM.admin && !(TM.io && s.dip===TM.io.id);
+  if(perAltri) h+='<p class="tmhint">La segni tu per conto del dipendente: entra in calendario già approvata.</p>';
+  else if(s.tipo==='malattia') h+='<p class="tmhint">La malattia è una comunicazione: entra subito in calendario. Ai colleghi compare come «Assente».</p>';
+  else if(s.tipo==='l104') h+='<p class="tmhint">Ai colleghi compare come «Assente»: il motivo lo vedono solo gli amministratori.</p>';
+  h+='<div class="tmfoot"><span class="tmerr" id="tmvErr" role="alert"></span>'+(s.id&&(TM.admin||s.stato==='richiesta'||s.tipo==='malattia')?'<button class="tmb red" type="button" onclick="tmConferma(this,function(){ tmVoceElimina(\''+s.id+'\'); })">Elimina</button>':'')+
+    '<button class="tmb ghost" type="button" onclick="tmModalChiudi()">Annulla</button><button class="tmb" type="button" id="tmvSalva" onclick="tmVoceSalva()">'+(perAltri||s.id?'Salva':'Continua')+'</button></div>';
+  b.innerHTML=h;
+}
+async function tmVoceSalva(){
+  var s=TMV; if(!s||s.busy) return; tmVoceLeggi(); var extra=tmVoceExtra(), d=tmVoceDip();
+  if(!d){ tmErr('tmvErr','Scegli il dipendente.'); return; }
+  if(!isoOk(s.dal)){ tmErr('tmvErr','Scegli il giorno.'); return; }
+  if((extra||!s.intera) && !(s.ore>0)){ tmErr('tmvErr','Indica le ore.'); return; }
+  if(!extra && !tmDurata(d,{tipo:s.tipo,dal:s.dal,al:s.al,ore:s.intera?null:s.ore}).giorni){ tmErr('tmvErr','Nel periodo non ci sono giorni lavorativi.'); return; }
+  var perAltri=TM.admin && !(TM.io && s.dip===TM.io.id), nota=(s.nota||'').trim()+(s.tipo==='malattia'&&s.proto?(s.nota.trim()?' · ':'')+'Protocollo del certificato: '+s.proto:'');
+  var p={id:s.id||null, dipendente_id:s.dip, tipo:s.tipo, dal:s.dal, al:extra||!s.intera?s.dal:s.al, ore:s.intera&&!extra?null:s.ore, dalle:s.intera&&!extra?null:(s.dalle||null), alle:s.intera&&!extra?null:(s.alle||null), nota:nota};
+  if(s.origine) p.origine=s.origine; if(TM.admin && !perAltri && !s.id && s.tipo!=='malattia') p.stato='richiesta';
+  if(TM.admin && s.id && s.stato==='richiesta') p.stato='richiesta';
+  var era=!!s.id; s.busy=true; var bt=$('tmvSalva'); if(bt) bt.disabled=true; tmErr('tmvErr','');
+  var r=await tmRpc('team_voce_salva',{p:p},true); s.busy=false;
+  if(!r){ if(bt) bt.disabled=false; tmErr('tmvErr',TM.err); return; }
+  s.voce=r; s.id=r.id; s.stato=r.stato; var i=-1; TM.voci.forEach(function(x,k){ if(x.id===r.id) i=k; }); if(i>=0) TM.voci[i]=r; else TM.voci.push(r);
+  if(perAltri || era){ tmModalChiudi(); toast('Salvata'); tmVoceDopo(); return; }
+  s.passo=2; s.msg=null; $('tmModalT').textContent=T(r.tipo==='malattia'?'Comunica la malattia':'Invia la richiesta'); tmVoceRender(); tmVoceDopoZitto();
+}
+function tmVoceDopoZitto(){ var v=vistaAttiva(); if(v==='team'){ tmgRender(); tmHome(); } else if(v==='report'){ tmrRender(); tmHome(); } else tmHome(); }
+function tmVoceMsg(id){ var v=TM.voci.filter(function(x){ return x.id===id; })[0]; if(!v) return;
+  TMV={id:v.id, dip:v.dipendente_id, tipo:v.tipo, dal:v.dal, al:v.al, intera:v.ore==null, ore:v.ore, dalle:v.dalle||'', alle:v.alle||'', nota:v.nota||'', proto:'', passo:2, voce:v, stato:v.stato, msg:null};
+  tmModalApri(v.tipo==='malattia'?'Comunica la malattia':'Invia la richiesta','',function(){ TMV=null; }); tmVoceRender(); }
+/* ---- messaggio precompilato per chi approva: email da info@ senza copia nascosta, oppure WhatsApp ---- */
+function tmHr(){ var i=tmImp(); return {nome:(''+(i.hr_nome||'')).trim(), email:(''+(i.hr_email||'')).trim(), wa:(''+(i.hr_wa||'')).replace(/[^\d]/g,'')}; }
+function tmVoceTesti(v){
+  var d=tmDip(v.dipendente_id), du=tmDurata(d,v), hr=tmHr(), io=tmNomeDip(d)||tmIoNome(), per=v.al&&v.al!==v.dal?'dal '+isoFmt(v.dal)+' al '+isoFmt(v.al):'il '+isoFmt(v.dal);
+  var ore=v.ore!=null?tmNum(v.ore)+(+v.ore===1?' ora':' ore')+(v.dalle&&v.alle?' (dalle '+v.dalle+' alle '+v.alle+')':''):'';
+  var gl=du.giorni+(du.giorni===1?' giorno lavorativo':' giorni lavorativi'), app=location.origin+location.pathname;
+  var nota=(v.nota||'').trim(), sal='Buongiorno'+(hr.nome?' '+hr.nome.split(' ')[0]:'')+',', og='', c='', w='';
+  if(v.tipo==='ferie'){ og='Richiesta di ferie'; c='chiedo di poter usufruire di ferie '+per+(v.ore!=null?', '+ore:' ('+gl+')')+'.'; w='richiesta di ferie '+per+(v.ore!=null?', '+ore:' ('+gl+')'); }
+  else if(v.tipo==='permesso'){ og='Richiesta di permesso'; c='chiedo un permesso '+per+(v.ore!=null?', '+ore:' per l\'intera giornata ('+gl+')')+'.'; w='richiesta di permesso '+per+(v.ore!=null?', '+ore:' ('+gl+')'); }
+  else if(v.tipo==='l104'){ og='Richiesta di permesso Legge 104'; c='chiedo di usufruire dei permessi previsti dalla Legge 104/1992 '+per+(v.ore!=null?', '+ore:' ('+gl+')')+'.'; w='richiesta di permesso Legge 104 '+per+(v.ore!=null?', '+ore:' ('+gl+')'); }
+  else if(v.tipo==='recupero'){ og='Richiesta di recupero'; c='chiedo di recuperare '+per+(v.ore!=null?', '+ore:' ('+gl+')')+' le giornate lavorate in più.'; w='richiesta di recupero '+per+(v.ore!=null?', '+ore:' ('+gl+')'); }
+  else if(v.tipo==='malattia'){ og='Comunicazione di malattia'; c='comunico la mia assenza per malattia '+per+(v.ore!=null?', '+ore:' ('+gl+')')+'.'; w='comunico l\'assenza per malattia '+per; }
+  else if(v.tipo==='straordinario'){ og='Straordinario da approvare'; c='segnalo '+ore+' di straordinario '+per+'.'; w='straordinario '+per+': '+ore; }
+  else { og='Lavoro di sabato, domenica o festivo da approvare'; c='segnalo '+ore+' di lavoro '+per+' (sabato, domenica o festivo).'; w='lavoro '+per+' (sabato, domenica o festivo): '+ore; }
+  var coda=v.tipo==='malattia'?'L\'assenza è già segnata nel Gestionale di Copia Commissioni: '+app:'La richiesta è nel Gestionale di Copia Commissioni, in attesa di approvazione: '+app;
+  return {oggetto:og+' · '+io+' · '+(v.al&&v.al!==v.dal?isoFmt(v.dal)+' – '+isoFmt(v.al):isoFmt(v.dal)),
+    testo:sal+'\n\n'+c+(nota?'\n\n'+nota:'')+'\n\n'+coda+'\n\nGrazie,\n'+io,
+    wa:'Ciao'+(hr.nome?' '+hr.nome.split(' ')[0]:'')+', '+w+'.'+(nota?' '+nota+'.':'')+(v.tipo==='malattia'?' È già nel Gestionale di Copia Commissioni.':' È nel Gestionale di Copia Commissioni, in attesa di approvazione.')+' '+io};
+}
+function tmVoceMsgRender(){
+  var s=TMV, b=$('tmModalB'); if(!s||!b) return; var v=s.voce, hr=tmHr(), m=s.msg||(s.msg=tmVoceTesti(v)), dir=!!(emdOk() && EMD.riservata && hr.email), mal=v.tipo==='malattia';
+  var h='<div class="tmt"><span class="tmchip t-'+esc(v.tipo)+'">'+esc(TM_TIPI[v.tipo].t)+'</span><span class="no-i18n">'+esc(tmPeriodo(v.dal,v.al))+'</span><span class="tmchip s-'+esc(v.stato)+'">'+(mal&&v.stato==='approvata'?'Comunicata':TM_STATI[v.stato])+'</span></div>'+
+    '<p class="tmhint">'+(mal?'<span>La malattia è segnata in calendario.</span>':'<span>La richiesta è salvata e in attesa di approvazione.</span>')+' '+(hr.email||hr.wa?'<span>Ora avvisa</span> <b class="no-i18n">'+esc(hr.nome||hr.email||'')+'</b><span>: il messaggio è già pronto, puoi ritoccarlo.</span>':'')+'</p>';
+  if(!hr.email && !hr.wa) h+='<div class="tmsum warn">Destinatario delle richieste non impostato. '+(TM.admin?'Scrivilo in Gestionale → Impostazioni.':'Chiedi a un amministratore di scriverlo in Gestionale → Impostazioni.')+'</div>';
+  else {
+    h+='<label class="tmf"><span>Oggetto dell\'email</span><input class="tmin no-i18n" id="tmmOgg" maxlength="200" value="'+esc(m.oggetto)+'"></label>'+
+      '<label class="tmf"><span>Messaggio</span><textarea class="tmin tmmsg" id="tmmTesto" rows="9">'+esc(m.testo)+'</textarea></label>';
+    if(hr.email) h+='<p class="tmhint">'+(dir?'<span>L\'email parte subito da info@lotuspecas.it verso</span> <b class="no-i18n">'+esc(hr.email)+'</b><span>, senza copie ad altri: le risposte arrivano a te.</span>'
+      :'<span>Si apre il tuo programma di posta con il messaggio pronto per</span> <b class="no-i18n">'+esc(hr.email)+'</b><span>.</span>')+'</p>';
+  }
+  h+='<div class="tmfoot"><span class="tmerr" id="tmmErr" role="alert"></span><button class="tmb ghost" type="button" onclick="tmModalChiudi()">'+(s.inviato?'Chiudi':'Più tardi')+'</button>'+
+    (hr.wa?'<button class="tmb soft" type="button" onclick="tmVoceInviaWa()">'+tmSvg(TM_IC.wa)+'WhatsApp</button>':'')+
+    (hr.email?'<button class="tmb" type="button" id="tmmInvia" onclick="tmVoceInviaEmail()">'+tmSvg(TM_IC.mail)+(dir?'Invia email':'Apri l\'email')+'</button>':'')+'</div>';
+  b.innerHTML=h; if(s.esito) tmErr('tmmErr','');
+  if(s.esito){ var e=$('tmmErr'); if(e){ e.className='tmok'; e.textContent=s.esito; } }
+}
+function tmVoceMsgLeggi(){ var s=TMV; if(s&&s.msg){ if($('tmmOgg')) s.msg.oggetto=$('tmmOgg').value; if($('tmmTesto')) s.msg.testo=$('tmmTesto').value; } }
+async function tmVoceInviaEmail(){
+  var s=TMV; if(!s||s.busy) return; tmVoceMsgLeggi(); var hr=tmHr(), m=s.msg;
+  if(!m.oggetto.trim()||!m.testo.trim()){ tmErr('tmmErr','Scrivi oggetto e messaggio.'); return; }
+  if(emdOk() && EMD.riservata){
+    s.busy=true; var bt=$('tmmInvia'); if(bt){ bt.disabled=true; } tmErr('tmmErr','');
+    var r=await emdInvia({a:[hr.email], oggetto:m.oggetto.trim(), testo:m.testo, scopo:'assenza'}); s.busy=false;
+    if(r.error){ if(bt) bt.disabled=false; var e=$('tmmErr'); if(e){ e.className='tmerr'; e.textContent=r.testo||'Email non inviata'; } return; }
+    await tmRpc('team_voce_inviata',{p_id:s.id, p_canale:'email'},true); s.inviato=true; s.esito=T('Email inviata.'); tmVoceMsgRender(); toast('Email inviata'); tmVoceRicarica();
+  } else {
+    location.href='mailto:'+hr.email.replace(/[^\w.@+\-]/g,'')+'?subject='+encodeURIComponent(m.oggetto.trim())+'&body='+encodeURIComponent(m.testo);
+    await tmRpc('team_voce_inviata',{p_id:s.id, p_canale:'posta'},true); s.inviato=true; s.esito=T('Bozza aperta nel programma di posta: ricordati di inviarla.'); tmVoceMsgRender(); tmVoceRicarica();
+  }
+}
+async function tmVoceInviaWa(){
+  var s=TMV; if(!s) return; tmVoceMsgLeggi(); var hr=tmHr();
+  window.open('https://wa.me/'+hr.wa+'?text='+encodeURIComponent(s.msg.wa),'_blank','noopener');
+  await tmRpc('team_voce_inviata',{p_id:s.id, p_canale:'whatsapp'},true); s.inviato=true; s.esito=T('WhatsApp aperto con il messaggio pronto.'); tmVoceMsgRender(); tmVoceRicarica();
+}
+function tmVoceRicarica(){ var v=vistaAttiva(); if(v==='team' && !TMG.carico){ var p=tmgPeriodo(); tmVoci(p[0],p[1]).then(function(){ if(vistaAttiva()==='team') tmgRender(); }); } }
+/* ---- riepilogo annuale, come il foglio «Riepilogo Annuale» ---- */
+var TM_RIE=[['ferie','Ferie e chiusure','giorni'],['permessi','Permessi','ore'],['malattia','Malattia','giorni'],['l104','Legge 104','giorni'],['recupero','Recupero','saldo in giorni'],['straord','Straordinari','ore']];
+function tmRieVal(c,k){ return k==='ferie'?c.giorni.ferie+c.giorni.chiusura : k==='permessi'?c.ore.permesso : k==='malattia'?c.giorni.malattia : k==='l104'?c.giorni.l104 : k==='recupero'?c.lavGiorni-c.giorni.recupero : c.straord; }
+function tmgRieHtml(){
+  var y=TMG.rieAnno, k=TMG.rie, dd=TM.admin?tmgDipVisibili(y+'-01-01',y+'-12-31'):(TM.io?[TM.io]:[]), oggi=tmDt(isoToday());
+  var h='<div class="tmbar"><div class="tmweek"><button class="tmb ghost ico" type="button" onclick="TMG.rieAnno--;tmgTab(\'riepilogo\')" aria-label="Anno precedente" title="Anno precedente">'+tmSvg(TM_IC.sx)+'</button><span class="tmwk no-i18n">'+y+'</span>'+
+    '<button class="tmb ghost ico" type="button" onclick="TMG.rieAnno++;tmgTab(\'riepilogo\')" aria-label="Anno successivo" title="Anno successivo">'+tmSvg(TM_IC.dx)+'</button></div></div>'+
+    '<div class="tmbar"><div class="tmtabs" role="tablist">'+TM_RIE.map(function(r){ return '<button type="button" role="tab" aria-selected="'+(k===r[0])+'" class="'+(k===r[0]?'on':'')+'" onclick="TMG.rie=\''+r[0]+'\';tmgRender()">'+r[1]+'</button>'; }).join('')+'</div></div>';
+  if(!dd.length) return h+'<div class="tmcard tmempty">Nessun dato da mostrare.</div>';
+  var def=TM_RIE.filter(function(r){ return r[0]===k; })[0];
+  h+='<div class="tmtblwrap"><table class="tmtbl"><thead><tr><th scope="col"><span>'+def[1]+'</span> · <span>'+def[2]+'</span></th>'+[1,2,3,4,5,6,7,8,9,10,11,12].map(function(m){ return '<th scope="col" class="no-i18n">'+esc(tmMeseNome(y,m,true))+'</th>'; }).join('')+'<th scope="col" class="tot">Totale</th></tr></thead><tbody>'+
+    dd.map(function(d){ var tot=0, vv=TM.voci; return '<tr><td class="no-i18n">'+esc(tmNomeDip(d))+'</td>'+[1,2,3,4,5,6,7,8,9,10,11,12].map(function(m){ var mm=String(m).padStart(2,'0'), x=tmRieVal(tmConteggi(d,y+'-'+mm+'-01',y+'-'+mm+'-'+String(new Date(y,m,0).getDate()).padStart(2,'0'),vv),k); tot+=x;
+      return '<td class="no-i18n'+(x?'':' z')+'">'+esc(tmNum(x))+'</td>'; }).join('')+'<td class="tot no-i18n">'+esc(tmNum(tot))+'</td></tr>'; }).join('')+'</tbody></table></div>'+
+    '<p class="tmhint" style="margin:0 2px 16px">Contano solo le voci approvate. Le chiusure aziendali valgono come ferie per chi non ha altro segnato; sabati, domeniche e festivi non contano.'+(TM.admin?'':' Qui vedi solo i tuoi conteggi.')+'</p>';
+  if(TM.admin){ var bm=TMG.bmese||((oggi.getMonth()===0?y-1:Math.min(y,oggi.getFullYear()))+'-'+String(oggi.getMonth()===0?12:oggi.getMonth()).padStart(2,'0'));
+    h+='<div class="tmh2"><span>File per le buste paga</span></div><div class="tmcard"><p class="tmhint">Un file Excel per il mese scelto: per ogni dipendente giorni lavorativi e lavorati, ore ordinarie, straordinari, ferie, permessi, malattia, Legge 104 e recuperi, più il dettaglio giorno per giorno. Contiene dati riservati: è per chi prepara le buste paga.</p>'+
+      '<div class="tmbar" style="margin:12px 0 0"><label class="tmf"><span>Mese</span><input class="tmin" type="month" id="tmgBmese" value="'+esc(bm)+'" onchange="TMG.bmese=this.value"></label><span class="tmgrow"></span>'+
+      '<button class="tmb" type="button" onclick="tmBuste()">'+tmSvg(TM_IC.giu)+'Scarica il file del mese</button></div></div>'; }
+  return h;
+}
+/* ---- dipendenti (amministratori) ---- */
+function tmOrarioTxt(o){ var t=0, g=0; for(var k=1;k<=7;k++){ var h=+((o||{})[k])||0; t+=h; if(h>0) g++; } return tmNum(t)+' h · '+g+(g===1?' giorno':' giorni'); }
+function tmgDipHtml(){
+  var h='<div class="tmbar"><p class="tmhint" style="flex:1 1 320px">Chi compare nel calendario e nei conteggi. L\'orario giornaliero serve a contare le ore di ferie, permessi e buste paga.</p><button class="tmb soft" type="button" onclick="tmDipForm()">'+tmSvg(TM_IC.piu)+'Dipendente</button></div>';
+  if(!TM.dip.length) return h+'<div class="tmcard tmempty"><b>Elenco vuoto</b>Aggiungi i dipendenti: chi ha un account viene collegato da solo al primo accesso.</div>';
+  return h+'<div class="tmlist">'+TM.dip.map(function(d){ return '<div class="tmrow"><div class="tmmain"><div class="tmt"><span class="no-i18n">'+esc(tmNomeDip(d))+'</span>'+(d.io?'<span class="tmchip">tu</span>':'')+
+    (d.account?'<span class="tmchip s-ok">Account collegato</span>':'<span class="tmchip">Senza account</span>')+(d.attivo?'':'<span class="tmchip s-annullata">Non attivo</span>')+'</div>'+
+    '<div class="tmd"><span class="no-i18n">'+esc(tmOrarioTxt(d.orario))+'</span> <span>a settimana</span>'+(d.email?' <span class="no-i18n">· '+esc(d.email)+'</span>':'')+'</div></div>'+
+    '<div class="tmacts"><button class="tmb ghost" type="button" onclick="tmDipForm(\''+esc(d.id)+'\')">Modifica</button></div></div>'; }).join('')+'</div>';
+}
+function tmDipForm(id){
+  var d=id?tmDip(id):null; TMD=d?JSON.parse(JSON.stringify(d)):{id:'', nome:'', cognome:'', email:'', user_id:'', orario:{1:8,2:8,3:8,4:8,5:8,6:0,7:0}, attivo:true, dal:'', al:''};
+  var usati=TM.dip.filter(function(x){ return x.user_id && x.id!==TMD.id; }).map(function(x){ return x.user_id; }), GN=[1,2,3,4,5,6,7].map(function(g){ return tmGiornoNome(tmPiu('2026-01-05',g-1),true); });
+  tmModalApri(d?'Modifica il dipendente':'Nuovo dipendente',
+    '<div class="tmgrid"><label class="tmf"><span>Nome *</span><input class="tmin" id="tmdNome" maxlength="80" value="'+esc(TMD.nome)+'"></label><label class="tmf"><span>Cognome</span><input class="tmin" id="tmdCognome" maxlength="80" value="'+esc(TMD.cognome||'')+'"></label>'+
+    '<label class="tmf"><span>Email</span><input class="tmin" id="tmdEmail" type="email" maxlength="160" value="'+esc(TMD.email||'')+'"></label>'+
+    '<label class="tmf"><span>Account di Copia Commissioni</span><select class="tmin" id="tmdUser"><option value="">Nessun account</option>'+(TMG.utenti||[]).filter(function(u){ return usati.indexOf(u.user_id)<0; }).map(function(u){
+      return '<option class="no-i18n" value="'+esc(u.user_id)+'"'+(u.user_id===TMD.user_id?' selected':'')+'>'+esc(((u.nome||'')+' '+(u.cognome||'')).trim()+' · '+u.email)+'</option>'; }).join('')+'</select></label></div>'+
+    '<div class="tmf"><span>Orario: ore per giorno</span><div class="tmpick" style="margin-bottom:8px"><button type="button" onclick="tmDipOrario([8,8,8,8,8,0,0])">Tempo pieno · 40 h</button><button type="button" onclick="tmDipOrario([6,6,6,6,6,0,0])">30 h</button><button type="button" onclick="tmDipOrario([4,4,4,4,4,0,0])">Part-time · 20 h</button></div>'+
+    '<div class="tmorario">'+GN.map(function(n,k){ return '<label class="tmf"><span class="no-i18n">'+esc(n)+'</span><input class="tmin" type="number" inputmode="decimal" min="0" max="24" step="0.5" data-g="'+(k+1)+'" aria-label="'+esc(n)+'" value="'+esc(+((TMD.orario||{})[k+1])||0)+'"></label>'; }).join('')+'</div></div>'+
+    '<div class="tmgrid tre"><label class="tmf"><span>In azienda dal</span><input class="tmin" type="date" id="tmdDal" value="'+esc(TMD.dal||'')+'"></label><label class="tmf"><span>Fino al</span><input class="tmin" type="date" id="tmdAl" value="'+esc(TMD.al||'')+'"></label>'+
+    '<label class="tmf"><span>Stato</span><select class="tmin" id="tmdAttivo"><option value="1"'+(TMD.attivo?' selected':'')+'>Attivo</option><option value="0"'+(TMD.attivo?'':' selected')+'>Non attivo</option></select></label></div>'+
+    '<div class="tmfoot"><span class="tmerr" id="tmdErr" role="alert"></span>'+(d?'<button class="tmb red" type="button" onclick="tmConferma(this,tmDipElimina)">Elimina</button>':'')+
+    '<button class="tmb ghost" type="button" onclick="tmModalChiudi()">Annulla</button><button class="tmb" type="button" onclick="tmDipSalva()">Salva</button></div>', function(){ TMD=null; });
+  setTimeout(function(){ var e=$('tmdNome'); if(e&&!d) e.focus(); },40);
+}
+function tmDipOrario(a){ document.querySelectorAll('#tmModalB .tmorario input').forEach(function(i,k){ i.value=a[k]; }); }
+async function tmDipSalva(){
+  var o={}; document.querySelectorAll('#tmModalB .tmorario input').forEach(function(i){ o[i.getAttribute('data-g')]=+(''+i.value).replace(',','.')||0; });
+  if(!tmVal('tmdNome')){ tmErr('tmdErr','Scrivi il nome.'); return; }
+  var r=await tmRpc('team_dipendente_salva',{p:{id:TMD.id||null, nome:tmVal('tmdNome'), cognome:tmVal('tmdCognome'), email:tmVal('tmdEmail'), user_id:tmVal('tmdUser')||null, orario:o, attivo:tmVal('tmdAttivo')==='1', dal:tmVal('tmdDal')||null, al:tmVal('tmdAl')||null}},true);
+  if(!r){ tmErr('tmdErr',TM.err); return; }
+  tmModalChiudi(); toast('Salvato'); await tmDipendenti(true); await tmIo(); tmgRender();
+}
+async function tmDipElimina(){ var r=await tmRpc('team_dipendente_elimina',{p_id:TMD.id},true); if(!r){ tmErr('tmdErr',TM.err); return; } tmModalChiudi(); toast('Eliminato'); await tmDipendenti(true); tmgRender(); }
+/* ---- impostazioni (amministratori): destinatario delle richieste, link di Supsis, chiusure e festività ---- */
+function tmgImpHtml(){
+  var i=tmImp(), y=tmDt(isoToday()).getFullYear(), naz=tmFestNaz(y), nz2=tmFestNaz(y+1);
+  var h='<div class="tmh2"><span>Richieste di ferie e permessi</span></div><div class="tmcard"><p class="tmhint">A chi arrivano email e WhatsApp precompilati quando qualcuno chiede ferie o permessi o comunica una malattia.</p>'+
+    '<div class="tmgrid tre" style="margin-top:12px"><label class="tmf"><span>Nome</span><input class="tmin" id="tmiNome" maxlength="80" value="'+esc(i.hr_nome||'')+'"></label>'+
+    '<label class="tmf"><span>Email</span><input class="tmin" id="tmiEmail" type="email" maxlength="160" value="'+esc(i.hr_email||'')+'"></label>'+
+    '<label class="tmf"><span>WhatsApp (con prefisso, es. 39…)</span><input class="tmin" id="tmiWa" inputmode="tel" maxlength="20" value="'+esc(i.hr_wa||'')+'"></label></div></div>'+
+    '<div class="tmh2"><span>Segnalazioni</span></div><div class="tmcard"><label class="tmf"><span>Link del portale Supsis dove si registrano le segnalazioni</span><input class="tmin" id="tmiSupsis" inputmode="url" maxlength="400" placeholder="https://…" value="'+esc(i.supsis_url||'')+'"></label>'+
+    '<div class="tmfoot" style="margin-top:12px"><span class="tmerr" id="tmiErr" role="alert"></span><button class="tmb" type="button" onclick="tmImpSalva()">Salva le impostazioni</button></div></div>';
+  h+='<div class="tmh2"><span>Chiusure aziendali e festività locali</span></div><div class="tmcard"><p class="tmhint">La chiusura aziendale vale come ferie per tutti. Il festivo locale (es. il patrono) è un giorno in cui non si lavora e non conta come ferie.</p>'+
+    '<div class="tmgrid" style="margin-top:12px"><label class="tmf full"><span>Titolo</span><input class="tmin" id="tmcTitolo" maxlength="120" placeholder="es. Chiusura estiva"></label>'+
+    '<label class="tmf"><span>Dal</span><input class="tmin" type="date" id="tmcDal"></label><label class="tmf"><span>Al</span><input class="tmin" type="date" id="tmcAl"></label>'+
+    '<label class="tmf"><span>Tipo</span><select class="tmin" id="tmcTipo"><option value="chiusura">Chiusura aziendale (ferie)</option><option value="festivo">Festivo locale</option></select></label></div>'+
+    '<div class="tmfoot" style="margin-top:12px"><span class="tmerr" id="tmcErr" role="alert"></span><button class="tmb soft" type="button" onclick="tmChiusuraSalva()">'+tmSvg(TM_IC.piu)+'Aggiungi</button></div></div>';
+  if(TM.chius.length) h+='<div class="tmlist">'+TM.chius.slice().sort(function(a,b){ return b.dal.localeCompare(a.dal); }).map(function(c){ return '<div class="tmrow"><div class="tmmain"><div class="tmt"><span class="no-i18n">'+esc(c.titolo)+'</span>'+
+    '<span class="tmchip t-'+(c.tipo==='festivo'?'festivo':'chiusura')+'">'+(c.tipo==='festivo'?'Festivo locale':'Chiusura aziendale')+'</span></div><div class="tmd no-i18n">'+esc(tmPeriodo(c.dal,c.al))+'</div></div>'+
+    '<div class="tmacts"><button class="tmb red" type="button" onclick="tmConferma(this,function(){ tmChiusuraElimina(\''+esc(c.id)+'\'); })">Elimina</button></div></div>'; }).join('')+'</div>';
+  var lista=function(f){ return Object.keys(f).sort().filter(function(k){ return f[k]!=='Pasqua'; }).map(function(k){ return '<span class="tmchip t-festivo"><span class="no-i18n">'+esc(tmGM(k))+'&nbsp;</span><span>'+esc(f[k])+'</span></span>'; }).join(' '); };
+  h+='<div class="tmh2"><span>Festività nazionali</span><small>già nel calendario, non vanno aggiunte</small></div><div class="tmcard"><div class="tmd no-i18n" style="margin:0 0 8px"><b>'+y+'</b></div><div class="tmacts">'+lista(naz)+'</div>'+
+    '<div class="tmd no-i18n" style="margin:16px 0 8px"><b>'+(y+1)+'</b></div><div class="tmacts">'+lista(nz2)+'</div></div>';
+  return h;
+}
+async function tmImpSalva(){
+  var em=tmVal('tmiEmail'), wa=tmVal('tmiWa').replace(/[^\d]/g,''), su=tmVal('tmiSupsis');
+  if(em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){ tmErr('tmiErr','Email non valida.'); return; }
+  if(wa && wa.length<9){ tmErr('tmiErr','Numero WhatsApp non valido: scrivilo con il prefisso, es. 39…'); return; }
+  if(su && !/^https:\/\/\S+$/i.test(su)){ tmErr('tmiErr','Il link deve iniziare con https://'); return; }
+  var v=Object.assign({},tmImp(),{hr_nome:tmVal('tmiNome'), hr_email:em, hr_wa:wa, supsis_url:su});
+  var r; try{ r=await SB.from('impostazioni').upsert({chiave:'team', valore:v, updated_at:new Date().toISOString(), updated_by:USER.email}); }catch(e){ r={error:e}; }
+  if(r.error){ tmErr('tmiErr','Salvataggio non riuscito: '+(r.error.message||r.error)); return; }
+  IMP.team=v; tmErr('tmiErr',''); toast('Impostazioni salvate');
+}
+async function tmChiusuraSalva(){
+  var p={titolo:tmVal('tmcTitolo'), dal:tmVal('tmcDal'), al:tmVal('tmcAl')||tmVal('tmcDal'), tipo:tmVal('tmcTipo')};
+  if(!p.titolo){ tmErr('tmcErr','Scrivi il titolo.'); return; } if(!isoOk(p.dal)){ tmErr('tmcErr','Scegli la data.'); return; }
+  var r=await tmRpc('team_chiusura_salva',{p:p},true); if(!r){ tmErr('tmcErr',TM.err); return; }
+  await tmChiusure(true); tmgRender(); tmHome(); toast('Aggiunta');
+}
+async function tmChiusuraElimina(id){ var r=await tmRpc('team_chiusura_elimina',{p_id:id}); if(r){ await tmChiusure(true); tmHome(); } tmgRender(); }
+/* ================= FILE PER LE BUSTE PAGA (Excel .xlsx, scritto qui senza librerie) =================
+   Un file .xlsx è uno ZIP di XML: lo ZIP è senza compressione (metodo «stored»), con CRC-32 calcolato qui.
+   Fogli: Riepilogo (una riga per dipendente), Dettaglio (una riga per dipendente e giorno), Voci in attesa. */
+var TM_CRC=null;
+function tmCrc32(u8){ if(!TM_CRC){ TM_CRC=new Uint32Array(256); for(var n=0;n<256;n++){ var c=n; for(var k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; TM_CRC[n]=c>>>0; } }
+  var crc=0xFFFFFFFF; for(var i=0;i<u8.length;i++) crc=TM_CRC[(crc^u8[i])&0xFF]^(crc>>>8); return (crc^0xFFFFFFFF)>>>0; }
+function tmZip(files){
+  var enc=new TextEncoder(), parti=[], centro=[], off=0, d=new Date(), ora=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1), data=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  var u16=function(v){ return [v&255,(v>>>8)&255]; }, u32=function(v){ return [v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255]; };
+  files.forEach(function(f){ var nome=enc.encode(f.nome), dati=enc.encode(f.testo), crc=tmCrc32(dati);
+    var h=[].concat(u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(ora),u16(data),u32(crc),u32(dati.length),u32(dati.length),u16(nome.length),u16(0));
+    parti.push(new Uint8Array(h),nome,dati);
+    centro.push({h:[].concat(u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(ora),u16(data),u32(crc),u32(dati.length),u32(dati.length),u16(nome.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(off)), nome:nome});
+    off+=h.length+nome.length+dati.length; });
+  var cs=0; centro.forEach(function(c){ parti.push(new Uint8Array(c.h),c.nome); cs+=c.h.length+c.nome.length; });
+  parti.push(new Uint8Array([].concat(u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(cs),u32(off),u16(0))));
+  return new Blob(parti,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function tmXmlEsc(s){ return (''+(s==null?'':s)).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function tmCol(n){ var s=''; n++; while(n>0){ var r=(n-1)%26; s=String.fromCharCode(65+r)+s; n=Math.floor((n-1)/26); } return s; }
+/* fogli: [{nome, larghezze:[…], righe:[[cella,…]]}] · cella = testo | numero | {v, s} con s: 1 intestazione, 2 numero con due decimali, 3 grassetto, 4 titolo */
+function tmXlsx(fogli){
+  var foglio=function(f){ var x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+
+      '<sheetViews><sheetView workbookViewId="0"'+(f.blocca?'><pane ySplit="'+f.blocca+'" topLeftCell="A'+(f.blocca+1)+'" activePane="bottomLeft" state="frozen"/></sheetView>':'/>')+'</sheetViews>'+
+      '<cols>'+(f.larghezze||[]).map(function(w,i){ return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'; }).join('')+'</cols><sheetData>';
+    f.righe.forEach(function(r,ri){ x+='<row r="'+(ri+1)+'">'; r.forEach(function(c,ci){ if(c==null||c==='') return; var s=0, v=c; if(typeof c==='object'){ v=c.v; s=c.s||0; } if(v==null||v==='') return;
+        var ref=tmCol(ci)+(ri+1);
+        if(typeof v==='number' && isFinite(v)) x+='<c r="'+ref+'"'+(s?' s="'+s+'"':'')+'><v>'+v+'</v></c>';
+        else x+='<c r="'+ref+'"'+(s?' s="'+s+'"':'')+' t="inlineStr"><is><t xml:space="preserve">'+tmXmlEsc(v)+'</t></is></c>'; });
+      x+='</row>'; });
+    return x+'</sheetData></worksheet>'; };
+  var files=[{nome:'[Content_Types].xml', testo:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
+      '<Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+
+      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+
+      fogli.map(function(f,i){ return '<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'; }).join('')+'</Types>'},
+    {nome:'_rels/.rels', testo:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {nome:'xl/workbook.xml', testo:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+
+      fogli.map(function(f,i){ return '<sheet name="'+tmXmlEsc(f.nome.slice(0,31))+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>'; }).join('')+'</sheets></workbook>'},
+    {nome:'xl/_rels/workbook.xml.rels', testo:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+      fogli.map(function(f,i){ return '<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>'; }).join('')+
+      '<Relationship Id="rId'+(fogli.length+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+    {nome:'xl/styles.xml', testo:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.00"/></numFmts>'+
+      '<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts>'+
+      '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEAF5F4"/><bgColor indexed="64"/></patternFill></fill></fills>'+
+      '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
+      '<cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf>'+
+      '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>'+
+      '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'}];
+  fogli.forEach(function(f,i){ files.push({nome:'xl/worksheets/sheet'+(i+1)+'.xml', testo:foglio(f)}); });
+  return tmZip(files);
+}
+/* dati del mese per le buste paga: una riga per dipendente e il dettaglio di ogni giorno (solo voci approvate) */
+function tmBusteDati(anno,mese,voci){
+  var mm=String(mese).padStart(2,'0'), dal=anno+'-'+mm+'-01', al=anno+'-'+mm+'-'+String(new Date(anno,mese,0).getDate()).padStart(2,'0'), H=function(v){ return {v:v,s:1}; }, N=function(v){ return {v:Math.round((+v||0)*100)/100,s:2}; };
+  var dd=TM.dip.filter(function(d){ return (d.attivo && !(d.dal&&d.dal>al) && !(d.al&&d.al<dal)) || voci.some(function(v){ return v.dipendente_id===d.id; }); });
+  var R=[[{v:'Lotus Pecas Italia · conteggio per le buste paga · '+tmMeseNome(anno,mese)+' '+anno,s:4}],['Creato il '+isoFmt(isoToday())+' da '+tmIoNome()+' · contano solo le voci approvate'],[],
+    ['Dipendente','Ore settimanali da orario','Giorni lavorativi del mese','Ore lavorabili','Giorni lavorati','Ore ordinarie lavorate','Straordinari (ore)','Sabati, domeniche e festivi lavorati (giorni)','Sabati, domeniche e festivi lavorati (ore)',
+     'Ferie (giorni)','Ferie (ore)','di cui chiusura aziendale (giorni)','Permessi (giorni interi)','Permessi (ore)','Malattia (giorni)','Malattia (ore)','Legge 104 (giorni)','Legge 104 (ore)','Recupero (giorni)','Recupero (ore)',
+     'Festività cadute in giorni di orario','Festività cadute di domenica','Voci ancora in attesa'].map(H)];
+  var D=[['Dipendente','Data','Giorno','Ore da orario','Codice','Ore di assenza','Ore lavorate','Straordinario (ore)','Sabato, domenica o festivo lavorato (ore)','Festività o chiusura'].map(H)], A=[['Dipendente','Tipo','Dal','Al','Ore','Nota'].map(H)];
+  dd.forEach(function(d){ var c=tmConteggi(d,dal,al,voci), nome=tmNomeDip(d), sett=0; for(var k=1;k<=7;k++) sett+=+((d.orario||{})[k])||0;
+    R.push([nome,N(sett),c.giorniLav,N(c.oreLav),c.giorniLavorati,N(c.oreLavorate),N(c.straord),c.lavGiorni,N(c.lavOre),c.giorni.ferie+c.giorni.chiusura,N(c.ore.ferie+c.ore.chiusura),c.giorni.chiusura,c.giorni.permesso,N(c.ore.permesso),
+      c.giorni.malattia,N(c.ore.malattia),c.giorni.l104,N(c.ore.l104),c.giorni.recupero,N(c.ore.recupero),c.festGodute,c.festDom,c.attesa]);
+    c.righe.forEach(function(r){ D.push([nome,isoFmt(r.iso),tmDt(r.iso).toLocaleDateString('it-IT',{weekday:'long'}),N(r.sched),r.codice,N(r.oreAss),N(r.lavorate),N(r.straord),N(r.lavExtra),r.fest||(r.codice==='C'?tmChiusura(r.iso):'')]); });
+    tmVociDi(d.id,voci).filter(function(v){ return v.stato==='richiesta' && v.dal<=al && v.al>=dal; }).forEach(function(v){ A.push([nome,TM_TIPI[v.tipo].t,isoFmt(v.dal),isoFmt(v.al),v.ore==null?'giornata intera':N(v.ore),v.nota||'']); }); });
+  R.push([]); R.push(['Codici del dettaglio: F ferie · P permesso · M malattia · 104 Legge 104 · R recupero · C chiusura aziendale (vale come ferie) · L sabato, domenica o festivo lavorato · FEST festività']);
+  R.push(['Ore ordinarie lavorate = ore lavorabili − ore di assenza. Giornata intera di assenza = ore dell\'orario di quel giorno.']);
+  if(A.length===1) A.push(['Nessuna voce in attesa nel mese']);
+  return {dip:dd.length, attesa:A.length>1&&A[1].length>1?A.length-1:0, fogli:[{nome:'Riepilogo', blocca:4, larghezze:[28].concat(R[3].slice(1).map(function(){ return 16; })), righe:R},
+    {nome:'Dettaglio', blocca:1, larghezze:[28,12,12,12,10,14,12,16,22,30], righe:D},{nome:'Voci in attesa', blocca:1, larghezze:[28,22,12,12,16,40], righe:A}]};
+}
+async function tmBuste(){
+  if(!TM.admin) return; var m=/^(\d{4})-(\d{2})$/.exec(tmVal('tmgBmese')||TMG.bmese||''); if(!m){ toast('Scegli il mese'); return; }
+  var anno=+m[1], mese=+m[2], dal=m[0]+'-01', al=m[0]+'-'+String(new Date(anno,mese,0).getDate()).padStart(2,'0');
+  await Promise.all([tmChiusure(true), tmDipendenti(true)]);
+  var voci=await tmRpc('team_voci_lista',{p_dal:dal,p_al:al}); if(!voci) return;
+  var x=tmBusteDati(anno,mese,voci), f=new File([tmXlsx(x.fogli)],'LotusPecas_BustePaga_'+m[0]+'.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  scaricaFile(f); toast(x.attesa?'File scaricato. Attenzione: ci sono voci ancora in attesa nel mese':'File scaricato');
+}
+/* Esc e tasto Indietro chiudono la finestra del modulo; quella di Supsis no: si chiude solo dopo aver aperto il portale */
+document.addEventListener('keydown',function(e){ if(e.key==='Escape' && $('tmModal') && !$('tmModal').classList.contains('hide')) tmModalChiudi(); });
+/* v4.32: testi di Report e Gestionale in EN, TR, DE (i messaggi per chi approva restano in italiano) */
+(function(){
+  var N={
+    "Report":["Reports", "Raporlar", "Berichte"],
+    "Gestionale":["Team management", "Ekip yönetimi", "Teamverwaltung"],
+    "Report della settimana":["This week's report", "Bu haftanın raporu", "Bericht dieser Woche"],
+    "Attività giorno per giorno, note e segnalazioni":["Day-by-day activity, notes and issue reports", "Gün gün faaliyetler, notlar ve bildirimler", "Tätigkeiten Tag für Tag, Notizen und Meldungen"],
+    "Report settimanali":["Weekly reports", "Haftalık raporlar", "Wochenberichte"],
+    "Dettaglio giornaliero, note con priorità, link e allegati":["Daily detail, notes with priority, links and attachments", "Günlük ayrıntı, öncelikli notlar, bağlantılar ve ekler", "Tagesdetails, Notizen mit Priorität, Links und Anhänge"],
+    "Team:":["Team:", "Ekip:", "Team:"],
+    "report inviati questa settimana":["reports sent this week", "rapor bu hafta gönderildi", "Berichte diese Woche gesendet"],
+    "questa settimana":["this week", "bu hafta", "diese Woche"],
+    "note ad alta priorità":["high-priority notes", "yüksek öncelikli not", "Notizen mit hoher Priorität"],
+    "segnalazioni da registrare":["issues to log", "kaydedilecek bildirim", "Meldungen zu erfassen"],
+    "Compila":["Fill in", "Doldur", "Ausfüllen"],
+    "Completa e invia":["Complete and send", "Tamamla ve gönder", "Fertigstellen und senden"],
+    "Nuova richiesta":["New request", "Yeni talep", "Neuer Antrag"],
+    "Ferie, permessi, malattia e ore":["Holidays, leave, sickness and hours", "İzin, mazeret izni, hastalık ve saatler", "Urlaub, Freistellung, Krankheit und Stunden"],
+    "Calendario del team":["Team calendar", "Ekip takvimi", "Teamkalender"],
+    "Ferie, permessi, chiusure aziendali e ore per le buste paga":["Holidays, leave, company closures and hours for payroll", "İzinler, şirket tatilleri ve bordro için saatler", "Urlaub, Freistellungen, Betriebsferien und Stunden für die Lohnabrechnung"],
+    "assenti oggi":["absent today", "bugün yok", "heute abwesend"],
+    "richieste in attesa":["pending requests", "bekleyen talep", "offene Anträge"],
+    "richieste da approvare":["requests to approve", "onaylanacak talep", "Anträge zu genehmigen"],
+    "mie richieste in attesa":["my pending requests", "bekleyen taleplerim", "meine offenen Anträge"],
+    "prossima chiusura":["next closure", "sonraki tatil", "nächste Schließung"],
+    "Approva":["Approve", "Onayla", "Genehmigen"],
+    "Da compilare":["To fill in", "Doldurulacak", "Auszufüllen"],
+    "È ora del report settimanale":["Time for the weekly report", "Haftalık rapor zamanı", "Zeit für den Wochenbericht"],
+    "Il report della settimana scorsa non è stato inviato":["Last week's report has not been sent", "Geçen haftanın raporu gönderilmedi", "Der Bericht der letzten Woche wurde nicht gesendet"],
+    "Settimana":["Week", "Hafta", "Woche"],
+    "Più tardi":["Later", "Daha sonra", "Später"],
+    "Compila ora":["Fill in now", "Şimdi doldur", "Jetzt ausfüllen"],
+    "Te lo ricordo fra due ore":["I'll remind you in two hours", "İki saat sonra hatırlatırım", "Ich erinnere dich in zwei Stunden"],
+    "È ora del report settimanale: lo trovi in Home → Report":["Time for the weekly report: you'll find it in Home → Reports", "Haftalık rapor zamanı: Ana sayfa → Raporlar bölümünde", "Zeit für den Wochenbericht: unter Start → Berichte"],
+    "Report settimanale":["Weekly report", "Haftalık rapor", "Wochenbericht"],
+    "Attività della settimana, note e segnalazioni":["Week's activity, notes and issue reports", "Haftanın faaliyetleri, notlar ve bildirimler", "Tätigkeiten der Woche, Notizen und Meldungen"],
+    "Report di":["Report by", "Raporu yazan:", "Bericht von"],
+    "· sola lettura":["· read only", "· salt okunur", "· nur lesen"],
+    "Gestionale del team":["Team management", "Ekip yönetimi", "Teamverwaltung"],
+    "Calendario, ferie e permessi, ore per le buste paga":["Calendar, holidays and leave, hours for payroll", "Takvim, izinler, bordro için saatler", "Kalender, Urlaub und Freistellungen, Stunden für die Lohnabrechnung"],
+    "Settimana precedente":["Previous week", "Önceki hafta", "Vorherige Woche"],
+    "Settimana successiva":["Next week", "Sonraki hafta", "Nächste Woche"],
+    "Questa settimana":["This week", "Bu hafta", "Diese Woche"],
+    "Promemoria":["Reminder", "Hatırlatma", "Erinnerung"],
+    "Nota":["Note", "Not", "Notiz"],
+    "Segnalazione":["Issue report", "Bildirim", "Meldung"],
+    "Torna al team":["Back to team", "Ekibe dön", "Zurück zum Team"],
+    "Segnalazioni":["Issue reports", "Bildirimler", "Meldungen"],
+    "Team":["Team", "Ekip", "Team"],
+    "Report non disponibile":["Report not available", "Rapor kullanılamıyor", "Bericht nicht verfügbar"],
+    "In attesa":["Pending", "Beklemede", "Offen"],
+    "Festivo":["Public holiday", "Resmi tatil", "Feiertag"],
+    "Chiusura aziendale":["Company closure", "Şirket tatili", "Betriebsferien"],
+    "Segna assenza o ore":["Log absence or hours", "Devamsızlık veya saat gir", "Abwesenheit oder Stunden eintragen"],
+    "Attività svolte, clienti seguiti, risultati":["Work done, customers handled, results", "Yapılan işler, ilgilenilen müşteriler, sonuçlar", "Erledigte Arbeit, betreute Kunden, Ergebnisse"],
+    "Attività del giorno":["Activity of the day", "Günün faaliyeti", "Tätigkeit des Tages"],
+    "Non sei ancora nell'elenco dei dipendenti":["You are not in the employee list yet", "Henüz çalışan listesinde değilsiniz", "Du stehst noch nicht in der Mitarbeiterliste"],
+    "Il report funziona lo stesso. Per segnare assenze e ore dal report aggiungiti all'elenco.":["The report works anyway. To log absences and hours from the report, add yourself to the list.", "Rapor yine de çalışır. Rapordan devamsızlık ve saat girmek için kendinizi listeye ekleyin.", "Der Bericht funktioniert trotzdem. Um Abwesenheiten und Stunden im Bericht einzutragen, füge dich zur Liste hinzu."],
+    "Aggiungimi all'elenco":["Add me to the list", "Beni listeye ekle", "Mich zur Liste hinzufügen"],
+    "Aggiungi sabato e domenica":["Add Saturday and Sunday", "Cumartesi ve pazarı ekle", "Samstag und Sonntag hinzufügen"],
+    "Sintesi della settimana":["Week summary", "Haftanın özeti", "Wochenzusammenfassung"],
+    "facoltativa":["optional", "isteğe bağlı", "optional"],
+    "Risultati, problemi aperti, priorità della prossima settimana":["Results, open issues, next week's priorities", "Sonuçlar, açık konular, gelecek haftanın öncelikleri", "Ergebnisse, offene Punkte, Prioritäten der nächsten Woche"],
+    "Salva modifiche":["Save changes", "Değişiklikleri kaydet", "Änderungen speichern"],
+    "Salva bozza":["Save draft", "Taslağı kaydet", "Entwurf speichern"],
+    "Invia report":["Send report", "Raporu gönder", "Bericht senden"],
+    "Salvataggio…":["Saving…", "Kaydediliyor…", "Wird gespeichert…"],
+    "Modifiche non ancora salvate":["Changes not saved yet", "Değişiklikler henüz kaydedilmedi", "Änderungen noch nicht gespeichert"],
+    "Inviato il":["Sent on", "Gönderilme:", "Gesendet am"],
+    "· modifiche salvate alle":["· changes saved at", "· değişiklikler kaydedildi:", "· Änderungen gespeichert um"],
+    "Bozza salvata alle":["Draft saved at", "Taslak kaydedildi:", "Entwurf gespeichert um"],
+    "Bozza salvata il":["Draft saved on", "Taslak kaydedildi:", "Entwurf gespeichert am"],
+    "Scrivi le attività: la bozza si salva da sola.":["Write your activity: the draft saves itself.", "Faaliyetleri yazın: taslak kendiliğinden kaydedilir.", "Trage die Tätigkeiten ein: Der Entwurf speichert sich selbst."],
+    "Report inviato":["Report sent", "Rapor gönderildi", "Bericht gesendet"],
+    "Scrivi almeno l'attività di un giorno prima di inviare":["Write at least one day's activity before sending", "Göndermeden önce en az bir günün faaliyetini yazın", "Trage vor dem Senden mindestens die Tätigkeit eines Tages ein"],
+    "Sei nell'elenco dei dipendenti":["You are now in the employee list", "Çalışan listesine eklendiniz", "Du stehst jetzt in der Mitarbeiterliste"],
+    "Priorità alta":["High priority", "Yüksek öncelik", "Hohe Priorität"],
+    "Priorità media":["Medium priority", "Orta öncelik", "Mittlere Priorität"],
+    "Priorità bassa":["Low priority", "Düşük öncelik", "Niedrige Priorität"],
+    "Registrata su Supsis":["Logged on Supsis", "Supsis'e kaydedildi", "In Supsis erfasst"],
+    "Da registrare su Supsis":["To log on Supsis", "Supsis'e kaydedilecek", "In Supsis zu erfassen"],
+    "Fatta":["Done", "Yapıldı", "Erledigt"],
+    "Apri di nuovo Supsis":["Open Supsis again", "Supsis'i yeniden aç", "Supsis erneut öffnen"],
+    "Registra su Supsis":["Log on Supsis", "Supsis'e kaydet", "In Supsis erfassen"],
+    "Riapri":["Reopen", "Yeniden aç", "Wieder öffnen"],
+    "Segna come fatta":["Mark as done", "Yapıldı olarak işaretle", "Als erledigt markieren"],
+    "Nessuna nota in questa settimana":["No notes this week", "Bu hafta not yok", "Keine Notizen in dieser Woche"],
+    "Con «Nota» aggiungi un appunto con priorità, link e allegati fino a 3 MB l'uno.":["Use “Note” to add a memo with priority, links and attachments up to 3 MB each.", "«Not» ile öncelik, bağlantı ve her biri en fazla 3 MB ek içeren bir not ekleyin.", "Mit „Notiz“ fügst du einen Vermerk mit Priorität, Links und Anhängen bis je 3 MB hinzu."],
+    "Problemi di prodotto, richieste dei clienti, anomalie. Ogni segnalazione va registrata anche sul portale Supsis: dopo il salvataggio ti ci porto io, con il testo già copiato.":["Product problems, customer requests, anomalies. Every issue must also be logged on the Supsis portal: after saving I take you there, with the text already copied.", "Ürün sorunları, müşteri talepleri, anormallikler. Her bildirim Supsis portalına da kaydedilmelidir: kaydettikten sonra metin kopyalanmış olarak sizi oraya götürürüm.", "Produktprobleme, Kundenanfragen, Auffälligkeiten. Jede Meldung muss auch im Supsis-Portal erfasst werden: Nach dem Speichern bringe ich dich dorthin, der Text ist schon kopiert."],
+    "Nessuna segnalazione in questa settimana":["No issue reports this week", "Bu hafta bildirim yok", "Keine Meldungen in dieser Woche"],
+    "Eliminata":["Deleted", "Silindi", "Gelöscht"],
+    "Modifica la segnalazione":["Edit issue report", "Bildirimi düzenle", "Meldung bearbeiten"],
+    "Nuova segnalazione":["New issue report", "Yeni bildirim", "Neue Meldung"],
+    "Modifica la nota":["Edit note", "Notu düzenle", "Notiz bearbeiten"],
+    "Nuova nota":["New note", "Yeni not", "Neue Notiz"],
+    "Dopo il salvataggio la segnalazione va registrata sul portale Supsis: si apre un passaggio guidato con il testo già copiato.":["After saving, the issue must be logged on the Supsis portal: a guided step opens with the text already copied.", "Kaydettikten sonra bildirim Supsis portalına kaydedilmelidir: metin kopyalanmış olarak yönlendirmeli bir adım açılır.", "Nach dem Speichern muss die Meldung im Supsis-Portal erfasst werden: Ein geführter Schritt öffnet sich, der Text ist schon kopiert."],
+    "In breve, che cosa succede":["Briefly, what is happening", "Kısaca, ne oluyor", "Kurz: Was passiert"],
+    "Descrizione *":["Description *", "Açıklama *", "Beschreibung *"],
+    "Testo *":["Text *", "Metin *", "Text *"],
+    "Cliente, prodotto e versione, che cosa succede, come riprodurlo":["Customer, product and version, what happens, how to reproduce it", "Müşteri, ürün ve sürüm, ne oluyor, nasıl tekrarlanır", "Kunde, Produkt und Version, was passiert, wie es sich reproduzieren lässt"],
+    "Che cosa c'è da ricordare o da fare":["What to remember or do", "Hatırlanacak veya yapılacak şey", "Was zu merken oder zu tun ist"],
+    "Priorità":["Priority", "Öncelik", "Priorität"],
+    "Alta":["High", "Yüksek", "Hoch"],
+    "Media":["Medium", "Orta", "Mittel"],
+    "Bassa":["Low", "Düşük", "Niedrig"],
+    "Giorno":["Day", "Gün", "Tag"],
+    "Tutta la settimana":["Whole week", "Tüm hafta", "Ganze Woche"],
+    "Link":["Links", "Bağlantılar", "Links"],
+    "Indirizzo del link":["Link address", "Bağlantı adresi", "Linkadresse"],
+    "Titolo (facoltativo)":["Title (optional)", "Başlık (isteğe bağlı)", "Titel (optional)"],
+    "Titolo del link":["Link title", "Bağlantı başlığı", "Linktitel"],
+    "Togli":["Remove", "Kaldır", "Entfernen"],
+    "Aggiungi link":["Add link", "Bağlantı ekle", "Link hinzufügen"],
+    "Allegati":["Attachments", "Ekler", "Anhänge"],
+    "Aggiungi file":["Add file", "Dosya ekle", "Datei hinzufügen"],
+    "Fino a 3 MB per file, al massimo 10 file: PDF, immagini, documenti Office, testo, CSV, ZIP.":["Up to 3 MB per file, 10 files at most: PDF, images, Office documents, text, CSV, ZIP.", "Dosya başına en fazla 3 MB, en çok 10 dosya: PDF, görseller, Office belgeleri, metin, CSV, ZIP.", "Bis 3 MB pro Datei, höchstens 10 Dateien: PDF, Bilder, Office-Dokumente, Text, CSV, ZIP."],
+    "Salva e registra su Supsis":["Save and log on Supsis", "Kaydet ve Supsis'e gir", "Speichern und in Supsis erfassen"],
+    "Al massimo 10 file per nota.":["10 files per note at most.", "Not başına en fazla 10 dosya.", "Höchstens 10 Dateien pro Notiz."],
+    "Tipo di file non ammesso":["File type not allowed", "Dosya türüne izin verilmiyor", "Dateityp nicht zulässig"],
+    "Tipo di file non ammesso.":["File type not allowed.", "Dosya türüne izin verilmiyor.", "Dateityp nicht zulässig."],
+    "Dai un titolo alla segnalazione.":["Give the issue report a title.", "Bildirime bir başlık verin.", "Gib der Meldung einen Titel."],
+    "Scrivi il testo.":["Enter the text.", "Metni yazın.", "Text eingeben."],
+    "Archivio dei file non ancora attivo (patch 3k).":["File storage not active yet (patch 3k).", "Dosya arşivi henüz etkin değil (yama 3k).", "Dateiablage noch nicht aktiv (Patch 3k)."],
+    "File troppo grande: il limite è 3 MB.":["File too large: the limit is 3 MB.", "Dosya çok büyük: sınır 3 MB.", "Datei zu groß: Die Grenze liegt bei 3 MB."],
+    "Caricamento non riuscito":["Upload failed", "Yükleme başarısız", "Hochladen fehlgeschlagen"],
+    "File non disponibile":["File not available", "Dosya kullanılamıyor", "Datei nicht verfügbar"],
+    "Salvata":["Saved", "Kaydedildi", "Gespeichert"],
+    "Registra la segnalazione su Supsis":["Log the issue on Supsis", "Bildirimi Supsis'e kaydedin", "Meldung in Supsis erfassen"],
+    "Questa segnalazione risulta già portata su Supsis. Puoi riaprire il portale o aggiornare il riferimento del ticket.":["This issue is already marked as taken to Supsis. You can reopen the portal or update the ticket reference.", "Bu bildirim Supsis'e aktarılmış görünüyor. Portalı yeniden açabilir veya bilet referansını güncelleyebilirsiniz.", "Diese Meldung ist bereits als in Supsis übertragen vermerkt. Du kannst das Portal erneut öffnen oder die Ticketnummer aktualisieren."],
+    "La segnalazione è salvata nel report, ma non basta:":["The issue is saved in the report, but that is not enough:", "Bildirim rapora kaydedildi, ancak bu yeterli değil:", "Die Meldung ist im Bericht gespeichert, aber das reicht nicht:"],
+    "va registrata anche sul portale Supsis. Questa finestra si chiude dopo che hai aperto il portale.":["it must also be logged on the Supsis portal. This window closes after you have opened the portal.", "Supsis portalına da kaydedilmelidir. Bu pencere, portalı açtıktan sonra kapanır.", "sie muss auch im Supsis-Portal erfasst werden. Dieses Fenster schließt sich, nachdem du das Portal geöffnet hast."],
+    "Il testo della segnalazione è copiato: su Supsis ti basta incollarlo.":["The issue text is copied: on Supsis you just paste it.", "Bildirim metni kopyalandı: Supsis'te yapıştırmanız yeterli.", "Der Meldungstext ist kopiert: In Supsis musst du ihn nur einfügen."],
+    "Copia di nuovo il testo":["Copy the text again", "Metni yeniden kopyala", "Text erneut kopieren"],
+    "Apri Supsis, crea la segnalazione e incolla il testo.":["Open Supsis, create the issue and paste the text.", "Supsis'i açın, bildirimi oluşturun ve metni yapıştırın.", "Öffne Supsis, lege die Meldung an und füge den Text ein."],
+    "Apri Supsis":["Open Supsis", "Supsis'i aç", "Supsis öffnen"],
+    "Numero o riferimento del ticket su Supsis (facoltativo)":["Supsis ticket number or reference (optional)", "Supsis bilet numarası veya referansı (isteğe bağlı)", "Ticketnummer oder Referenz in Supsis (optional)"],
+    "Per chiudere, apri prima Supsis dal pulsante qui sopra.":["To close, first open Supsis with the button above.", "Kapatmak için önce yukarıdaki düğmeyle Supsis'i açın.", "Zum Schließen öffne zuerst Supsis über die Schaltfläche oben."],
+    "Segnalazione registrata":["Issue logged", "Bildirim kaydedildi", "Meldung erfasst"],
+    "Report del team":["Team reports", "Ekip raporları", "Teamberichte"],
+    "inviati in questa settimana":["sent this week", "bu hafta gönderildi", "diese Woche gesendet"],
+    "tu":["you", "siz", "du"],
+    "Non compilato":["Not filled in", "Doldurulmadı", "Nicht ausgefüllt"],
+    "segnalazioni":["issue reports", "bildirim", "Meldungen"],
+    "spento":["off", "kapalı", "aus"],
+    "Il mio report":["My report", "Raporum", "Mein Bericht"],
+    "Apri il report":["Open report", "Raporu aç", "Bericht öffnen"],
+    "Promemoria del report":["Report reminder", "Rapor hatırlatması", "Berichtserinnerung"],
+    "Promemoria di":["Reminder for", "Hatırlatma:", "Erinnerung für"],
+    "All'ora scelta la Home ti ricorda di compilare e inviare il report della settimana, finché non lo invii.":["At the chosen time the Home page reminds you to fill in and send the week's report, until you send it.", "Seçilen saatte Ana sayfa, gönderene kadar haftanın raporunu doldurup göndermenizi hatırlatır.", "Zur gewählten Zeit erinnert dich die Startseite daran, den Wochenbericht auszufüllen und zu senden, bis du ihn sendest."],
+    "Spento":["Off", "Kapalı", "Aus"],
+    "Ora":["Time", "Saat", "Uhrzeit"],
+    "Scegli l'ora.":["Choose the time.", "Saati seçin.", "Uhrzeit wählen."],
+    "Promemoria salvato":["Reminder saved", "Hatırlatma kaydedildi", "Erinnerung gespeichert"],
+    "Calendario":["Calendar", "Takvim", "Kalender"],
+    "Richieste":["Requests", "Talepler", "Anträge"],
+    "Riepilogo":["Summary", "Özet", "Übersicht"],
+    "Dipendenti":["Employees", "Çalışanlar", "Mitarbeiter"],
+    "Per chiedere ferie e permessi e comparire nel calendario aggiungiti all'elenco.":["To request holidays and leave and appear in the calendar, add yourself to the list.", "İzin talep etmek ve takvimde görünmek için kendinizi listeye ekleyin.", "Um Urlaub und Freistellungen zu beantragen und im Kalender zu erscheinen, füge dich zur Liste hinzu."],
+    "Mese precedente":["Previous month", "Önceki ay", "Vorheriger Monat"],
+    "Mese successivo":["Next month", "Sonraki ay", "Nächster Monat"],
+    "nessun assente":["nobody absent", "kimse yok değil", "niemand abwesend"],
+    "Nessun dipendente in elenco":["No employees in the list", "Listede çalışan yok", "Keine Mitarbeiter in der Liste"],
+    "Aggiungili dalla scheda Dipendenti.":["Add them from the Employees tab.", "Çalışanlar sekmesinden ekleyin.", "Füge sie im Reiter Mitarbeiter hinzu."],
+    "Chiedi a un amministratore di compilare l'elenco.":["Ask an administrator to fill in the list.", "Bir yöneticiden listeyi doldurmasını isteyin.", "Bitte einen Administrator, die Liste auszufüllen."],
+    "Dipendente":["Employee", "Çalışan", "Mitarbeiter"],
+    "giorno":["day", "gün", "Tag"],
+    "giorni":["days", "gün", "Tage"],
+    "ore":["hours", "saat", "Stunden"],
+    "Ferie":["Holidays", "Yıllık izin", "Urlaub"],
+    "Permesso":["Leave", "Mazeret izni", "Freistellung"],
+    "Permesso (con le ore)":["Leave (with hours)", "Mazeret izni (saatlerle)", "Freistellung (mit Stunden)"],
+    "Malattia":["Sickness", "Hastalık", "Krankheit"],
+    "Legge 104":["Law 104 leave", "104 sayılı Yasa izni", "Freistellung nach Gesetz 104"],
+    "Assente":["Absent", "Yok", "Abwesend"],
+    "Recupero":["Time off in lieu", "Telafi izni", "Zeitausgleich"],
+    "Straordinario":["Overtime", "Fazla mesai", "Überstunden"],
+    "Straordinario (ore)":["Overtime (hours)", "Fazla mesai (saat)", "Überstunden (Stunden)"],
+    "Lavoro di sabato, domenica o festivo":["Work on Saturday, Sunday or public holiday", "Cumartesi, pazar veya resmi tatilde çalışma", "Arbeit an Samstag, Sonntag oder Feiertag"],
+    "Sabato, domenica o festivo lavorato":["Saturday, Sunday or holiday worked", "Çalışılan cumartesi, pazar veya tatil", "Gearbeiteter Samstag, Sonntag oder Feiertag"],
+    "In attesa di approvazione":["Awaiting approval", "Onay bekliyor", "Wartet auf Genehmigung"],
+    "Malattia e Legge 104 dei colleghi compaiono come «Assente»: il motivo lo vedono solo l'interessato e gli amministratori.":["Colleagues' sickness and Law 104 leave appear as “Absent”: only the person concerned and administrators see the reason.", "İş arkadaşlarının hastalık ve 104 sayılı Yasa izinleri «Yok» olarak görünür: nedeni yalnızca ilgili kişi ve yöneticiler görür.", "Krankheit und Freistellungen nach Gesetz 104 der Kollegen erscheinen als „Abwesend“: Den Grund sehen nur die betroffene Person und die Administratoren."],
+    "Comunicata":["Notified", "Bildirildi", "Gemeldet"],
+    "Approvata":["Approved", "Onaylandı", "Genehmigt"],
+    "Rifiutata":["Rejected", "Reddedildi", "Abgelehnt"],
+    "Annullata":["Cancelled", "İptal edildi", "Storniert"],
+    "giorno lavorativo":["working day", "iş günü", "Arbeitstag"],
+    "giorni lavorativi":["working days", "iş günü", "Arbeitstage"],
+    "Motivo del rifiuto:":["Reason for rejection:", "Ret nedeni:", "Ablehnungsgrund:"],
+    "WhatsApp aperto il":["WhatsApp opened on", "WhatsApp açıldı:", "WhatsApp geöffnet am"],
+    "Bozza di posta aperta il":["Mail draft opened on", "E-posta taslağı açıldı:", "E-Mail-Entwurf geöffnet am"],
+    "Email inviata il":["Email sent on", "E-posta gönderildi:", "E-Mail gesendet am"],
+    "Rifiuta":["Reject", "Reddet", "Ablehnen"],
+    "Invia di nuovo":["Send again", "Yeniden gönder", "Erneut senden"],
+    "Da approvare":["To approve", "Onaylanacak", "Zu genehmigen"],
+    "Nessuna richiesta in attesa.":["No pending requests.", "Bekleyen talep yok.", "Keine offenen Anträge."],
+    "Le mie richieste e comunicazioni":["My requests and notices", "Taleplerim ve bildirimlerim", "Meine Anträge und Mitteilungen"],
+    "Ancora nessuna richiesta":["No requests yet", "Henüz talep yok", "Noch keine Anträge"],
+    "Con «Nuova richiesta» chiedi ferie e permessi, comunichi una malattia o segni le ore in più.":["Use “New request” to ask for holidays and leave, report sickness or log extra hours.", "«Yeni talep» ile izin isteyin, hastalık bildirin veya fazla saatleri girin.", "Mit „Neuer Antrag“ beantragst du Urlaub und Freistellungen, meldest eine Krankheit oder trägst Mehrstunden ein."],
+    "Voci del team":["Team entries", "Ekip kayıtları", "Einträge des Teams"],
+    "ultimi 4 mesi e prossimi 12":["last 4 months and next 12", "son 4 ay ve sonraki 12 ay", "letzte 4 Monate und nächste 12"],
+    "Rifiuta la richiesta":["Reject the request", "Talebi reddet", "Antrag ablehnen"],
+    "Motivo (lo legge chi ha fatto la richiesta)":["Reason (the requester will read it)", "Neden (talep eden kişi okur)", "Grund (liest die antragstellende Person)"],
+    "Modifica la voce":["Edit entry", "Kaydı düzenle", "Eintrag bearbeiten"],
+    "Dettaglio":["Details", "Ayrıntı", "Details"],
+    "Scegli…":["Choose…", "Seçin…", "Auswählen…"],
+    "Assenza":["Absence", "Devamsızlık", "Abwesenheit"],
+    "Ore in più":["Extra hours", "Fazla saatler", "Mehrstunden"],
+    "Durata":["Duration", "Süre", "Dauer"],
+    "Giornata intera":["Full day", "Tam gün", "Ganzer Tag"],
+    "A ore":["By the hour", "Saatlik", "Stundenweise"],
+    "Quante ore":["How many hours", "Kaç saat", "Wie viele Stunden"],
+    "Dalle":["From", "Başlangıç", "Von"],
+    "Alle":["To", "Bitiş", "Bis"],
+    "Ore":["Hours", "Saat", "Stunden"],
+    "Scegli il giorno.":["Choose the day.", "Günü seçin.", "Tag wählen."],
+    "Scegli il dipendente.":["Choose the employee.", "Çalışanı seçin.", "Mitarbeiter wählen."],
+    "Nel periodo non ci sono giorni lavorativi: sabati, domeniche e festivi non contano.":["There are no working days in the period: Saturdays, Sundays and public holidays do not count.", "Bu dönemde iş günü yok: cumartesi, pazar ve resmi tatiller sayılmaz.", "Im Zeitraum liegen keine Arbeitstage: Samstage, Sonntage und Feiertage zählen nicht."],
+    "Nel periodo non ci sono giorni lavorativi.":["There are no working days in the period.", "Bu dönemde iş günü yok.", "Im Zeitraum liegen keine Arbeitstage."],
+    "Non contano:":["Not counted:", "Sayılmayanlar:", "Zählen nicht:"],
+    "Numero di protocollo del certificato (facoltativo)":["Medical certificate protocol number (optional)", "Rapor protokol numarası (isteğe bağlı)", "Protokollnummer des Attests (optional)"],
+    "Nota (facoltativa)":["Note (optional)", "Not (isteğe bağlı)", "Notiz (optional)"],
+    "La segni tu per conto del dipendente: entra in calendario già approvata.":["You are logging it on the employee's behalf: it enters the calendar already approved.", "Çalışan adına siz giriyorsunuz: takvime onaylanmış olarak girer.", "Du trägst es im Namen des Mitarbeiters ein: Es kommt bereits genehmigt in den Kalender."],
+    "La malattia è una comunicazione: entra subito in calendario. Ai colleghi compare come «Assente».":["Sickness is a notice: it enters the calendar right away. Colleagues see it as “Absent”.", "Hastalık bir bildirimdir: hemen takvime girer. İş arkadaşlarına «Yok» olarak görünür.", "Krankheit ist eine Mitteilung: Sie kommt sofort in den Kalender. Kollegen sehen sie als „Abwesend“."],
+    "Ai colleghi compare come «Assente»: il motivo lo vedono solo gli amministratori.":["Colleagues see it as “Absent”: only administrators see the reason.", "İş arkadaşlarına «Yok» olarak görünür: nedeni yalnızca yöneticiler görür.", "Kollegen sehen es als „Abwesend“: Den Grund sehen nur die Administratoren."],
+    "Questa voce è già stata decisa: per cambiarla chiedi a un amministratore.":["This entry has already been decided: ask an administrator to change it.", "Bu kayıt hakkında karar verildi: değiştirmek için bir yöneticiye başvurun.", "Über diesen Eintrag wurde bereits entschieden: Bitte einen Administrator um die Änderung."],
+    "Annulla la richiesta":["Cancel the request", "Talebi iptal et", "Antrag stornieren"],
+    "Indica le ore.":["Enter the hours.", "Saatleri girin.", "Stunden angeben."],
+    "Comunica la malattia":["Report the sickness", "Hastalığı bildir", "Krankheit melden"],
+    "Invia la richiesta":["Send the request", "Talebi gönder", "Antrag senden"],
+    "La malattia è segnata in calendario.":["The sickness is in the calendar.", "Hastalık takvime işlendi.", "Die Krankheit ist im Kalender eingetragen."],
+    "La richiesta è salvata e in attesa di approvazione.":["The request is saved and awaiting approval.", "Talep kaydedildi ve onay bekliyor.", "Der Antrag ist gespeichert und wartet auf Genehmigung."],
+    "Ora avvisa":["Now notify", "Şimdi haber verin:", "Benachrichtige jetzt"],
+    ": il messaggio è già pronto, puoi ritoccarlo.":[": the message is ready, you can adjust it.", ": mesaj hazır, düzenleyebilirsiniz.", ": Die Nachricht ist fertig, du kannst sie anpassen."],
+    "Destinatario delle richieste non impostato. Scrivilo in Gestionale → Impostazioni.":["Request recipient not set. Enter it in Team management → Settings.", "Talep alıcısı ayarlanmadı. Ekip yönetimi → Ayarlar bölümüne yazın.", "Empfänger der Anträge nicht festgelegt. Trage ihn unter Teamverwaltung → Einstellungen ein."],
+    "Destinatario delle richieste non impostato. Chiedi a un amministratore di scriverlo in Gestionale → Impostazioni.":["Request recipient not set. Ask an administrator to enter it in Team management → Settings.", "Talep alıcısı ayarlanmadı. Bir yöneticiden Ekip yönetimi → Ayarlar bölümüne yazmasını isteyin.", "Empfänger der Anträge nicht festgelegt. Bitte einen Administrator, ihn unter Teamverwaltung → Einstellungen einzutragen."],
+    "Oggetto dell'email":["Email subject", "E-posta konusu", "E-Mail-Betreff"],
+    "L'email parte subito da info@lotuspecas.it verso":["The email is sent right away from info@lotuspecas.it to", "E-posta hemen info@lotuspecas.it adresinden şu adrese gider:", "Die E-Mail geht sofort von info@lotuspecas.it an"],
+    ", senza copie ad altri: le risposte arrivano a te.":[", with no copies to anyone else: replies come to you.", ", başkasına kopya gitmez: yanıtlar size gelir.", ", ohne Kopien an andere: Antworten gehen an dich."],
+    "Si apre il tuo programma di posta con il messaggio pronto per":["Your mail program opens with the message ready for", "E-posta programınız mesaj hazır olarak açılır, alıcı:", "Dein E-Mail-Programm öffnet sich mit der fertigen Nachricht an"],
+    "Invia email":["Send email", "E-posta gönder", "E-Mail senden"],
+    "Apri l'email":["Open the email", "E-postayı aç", "E-Mail öffnen"],
+    "Scrivi oggetto e messaggio.":["Enter subject and message.", "Konu ve mesajı yazın.", "Betreff und Nachricht eingeben."],
+    "Email inviata.":["Email sent.", "E-posta gönderildi.", "E-Mail gesendet."],
+    "Email inviata":["Email sent", "E-posta gönderildi", "E-Mail gesendet"],
+    "Bozza aperta nel programma di posta: ricordati di inviarla.":["Draft opened in your mail program: remember to send it.", "Taslak e-posta programında açıldı: göndermeyi unutmayın.", "Entwurf im E-Mail-Programm geöffnet: Denk daran, ihn zu senden."],
+    "WhatsApp aperto con il messaggio pronto.":["WhatsApp opened with the message ready.", "WhatsApp mesaj hazır olarak açıldı.", "WhatsApp mit fertiger Nachricht geöffnet."],
+    "Ferie e chiusure":["Holidays and closures", "İzinler ve şirket tatilleri", "Urlaub und Betriebsferien"],
+    "Permessi":["Leave", "Mazeret izinleri", "Freistellungen"],
+    "Straordinari":["Overtime", "Fazla mesai", "Überstunden"],
+    "saldo in giorni":["balance in days", "gün olarak bakiye", "Saldo in Tagen"],
+    "Anno precedente":["Previous year", "Önceki yıl", "Vorheriges Jahr"],
+    "Anno successivo":["Next year", "Sonraki yıl", "Nächstes Jahr"],
+    "Nessun dato da mostrare.":["No data to show.", "Gösterilecek veri yok.", "Keine Daten vorhanden."],
+    "Contano solo le voci approvate. Le chiusure aziendali valgono come ferie per chi non ha altro segnato; sabati, domeniche e festivi non contano.":["Only approved entries count. Company closures count as holidays for anyone with nothing else logged; Saturdays, Sundays and public holidays do not count.", "Yalnızca onaylanan kayıtlar sayılır. Şirket tatilleri, başka kaydı olmayanlar için yıllık izin sayılır; cumartesi, pazar ve resmi tatiller sayılmaz.", "Es zählen nur genehmigte Einträge. Betriebsferien gelten als Urlaub für alle ohne anderen Eintrag; Samstage, Sonntage und Feiertage zählen nicht."],
+    "Contano solo le voci approvate. Le chiusure aziendali valgono come ferie per chi non ha altro segnato; sabati, domeniche e festivi non contano. Qui vedi solo i tuoi conteggi.":["Only approved entries count. Company closures count as holidays for anyone with nothing else logged; Saturdays, Sundays and public holidays do not count. Here you only see your own totals.", "Yalnızca onaylanan kayıtlar sayılır. Şirket tatilleri, başka kaydı olmayanlar için yıllık izin sayılır; cumartesi, pazar ve resmi tatiller sayılmaz. Burada yalnızca kendi toplamlarınızı görürsünüz.", "Es zählen nur genehmigte Einträge. Betriebsferien gelten als Urlaub für alle ohne anderen Eintrag; Samstage, Sonntage und Feiertage zählen nicht. Hier siehst du nur deine eigenen Summen."],
+    "File per le buste paga":["Payroll file", "Bordro dosyası", "Datei für die Lohnabrechnung"],
+    "Un file Excel per il mese scelto: per ogni dipendente giorni lavorativi e lavorati, ore ordinarie, straordinari, ferie, permessi, malattia, Legge 104 e recuperi, più il dettaglio giorno per giorno. Contiene dati riservati: è per chi prepara le buste paga.":["An Excel file for the chosen month: for each employee working days and days worked, ordinary hours, overtime, holidays, leave, sickness, Law 104 leave and time off in lieu, plus the day-by-day detail. It contains confidential data: it is for whoever prepares the payroll.", "Seçilen ay için bir Excel dosyası: her çalışan için iş günleri ve çalışılan günler, normal saatler, fazla mesai, izinler, hastalık, 104 sayılı Yasa izni ve telafi izinleri ile gün gün ayrıntı. Gizli veri içerir: bordroyu hazırlayan kişi içindir.", "Eine Excel-Datei für den gewählten Monat: je Mitarbeiter Arbeitstage und gearbeitete Tage, reguläre Stunden, Überstunden, Urlaub, Freistellungen, Krankheit, Gesetz 104 und Zeitausgleich sowie die Details Tag für Tag. Sie enthält vertrauliche Daten: Sie ist für die Lohnabrechnung bestimmt."],
+    "Scarica il file del mese":["Download the month's file", "Ayın dosyasını indir", "Monatsdatei herunterladen"],
+    "Scegli il mese":["Choose the month", "Ayı seçin", "Monat wählen"],
+    "File scaricato. Attenzione: ci sono voci ancora in attesa nel mese":["File downloaded. Note: there are entries still pending in the month", "Dosya indirildi. Dikkat: ayda hâlâ bekleyen kayıtlar var", "Datei heruntergeladen. Achtung: Im Monat gibt es noch offene Einträge"],
+    "File scaricato":["File downloaded", "Dosya indirildi", "Datei heruntergeladen"],
+    "Chi compare nel calendario e nei conteggi. L'orario giornaliero serve a contare le ore di ferie, permessi e buste paga.":["Who appears in the calendar and in the totals. The daily schedule is used to count hours of holidays, leave and payroll.", "Takvimde ve toplamlarda kimlerin göründüğü. Günlük çalışma saati; izin ve bordro saatlerini hesaplamak için kullanılır.", "Wer im Kalender und in den Summen erscheint. Die tägliche Arbeitszeit dient zur Berechnung der Stunden für Urlaub, Freistellungen und Lohnabrechnung."],
+    "Elenco vuoto":["Empty list", "Liste boş", "Liste leer"],
+    "Aggiungi i dipendenti: chi ha un account viene collegato da solo al primo accesso.":["Add the employees: anyone with an account is linked automatically at first sign-in.", "Çalışanları ekleyin: hesabı olanlar ilk girişte kendiliğinden bağlanır.", "Füge die Mitarbeiter hinzu: Wer ein Konto hat, wird beim ersten Anmelden automatisch verknüpft."],
+    "Account collegato":["Account linked", "Hesap bağlı", "Konto verknüpft"],
+    "Senza account":["No account", "Hesap yok", "Ohne Konto"],
+    "Non attivo":["Inactive", "Etkin değil", "Inaktiv"],
+    "a settimana":["per week", "haftada", "pro Woche"],
+    "Modifica il dipendente":["Edit employee", "Çalışanı düzenle", "Mitarbeiter bearbeiten"],
+    "Nuovo dipendente":["New employee", "Yeni çalışan", "Neuer Mitarbeiter"],
+    "Nome *":["First name *", "Ad *", "Vorname *"],
+    "Account di Copia Commissioni":["Copia Commissioni account", "Copia Commissioni hesabı", "Copia-Commissioni-Konto"],
+    "Nessun account":["No account", "Hesap yok", "Kein Konto"],
+    "Orario: ore per giorno":["Schedule: hours per day", "Çalışma saati: günlük saat", "Arbeitszeit: Stunden pro Tag"],
+    "Tempo pieno · 40 h":["Full time · 40 h", "Tam zamanlı · 40 sa", "Vollzeit · 40 Std."],
+    "Part-time · 20 h":["Part time · 20 h", "Yarı zamanlı · 20 sa", "Teilzeit · 20 Std."],
+    "In azienda dal":["With the company since", "İşe başlama", "Im Unternehmen seit"],
+    "Fino al":["Until", "Bitiş", "Bis"],
+    "Scrivi il nome.":["Enter the name.", "Adı yazın.", "Namen eingeben."],
+    "Eliminato":["Deleted", "Silindi", "Gelöscht"],
+    "Richieste di ferie e permessi":["Holiday and leave requests", "İzin talepleri", "Urlaubs- und Freistellungsanträge"],
+    "A chi arrivano email e WhatsApp precompilati quando qualcuno chiede ferie o permessi o comunica una malattia.":["Who receives the pre-filled emails and WhatsApp messages when someone requests holidays or leave or reports sickness.", "Biri izin istediğinde veya hastalık bildirdiğinde hazır e-posta ve WhatsApp mesajlarının kime gideceği.", "Wer die vorausgefüllten E-Mails und WhatsApp-Nachrichten erhält, wenn jemand Urlaub oder Freistellung beantragt oder eine Krankheit meldet."],
+    "WhatsApp (con prefisso, es. 39…)":["WhatsApp (with country code, e.g. 39…)", "WhatsApp (ülke koduyla, örn. 39…)", "WhatsApp (mit Ländervorwahl, z. B. 39…)"],
+    "Link del portale Supsis dove si registrano le segnalazioni":["Link to the Supsis portal where issues are logged", "Bildirimlerin kaydedildiği Supsis portalı bağlantısı", "Link zum Supsis-Portal, in dem Meldungen erfasst werden"],
+    "Salva le impostazioni":["Save settings", "Ayarları kaydet", "Einstellungen speichern"],
+    "Chiusure aziendali e festività locali":["Company closures and local holidays", "Şirket tatilleri ve yerel tatiller", "Betriebsferien und lokale Feiertage"],
+    "La chiusura aziendale vale come ferie per tutti. Il festivo locale (es. il patrono) è un giorno in cui non si lavora e non conta come ferie.":["A company closure counts as holidays for everyone. A local holiday (e.g. the patron saint's day) is a non-working day and does not count as holidays.", "Şirket tatili herkes için yıllık izin sayılır. Yerel tatil (örn. koruyucu aziz günü) çalışılmayan bir gündür ve izin sayılmaz.", "Betriebsferien gelten für alle als Urlaub. Ein lokaler Feiertag (z. B. Patronatsfest) ist arbeitsfrei und zählt nicht als Urlaub."],
+    "es. Chiusura estiva":["e.g. Summer closure", "örn. Yaz tatili", "z. B. Sommerschließung"],
+    "Chiusura aziendale (ferie)":["Company closure (holidays)", "Şirket tatili (yıllık izin)", "Betriebsferien (Urlaub)"],
+    "Festivo locale":["Local holiday", "Yerel tatil", "Lokaler Feiertag"],
+    "Festività nazionali":["National holidays", "Ulusal tatiller", "Gesetzliche Feiertage"],
+    "già nel calendario, non vanno aggiunte":["already in the calendar, no need to add them", "takvimde zaten var, eklemeye gerek yok", "bereits im Kalender, müssen nicht hinzugefügt werden"],
+    "Numero WhatsApp non valido: scrivilo con il prefisso, es. 39…":["Invalid WhatsApp number: enter it with the country code, e.g. 39…", "Geçersiz WhatsApp numarası: ülke koduyla yazın, örn. 39…", "Ungültige WhatsApp-Nummer: mit Ländervorwahl eingeben, z. B. 39…"],
+    "Salvataggio non riuscito":["Saving failed", "Kaydetme başarısız", "Speichern fehlgeschlagen"],
+    "Impostazioni salvate":["Settings saved", "Ayarlar kaydedildi", "Einstellungen gespeichert"],
+    "Scegli la data.":["Choose the date.", "Tarihi seçin.", "Datum wählen."],
+    "Aggiunta":["Added", "Eklendi", "Hinzugefügt"],
+    "Non sei ancora nell'elenco dei dipendenti: aggiungiti dal Gestionale":["You are not in the employee list yet: add yourself from Team management", "Henüz çalışan listesinde değilsiniz: Ekip yönetiminden kendinizi ekleyin", "Du stehst noch nicht in der Mitarbeiterliste: Füge dich in der Teamverwaltung hinzu"],
+    "Sezione non ancora attiva sul database (patch 3k).":["Section not active on the database yet (patch 3k).", "Bölüm veritabanında henüz etkin değil (yama 3k).", "Bereich in der Datenbank noch nicht aktiv (Patch 3k)."],
+    "Tipo":["Type", "Tür", "Typ"],
+    "Titolo":["Title", "Başlık", "Titel"],
+    "Capodanno":["New Year's Day", "Yılbaşı", "Neujahr"],
+    "Epifania":["Epiphany", "Epifani", "Dreikönigstag"],
+    "Lunedì dell'Angelo":["Easter Monday", "Paskalya Pazartesisi", "Ostermontag"],
+    "Festa della Liberazione":["Liberation Day", "Kurtuluş Bayramı", "Tag der Befreiung"],
+    "Festa del Lavoro":["Labour Day", "İşçi Bayramı", "Tag der Arbeit"],
+    "Festa della Repubblica":["Republic Day", "Cumhuriyet Bayramı", "Tag der Republik"],
+    "Ferragosto":["Assumption Day", "Meryem Ana'nın Göğe Kabulü", "Mariä Himmelfahrt"],
+    "San Francesco d'Assisi":["St Francis of Assisi", "Assisili Aziz Francesco", "Franz von Assisi"],
+    "Ognissanti":["All Saints' Day", "Azizler Günü", "Allerheiligen"],
+    "Immacolata Concezione":["Immaculate Conception", "Meryem Ana'nın Lekesiz Hamileliği", "Mariä Empfängnis"],
+    "Natale":["Christmas Day", "Noel", "Weihnachten"],
+    "Santo Stefano":["St Stephen's Day", "Aziz Stefan Günü", "Stephanstag"]
+  };
+  for(var k in N){ var a=I18N[k]; if(!a) I18N[k]=N[k]; else { if(a[0]==null) a[0]=N[k][0]; if(a[1]==null) a[1]=N[k][1]; if(a[2]==null) a[2]=N[k][2]; } }
+  I18N_FRAG=null;
+})();
+
 /* ================= v4.28: PORTALE CLIENTE (14/12/2026) =================
    Ogni scheda cliente può avere un link personale (#c=<token>: il frammento dopo # non arriva a nessun server).
    Decisioni di Edoardo: stesso principio del link del preventivo (niente password né secondo fattore); anche i
@@ -19987,11 +21548,11 @@ async function portAssElimina(){
                [/^aperto (\d+) volte$/, 'opened $1 times', '$1 kez açıldı', '$1-mal geöffnet']);
 })();
 
-var APP_VERSION='v4.31.0';
+var APP_VERSION='v4.32.0';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
-var APP_BUILD='2026-12-14';
+var APP_BUILD='2026-12-15';
 var APP_PUBBLICATA='';
 /* Regole di calcolo con cui viene sigillato il documento. Si incrementa
    ogni volta che cambiano struttura o calcoli: i documenti emessi con una

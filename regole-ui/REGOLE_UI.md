@@ -58,7 +58,7 @@ Al 15/12/2026 il portale e le notifiche hanno debito zero. Il resto dell'app ha 
 - Altezza minima 28 px. Lo spazio libero attorno deve essere almeno metà dell'altezza del simbolo.
 
 ## 6. Codice
-- **Nomi delle classi:** con il prefisso del componente (`pt…` per il portale, `nt…` per le notifiche, `ce…` per la scheda cliente). Mai riusare classi generiche già esistenti: `.sec` del documento spostava i pulsanti del portale.
+- **Nomi delle classi:** con il prefisso del componente (`pt…` per il portale, `nt…` per le notifiche, `ce…` per la scheda cliente, `tm…` per Report e Gestionale del team). Mai riusare classi generiche già esistenti: `.sec` del documento spostava i pulsanti del portale.
 - **Nuove regole CSS:** in fondo al foglio di stile, nel blocco della versione.
 - **Documento A4** (`#doc`, `.modpage`): ha una tipografia di stampa a parte. Non si tocca senza verificare l'impaginazione.
 - **Testi nuovi:** nel dizionario, nelle lingue IT, EN, TR e DE. Il portale del cliente resta solo in italiano.
