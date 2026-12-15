@@ -1,4 +1,4 @@
-// Supabase Edge Function "lp-accessi" · Copia Commissioni v4.11
+// Supabase Edge Function "lp-accessi" · Copia Commissioni v4.35
 // Utenti e accessi: invito di nuovi utenti (team o partner), cambio di tipologia e ruolo,
 // nuova password temporanea, sospensione e riattivazione. Nessuna email automatica:
 // l'app prepara l'invito (email con il link, password su un altro canale, es. WhatsApp).
@@ -43,6 +43,13 @@
 //   - 'segna' {user_id, cosa}: registra nelle attività dell'utente cosa è stato mandato a mano
 //     (password su WhatsApp, password copiata, invito preparato nel programma di posta).
 // Niente copia nascosta a info@ (conterrebbe un link d'accesso valido): l'invio resta nelle attività dell'utente.
+//
+// v4.35 (15/12/2026, patch 3m): ruolo del team «tecnico» (lo ammette puo_assegnare); gli utenti DEL TEAM li gestisce solo
+// un Super Admin (lo decide il database: puo_gestire_utente, puo_assegnare). Azione nuova 'elimina' {user_id, conferma}:
+// solo Super Admin (puo_eliminare_utente), mai sé stessi, mai un altro Super Admin; «conferma» deve essere l'email
+// dell'account da eliminare. Elimina l'account in Supabase Auth e poi i dati personali (_utente_elimina): documenti,
+// report e registro delle attività restano. 'modifica' e 'sospendi' ora controllano l'esito della scrittura del profilo
+// (il database rifiuta di togliere l'ultimo Super Admin).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const AMMESSE = (Deno.env.get('ALLOWED_ORIGINS') || 'https://lotuspecas-ep.github.io').split(',').map((x) => x.trim().replace(/\/$/, '')).filter(Boolean);
@@ -526,7 +533,8 @@ if (!Deno.env.get('LP_TEST')) Deno.serve(async (req) => {
       const { data: prima } = await admin.from('utenti_profilo').select('tipo,ruolo').eq('user_id', userId).maybeSingle();
       const { data: pl } = await admin.from('partner_utenti').select('partner_id').eq('user_id', userId).maybeSingle();
       // il profilo cambia per primo: il database toglie subito i permessi, anche prima del nuovo token
-      await admin.from('utenti_profilo').upsert({ user_id: userId, email: uEmail, tipo, ruolo, updated_email: chi, updated_at: new Date().toISOString() });
+      const up = await admin.from('utenti_profilo').upsert({ user_id: userId, email: uEmail, tipo, ruolo, updated_email: chi, updated_at: new Date().toISOString() });
+      if (up.error) return json({ error: /SUPER/.test(up.error.message || '') ? 'ULTIMO_SUPER' : (up.error.message || 'PROFILO') }, 409);
       await admin.from('partner_utenti').delete().eq('user_id', userId);
       if (partner) await admin.from('partner_utenti').upsert({ email: uEmail, partner_id: partner, user_id: userId, created_email: chi });
       const r = await admin.auth.admin.updateUserById(userId, { app_metadata: { ...(u.app_metadata || {}), role: tipo === 'team' ? 'team' : 'partner' } });
@@ -547,11 +555,26 @@ if (!Deno.env.get('LP_TEST')) Deno.serve(async (req) => {
 
     if (azione === 'sospendi' || azione === 'riattiva') {
       const sosp = azione === 'sospendi';
-      await admin.from('utenti_profilo').update({ sospeso: sosp, updated_email: chi, updated_at: new Date().toISOString() }).eq('user_id', userId);
+      const up = await admin.from('utenti_profilo').update({ sospeso: sosp, updated_email: chi, updated_at: new Date().toISOString() }).eq('user_id', userId);
+      if (up.error) return json({ error: /SUPER/.test(up.error.message || '') ? 'ULTIMO_SUPER' : (up.error.message || 'PROFILO') }, 409);
       const r = await admin.auth.admin.updateUserById(userId, { ban_duration: sosp ? '876000h' : 'none' });
       if (r.error) return json({ error: r.error.message }, 400);
       await evento(userId, sosp ? 'sospeso' : 'riattivato');
       return json({ ok: true, email: uEmail, sospeso: sosp });
+    }
+
+    // ---- v4.35: ELIMINA L'ACCOUNT (solo Super Admin; irreversibile) -------------------------------
+    if (azione === 'elimina') {
+      if (userId === me.user.id) return json({ error: 'NON_SU_SE_STESSI' }, 400);
+      if (!(await puo('puo_eliminare_utente', { p_user: userId }))) return json({ error: 'NON_AUTORIZZATO' }, 403);
+      if (String(b.conferma || '').trim().toLowerCase() !== uEmail) return json({ error: 'CONFERMA' }, 400);
+      const lim = await admin.rpc('rate_ok', { p_chiave: 'elimina:' + me.user.id, p_max: 10, p_sec: 3600 });
+      if (!lim.error && lim.data === false) return json({ error: 'TROPPI_TENTATIVI' }, 429);
+      const d = await admin.auth.admin.deleteUser(userId);
+      if (d.error) return json({ error: d.error.message || 'ELIMINAZIONE' }, 400);
+      const p = await admin.rpc('_utente_elimina', { p_user: userId, p_da: chi });
+      if (p.error) { console.error('lp-accessi elimina, pulizia', String(p.error.message || '').slice(0, 300)); return json({ ok: true, email: uEmail, pulizia: false }); }
+      return json({ ok: true, email: uEmail, pulizia: true });
     }
 
     return json({ error: 'AZIONE' }, 400);

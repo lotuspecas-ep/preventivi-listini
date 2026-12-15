@@ -3408,6 +3408,60 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
   @media (max-width:760px),(pointer:coarse){
     .tmtago,.tmtagx{height:40px}
   }
+  /* ===== v4.35 (15/12/2026): livello Tecnico, Super Admin, eliminazione account, aree modificabili ===== */
+  /* Home del tecnico: niente vendite, incassi, anagrafica e utenti. Il divieto vero è nel database (patch 3m). */
+  body.is-tecnico #finBox, body.is-tecnico #secPrev, body.is-tecnico #secDoc, body.is-tecnico #secPg,
+  body.is-tecnico .hub > .hubrow, body.is-tecnico .hubgrps:not(.tcgrps){display:none!important}
+  .tcgrps .bigtile .bt small{font-size:13px;line-height:1.4;opacity:1;color:var(--muted)}
+  .tcgrps .bigtile .bt b{font-size:16px;line-height:1.3;font-weight:700}
+  .tcgrps .bigtile .bg{font-size:14px;line-height:1.2;font-weight:600}
+  .tcgrps .bigtile .bg b{font-weight:700}
+  .tcgrps .hubsec{font-size:12px;line-height:1.3}
+  /* ruoli in «Gestisci utente» ed etichette dell'elenco utenti: in scala (ora c'è una scelta in più, il Tecnico) */
+  #utRuolo b{font-size:13px;line-height:1.3} #utRuolo small{font-size:12px;line-height:1.35}
+  .uttbl .livtag{font-size:12px;line-height:1.3}
+  /* colori delle aree (le sceglie un amministratore in Gestionale → Impostazioni) */
+  .tac-teal{--tk:#127C7A;--tb:#E3F3F1;--tc:#0E5F5D} .tac-viola{--tk:#5B4FC4;--tb:#ECEAFB;--tc:#4338A8} .tac-magenta{--tk:#B8327F;--tb:#FBE9F2;--tc:#8E2561}
+  .tac-ardesia{--tk:#46607A;--tb:#EDF1F5;--tc:#33495E} .tac-blu{--tk:#1F5FA8;--tb:#E6F0FB;--tc:#174A85} .tac-verde{--tk:#2E7D4F;--tb:#E6F4EA;--tc:#1E6B3A}
+  .tac-terra{--tk:#B4532A;--tb:#FBECE4;--tc:#8A3F1F} .tac-oliva{--tk:#6B7A1F;--tb:#F1F4DD;--tc:#4F5A14}
+  .tcarearow{display:grid;grid-template-columns:12px minmax(0,1fr) 168px auto;gap:8px;align-items:center;margin-top:8px}
+  .tcdot{display:block;width:12px;height:12px;border-radius:999px;background:var(--tk,#C7D3D1)}
+  /* vista del tecnico: clienti da servire e prodotti */
+  .tcbar{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+  .tcbar .tmin{flex:1 1 240px;max-width:420px}
+  .tcgh{margin:20px 2px 8px;font-size:12px;line-height:1.3;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .tcl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+  .tcl a{color:var(--teal-deep);font-weight:600;text-decoration:none}
+  .tcl a:hover{text-decoration:underline}
+  .tcl a:focus-visible{outline:3px solid color-mix(in srgb,var(--teal) 40%,transparent);outline-offset:2px;border-radius:4px}
+  .tck{color:var(--ink);font-weight:600}
+  /* Gestisci utente: livello Super Admin, area, eliminazione */
+  .utx{margin-top:16px}
+  .utx .cesec{margin-top:0}
+  .utxrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 16px;padding:12px 0;border-top:1px solid #EDF2F1}
+  .utxrow:first-child{border-top:0;padding-top:4px}
+  .utxt{font-size:14px;line-height:1.4;font-weight:600;color:var(--ink)}
+  .utxd{margin-top:2px;font-size:13px;line-height:1.45;color:var(--muted)}
+  .utxrow .tmin{width:200px}
+  .utdel{margin-top:8px;padding:12px 16px;border:1px solid #E9B8AC;border-radius:12px;background:#FDF3F0}
+  .utdel .utxd{color:var(--ink)}
+  .utdel .tmacts{margin-top:12px}
+  .utdel .tmin{flex:1 1 220px;width:auto}
+  .tmchip.s-super{background:#ECEAFB;color:#4338A8}
+  .tmchip.s-tec{background:#E6F0FB;color:#174A85}
+  /* elenco utenti su telefono: ruolo, livello e area su una riga loro; stato e ultimo accesso sotto */
+  @media (max-width:640px){
+    .uttbl tr.lrow td:nth-child(2){grid-column:1 / -1;align-items:center}
+    .uttbl tr.lrow td:nth-child(3){grid-column:1;grid-row:3}
+    .uttbl tr.lrow td.c-last{grid-column:2 / -1;grid-row:3}
+    .uttbl tr.lrow td.c-act{grid-row:4}
+  }
+  @media (max-width:600px){
+    .tcarearow{grid-template-columns:12px minmax(0,1fr) 120px auto}
+    .utxrow{grid-template-columns:minmax(0,1fr)}
+    .utxrow .tmin,.utxrow .tmb{width:100%}
+    .tcbar .tmin{max-width:none}
+  }
 </style>
 </head>
 <body class="locked">
@@ -3634,6 +3688,28 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
       </button>
     </div>
   </div>
+    <div class="hubgrps tcgrps hide" id="hubTec">
+    <div class="hubgrp">
+      <div class="hubsec">Installazioni e assistenza</div>
+    <div class="hubsplit">
+      <button class="bigtile t-cli" type="button" onclick="tecApri('cli')">
+        <span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+        <span class="bt"><b>Clienti da servire</b><small>Indirizzo, referente e telefoni per installazioni e assistenza</small></span>
+        <span class="bg"><b id="tcCntCli" class="no-i18n">—</b> <span>schede</span></span>
+      </button>
+    </div>
+    </div>
+    <div class="hubgrp">
+      <div class="hubsec">Prodotti</div>
+    <div class="hubsplit">
+      <button class="bigtile t-lst" type="button" onclick="tecApri('prod')">
+        <span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></span>
+        <span class="bt"><b>Prodotti a listino</b><small>Nomi, codici e contenuto dei prodotti, senza prezzi</small></span>
+        <span class="bg">Apri</span>
+      </button>
+    </div>
+    </div>
+    </div>
     <div class="hubgrps">
     <div class="hubgrp" id="grpAna">
       <div class="hubsec">Clienti e listino</div>
@@ -4113,6 +4189,16 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
     <div id="tmrBody"></div>
   </div>
 </div>
+<div id="viewTec" class="view">
+  <div class="tmwrap">
+    <div class="lhead">
+      <button class="tb ghost dark navback" type="button" onclick="navIndietro()">← <span class="navlab">Home</span></button>
+      <div class="lht"><h1 class="ltitle2">Installazioni e assistenza</h1><div class="tmsub">Clienti da servire e prodotti a listino, senza prezzi</div></div>
+    </div>
+    <div id="tcBody"></div>
+  </div>
+</div>
+
 <div id="viewTeam" class="view">
   <div class="tmwrap">
     <div class="lhead">
@@ -5216,6 +5302,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
         </div>
         <div class="note utinv" id="utInv"></div>
         <details class="utatt" id="utAttBox" ontoggle="if(this.open) utAttivita()"><summary>Ultime attività</summary><ul class="tline" id="utAtt"></ul></details>
+        <div class="utx hide" id="utX"></div>
       </div>
       <div class="accpw hide" id="utPw"></div>
       <div class="merr" id="utErr"></div>
@@ -7169,7 +7256,7 @@ function toast(msg){ var t=$('toast'); if(!t)return; t.textContent=msg; t.classL
 function showView(name){
   var prima=vistaAttiva(); if(!NAV_SKIP && prima && prima!==name) navPush(prima);
   if(prima==='report' && name!=='report' && typeof TMR!=='undefined' && TMR.sporco) tmrSalva(true);   /* v4.32: uscendo dal report la bozza si salva */
-  ['viewHub','viewList','viewEditor','viewShare','viewListino','viewClienti','viewProfilo','viewUtenti','viewImpostazioni','viewPagamento','viewIncassi','viewPortale','viewNotifiche','viewReport','viewTeam'].forEach(function(v){ var el=$(v); if(el) el.classList.toggle('active', v==='view'+name.charAt(0).toUpperCase()+name.slice(1)); });
+  ['viewHub','viewList','viewEditor','viewShare','viewListino','viewClienti','viewProfilo','viewUtenti','viewImpostazioni','viewPagamento','viewIncassi','viewPortale','viewNotifiche','viewReport','viewTeam','viewTec'].forEach(function(v){ var el=$(v); if(el) el.classList.toggle('active', v==='view'+name.charAt(0).toUpperCase()+name.slice(1)); });
   try{ window.scrollTo(0,0); }catch(e){}
   navEtichette();
 }
@@ -7403,14 +7490,22 @@ async function doAccesso(){
 var APRI_DOPO=(function(){ try{ return new URLSearchParams(location.search).get('apri')||''; }catch(e){ return ''; } })();
 var MSG_PW_MFA='Per scegliere la nuova password inserisci prima il codice di 6 cifre dell\'app di autenticazione.';
 var LIV_T={standard:'Standard',pro:'Pro',premium:'Premium',cliente:'Cliente finale'};
-function isTeam(){ return roleOf(USER)==='team'; }
+/* v4.35 (patch 3m): staff = account del team, tecnici compresi. Il TECNICO non è «team»: non vede vendite e pagamenti
+   (lo decide il database: per lui is_team() è falso). isTeam() resta il controllo di tutta la parte commerciale. */
+function isStaff(){ return roleOf(USER)==='team'; }
+function isTecnico(){ return isStaff() && !!(ME && ME.v42 && (ME.tecnico===true || (ME.profilo && ME.profilo.ruolo==='tecnico'))); }
+function isTeam(){ return isStaff() && !isTecnico(); }
+/* Super Admin: gestisce gli utenti del team. Senza la patch 3m vale ogni amministratore, come prima. */
+function isSuper(){ return isAdmin() && (ME.l3m ? ME.super===true : true); }
 function isPremium(){ return !!(ME.partner && ME.partner.livello==='premium' && ME.partner.attivo!==false); }
 async function loadProfilo(){
   ME={team:isTeam(),partner:null,rete:[],v41:false,v42:false,profilo:null,admin:false};
   if(!(sbConnected&&SB)) return;
   try{ var r=await SB.rpc('mio_profilo');
     if(!r.error && r.data){ ME.v41=true; ME.partner=r.data.partner||null; ME.rete=r.data.rete||[];
-      if(r.data.profilo){ ME.v42=true; ME.profilo=r.data.profilo; ME.admin=!!r.data.admin; ME.teamDb=!!r.data.team; } } }catch(e){}
+      if(r.data.profilo){ ME.v42=true; ME.profilo=r.data.profilo; ME.admin=!!r.data.admin; ME.teamDb=!!r.data.team;
+        ME.l3m=typeof r.data.staff==='boolean'; ME.tecnico=!!r.data.tecnico; ME.super=!!r.data.super; } } }catch(e){}
+  ME.team=isTeam();
   ME.check=Date.now();
 }
 /* mittenti visibili: utente → partner, per filtri e colonna Mittente */
@@ -7436,6 +7531,7 @@ function gestisceUtenti(){ return ME.v42 && (isAdmin() || isTitolare()); }
 var RUOLI={
   admin:{t:'Amministratore',d:'Utenti, permessi e listino. Vede e gestisce tutto.'},
   commerciale:{t:'Commerciale',d:'Vede tutti i documenti e i clienti. Listino in sola lettura.'},
+  tecnico:{t:'Tecnico',d:'Report, Gestionale, clienti da servire e prodotti senza prezzi. Non vede preventivi, ordini, contratti e pagamenti.'},
   titolare:{t:'Titolare',d:'Invita i colleghi e ne gestisce gli accessi; se Premium anche la rete.'},
   operatore:{t:'Operatore',d:'Crea clienti e documenti della propria azienda.'}
 };
@@ -7443,7 +7539,7 @@ var TIPI={team:'Team Lotus Pecas',partner:'Partner',rivenditore:'Partner · azie
 function iniziali(nome,email){ var t=(nome||'').trim().split(/\s+/).filter(Boolean); if(t.length) return (t[0][0]+(t[1]?t[1][0]:'')).toUpperCase(); return ((email||'?')[0]||'?').toUpperCase(); }
 function ruoloLabel(){
   var r=ME.v42&&ME.profilo&&RUOLI[ME.profilo.ruolo]?' · '+RUOLI[ME.profilo.ruolo].t:'';
-  if(isTeam()) return 'Team LP Italia'+r;
+  if(isStaff()) return 'Team LP Italia'+r;
   if(ME.partner) return 'Partner '+(LIV_T[ME.partner.livello]||'')+' · '+(ME.partner.ragione||'')+r;
   return 'Partner · azienda da collegare';
 }
@@ -7451,9 +7547,10 @@ function applyRuoloUI(){
   CURRENT_ROLE=ruoloLabel();
   setText('whoami',USER.email); renderHubUser();
   document.body.classList.toggle('is-team',isTeam()); document.body.classList.toggle('is-partner',!!ME.partner);
+  document.body.classList.toggle('is-tecnico',isTecnico()); tecHome();
   var lt=$('tileListino'); if(lt) lt.classList.toggle('hide',!(isTeam()||ME.partner));
   var tu=$('tileUtenti'); if(tu) tu.classList.toggle('hide',!gestisceUtenti());
-  setText('tileUtentiS', isAdmin() ? 'Invita utenti, assegna tipologia e ruolo, reimposta password e sospendi accessi'
+  setText('tileUtentiS', isAdmin() ? (isSuper() ? 'Invita utenti, assegna tipologia e ruolo, reimposta password e sospendi accessi' : 'Utenti dei partner: inviti, ruoli, password. Gli utenti del team li gestisce un Super Admin')
     : (gestisceRete()?'Colleghi e utenti della tua rete: inviti, ruoli, password':'I colleghi della tua azienda: inviti, ruoli, password'));
   renderHubRete();
   if(gestisceUtenti()) loadUtenti(true).then(function(){ setText('cntUtenti',UT.rows.filter(function(u){ return u.registrato; }).length); });
@@ -7461,7 +7558,8 @@ function applyRuoloUI(){
 /* v4.6: header della Home · nome e ruolo a destra, email e azioni nel menu utente */
 function ruoloBreve(){
   var p=ME.profilo||{}, r=ME.v42&&RUOLI[p.ruolo]?RUOLI[p.ruolo].t:'';
-  if(isTeam()) return 'Team'+(r?' · '+r:(isAdmin()&&!ME.v42?' · Amministratore':''));
+  if(ME.l3m && ME.profilo && ME.profilo.super) r='Super Admin';
+  if(isStaff()) return 'Team'+(r?' · '+r:(isAdmin()&&!ME.v42?' · Amministratore':''));
   if(ME.partner) return 'Partner '+(LIV_T[ME.partner.livello]||'')+(r?' · '+r:'');
   return 'Partner · azienda da collegare';
 }
@@ -7504,18 +7602,28 @@ async function verificaAccount(){
 /* ruolo cambiato da un amministratore mentre l'app è aperta: si ricontrolla al rientro */
 if(typeof document!=='undefined') document.addEventListener('visibilitychange',async function(){
   if(document.visibilityState!=='visible' || !USER || !ME.v42 || Date.now()-(ME.check||0)<180000) return;
-  var prima=JSON.stringify([ME.profilo&&ME.profilo.tipo,ME.profilo&&ME.profilo.ruolo,ME.partner&&ME.partner.id,ME.admin]);
+  var prima=JSON.stringify([ME.profilo&&ME.profilo.tipo,ME.profilo&&ME.profilo.ruolo,ME.partner&&ME.partner.id,ME.admin,ME.super]), eraTec=isTecnico();
   await loadProfilo(); if(await verificaAccount()===false) return;
-  if(JSON.stringify([ME.profilo.tipo,ME.profilo.ruolo,ME.partner&&ME.partner.id,ME.admin])!==prima){ applyRuoloUI(); toast('I tuoi permessi sono stati aggiornati'); try{ await syncDown(); }catch(e){} }
+  /* v4.35: da o verso «Tecnico» cambia tutta la Home: si riparte puliti */
+  if(isTecnico()!==eraTec){ try{ location.reload(); }catch(e){} return; }
+  if(JSON.stringify([ME.profilo.tipo,ME.profilo.ruolo,ME.partner&&ME.partner.id,ME.admin,ME.super])!==prima){ applyRuoloUI(); toast('I tuoi permessi sono stati aggiornati'); if(!isTecnico()){ try{ await syncDown(); }catch(e){} } }
 });
 /* ---- cosa può fare ciascun ruolo ---- */
 function capacita(){
   var c=[];
-  if(isTeam()){
+  if(isTecnico()){
+    c.push('Compili il report settimanale, con note e segnalazioni');
+    c.push('Usi il Gestionale: calendario, ferie, permessi e le tue richieste');
+    c.push('Consulti i clienti da servire: indirizzo, referente e telefoni');
+    c.push('Consulti i prodotti a listino, senza prezzi');
+    c.push('Non vedi preventivi, ordini, contratti, pagamenti e fatture');
+  } else if(isTeam()){
     c.push('Vedi tutti i documenti e i clienti, con il mittente (team o partner)');
     c.push('Crei, emetti, condividi e invii documenti');
     if(isAdmin()){ c.push('Modifichi listino, sconti partner per livello e link di condivisione');
-      c.push('Inviti utenti, assegni tipologia e ruolo, reimposti password e sospendi accessi');
+      if(isSuper()) c.push('Inviti utenti, assegni tipologia e ruolo, reimposti password e sospendi accessi');
+      else c.push('Gestisci gli utenti dei partner; gli utenti del team li gestisce un Super Admin');
+      if(ME.l3m && ME.profilo && ME.profilo.super) c.push('Sei Super Admin: gestisci gli utenti del team, assegni il livello Super Admin ed elimini gli account');
       c.push('Crei i partner, ne decidi il livello e la rete Premium'); }
     else { c.push('Consulti il listino completo in sola lettura');
       c.push('Per utenti, permessi e listino rivolgiti a un amministratore'); }
@@ -7544,7 +7652,8 @@ async function openProfilo(){
   if(ME.v42) await loadProfilo();
   var p=ME.profilo||{}, nome=((p.nome||'')+' '+(p.cognome||'')).trim();
   setText('pfAv',iniziali(nome,USER.email)); setText('pfNome',nome||USER.email); setText('pfEmail',USER.email);
-  $('pfBadges').innerHTML=badgeRuolo(isTeam()?'team':(ME.partner?'partner':'rivenditore'), p.ruolo, ME.partner&&ME.partner.ragione, ME.partner&&ME.partner.livello);
+  $('pfBadges').innerHTML=badgeRuolo(isStaff()?'team':(ME.partner?'partner':'rivenditore'), p.ruolo, ME.partner&&ME.partner.ragione, ME.partner&&ME.partner.livello)+
+    (ME.l3m && p.super?'<span class="tmchip s-super">Super Admin</span>':'');
   setText('pfDal', p.dal?'Account dal '+new Date(p.dal).toLocaleDateString('it-IT'):'');
   $('pfN').value=p.nome||''; $('pfC').value=p.cognome||''; $('pfT').value=p.telefono||''; $('pfL').value=LANG;
   ['pfN','pfC','pfT'].forEach(function(id){ $(id).disabled=!ME.v42; });
@@ -7633,7 +7742,7 @@ async function chiudiGuida(){
     try{ await SB.rpc('profilo_salva',{p:{guida_vista:true}}); await SB.rpc('profilo_evento',{p_azione:'guida_vista'}); }catch(e){} }
 }
 /* ---- utenti e accessi ---- */
-var UT={rows:[],f:'',liv:'',edit:null,loaded:false,lingue:null};
+var UT={rows:[],f:'',liv:'',edit:null,loaded:false,lingue:null,aree:{}};
 async function loadUtenti(force){
   if(UT.loaded && !force) return true;
   var r=await SB.rpc('utenti_lista'); if(r.error){ UT.rows=[]; return false; }
@@ -7642,8 +7751,13 @@ async function loadUtenti(force){
   UT.lingue=null;
   try{ var l=await SB.rpc('utenti_lingue'); if(!l.error && l.data && typeof l.data==='object') UT.lingue=l.data; }catch(e){}
   if(UT.lingue) UT.rows.forEach(function(u){ if(u.user_id && UT.lingue[u.user_id]) u.lingua=UT.lingue[u.user_id]; });
+  /* v4.35: area di ogni collega del team (Report → Preferenze), per vederla e cambiarla da «Gestisci utente» */
+  UT.aree={};
+  if(isStaff()){ try{ var c=await SB.rpc('team_colleghi'); if(!c.error && Array.isArray(c.data)) c.data.forEach(function(x){ UT.aree[x.user_id]=x.area||''; }); else UT.aree=null; }catch(e){ UT.aree=null; } }
   return true;
 }
+/* v4.35: un account del team lo gestisce solo un Super Admin (lo decide il database) */
+function utGestibile(u){ return !!u && (u.tipo!=='team' || isSuper()); }
 /* v4.24.2: l'amministratore cambia la lingua di un altro utente già registrato (per sé si usa Il mio profilo) */
 function utLinguaModificabile(u){ return !!(u && u.registrato && !u.io && isAdmin() && UT.lingue && u.lingua); }
 async function openUtenti(){
@@ -7679,10 +7793,12 @@ function utAziende(){
 function utRigaHtml(u){
   var st=utStato(u), nome=((u.nome||'')+' '+(u.cognome||'')).trim();
   return '<td class="c-cli"><div class="utcell"><span class="utav">'+esc(iniziali(nome,u.email))+'</span><span><b class="no-i18n">'+esc(nome||u.email)+'</b><small class="no-i18n">'+esc(nome?u.email:(u.telefono||''))+'</small></span></div></td>'+
-    '<td>'+(RUOLI[u.ruolo]?'<span class="livtag ruolo">'+esc(RUOLI[u.ruolo].t)+'</span>':'')+(u.tipo!=='team'&&!u.partner_id?'<span class="livtag">azienda da collegare</span>':'')+'</td>'+
+    '<td>'+(RUOLI[u.ruolo]?'<span class="livtag ruolo">'+esc(RUOLI[u.ruolo].t)+'</span>':'')+(u.tipo!=='team'&&!u.partner_id?'<span class="livtag">azienda da collegare</span>':'')+
+      (u.super?' <span class="tmchip s-super">Super Admin</span>':'')+
+      (u.tipo==='team'&&UT.aree&&tmAreaNome(UT.aree[u.user_id])?' <span class="tmtag tac-'+tmAreaCol(UT.aree[u.user_id])+'">'+esc(tmAreaNome(UT.aree[u.user_id]))+'</span>':'')+'</td>'+
     '<td><span class="accst '+(st.k==='ok'?'ok':st.k==='sospesi'?'ko':'wait')+'">'+esc(st.t)+'</span></td>'+
     '<td class="c-last"><span class="utlab">Ultimo accesso </span>'+(u.ultimo_accesso?esc(new Date(u.ultimo_accesso).toLocaleDateString('it-IT')):'<span class="note">mai</span>')+'</td>'+
-    '<td class="c-act">'+(u.io?'<button type="button" class="abtn" data-a="me">Il mio profilo</button>':'<button type="button" class="abtn primary" data-a="edit">'+(u.registrato?'Gestisci':'Crea accesso')+'</button>')+'</td>';
+    '<td class="c-act">'+(u.io?'<button type="button" class="abtn" data-a="me">Il mio profilo</button>':utGestibile(u)?'<button type="button" class="abtn primary" data-a="edit">'+(u.registrato?'Gestisci':'Crea accesso')+'</button>':'<span class="note">Lo gestisce un Super Admin</span>')+'</td>';
 }
 function renderUtenti(){
   var body=$('utBody'); if(!body) return;
@@ -7757,7 +7873,7 @@ function utRuoloSel(){ var r=document.querySelector('#utRuolo input:checked'); r
 function utTipoCambia(keep){
   var t=utTipo(); utSetTipo(t);
   $('utPartnerBox').classList.toggle('hide',t!=='partner');
-  var ammessi=t==='team'?['admin','commerciale']:['titolare','operatore'], cur=keep||utRuoloSel();
+  var ammessi=t==='team'?(ME.l3m?['admin','commerciale','tecnico']:['admin','commerciale']):['titolare','operatore'], cur=keep||utRuoloSel();
   if(ammessi.indexOf(cur)<0) cur=t==='team'?'commerciale':'operatore';
   $('utRuolo').innerHTML=ammessi.map(function(k){ return '<label class="'+(k===cur?'on':'')+'"><input type="radio" name="utruolo" value="'+k+'" '+(k===cur?'checked':'')+' onchange="utTipoCambia(this.value)"><b>'+esc(RUOLI[k].t)+'</b><small>'+esc(RUOLI[k].d)+'</small></label>'; }).join('');
   utPartnerInfo();
@@ -7768,6 +7884,7 @@ function utPartnerInfo(){
 }
 function openUtente(u,preset){
   if(!gestisceUtenti()) return;
+  if(u && !utGestibile(u)){ toast('Gli utenti del team li gestisce un Super Admin'); return; }
   UT.edit=u||null; preset=preset||{};
   var nuovo=!u || !u.registrato;
   setText('utTitle', !u?'Invita utente':(u.registrato?'Gestisci utente':'Crea accesso'));
@@ -7775,8 +7892,8 @@ function openUtente(u,preset){
   sel.innerHTML='<option value="">— scegli l\'azienda —</option>'+parts.map(function(c){ return '<option value="'+esc(c.id)+'">'+esc(c.ragione)+' · '+esc(LIV_T[c.listino]||'—')+'</option>'; }).join('');
   sel.value=(u&&u.partner_id)||preset.partner_id||(!isAdmin()&&ME.partner?ME.partner.id:'');
   /* il titolare non crea utenti del team */
-  document.querySelector('#utTipo label[data-v="team"]').classList.toggle('hide',!isAdmin());
-  utSetTipo(u?(u.tipo==='team'?'team':'partner'):(preset.tipo||(isAdmin()?'team':'partner')));
+  document.querySelector('#utTipo label[data-v="team"]').classList.toggle('hide',!isSuper());
+  utSetTipo(u?(u.tipo==='team'?'team':'partner'):(preset.tipo||(isSuper()?'team':'partner')));
   utTipoCambia(u?u.ruolo:(preset.ruolo||''));
   $('utEmail').value=u?u.email:(preset.email||''); $('utEmail').disabled=!!u;
   $('utNome').value=u?u.nome||'':''; $('utCognome').value=u?u.cognome||'':''; $('utTel').value=u?u.telefono||'':'';
@@ -7798,6 +7915,7 @@ function openUtente(u,preset){
     $('utInvito').classList.toggle('hide',!!u.sospeso);
     utInvRiepilogo(u); }
   else { $('utStato').classList.add('hide'); $('utInv').innerHTML=''; }
+  utXRender(u);
   setText('utOk', !u?'Invita':(u.registrato?(utLinguaModificabile(u)?'Salva':'Salva permessi'):'Crea accesso'));
   $('utOk').classList.remove('hide');
   $('utPw').classList.add('hide'); setText('utErr','');
@@ -7808,7 +7926,51 @@ var UT_ERR={NON_AUTORIZZATO:'Non hai i permessi per questa operazione.',ACCOUNT_
   EMAIL_ALTRO_PARTNER:'Questa email è già collegata a un altro partner.',EMAIL_NON_VALIDA:'Email non valida.',ACCOUNT_ASSENTE:'Account non trovato.',EMAIL_NON_ABILITATA:'Email non abilitata per questo partner.',
   SERVE_AAL2:'Per questa azione serve una sessione con il codice della verifica in due passaggi: esci e rientra.',NON_SU_SE_STESSI:'Per il tuo account usa Profilo → Verifica in due passaggi.',
   SOSPESO:'L\'accesso è sospeso: riattivalo prima di mandare l\'invito.',
+  ULTIMO_SUPER:'È l\'ultimo Super Admin attivo: assegna prima il livello a un altro amministratore.',
+  CONFERMA:'Scrivi l\'email dell\'account, esattamente com\'è.',TROPPI_TENTATIVI:'Troppe operazioni in poco tempo: riprova più tardi.',
   AZIONE:'La funzione "lp-accessi" su Supabase non è aggiornata: va pubblicata la versione v4.13.2.'};
+/* ---- v4.35: Super Admin, area ed eliminazione di un account, dentro «Gestisci utente» ---- */
+function utXRender(u){
+  var box=$('utX'); if(!box) return; box.innerHTML=''; box.classList.add('hide');
+  if(!u || !u.registrato || u.io || !ME.l3m) return;
+  var h='', team=u.tipo==='team';
+  if(team && UT.aree){ var a=UT.aree[u.user_id]||'';
+    h+='<div class="utxrow"><div><div class="utxt">Area</div><div class="utxd">Decide quali tag del report vede per primi. Non dà e non toglie accessi.</div></div>'+
+      '<select class="tmin" id="utArea" aria-label="Area"><option value="">Nessuna</option>'+tmAree().map(function(x){ return '<option value="'+esc(x[0])+'"'+(a===x[0]?' selected':'')+'>'+esc(x[1])+'</option>'; }).join('')+'</select></div>'; }
+  if(team && isSuper() && u.ruolo==='admin' && !u.sospeso){
+    h+='<div class="utxrow"><div><div class="utxt"><span>Super Admin</span> '+(u.super?'<span class="tmchip s-super">Attivo</span>':'')+'</div>'+
+      '<div class="utxd">Gestisce gli utenti del team: inviti, ruoli, sospensioni, eliminazioni. Deve restarne sempre almeno uno.</div></div>'+
+      '<button class="tmb ghost" type="button" onclick="tmConferma(this,function(){ utSuper('+(u.super?'false':'true')+'); })">'+(u.super?'Togli il livello':'Rendi Super Admin')+'</button></div>'; }
+  if(isSuper() && !u.super){
+    h+='<div class="utxrow"><div><div class="utxt">Elimina account</div><div class="utxd">L\'account non potrà più entrare e non si recupera. Documenti, report e registro delle attività restano.</div></div>'+
+      '<button class="tmb red" type="button" id="utDelBtn" onclick="utDelApri()">Elimina account</button></div>'+
+      '<div class="utdel hide" id="utDel"><div class="utxd"><span>Per confermare scrivi l\'email dell\'account:</span> <b class="no-i18n">'+esc(u.email)+'</b></div>'+
+      '<div class="tmacts"><input class="tmin" id="utDelEmail" type="email" autocomplete="off" aria-label="Email dell\'account da eliminare" placeholder="email dell\'account">'+
+      '<button class="tmb ghost" type="button" onclick="utDelChiudi()">Annulla</button><button class="tmb red" type="button" id="utDelOk" onclick="utElimina()">Elimina definitivamente</button></div>'+
+      '<div class="tmerr" id="utDelErr" role="alert"></div></div>'; }
+  if(!h) return;
+  box.innerHTML='<div class="cesec">Livello, area ed eliminazione</div>'+h; box.classList.remove('hide');
+  try{ if(i18nIdx()>=0) i18nWalk(box); }catch(e){}
+}
+async function utSuper(on){
+  var u=UT.edit; if(!u) return; setText('utErr','');
+  var r; try{ r=await SB.rpc('super_imposta',{p_user:u.user_id,p_on:!!on}); }catch(e){ r={error:e}; }
+  if(r.error){ var m=(r.error.message||'')+'';
+    setText('utErr',/SUPER/.test(m)?'Operazione non permessa: serve un Super Admin con la verifica in due passaggi completata, e almeno un Super Admin deve restare.':'Operazione non riuscita: '+m); utXRender(u); return; }
+  await loadProfilo(); await loadUtenti(true); renderUtentiOvunque(); applyRuoloUI();
+  UT.edit=UT.rows.filter(function(x){ return x.user_id===u.user_id; })[0]||u; utXRender(UT.edit);
+  toast(on?'Livello Super Admin assegnato':'Livello Super Admin tolto');
+}
+function utDelApri(){ var d=$('utDel'); if(!d) return; d.classList.remove('hide'); $('utDelBtn').disabled=true; setText('utDelErr',''); var i=$('utDelEmail'); if(i){ i.value=''; try{ i.focus(); }catch(e){} } }
+function utDelChiudi(){ var d=$('utDel'); if(d) d.classList.add('hide'); var b=$('utDelBtn'); if(b) b.disabled=false; }
+async function utElimina(){
+  var u=UT.edit; if(!u || !u.user_id) return; var v=(($('utDelEmail')||{}).value||'').trim().toLowerCase();
+  if(v!==(u.email||'').toLowerCase()){ setText('utDelErr',UT_ERR.CONFERMA); return; }
+  var b=$('utDelOk'); b.disabled=true; var r=await lpAccessi({azione:'elimina',user_id:u.user_id,conferma:v}); b.disabled=false;
+  if(r.nofn){ utNoFn(); return; }
+  if(r.error){ setText('utDelErr',r.error==='AZIONE'?'La funzione "lp-accessi" su Supabase non è aggiornata: per eliminare un account va pubblicata la versione v4.35.':(UT_ERR[r.error]||('Operazione non riuscita: '+r.error))); return; }
+  await loadUtenti(true); renderUtentiOvunque(); loadMittenti(); closeUtente(); toast('Account eliminato');
+}
 /* chiamata alla funzione lp-accessi; se non è pubblicata lo dice chiaramente */
 async function lpAccessi(body){
   try{
@@ -7830,7 +7992,9 @@ async function salvaUtente(){
     /* v4.24.2: permessi (lp-accessi) e lingua (patch 3d) si salvano insieme */
     var lin=$('utLingua').value, cambiaLin=utLinguaModificabile(u) && lin!==u.lingua;
     var cambiaPerm=!(u.tipo===tipo && u.ruolo===ruolo && (u.partner_id||'')===partner);
-    if(!cambiaPerm && !cambiaLin){ closeUtente(); return; }
+    var arEl=$('utArea'), cambiaArea=!!(arEl && UT.aree && tipo==='team' && u.tipo==='team' && arEl.value!==(UT.aree[u.user_id]||''));
+    if(!cambiaPerm && !cambiaLin && !cambiaArea){ closeUtente(); return; }
+    if(cambiaPerm && tipo==='team' && ruolo==='tecnico' && u.ruolo!=='tecnico' && !confirm(u.email+' diventa Tecnico: da subito non vede più preventivi, ordini, contratti e pagamenti. Continuare?')) return;
     if(cambiaPerm && u.tipo==='team' && tipo!=='team' && !confirm('Togliere '+u.email+' dal team Lotus Pecas? Perde subito la vista su tutti i documenti.')) return;
     $('utOk').disabled=true;
     try{
@@ -7838,6 +8002,12 @@ async function salvaUtente(){
         var rp=await lpAccessi({azione:'modifica',user_id:u.user_id,tipo:tipo,ruolo:ruolo,partner_id:partner||null});
         if(rp.nofn){ utNoFn(); return; }
         if(rp.error){ setText('utErr',UT_ERR[rp.error]||('Operazione non riuscita: '+rp.error)); return; }
+      }
+      if(cambiaArea){
+        var ra; try{ ra=await SB.rpc('team_preferenze_salva',{p:{user:u.user_id, area:arEl.value}}); }catch(e){ ra={error:e}; }
+        if(ra.error){ setText('utErr',(cambiaPerm?'Permessi aggiornati, area non salvata: ':'Area non salvata: ')+((ra.error.message||'')+'').replace(/^TEAM:\s*/,''));
+          if(cambiaPerm){ await loadUtenti(true); renderUtentiOvunque(); loadMittenti(); UT.edit=UT.rows.filter(function(x){ return x.user_id===u.user_id; })[0]||u; }
+          return; }
       }
       if(cambiaLin){
         var rl=await SB.rpc('utente_lingua_salva',{p_user:u.user_id,p_lingua:lin});
@@ -7854,7 +8024,7 @@ async function salvaUtente(){
     if(cambiaLin) lpAccessi({azione:'lingua',user_id:u.user_id});   /* v4.26.2: email di Supabase nella nuova lingua */
     await loadUtenti(true); renderUtentiOvunque(); if(cambiaPerm) loadMittenti();
     closeUtente();
-    toast(cambiaPerm&&cambiaLin?'Permessi e lingua aggiornati':cambiaPerm?'Permessi aggiornati: valgono subito':'Lingua aggiornata: l\'utente la vede dal prossimo accesso');
+    toast(cambiaPerm&&cambiaLin?'Permessi e lingua aggiornati':cambiaPerm?'Permessi aggiornati: valgono subito':cambiaLin?'Lingua aggiornata: l\'utente la vede dal prossimo accesso':'Area aggiornata');
     return;
   } else {
     var em=($('utEmail').value||'').trim().toLowerCase();
@@ -8013,6 +8183,15 @@ async function onSignedIn(session){
   if(ME.v42 && ME.profilo.lingua) linguaMetaSync(ME.profilo.lingua);
   try{ accMostra(false); setTimeout(function(){ accControlla(); },3000); }catch(e){}   /* v4.27 */
   if(ME.v42 && !ME.profilo.guida_vista) setTimeout(function(){ openGuida(false); },500);
+  if(isTecnico()){
+    /* v4.35: il tecnico usa Report, Gestionale, clienti da servire e prodotti. Niente documenti, incassi, listino;
+       si toglie anche la copia dei documenti rimasta su questo dispositivo da quando aveva un altro ruolo. */
+    tecPulisci();
+    loadImpostazioni().then(function(){ tmHome(); });
+    setTimeout(function(){ runHealth(false); },400);
+    setSync('');
+    return;
+  }
   loadMittenti();
   emdStato();
   tmHome();   /* v4.32: Report e Gestionale (solo team) */
@@ -19677,7 +19856,7 @@ var TM_IC={piu:'<path d="M12 5v14M5 12h14"/>', sx:'<path d="m15 6-6 6 6 6"/>', d
   apri:'<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>', file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
   camp:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>', giu:'<path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/>', ok:'<path d="m5 12 5 5 9-10"/>'};
 function tmSvg(p){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'; }
-function tmPuo(){ return !!(USER && sbConnected && SB && !SHARE && isTeam() && !PW_OBBLIGO); }
+function tmPuo(){ return !!(USER && sbConnected && SB && !SHARE && isStaff() && !PW_OBBLIGO); }   /* v4.35: anche i tecnici */
 function tmImp(){ return (IMP && IMP.team) || {}; }
 function tmSupsisUrl(){ var u=(''+(tmImp().supsis_url||'')).trim(); return /^https:\/\//i.test(u)?u:TM_SUPSIS; }
 /* chiamata al database: l'errore del database («TEAM: …») arriva così com'è a chi lavora */
@@ -19799,7 +19978,7 @@ var TMB_IC={ rep:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2
   menz:'<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/>' };
 function tmbSvg(k,cls){ return '<svg'+(cls?' class="'+cls+'"':'')+' viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TMB_IC[k]+'</svg>'; }
 function tmHomeMostra(vis){ var b=$('tmBar'); if(b){ b.classList.toggle('hide',!vis); if(!vis){ b.innerHTML=''; TMB.aperto=''; } } if(!vis){ var r=$('tmRem'); if(r) r.classList.add('hide'); } }
-function tmHomeReset(){ TM.ok=null; TM.home=null; TM.io=null; TM.admin=false; TM.l3=false; TM.pref=null; if(typeof MZ!=='undefined'){ MZ.lista=null; MZ.at=0; } TM.dip=[]; TM.voci=[]; TM.chius=[]; TM.dipAt=0; TM.chiusAt=0; clearTimeout(TM.remT); tmHomeMostra(false); }
+function tmHomeReset(){ if(typeof TEC!=='undefined' && TEC){ TEC.cli=null; TEC.prod=null; TEC.q=''; } var ht=$('hubTec'); if(ht) ht.classList.add('hide'); document.body.classList.remove('is-tecnico'); TM.ok=null; TM.home=null; TM.io=null; TM.admin=false; TM.l3=false; TM.pref=null; if(typeof MZ!=='undefined'){ MZ.lista=null; MZ.at=0; } TM.dip=[]; TM.voci=[]; TM.chius=[]; TM.dipAt=0; TM.chiusAt=0; clearTimeout(TM.remT); tmHomeMostra(false); }
 async function tmHome(){
   if(!tmPuo()){ tmHomeMostra(false); return; }
   if(TM.ok===false) return;
@@ -20171,12 +20350,13 @@ function tmrTeamHtml(){
   return '<div class="tmh2"><span>Report del team</span><small><span class="no-i18n">'+inv+'/'+(t.utenti||[]).length+'</span> <span>inviati in questa settimana</span></small></div><div class="tmlist">'+(t.utenti||[]).map(function(u){
     var r=per[u.user_id], nome=((u.nome||'')+' '+(u.cognome||'')).trim()||u.email;
     return '<div class="tmrow"><div class="tmmain"><div class="tmt"><span class="no-i18n">'+esc(nome)+'</span>'+(u.io?'<span class="tmchip">tu</span>':'')+
+      (TM.l3?(tmAreaNome(u.area)?'<span class="tmtag tac-'+tmAreaCol(u.area)+'">'+esc(tmAreaNome(u.area))+'</span>':'<span class="tmtag ta-nessuno">Senza area</span>'):'')+
       (r?(r.stato==='inviato'?'<span class="tmchip s-inviato">Inviato</span>':'<span class="tmchip s-bozza">Bozza</span>'):'<span class="tmchip s-dafare">Non compilato</span>')+
       (r&&r.alte?'<span class="tmchip p-alta"><span class="no-i18n">'+r.alte+'&nbsp;</span><span>note ad alta priorità</span></span>':'')+
       (r&&r.segnalazioni?'<span class="tmchip"><span class="no-i18n">'+r.segnalazioni+'&nbsp;</span><span>segnalazioni</span></span>':'')+'</div>'+
       '<div class="tmd">'+(r&&r.inviato_il?'<span>Inviato il</span> <span class="no-i18n">'+esc(tmQuando(r.inviato_il))+'</span> · ':'')+'<span>Promemoria</span> <span class="no-i18n">'+
         (u.prom_on?esc(tmGiornoNome(tmPiu('2026-01-05',(+u.prom_giorno||5)-1),true).toLowerCase()+' '+u.prom_ora):'')+'</span>'+(u.prom_on?'':'<span>spento</span>')+'</div></div>'+
-      '<div class="tmacts"><button class="tmb ghost" type="button" onclick="tmPromApri(\''+esc(u.user_id)+'\')">Promemoria</button>'+
+      '<div class="tmacts"><button class="tmb ghost" type="button" onclick="tmPromApri(\''+esc(u.user_id)+'\')">'+(TM.l3?'Preferenze':'Promemoria')+'</button>'+
       '<button class="tmb'+(r?'':' ghost')+'" type="button"'+(r||u.io?'':' disabled')+' onclick="tmReportApri(TMR.sett,'+(u.io?'null':'\''+esc(u.user_id)+'\'')+',\'sett\')">'+(u.io?'Il mio report':'Apri il report')+'</button></div></div>'; }).join('')+'</div>';
 }
 /* ---- promemoria (per sé; gli amministratori anche per i colleghi) ---- */
@@ -20190,19 +20370,30 @@ var TMP=null;
    SMARTWORKING (stessa data): si inserisce come una chiusura aziendale (Gestionale → Impostazioni), vale per tutti ed è un
    giorno di lavoro da remoto, non un'assenza: sigla SW nel calendario, etichetta nel report e nella Home, nota nel file delle
    buste paga; ore, ferie e conteggi non cambiano. Terzo tipo della tabella delle chiusure (patch 3l). */
-var TM_AREE=[['vendite','Vendite'],['innovation','Innovation'],['marketing','Marketing'],['auditing','Auditing']];
+/* v4.35: le aree le gestiscono gli amministratori (Gestionale → Impostazioni → «Aree del team»): impostazioni, chiave «team»,
+   campo «aree» [{k, t, c}] (c = colore della tavolozza). Senza elenco salvato valgono queste cinque. L'area ordina i tag e
+   raggruppa le persone: non dà e non toglie accessi. */
+var TM_AREE_BASE=[['vendite','Vendite','teal'],['innovation','Innovation','viola'],['marketing','Marketing','magenta'],['auditing','Auditing','ardesia'],['tecnica','Tecnici','blu']];
+var TM_COLORI=[['teal','Verde acqua'],['viola','Viola'],['magenta','Magenta'],['ardesia','Ardesia'],['blu','Blu'],['verde','Verde'],['terra','Terracotta'],['oliva','Oliva']];
+function tmAree(){ var a=tmImp().aree;
+  if(Array.isArray(a) && a.length) return a.filter(function(x){ return x && /^[a-z0-9_-]{1,24}$/.test(x.k||'') && (''+(x.t||'')).trim(); })
+    .map(function(x){ return [x.k, (''+x.t).trim().slice(0,30), TM_COLORI.some(function(c){ return c[0]===x.c; })?x.c:'ardesia']; });
+  return TM_AREE_BASE; }
+function tmAreaCol(a){ var x=tmAree().filter(function(y){ return y[0]===a; })[0]; return x?x[2]:''; }
 var TM_TAG_BASE=[['lead','Lead e primo contatto','vendite'],['demo','Demo e presentazioni','vendite'],['offerta','Preventivi e trattative','vendite'],['partner','Partner e rivenditori','vendite'],['clienti','Clienti attivi e rinnovi','vendite'],
   ['prodotto','Prodotto e roadmap','innovation'],['sviluppo','Sviluppo e integrazioni','innovation'],['strategia','Strategia e partnership','innovation'],
   ['contenuti','Contenuti e social','marketing'],['campagne','Campagne e advertising','marketing'],['eventi','Eventi e materiali','marketing'],
   ['controlli','Controlli e verifiche','auditing'],['amministrazione','Amministrazione e incassi','auditing'],['fiscale','Fiscalità e conformità','auditing'],
-  ['assistenza','Assistenza e installazioni',''],['bug','Problematiche e bug',''],['riunioni','Riunioni',''],['formazione','Formazione','']];
+  ['assistenza','Assistenza e installazioni','tecnica'],['sopralluogo','Sopralluoghi e consegne','tecnica'],['hardware','Hardware e riparazioni','tecnica'],
+  ['configurazione','Configurazione e collaudo','tecnica'],['formazione-cliente','Formazione al cliente','tecnica'],
+  ['bug','Problematiche e bug',''],['riunioni','Riunioni',''],['formazione','Formazione','']];
 var TM_IC_X='<path d="M18 6 6 18M6 6l12 12"/>', TM_IC_GIU='<path d="m6 9 6 6 6-6"/>';
 function tmTagLista(){ var t=tmImp().tag;
   if(Array.isArray(t) && t.length) return t.filter(function(x){ return x && /^[a-z0-9_-]{1,24}$/.test(x.k||'') && (''+(x.t||'')).trim(); }).map(function(x){ return {k:x.k, t:(''+x.t).trim().slice(0,40), a:x.a||''}; });
   return TM_TAG_BASE.map(function(x){ return {k:x[0], t:x[1], a:x[2]}; }); }
 function tmTag(k){ return k ? (tmTagLista().filter(function(x){ return x.k===k; })[0]||null) : null; }
-function tmAreaNome(a){ var x=TM_AREE.filter(function(y){ return y[0]===a; })[0]; return x?x[1]:''; }
-function tmTagCls(k){ var t=tmTag(k); return 'ta-'+(t?(t.a||'tutti'):'nessuno'); }
+function tmAreaNome(a){ var x=tmAree().filter(function(y){ return y[0]===a; })[0]; return x?x[1]:''; }
+function tmTagCls(k){ var t=tmTag(k); if(!t) return 'ta-nessuno'; var c=tmAreaCol(t.a); return c?'tac-'+c:'ta-tutti'; }
 function tmTagChip(k,vuoto){ var t=tmTag(k); return t ? '<span class="tmtag '+tmTagCls(k)+'">'+esc(t.t)+'</span>' : (vuoto?'<span class="tmtag ta-nessuno">'+vuoto+'</span>':''); }
 /* ---- menzioni: logica generale. Ogni textarea con data-mz propone i colleghi quando si scrive @ ---- */
 var MZ={lista:null, at:0, el:null, da:0, i:0, voci:[]};
@@ -20315,7 +20506,7 @@ function tmcTagApri(btn,ctx,i){
   var P=TL.filter(function(x){ return pin.indexOf(x.k)>=0; }); if(P.length) G.push(['In evidenza',P]);
   if(area){ var A=TL.filter(function(x){ return x.a===area; }); if(A.length) G.push([tmAreaNome(area),A]); }
   var C=TL.filter(function(x){ return !x.a || !tmAreaNome(x.a); }); if(C.length) G.push(['Per tutti',C]);
-  TM_AREE.forEach(function(a){ if(a[0]!==area){ var l=TL.filter(function(x){ return x.a===a[0]; }); if(l.length) G.push([a[1],l]); } });
+  tmAree().forEach(function(a){ if(a[0]!==area){ var l=TL.filter(function(x){ return x.a===a[0]; }); if(l.length) G.push([a[1],l]); } });
   btn.insertAdjacentHTML('afterend','<div class="tmtagp" id="tmTagP" role="listbox" aria-label="'+esc(T('Scegli il tag'))+'">'+G.map(function(g){ return '<div><span class="tmtagl">'+esc(g[0])+'</span><div class="tmtagr">'+
     g[1].map(function(x){ return '<button type="button" role="option" aria-selected="'+(x.k===c.k)+'" class="tmtago'+(x.k===c.k?' on':'')+'" onclick="tmcTagSet(\''+ctx+'\','+i+',\''+x.k+'\')">'+tmTagChip(x.k)+'</button>'; }).join('')+'</div></div>'; }).join('')+
     (c.k?'<button type="button" class="tmtagx" onclick="tmcTagSet(\''+ctx+'\','+i+',\'\')">Togli il tag</button>':'')+'</div>');
@@ -20353,7 +20544,7 @@ async function tmPromApri(uid){
     '<div class="tmgrid"><label class="tmf"><span>Giorno</span><select class="tmin" id="tmpGiorno">'+GN.map(function(n,k){ return '<option class="no-i18n" value="'+(k+1)+'"'+(+p.giorno===k+1?' selected':'')+'>'+esc(n)+'</option>'; }).join('')+'</select></label>'+
     '<label class="tmf"><span>Ora</span><input class="tmin" type="time" id="tmpOra" step="300" value="'+esc(p.ora)+'"></label></div>'+
     (l3?'<div class="tmh2"><span>Area e tag</span></div><p class="tmhint">I tag della tua area e quelli in evidenza compaiono per primi quando scegli il tag di un\'attività.</p>'+
-      '<label class="tmf"><span>Area</span><select class="tmin" id="tmpArea"><option value="">Nessuna</option>'+TM_AREE.map(function(a){ return '<option value="'+a[0]+'"'+(p.area===a[0]?' selected':'')+'>'+a[1]+'</option>'; }).join('')+'</select></label>'+
+      '<label class="tmf"><span>Area</span><select class="tmin" id="tmpArea"><option value="">Nessuna</option>'+tmAree().map(function(a){ return '<option value="'+esc(a[0])+'"'+(p.area===a[0]?' selected':'')+'>'+esc(a[1])+'</option>'; }).join('')+'</select></label>'+
       '<div class="tmf"><span>Tag in evidenza</span><div class="tmtagr" id="tmpTag">'+tmpTagHtml()+'</div></div>'+
       '<details class="tmaltre"'+(p.modo==='settimana'?' open':'')+'><summary>Altre opzioni</summary><label class="tmf" style="margin-top:12px"><span>Come si compila il report</span><select class="tmin" id="tmpModo">'+
         '<option value="giorni"'+(p.modo==='settimana'?'':' selected')+'>Giorno per giorno</option><option value="settimana"'+(p.modo==='settimana'?' selected':'')+'>Settimana intera</option></select></label>'+
@@ -20378,7 +20569,7 @@ function tmgTagHtml(){
   var L=TMG.tag=TMG.tag||tmTagLista().map(function(x){ return {k:x.k, t:x.t, a:x.a}; });
   return '<div class="tmh2"><span>Tag delle attività</span></div><div class="tmcard" id="tmgTagBox"><p class="tmhint">Una lista unica per tutto il team: ogni attività del report ha un solo tag. L\'area decide a chi il tag viene proposto per primo.</p>'+
     L.map(function(x,i){ return '<div class="tmtagrow"><input class="tmin" maxlength="40" aria-label="Nome del tag" placeholder="Nome del tag" value="'+esc(x.t)+'" oninput="TMG.tag['+i+'].t=this.value">'+
-      '<select class="tmin" aria-label="Area" onchange="TMG.tag['+i+'].a=this.value"><option value="">Per tutti</option>'+TM_AREE.map(function(a){ return '<option value="'+a[0]+'"'+(x.a===a[0]?' selected':'')+'>'+a[1]+'</option>'; }).join('')+'</select>'+
+      '<select class="tmin" aria-label="Area" onchange="TMG.tag['+i+'].a=this.value"><option value="">Per tutti</option>'+tmAree().map(function(a){ return '<option value="'+esc(a[0])+'"'+(x.a===a[0]?' selected':'')+'>'+esc(a[1])+'</option>'; }).join('')+'</select>'+
       '<button class="tmb ghost ico" type="button" onclick="TMG.tag.splice('+i+',1);tmgRender()" aria-label="Elimina il tag" title="Elimina il tag">'+tmSvg(TM_IC_X)+'</button></div>'; }).join('')+
     '<div class="tmfoot" style="margin-top:12px"><span class="tmerr" id="tmgTagErr" role="alert"></span><button class="tmb ghost" type="button" onclick="TMG.tag.push({k:\'\',t:\'\',a:\'\'});tmgRender()">Aggiungi tag</button>'+
     '<button class="tmb" type="button" onclick="tmTagSalva()">Salva i tag</button></div></div>';
@@ -20389,6 +20580,94 @@ async function tmTagSalva(){
   var v=Object.assign({},tmImp(),{tag:L}), r; try{ r=await SB.from('impostazioni').upsert({chiave:'team', valore:v, updated_at:new Date().toISOString(), updated_by:USER.email}); }catch(e){ r={error:e}; }
   if(r.error){ tmErr('tmgTagErr','Salvataggio non riuscito: '+(r.error.message||r.error)); return; }
   IMP.team=v; TMG.tag=null; toast('Tag salvati'); tmgRender();
+}
+/* ---- v4.35: impostazioni (amministratori): l'elenco delle aree ---- */
+function tmgAreeHtml(){
+  var L=TMG.aree=TMG.aree||tmAree().map(function(x){ return {k:x[0], t:x[1], c:x[2]}; });
+  return '<div class="tmh2"><span>Aree del team</span></div><div class="tmcard" id="tmgAreeBox"><p class="tmhint">L\'area raggruppa le persone e i tag: decide quali tag vengono proposti per primi nel report. Non dà e non toglie accessi. Se elimini un\'area, i suoi tag diventano «Per tutti» e chi la aveva resta senza area.</p>'+
+    L.map(function(x,i){ return '<div class="tcarearow tac-'+esc(x.c||'ardesia')+'"><span class="tcdot" aria-hidden="true"></span><input class="tmin" maxlength="30" aria-label="Nome dell\'area" placeholder="Nome dell\'area" value="'+esc(x.t)+'" oninput="TMG.aree['+i+'].t=this.value">'+
+      '<select class="tmin" aria-label="Colore" onchange="TMG.aree['+i+'].c=this.value;this.parentNode.className=\'tcarearow tac-\'+this.value">'+TM_COLORI.map(function(c){ return '<option value="'+c[0]+'"'+(x.c===c[0]?' selected':'')+'>'+c[1]+'</option>'; }).join('')+'</select>'+
+      '<button class="tmb ghost ico" type="button" onclick="TMG.aree.splice('+i+',1);tmgRender()" aria-label="Elimina l\'area" title="Elimina l\'area">'+tmSvg(TM_IC_X)+'</button></div>'; }).join('')+
+    '<div class="tmfoot" style="margin-top:12px"><span class="tmerr" id="tmgAreeErr" role="alert"></span><button class="tmb ghost" type="button" onclick="TMG.aree.push({k:\'\',t:\'\',c:\'ardesia\'});tmgRender()">Aggiungi area</button>'+
+    '<button class="tmb" type="button" onclick="tmAreeSalva()">Salva le aree</button></div></div>';
+}
+async function tmAreeSalva(){
+  var visti={}, L=[]; (TMG.aree||[]).forEach(function(x){ var t=(''+(x.t||'')).trim(); if(!t) return; var k=x.k||tmSlug(t), n=2; while(visti[k]) k=(x.k||tmSlug(t)).slice(0,21)+'-'+(n++); visti[k]=1; L.push({k:k, t:t.slice(0,30), c:x.c||'ardesia'}); });
+  if(!L.length){ tmErr('tmgAreeErr','Lascia almeno un\'area.'); return; } if(L.length>12){ tmErr('tmgAreeErr','Al massimo 12 aree.'); return; }
+  /* i tag di un'area eliminata diventano «Per tutti» */
+  var cambiati=false, tag=tmTagLista().map(function(x){ if(x.a && !visti[x.a]){ cambiati=true; return {k:x.k, t:x.t, a:''}; } return {k:x.k, t:x.t, a:x.a}; });
+  var v=Object.assign({},tmImp(),{aree:L}); if(cambiati) v.tag=tag;
+  var r; try{ r=await SB.from('impostazioni').upsert({chiave:'team', valore:v, updated_at:new Date().toISOString(), updated_by:USER.email}); }catch(e){ r={error:e}; }
+  if(r.error){ tmErr('tmgAreeErr','Salvataggio non riuscito: '+(r.error.message||r.error)); return; }
+  IMP.team=v; TMG.aree=null; TMG.tag=null; toast('Aree salvate'); tmgRender();
+}
+/* ================= v4.35: VISTA DEL TECNICO · clienti da servire e prodotti senza prezzi =================
+   I dati arrivano da due funzioni del database (patch 3m) che restituiscono solo ciò che serve a installare e assistere:
+   niente dati fiscali, IBAN, condizioni, note, documenti, prezzi. */
+var TEC={tab:'cli', cli:null, prod:null, q:'', err:''};
+function tecPulisci(){ try{ if(USER) localStorage.removeItem(LSKEY+'_'+USER.id); }catch(e){} }
+async function tecHome(){
+  var box=$('hubTec'); if(!box) return; var on=isTecnico() && !!(sbConnected && SB); box.classList.toggle('hide',!on);
+  if(!on){ TEC.cli=null; TEC.prod=null; return; }
+  if(!TEC.cli) await tecCarica('cli'); setText('tcCntCli',TEC.cli?TEC.cli.length:'—');
+}
+async function tecCarica(t){
+  TEC.err='';
+  try{ var r=await SB.rpc(t==='cli'?'clienti_tecnico':'listino_tecnico');
+    if(r.error) TEC.err=/PGRST202|schema cache|Could not find the function/i.test((r.error.message||'')+(r.error.code||''))?'Serve l\'aggiornamento del database (patch 3m).':((r.error.message||'')+'').replace(/^TEAM:\s*/,'');
+    else TEC[t]=r.data||[]; }catch(e){ TEC.err=(e&&e.message)||''+e; }
+}
+async function tecApri(tab){
+  if(!isStaff()) return; TEC.tab=tab==='prod'?'prod':'cli'; TEC.q=''; showView('tec'); tecRender();
+  if(!TEC[TEC.tab]){ await tecCarica(TEC.tab); tecRender(); }
+}
+function tecTab(t){ TEC.tab=t; TEC.q=''; tecRender(); if(!TEC[t]) tecCarica(t).then(tecRender); }
+function tecIndirizzo(via,cap,citta,prov){ var a=[(via||'').trim(), [(cap||'').trim(),(citta||'').trim()].filter(Boolean).join(' ')+((prov||'').trim()?' ('+(prov||'').trim()+')':'')].filter(function(x){ return x && x.trim(); }); return a.join(', '); }
+function tecAssistenza(c){
+  var L=(Array.isArray(c.assistenza)?c.assistenza:[]).filter(function(x){ return x && x.al; }).sort(function(a,b){ return (''+b.al).localeCompare(''+a.al); }), x=L[0]; if(!x) return '';
+  var oggi=isoToday(), att=(''+x.al)>=oggi;
+  return '<span class="tmchip '+(att?'s-inviato':'s-dafare')+'">'+(att?'In assistenza':'Fuori assistenza')+'</span> <span class="no-i18n">'+esc((x.pacchetto||'')+(x.pacchetto?' · ':'')+tmGM(''+x.al)+'/'+(''+x.al).slice(0,4))+'</span>';
+}
+function tecCliHtml(c){
+  var sede=tecIndirizzo(c.sede,c.cap,c.citta,c.prov), dest=tecIndirizzo(c.dest,c.dest_cap,c.dest_citta,c.dest_prov), dove=dest||sede;
+  var tel=(Array.isArray(c.telefoni)?c.telefoni:[]).map(function(t){ return typeof t==='string'?{n:t}:{n:t&&(t.n||t.numero||t.tel||''), l:t&&(t.l||t.nota||t.nome||'')}; }).filter(function(t){ return (''+(t.n||'')).trim(); });
+  var em=[c.email].concat((Array.isArray(c.emails)?c.emails:[]).map(function(e){ return typeof e==='string'?e:(e&&(e.e||e.email||'')); })).filter(function(e,i,a){ return e && /@/.test(e) && a.indexOf(e)===i; });
+  var ref=[c.referente,c.referente2].filter(function(x){ return (x||'').trim(); }).join(' · ');
+  var h='<div class="tmrow"><div class="tmmain"><div class="tmt"><span class="no-i18n">'+esc(c.ragione||'')+'</span></div>';
+  if(sede) h+='<div class="tmd"><span>Sede</span>: <span class="tck no-i18n">'+esc(sede)+'</span></div>';
+  if(dest && dest!==sede) h+='<div class="tmd"><span>Destinazione</span>: <span class="tck no-i18n">'+esc(dest)+'</span></div>';
+  if(ref) h+='<div class="tmd"><span>Referente</span>: <span class="tck no-i18n">'+esc(ref)+'</span></div>';
+  if(tel.length || em.length) h+='<div class="tmd tcl">'+tel.map(function(t){ return '<a class="no-i18n" href="tel:'+esc((''+t.n).replace(/[^+\d]/g,''))+'">'+esc(t.n)+(t.l?' · '+esc(t.l):'')+'</a>'; }).join('')+
+    em.map(function(e){ return '<a class="no-i18n" href="mailto:'+esc(e)+'">'+esc(e)+'</a>'; }).join('')+'</div>';
+  var ass=tecAssistenza(c); if(ass) h+='<div class="tmd">'+ass+'</div>';
+  h+='</div><div class="tmacts">'+(tel.length?'<a class="tmb ghost" href="tel:'+esc((''+tel[0].n).replace(/[^+\d]/g,''))+'">Chiama</a>':'')+
+    (dove?'<a class="tmb ghost" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(dove)+'">Mappa</a>':'')+'</div></div>';
+  return h;
+}
+function tecListaHtml(){
+  var q=(TEC.q||'').toLowerCase().trim(), L=TEC[TEC.tab];
+  if(TEC.err && !L) return '<div class="tmcard tmempty"><span>Elenco non disponibile.</span> <span class="no-i18n">'+esc(TEC.err)+'</span></div>';
+  if(!L) return '<div class="tmcard tmempty">Caricamento…</div>';
+  if(TEC.tab==='cli'){
+    var v=L.filter(function(c){ return !q || [c.ragione,c.sede,c.citta,c.dest,c.dest_citta,c.referente,c.referente2,JSON.stringify(c.telefoni||[])].join(' ').toLowerCase().indexOf(q)>=0; });
+    return v.length?'<div class="tmlist">'+v.map(tecCliHtml).join('')+'</div>':'<div class="tmcard tmempty">'+(q?'Nessun cliente corrisponde alla ricerca.':'Nessun cliente in elenco.')+'</div>';
+  }
+  var p=L.filter(function(i){ return !q || [i.nome,i.codice,i.model,i.contenuto,i.specs,i.cat,i.gruppo].join(' ').toLowerCase().indexOf(q)>=0; }), h='', ult=null;
+  if(!p.length) return '<div class="tmcard tmempty">'+(q?'Nessun prodotto corrisponde alla ricerca.':'Nessun prodotto in elenco.')+'</div>';
+  p.forEach(function(i){ var g=[i.cat,i.gruppo].filter(function(x){ return (x||'').trim(); }).join(' · ');
+    if(g!==ult){ if(ult!==null) h+='</div>'; h+='<div class="tcgh no-i18n">'+esc(g||'—')+'</div><div class="tmlist">'; ult=g; }
+    h+='<div class="tmrow"><div class="tmmain"><div class="tmt"><span class="no-i18n">'+esc(i.nome||'')+'</span>'+(i.codice?'<span class="tmchip no-i18n">'+esc(i.codice)+'</span>':'')+(i.model&&i.model!==i.codice?'<span class="tmchip no-i18n">'+esc(i.model)+'</span>':'')+(i.unita?'<span class="tmchip no-i18n">'+esc(i.unita)+'</span>':'')+'</div>'+
+      (i.contenuto?'<div class="tmd no-i18n">'+esc(i.contenuto)+'</div>':'')+(i.specs?'<div class="tmd no-i18n">'+esc(i.specs)+'</div>':'')+'</div></div>'; });
+  return h+'</div>';
+}
+function tecRender(){
+  var b=$('tcBody'); if(!b) return; var tabs=[['cli','Clienti'],['prod','Prodotti']];
+  b.innerHTML='<div class="tcbar"><div class="tmtabs" role="tablist">'+tabs.map(function(t){ var n=TEC[t[0]]; return '<button type="button" role="tab" aria-selected="'+(TEC.tab===t[0])+'" class="'+(TEC.tab===t[0]?'on':'')+'" onclick="tecTab(\''+t[0]+'\')"><span>'+t[1]+'</span>'+
+      (n?'<span class="tmn no-i18n">'+n.length+'</span>':'')+'</button>'; }).join('')+'</div>'+
+    '<input class="tmin" type="search" id="tcQ" aria-label="'+esc(T('Cerca'))+'" placeholder="'+esc(T(TEC.tab==='cli'?'Cerca cliente, città, referente, telefono':'Cerca prodotto, codice, modello'))+'" value="'+esc(TEC.q)+'" oninput="TEC.q=this.value;$(\'tcLista\').innerHTML=tecListaHtml();try{ if(i18nIdx()>=0) i18nWalk($(\'tcLista\')); }catch(e){}"></div>'+
+    '<p class="tmhint" style="margin:0 2px 12px">'+(TEC.tab==='cli'?'Solo ciò che serve per andare dal cliente: indirizzo, referente, telefoni e assistenza registrata. Per condizioni, documenti e pagamenti rivolgiti a un commerciale.':'I prodotti attivi a listino, senza prezzi. Per prezzi e offerte rivolgiti a un commerciale.')+'</p>'+
+    '<div id="tcLista">'+tecListaHtml()+'</div>';
+  try{ if(i18nIdx()>=0) i18nWalk(b); }catch(e){}
 }
 /* ================= GESTIONALE DEL TEAM ================= */
 var TMG={tab:'cal', anno:0, mese:0, rie:'ferie', rieAnno:0, utenti:null, carico:false, bmese:''};
@@ -20747,6 +21026,7 @@ function tmgImpHtml(){
     '<label class="tmf"><span>WhatsApp (con prefisso, es. 39…)</span><input class="tmin" id="tmiWa" inputmode="tel" maxlength="20" value="'+esc(i.hr_wa||'')+'"></label></div></div>'+
     '<div class="tmh2"><span>Segnalazioni</span></div><div class="tmcard"><label class="tmf"><span>Link del portale Supsis dove si registrano le segnalazioni</span><input class="tmin" id="tmiSupsis" inputmode="url" maxlength="400" placeholder="https://…" value="'+esc(i.supsis_url||'')+'"></label>'+
     '<div class="tmfoot" style="margin-top:12px"><span class="tmerr" id="tmiErr" role="alert"></span><button class="tmb" type="button" onclick="tmImpSalva()">Salva le impostazioni</button></div></div>';
+  h+=tmgAreeHtml();
   h+=tmgTagHtml();
   h+='<div class="tmh2"><span>Chiusure, smartworking e festività locali</span></div><div class="tmcard" id="tmgChiusBox"><p class="tmhint">La chiusura aziendale vale come ferie per tutti. Lo smartworking è un giorno di lavoro da remoto per tutti: non è un\'assenza. Il festivo locale (es. il patrono) è un giorno in cui non si lavora e non conta come ferie.</p>'+
     '<div class="tmgrid" style="margin-top:12px"><label class="tmf full"><span>Titolo</span><input class="tmin" id="tmcTitolo" maxlength="120" placeholder="es. Chiusura estiva"></label>'+
@@ -21538,10 +21818,10 @@ function portaleCoperture(){
 function portaleAssStato(){ try{ return statoCoperture(portaleCoperture()); }catch(e){ console.warn('portale: assistenza',e); return {k:'nessuna',tutte:[]}; } }
 var PT_ASS_T={attiva:'Attiva', scadenza:'In scadenza', scaduta:'Scaduta', nessuna:'Non attiva'};
 function portaleAssChip(st){ var k=PT_ASS_T[st.k]?st.k:'nessuna'; return '<span class="ptchip as-'+k+'">'+PT_ASS_T[k]+'</span>'; }
-/* una riga per l'intestazione: «Assistenza attiva fino al 12/03/2027» */
+/* una riga per l'intestazione: «In assistenza fino al 12/03/2027» */
 function portaleAssBreve(st){
-  if(st.k==='scaduta') return 'Assistenza scaduta il '+isoFmt(st.c.al);
-  if(st.k==='attiva'||st.k==='scadenza') return st.daIniziare ? 'Assistenza dal '+isoFmt(st.c.dal) : 'Assistenza attiva fino al '+isoFmt(st.c.al);
+  if(st.k==='scaduta') return 'Fuori assistenza il '+isoFmt(st.c.al);
+  if(st.k==='attiva'||st.k==='scadenza') return st.daIniziare ? 'Assistenza dal '+isoFmt(st.c.dal) : 'In assistenza fino al '+isoFmt(st.c.al);
   return '';
 }
 function portaleAssHtml(){
@@ -21989,7 +22269,93 @@ async function portAssElimina(){
                [/^aperto (\d+) volte$/, 'opened $1 times', '$1 kez açıldı', '$1-mal geöffnet']);
 })();
 
-var APP_VERSION='v4.34.0';
+/* ---- v4.35: testi nuovi (Tecnico, Super Admin, eliminazione account, aree) in EN, TR, DE ---- */
+(function(){
+  var N={
+    "Installazioni e assistenza":["Installations and support", "Kurulum ve destek", "Installationen und Support"],
+    "Clienti da servire":["Customers to serve", "Hizmet verilecek müşteriler", "Zu betreuende Kunden"],
+    "Indirizzo, referente e telefoni per installazioni e assistenza":["Address, contact person and phone numbers for installations and support", "Kurulum ve destek için adres, ilgili kişi ve telefonlar", "Adresse, Ansprechpartner und Telefonnummern für Installationen und Support"],
+    "Prodotti a listino":["Products in the price list", "Fiyat listesindeki ürünler", "Produkte der Preisliste"],
+    "Nomi, codici e contenuto dei prodotti, senza prezzi":["Product names, codes and contents, without prices", "Ürün adları, kodları ve içerikleri, fiyatsız", "Produktnamen, Codes und Inhalt, ohne Preise"],
+    "Clienti da servire e prodotti a listino, senza prezzi":["Customers to serve and products in the price list, without prices", "Hizmet verilecek müşteriler ve fiyat listesindeki ürünler, fiyatsız", "Zu betreuende Kunden und Produkte der Preisliste, ohne Preise"],
+    "Cerca cliente, città, referente, telefono":["Search customer, city, contact, phone", "Müşteri, şehir, ilgili kişi, telefon ara", "Kunde, Ort, Ansprechpartner, Telefon suchen"],
+    "Cerca prodotto, codice, modello":["Search product, code, model", "Ürün, kod, model ara", "Produkt, Code, Modell suchen"],
+    "Solo ciò che serve per andare dal cliente: indirizzo, referente, telefoni e assistenza registrata. Per condizioni, documenti e pagamenti rivolgiti a un commerciale.":["Only what you need to visit the customer: address, contact person, phone numbers and recorded support. For terms, documents and payments ask a sales colleague.", "Yalnızca müşteriye gitmek için gerekenler: adres, ilgili kişi, telefonlar ve kayıtlı destek. Koşullar, belgeler ve ödemeler için bir satış temsilcisine başvurun.", "Nur was für den Kundenbesuch nötig ist: Adresse, Ansprechpartner, Telefonnummern und erfasster Support. Für Konditionen, Dokumente und Zahlungen wende dich an den Vertrieb."],
+    "I prodotti attivi a listino, senza prezzi. Per prezzi e offerte rivolgiti a un commerciale.":["The active products in the price list, without prices. For prices and quotes ask a sales colleague.", "Fiyat listesindeki etkin ürünler, fiyatsız. Fiyatlar ve teklifler için bir satış temsilcisine başvurun.", "Die aktiven Produkte der Preisliste, ohne Preise. Für Preise und Angebote wende dich an den Vertrieb."],
+    "In assistenza":["Under support", "Destek kapsamında", "Im Support"],
+    "Fuori assistenza":["Out of support", "Destek kapsamı dışında", "Außerhalb des Supports"],
+    "Elenco non disponibile.":["List not available.", "Liste kullanılamıyor.", "Liste nicht verfügbar."],
+    "Nessun cliente corrisponde alla ricerca.":["No customer matches the search.", "Aramayla eşleşen müşteri yok.", "Kein Kunde entspricht der Suche."],
+    "Nessun cliente in elenco.":["No customers in the list.", "Listede müşteri yok.", "Keine Kunden in der Liste."],
+    "Nessun prodotto corrisponde alla ricerca.":["No product matches the search.", "Aramayla eşleşen ürün yok.", "Kein Produkt entspricht der Suche."],
+    "Nessun prodotto in elenco.":["No products in the list.", "Listede ürün yok.", "Keine Produkte in der Liste."],
+    "Report, Gestionale, clienti da servire e prodotti senza prezzi. Non vede preventivi, ordini, contratti e pagamenti.":["Reports, Team management, customers to serve and products without prices. Cannot see quotes, orders, contracts or payments.", "Raporlar, Ekip yönetimi, hizmet verilecek müşteriler ve fiyatsız ürünler. Teklifleri, siparişleri, sözleşmeleri ve ödemeleri görmez.", "Berichte, Teamverwaltung, zu betreuende Kunden und Produkte ohne Preise. Sieht keine Angebote, Aufträge, Verträge und Zahlungen."],
+    "Utenti dei partner: inviti, ruoli, password. Gli utenti del team li gestisce un Super Admin":["Partner users: invitations, roles, passwords. Team users are managed by a Super Admin", "Partner kullanıcıları: davetler, roller, parolalar. Ekip kullanıcılarını bir Super Admin yönetir", "Partner-Benutzer: Einladungen, Rollen, Passwörter. Team-Benutzer verwaltet ein Super Admin"],
+    "Compili il report settimanale, con note e segnalazioni":["You fill in the weekly report, with notes and issue reports", "Haftalık raporu notlar ve bildirimlerle doldurursunuz", "Du füllst den Wochenbericht aus, mit Notizen und Meldungen"],
+    "Usi il Gestionale: calendario, ferie, permessi e le tue richieste":["You use Team management: calendar, holidays, leave and your requests", "Ekip yönetimini kullanırsınız: takvim, izinler ve talepleriniz", "Du nutzt die Teamverwaltung: Kalender, Urlaub, Freistellungen und deine Anträge"],
+    "Consulti i clienti da servire: indirizzo, referente e telefoni":["You look up the customers to serve: address, contact person and phone numbers", "Hizmet verilecek müşterilere bakarsınız: adres, ilgili kişi ve telefonlar", "Du siehst die zu betreuenden Kunden: Adresse, Ansprechpartner und Telefonnummern"],
+    "Consulti i prodotti a listino, senza prezzi":["You look up the products in the price list, without prices", "Fiyat listesindeki ürünlere fiyatsız bakarsınız", "Du siehst die Produkte der Preisliste, ohne Preise"],
+    "Non vedi preventivi, ordini, contratti, pagamenti e fatture":["You cannot see quotes, orders, contracts, payments or invoices", "Teklifleri, siparişleri, sözleşmeleri, ödemeleri ve faturaları görmezsiniz", "Du siehst keine Angebote, Aufträge, Verträge, Zahlungen und Rechnungen"],
+    "Gestisci gli utenti dei partner; gli utenti del team li gestisce un Super Admin":["You manage partner users; team users are managed by a Super Admin", "Partner kullanıcılarını yönetirsiniz; ekip kullanıcılarını bir Super Admin yönetir", "Du verwaltest die Partner-Benutzer; Team-Benutzer verwaltet ein Super Admin"],
+    "Sei Super Admin: gestisci gli utenti del team, assegni il livello Super Admin ed elimini gli account":["You are a Super Admin: you manage team users, assign the Super Admin level and delete accounts", "Super Admin'siniz: ekip kullanıcılarını yönetir, Super Admin düzeyini atar ve hesapları silersiniz", "Du bist Super Admin: Du verwaltest die Team-Benutzer, vergibst die Stufe Super Admin und löschst Konten"],
+    "Lo gestisce un Super Admin":["Managed by a Super Admin", "Bir Super Admin yönetir", "Wird von einem Super Admin verwaltet"],
+    "Gli utenti del team li gestisce un Super Admin":["Team users are managed by a Super Admin", "Ekip kullanıcılarını bir Super Admin yönetir", "Team-Benutzer verwaltet ein Super Admin"],
+    "Livello, area ed eliminazione":["Level, area and deletion", "Düzey, alan ve silme", "Stufe, Bereich und Löschung"],
+    "Decide quali tag del report vede per primi. Non dà e non toglie accessi.":["Decides which report tags they see first. It neither grants nor removes access.", "Raporda hangi etiketleri önce göreceğini belirler. Erişim vermez ve kaldırmaz.", "Legt fest, welche Berichts-Tags zuerst erscheinen. Gewährt und entzieht keinen Zugriff."],
+    "Gestisce gli utenti del team: inviti, ruoli, sospensioni, eliminazioni. Deve restarne sempre almeno uno.":["Manages team users: invitations, roles, suspensions, deletions. There must always be at least one.", "Ekip kullanıcılarını yönetir: davetler, roller, askıya almalar, silmeler. Her zaman en az bir tane kalmalıdır.", "Verwaltet die Team-Benutzer: Einladungen, Rollen, Sperrungen, Löschungen. Es muss immer mindestens einer bleiben."],
+    "Togli il livello":["Remove the level", "Düzeyi kaldır", "Stufe entziehen"],
+    "Rendi Super Admin":["Make Super Admin", "Super Admin yap", "Zum Super Admin machen"],
+    "Elimina account":["Delete account", "Hesabı sil", "Konto löschen"],
+    "L'account non potrà più entrare e non si recupera. Documenti, report e registro delle attività restano.":["The account will no longer be able to sign in and cannot be recovered. Documents, reports and the activity log remain.", "Hesap artık giriş yapamaz ve geri alınamaz. Belgeler, raporlar ve etkinlik kaydı kalır.", "Das Konto kann sich nicht mehr anmelden und lässt sich nicht wiederherstellen. Dokumente, Berichte und das Aktivitätsprotokoll bleiben erhalten."],
+    "Per confermare scrivi l'email dell'account:":["To confirm, type the account's email:", "Onaylamak için hesabın e-postasını yazın:", "Zur Bestätigung die E-Mail des Kontos eingeben:"],
+    "Email dell'account da eliminare":["Email of the account to delete", "Silinecek hesabın e-postası", "E-Mail des zu löschenden Kontos"],
+    "email dell'account":["account email", "hesap e-postası", "E-Mail des Kontos"],
+    "Elimina definitivamente":["Delete permanently", "Kalıcı olarak sil", "Endgültig löschen"],
+    "È l'ultimo Super Admin attivo: assegna prima il livello a un altro amministratore.":["This is the last active Super Admin: assign the level to another administrator first.", "Bu son etkin Super Admin: önce düzeyi başka bir yöneticiye atayın.", "Das ist der letzte aktive Super Admin: Vergib die Stufe zuerst an einen anderen Administrator."],
+    "Scrivi l'email dell'account, esattamente com'è.":["Type the account's email exactly as it is.", "Hesabın e-postasını tam olarak olduğu gibi yazın.", "Gib die E-Mail des Kontos genau so ein, wie sie ist."],
+    "Troppe operazioni in poco tempo: riprova più tardi.":["Too many operations in a short time: try again later.", "Kısa sürede çok fazla işlem: daha sonra tekrar deneyin.", "Zu viele Vorgänge in kurzer Zeit: Versuch es später erneut."],
+    "Operazione non permessa: serve un Super Admin con la verifica in due passaggi completata, e almeno un Super Admin deve restare.":["Operation not allowed: it takes a Super Admin with two-step verification completed, and at least one Super Admin must remain.", "İşleme izin verilmiyor: iki adımlı doğrulamayı tamamlamış bir Super Admin gerekir ve en az bir Super Admin kalmalıdır.", "Vorgang nicht erlaubt: Nötig ist ein Super Admin mit abgeschlossener Zwei-Faktor-Bestätigung, und mindestens ein Super Admin muss bleiben."],
+    "La funzione \"lp-accessi\" su Supabase non è aggiornata: per eliminare un account va pubblicata la versione v4.35.":["The \"lp-accessi\" function on Supabase is not up to date: to delete an account, version v4.35 must be published.", "Supabase'deki \"lp-accessi\" işlevi güncel değil: bir hesabı silmek için v4.35 sürümü yayımlanmalıdır.", "Die Funktion \"lp-accessi\" auf Supabase ist nicht aktuell: Zum Löschen eines Kontos muss die Version v4.35 veröffentlicht werden."],
+    "Livello Super Admin assegnato":["Super Admin level assigned", "Super Admin düzeyi atandı", "Stufe Super Admin vergeben"],
+    "Livello Super Admin tolto":["Super Admin level removed", "Super Admin düzeyi kaldırıldı", "Stufe Super Admin entzogen"],
+    "Account eliminato":["Account deleted", "Hesap silindi", "Konto gelöscht"],
+    "Area aggiornata":["Area updated", "Alan güncellendi", "Bereich aktualisiert"],
+    "Aree del team":["Team areas", "Ekip alanları", "Team-Bereiche"],
+    "L'area raggruppa le persone e i tag: decide quali tag vengono proposti per primi nel report. Non dà e non toglie accessi. Se elimini un'area, i suoi tag diventano «Per tutti» e chi la aveva resta senza area.":["The area groups people and tags: it decides which tags are suggested first in the report. It neither grants nor removes access. If you delete an area, its tags become «For everyone» and whoever had it is left without an area.", "Alan, kişileri ve etiketleri gruplar: raporda hangi etiketlerin önce önerileceğini belirler. Erişim vermez ve kaldırmaz. Bir alanı silerseniz etiketleri «Herkes için» olur ve o alana sahip olanlar alansız kalır.", "Der Bereich gruppiert Personen und Tags: Er legt fest, welche Tags im Bericht zuerst vorgeschlagen werden. Er gewährt und entzieht keinen Zugriff. Wenn du einen Bereich löschst, werden seine Tags zu «Für alle», und wer ihn hatte, bleibt ohne Bereich."],
+    "Nome dell'area":["Area name", "Alan adı", "Name des Bereichs"],
+    "Elimina l'area":["Delete the area", "Alanı sil", "Bereich löschen"],
+    "Aggiungi area":["Add area", "Alan ekle", "Bereich hinzufügen"],
+    "Salva le aree":["Save the areas", "Alanları kaydet", "Bereiche speichern"],
+    "Lascia almeno un'area.":["Keep at least one area.", "En az bir alan bırakın.", "Lass mindestens einen Bereich."],
+    "Al massimo 12 aree.":["12 areas at most.", "En fazla 12 alan.", "Höchstens 12 Bereiche."],
+    "Aree salvate":["Areas saved", "Alanlar kaydedildi", "Bereiche gespeichert"],
+    "Senza area":["No area", "Alansız", "Ohne Bereich"],
+    "Verde acqua":["Teal", "Turkuaz", "Türkis"],
+    "Terracotta":["Terracotta", "Kiremit", "Terrakotta"],
+    "Sopralluoghi e consegne":["Site surveys and deliveries", "Keşifler ve teslimatlar", "Besichtigungen und Lieferungen"],
+    "Hardware e riparazioni":["Hardware and repairs", "Donanım ve onarımlar", "Hardware und Reparaturen"],
+    "Configurazione e collaudo":["Setup and testing", "Yapılandırma ve test", "Konfiguration und Abnahme"],
+    "Formazione al cliente":["Customer training", "Müşteri eğitimi", "Kundenschulung"],
+    "Tecnico":["Technician", "Teknisyen", "Techniker"],
+    "Tecnici":["Technicians", "Teknisyenler", "Techniker"],
+    "Cerca":["Search", "Ara", "Suchen"],
+    "Sede":["Office", "Merkez", "Sitz"],
+    "Chiama":["Call", "Ara", "Anrufen"],
+    "Mappa":["Map", "Harita", "Karte"],
+    "Colore":["Colour", "Renk", "Farbe"],
+    "Viola":["Purple", "Mor", "Violett"],
+    "Magenta":["Magenta", "Macenta", "Magenta"],
+    "Ardesia":["Slate", "Arduvaz", "Schiefer"],
+    "Blu":["Blue", "Mavi", "Blau"],
+    "Verde":["Green", "Yeşil", "Grün"],
+    "Oliva":["Olive", "Zeytin", "Oliv"],
+    "Prodotti":["Products", "Ürünler", "Produkte"],
+    "Destinazione":["Destination", "Teslimat adresi", "Lieferadresse"]
+  };
+  for(var k in N){ var a=I18N[k]; if(!a) I18N[k]=N[k]; else { if(a[0]==null) a[0]=N[k][0]; if(a[1]==null) a[1]=N[k][1]; if(a[2]==null) a[2]=N[k][2]; } }
+})();
+
+var APP_VERSION='v4.35.0';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
