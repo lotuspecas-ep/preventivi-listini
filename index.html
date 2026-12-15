@@ -1736,6 +1736,69 @@
     .pfbk{grid-template-columns:1fr}
   }
   @media print{ .umenu,.udrop{display:none !important} }
+  /* ================= v4.29: anagrafica da completare, notifiche ================= */
+  .ff.ffman .box{border-color:#E3B04B;box-shadow:0 0 0 3px rgba(227,176,75,.18);background:#FFFCF4}
+  .ff.fferr .box{border-color:#D9534F;box-shadow:0 0 0 3px rgba(217,83,79,.14);background:#FFF7F6}
+  .ff.ffman>span:first-child{color:#8A5A12} .ff.fferr>span:first-child{color:#9A2B1E}
+  .fiscbox>b{margin-top:2px}
+  .fiscchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+  .fiscchip{border:1px solid #F0D9A6;background:#fff;color:#7A4E0B;border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;min-height:30px;text-align:left}
+  .fiscchip:hover,.fiscchip:focus-visible{background:#FFF1D6;outline:0}
+  .fiscchip.err{border-color:#F2B8B0;color:#8E2A1C} .fiscchip.err:hover{background:#FDECEA}
+  .nbox{position:relative}
+  .nbox.hide{display:none}
+  .nbell{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;
+    transition:border-color .12s,box-shadow .12s}
+  .nbell:hover,.nbell[aria-expanded="true"]{border-color:var(--teal);box-shadow:0 2px 10px rgba(14,95,93,.10)}
+  .nbell:focus-visible{outline:3px solid color-mix(in srgb,var(--teal) 45%,transparent);outline-offset:2px}
+  .nbadge{position:absolute;top:-3px;right:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#D9412F;color:#fff;font-size:11px;font-weight:700;
+    line-height:19px;text-align:center;box-shadow:0 0 0 2px #fff}
+  .nbadge.hide{display:none}
+  .ndrop{position:absolute;right:0;top:calc(100% + 8px);z-index:71;width:min(380px,calc(100vw - 24px));background:#fff;border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 16px 44px rgba(22,34,31,.16);overflow:hidden}
+  .ndrop.hide{display:none}
+  .ndh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid #E4ECEA}
+  .ndh b{font-size:14.5px;font-weight:600}
+  .ndl{max-height:min(420px,60vh);overflow:auto;padding:4px}
+  .ndf{display:block;width:100%;border:0;border-top:1px solid #E4ECEA;background:var(--tint2);padding:11px;font:inherit;font-size:13px;font-weight:600;color:var(--teal-deep);cursor:pointer;min-height:44px}
+  .ndf:hover{background:var(--tint)}
+  .ntr{display:flex;align-items:flex-start;gap:11px;width:100%;border:0;background:transparent;text-align:left;padding:10px;border-radius:10px;font:inherit;color:var(--ink);cursor:pointer;position:relative}
+  .ntr:hover,.ntr:focus-visible{background:var(--tint2);outline:0}
+  .ntr.nuova{background:#F3FAF8}
+  .ntr.nuova::after{content:'';position:absolute;right:10px;bottom:12px;width:8px;height:8px;border-radius:50%;background:var(--teal)}
+  .ntic{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;color:#7a4b00;background:#FCEBB8}
+  .ntr.t-sepa .ntic{color:#0d4466;background:#DCEFFB}
+  .ntr.t-pagamento_ko .ntic,.ntr.t-rifiutato .ntic{color:#8E2A1C;background:#FDE3DF}
+  .ntr.t-firmato .ntic,.ntr.t-accettato .ntic{color:#145A3A;background:#DDF2E6}
+  .ntt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .ntt1{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .ntt1 b{font-size:12.5px;color:var(--teal-deep);font-weight:600}
+  .ntimp{font-size:14px;font-weight:800}
+  .ntcli{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ntt small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ntq{flex:0 0 auto;font-size:11.5px;color:var(--muted);white-space:nowrap;padding-top:2px}
+  .ntr.nuova .ntq{padding-right:12px}
+  .ntcar{padding:14px}
+  .ntvuoto{display:flex;flex-direction:column;align-items:center;gap:4px;padding:26px 16px;text-align:center;color:var(--muted)}
+  .ntvuoto span{font-size:26px} .ntvuoto b{color:var(--ink);font-size:14px;font-weight:600} .ntvuoto small{font-size:12.5px;max-width:300px}
+  #viewNotifiche .listwrap.ntwrap{max-width:860px;margin-left:auto;margin-right:auto}
+  .ntlist{display:flex;flex-direction:column;gap:14px;margin-top:6px}
+  .ntday{background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px}
+  .ntdh{margin:0;padding:10px 10px 6px;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .ntmore{display:flex;justify-content:center;margin:14px 0 30px}
+  .ntmore.hide{display:none}
+  .cashcard.doc .cashic{color:#145A3A;background:radial-gradient(circle at 35% 30%,#ecfbf2,#8fd6ae 58%,#3f9a6a);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12),0 3px 8px rgba(63,154,106,.3)}
+  .cashcard.ko .cashic{color:#7a1d12;background:radial-gradient(circle at 35% 30%,#fff0ee,#f2a79c 58%,#c85a4b);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12),0 3px 8px rgba(200,90,75,.3)}
+  .cashcard.doc .cashspark,.cashcard.ko .cashspark{display:none}
+  .cashcard.doc .cashbar{background:linear-gradient(90deg,var(--teal),#8fd6ae)}
+  .cashcard.ko .cashbar{background:linear-gradient(90deg,#c85a4b,#f2a79c)}
+  @media (max-width:760px){ .nbell{width:40px;height:40px} .ndrop{position:fixed;left:12px;right:12px;top:70px;width:auto} }
+  @media (max-width:520px){ .hubhead{gap:10px} .hubright{gap:6px} .nbell{width:36px;height:36px} .nbadge{top:-4px;right:-5px} }
+  @media (max-width:430px){ .hubt{font-size:18px} }
+  @media (max-width:380px){ .hubt{font-size:16px} .hubhead .hublogo{height:32px} }
+  @media (max-width:520px){ .ntq{font-size:11px} .ntr{padding:9px 8px;gap:9px} .ntic{flex-basis:30px;height:30px;font-size:13px} }
+  @media print{ .nbox,.ndrop{display:none !important} }
+
 
   /* ================= v4.7: logo, Home, Pagamenti, sezioni vuote ================= */
   #viewHub.active{display:flow-root}
@@ -2981,6 +3044,16 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
         <button class="health" type="button" id="healthChip" onclick="runHealth(true)" title="Controlla lo stato del sistema">
           <span class="hdot"></span><span id="healthTxt">Verifica in corso…</span>
         </button>
+        <div class="nbox hide" id="notifBox">
+          <button class="nbell" type="button" id="notifBtn" onclick="notifToggle()" aria-haspopup="dialog" aria-expanded="false" aria-controls="notifDrop" title="Notifiche" aria-label="Notifiche">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="nbadge hide no-i18n" id="notifBadge">0</span>
+          </button>
+          <div class="ndrop hide" id="notifDrop" role="dialog" aria-label="Notifiche">
+            <div class="ndh"><b>Notifiche</b><button class="lnk" type="button" onclick="openNotifiche()">Vedi tutte</button></div>
+            <div class="ndl" id="notifList"></div>
+            <button class="ndf" type="button" onclick="openNotifiche()">Apri la schermata Notifiche</button>
+          </div>
+        </div>
         <div class="umenu" id="userMenuBox">
           <button class="uchip" type="button" id="hubUser" onclick="toggleUserMenu()" aria-haspopup="menu" aria-expanded="false" aria-controls="userMenu" title="Il mio profilo">
             <span class="avatar" id="hubAvatar"><span id="hubAvatarIni">·</span></span>
@@ -2991,6 +3064,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
             <div class="udh"><b id="umNome" class="no-i18n">—</b><span id="umEmail" class="no-i18n">—</span><small id="umRuolo">—</small></div>
             <button class="mi" type="button" role="menuitem" onclick="userMenuGo('profilo')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Il mio profilo</button>
             <button class="mi" type="button" role="menuitem" onclick="userMenuGo('backup')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>Dati e backup</button>
+            <button class="mi" type="button" role="menuitem" onclick="userMenuGo('notifiche')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Notifiche</button>
             <button class="mi" type="button" role="menuitem" onclick="userMenuGo('guida')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17h.01"/></svg>Guida introduttiva</button>
             <div class="udlang"><span>Lingua</span><div class="langsw" aria-label="Lingua"></div></div>
             <hr>
@@ -3575,6 +3649,24 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
     <footer class="ptfoot" id="ptFoot">Lotus Pecas Italia S.r.l. · P.IVA IT14273320961 · Viale Sabotino 19/2, 20135 Milano (MI)<br>
       <a href="termini.html" target="_blank" rel="noopener" onclick="portaleEvento('legale',{titolo:'Termini e condizioni'})">Termini e condizioni</a> ·
       <a href="privacy.html" target="_blank" rel="noopener" onclick="portaleEvento('legale',{titolo:'Informativa privacy'})">Privacy</a></footer>
+  </div>
+</div>
+<div id="viewNotifiche" class="view">
+  <div class="listwrap ntwrap">
+    <div class="lhead">
+      <button class="tb ghost dark navback" type="button" onclick="navIndietro()">← <span class="navlab">Home</span></button>
+      <div class="lht"><h1 class="ltitle2">Notifiche</h1><div class="note" id="ntSub">Pagamenti ricevuti, addebiti SEPA, firme ed esiti dei preventivi</div></div>
+      <button class="tb ghost dark" type="button" onclick="notifCaricaLista(true)">Aggiorna</button>
+    </div>
+    <div class="ltools">
+      <div class="segtabs" id="ntTabs" role="tablist">
+        <button type="button" class="on" data-f="" onclick="notifFiltro('')">Tutte</button>
+        <button type="button" data-f="pagamenti" onclick="notifFiltro('pagamenti')">Pagamenti</button>
+        <button type="button" data-f="documenti" onclick="notifFiltro('documenti')">Documenti</button>
+      </div>
+    </div>
+    <div class="ntlist" id="ntList"></div>
+    <div class="ntmore hide" id="ntMore"><button class="tb ghost dark" type="button" onclick="notifCaricaLista(false)">Mostra altre</button></div>
   </div>
 </div>
 <div id="viewEditor" class="view">
@@ -4540,7 +4632,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
         <label class="ff"><span id="ceSdiLab">Codice SDI</span><input class="box" id="ceSdi" placeholder="7 caratteri" oninput="ceFiscRender()"></label>
         <label class="ff"><span>PEC</span><input class="box" id="cePec" inputmode="email" oninput="ceFiscRender()"></label>
       </div>
-      <div class="fiscbox hide" id="ceFisc" role="status"></div>
+      <div class="fiscbox hide" id="ceFisc" role="status" aria-live="polite"></div>
       <div class="cesec">Sede legale</div>
       <div class="fgrid adrgrid">
         <label class="ff via"><span>Via e numero civico</span><input class="box" id="ceSede"></label>
@@ -6609,7 +6701,7 @@ var LSKEY='lp_docs_v2';
 function toast(msg){ var t=$('toast'); if(!t)return; t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(function(){ t.classList.remove('show'); },3000); }
 function showView(name){
   var prima=vistaAttiva(); if(!NAV_SKIP && prima && prima!==name) navPush(prima);
-  ['viewHub','viewList','viewEditor','viewShare','viewListino','viewClienti','viewProfilo','viewUtenti','viewImpostazioni','viewPagamento','viewIncassi','viewPortale'].forEach(function(v){ var el=$(v); if(el) el.classList.toggle('active', v==='view'+name.charAt(0).toUpperCase()+name.slice(1)); });
+  ['viewHub','viewList','viewEditor','viewShare','viewListino','viewClienti','viewProfilo','viewUtenti','viewImpostazioni','viewPagamento','viewIncassi','viewPortale','viewNotifiche'].forEach(function(v){ var el=$(v); if(el) el.classList.toggle('active', v==='view'+name.charAt(0).toUpperCase()+name.slice(1)); });
   try{ window.scrollTo(0,0); }catch(e){}
   navEtichette();
 }
@@ -6647,7 +6739,7 @@ function navEti(x){ var s=x.s||{};
   return x.v==='hub'?'Home' : x.v==='list'?(s.t==='preventivo'?'Preventivi':s.t==='pagamento'?'Richieste di pagamento':'Ordini')
     : x.v==='incassi'?({riepilogo:'Riepilogo',pagamenti:'Pagamenti',rate:'Rate',abbonamenti:'Abbonamenti',fatture:'Fatture'}[s.sez]||'Incassi')
     : x.v==='editor'?(s.num||'Documento') : x.v==='clienti'?'Anagrafica' : x.v==='listino'?'Listino' : x.v==='profilo'?'Profilo'
-    : x.v==='utenti'?'Utenti' : x.v==='impostazioni'?'Impostazioni' : 'Home'; }
+    : x.v==='utenti'?'Utenti' : x.v==='impostazioni'?'Impostazioni' : x.v==='notifiche'?'Notifiche' : 'Home'; }
 function navEtichette(){
   var t=null; for(var i=NAV.length-1;i>=0;i--){ if(NAV[i].v!==vistaAttiva() || NAV[i].v==='editor'){ t=NAV[i]; break; } }
   var lab=t?navEti(t):'Home';
@@ -6665,6 +6757,7 @@ async function navApri(x){
   else if(x.v==='profilo'){ await openProfilo(); }
   else if(x.v==='utenti'){ await openUtenti(); }
   else if(x.v==='impostazioni'){ await openImpostazioni(); }
+  else if(x.v==='notifiche'){ await openNotifiche(); }
   else { goHome(); }
   if(s.y || s.anc) setTimeout(function(){ try{
     var el=s.anc && x.v==='incassi' ? document.querySelector('#viewIncassi [data-doc="'+(window.CSS&&CSS.escape?CSS.escape(s.anc.id):s.anc.id)+'"]') : null;
@@ -6921,6 +7014,7 @@ function userMenuGo(a){
   if(a==='profilo') openProfilo();
   else if(a==='backup') openProfilo().then(function(){ var el=$('pfBackup'); if(el){ el.scrollIntoView({behavior:'smooth',block:'start'}); el.classList.add('flash'); setTimeout(function(){ el.classList.remove('flash'); },1600); } });
   else if(a==='guida') openGuida(true);
+  else if(a==='notifiche') openNotifiche();
   else if(a==='esci') logout();
 }
 if(typeof document!=='undefined'){
@@ -9087,46 +9181,71 @@ var CASH_OGNI=20000;
 function cashKey(uid){ return 'lp_cash_'+uid; }
 function cashCarica(uid){ try{ var x=JSON.parse(localStorage.getItem(cashKey(uid))||'null'); return x&&x.m?x.m:null; }catch(e){ return null; } }
 function cashSalva(uid,m){ try{ var c={}; Object.keys(m).forEach(function(k){ c[k]={c:m[k].c, st:m[k].st}; }); localStorage.setItem(cashKey(uid),JSON.stringify({at:Date.now(), m:c})); }catch(e){} }
-async function cashLeggi(){
+/* v4.29: una sola scheda per volta fa il controllo (le altre aspettano) e il confronto è sempre con la
+   situazione salvata sul dispositivo, condivisa fra le schede. In più ogni avviso mostrato resta segnato
+   (documento, rata e livello incassato): lo stesso pagamento non torna più, nemmeno se una lettura salta. */
+function cashLock(uid){
+  try{ var k='lp_cash_lock_'+uid, v=+localStorage.getItem(k)||0, ora=Date.now();
+    if(ora-v<CASH_OGNI-3000 && CASH.lock!==v) return false;
+    CASH.lock=ora; localStorage.setItem(k,String(ora)); return true; }catch(e){ return true; }
+}
+function cashNuovi(uid, evs){
+  var k='lp_cash_visti_'+uid, v; try{ v=JSON.parse(localStorage.getItem(k)||'[]'); if(!Array.isArray(v)) v=[]; }catch(e){ v=[]; }
+  var out=evs.filter(function(e){ if(v.indexOf(e.key)>=0) return false; v.push(e.key); return true; });
+  try{ localStorage.setItem(k,JSON.stringify(v.slice(-400))); }catch(e){}
+  return out;
+}
+async function cashLeggi(prima){
   var out={};
   var a=await SB.from('pagamenti').select('doc_id,stato,incassato_c,metodo'); if(a.error) throw a.error;
   (a.data||[]).forEach(function(r){ out['p|'+r.doc_id]={doc:r.doc_id, c:+r.incassato_c||0, st:r.stato, m:r.metodo}; });
   var b=await SB.from('pagamenti_quote').select('doc_id,quota,stato,incassato_c,importo_c,voce,metodo');
   if(!b.error) (b.data||[]).forEach(function(r){ out['q|'+r.doc_id+'|'+r.quota]={doc:r.doc_id, q:r.quota, c:+r.incassato_c||0, st:r.stato, imp:+r.importo_c||0, voce:r.voce, m:r.metodo}; });
+  /* lettura delle rate non riuscita: si tiene l'ultima situazione nota (prima sparivano e tornavano tutte come nuove) */
+  else if(prima) Object.keys(prima).forEach(function(k){ if(k.indexOf('q|')===0) out[k]=prima[k]; });
   return out;
 }
 function cashDiff(prima, ora){
   var ev=[];
   Object.keys(ora).forEach(function(k){
     var a=ora[k], b=prima[k], d=a.c-(b?b.c:0);
-    if(d>0) ev.push({tipo:'pagato', doc:a.doc, q:a.q, voce:a.voce||(b&&b.c>0?'canone':''), c:d, m:a.m});
-    else if(a.st==='in_elaborazione' && (!b || b.st!=='in_elaborazione')) ev.push({tipo:'sepa', doc:a.doc, q:a.q, voce:a.voce||'', c:a.imp||0, m:a.m});
+    if(d>0) ev.push({tipo:'pagato', doc:a.doc, q:a.q, voce:a.voce||(b&&b.c>0?'canone':''), c:d, m:a.m, key:k+'|'+a.c});
+    else if(a.st==='in_elaborazione' && (!b || b.st!=='in_elaborazione')) ev.push({tipo:'sepa', doc:a.doc, q:a.q, voce:a.voce||'', c:a.imp||0, m:a.m, key:k+'|sepa|'+a.c});
   });
   return ev;
 }
 function cashPuo(){ return !!(USER && sbConnected && SB && !SHARE && !PW_OBBLIGO && typeof isTeam==='function' && isTeam()); }
 async function cashControlla(){
-  if(CASH.busy || !cashPuo()) return; CASH.busy=true;
+  if(CASH.busy || !notifPuo()) return; CASH.busy=true;
   try{
-    var uid=USER.id, ora=await cashLeggi(), via=CASH.uid!==uid;
-    var prima=via ? cashCarica(uid) : CASH.snap;
+    /* patch 3h: le notifiche arrivano dal database, una volta sola per utente */
+    if(NOTIF.srv!==false){
+      var s=await SB.rpc('notifiche_nuove');
+      if(!s.error){ NOTIF.srv=true; notifDaServer(s.data); return; }
+      if(!notifRpcManca(s.error)) throw s.error;
+      NOTIF.srv=false; var lx=notifLoc(); NOTIF.nonLette=lx.r.filter(function(n){ return n.id>lx.letto; }).length; notifBadge();
+    }
+    if(!cashPuo()) return;
+    var uid=USER.id; if(!cashLock(uid)) return;
+    var prima=cashCarica(uid)||(CASH.uid===uid?CASH.snap:null), ora=await cashLeggi(prima), via=CASH.uid!==uid;
     CASH.uid=uid; CASH.snap=ora; cashSalva(uid, ora);
-    if(prima){ var ev=cashDiff(prima, ora); if(ev.length) cashMostra(ev, via); }
+    if(prima){ var ev=cashNuovi(uid, cashDiff(prima, ora)); if(ev.length){ notifLocAggiungi(ev); cashMostra(ev, via); } }
   } catch(e){ console.warn('avviso pagamenti',e); }
   finally { CASH.at=Date.now(); CASH.busy=false; }
 }
-function cashTick(){ if(document.visibilityState==='hidden' && Date.now()-CASH.at<60000) return; if(cashPuo() && Date.now()-CASH.at>=CASH_OGNI) cashControlla(); }
+function cashTick(){ if(document.visibilityState==='hidden' && Date.now()-CASH.at<60000) return; if(notifPuo() && Date.now()-CASH.at>=CASH_OGNI) cashControlla(); }
 if(typeof document!=='undefined'){
   setInterval(cashTick, 5000);
   document.addEventListener('visibilitychange',function(){
     if(document.visibilityState!=='visible') return;
     if(CASH.nuovi && CASH.titolo){ document.title=CASH.titolo; CASH.nuovi=0; }
-    if(cashPuo() && Date.now()-CASH.at>5000) cashControlla();
+    if(notifPuo() && Date.now()-CASH.at>5000) cashControlla();
   });
   /* l'audio del browser parte solo dopo un gesto dell'utente: il primo clic lo prepara */
   document.addEventListener('pointerdown',function(){ var c=cashAudio(); if(c && c.state==='suspended'){ try{ c.resume(); }catch(e){} } },{passive:true});
 }
-function cashReset(){ CASH.snap=null; CASH.uid=null; CASH.at=0; var st=$('cashStack'); if(st) st.innerHTML=''; }
+function cashReset(){ CASH.snap=null; CASH.uid=null; CASH.at=0; var st=$('cashStack'); if(st) st.innerHTML='';
+  if(typeof NOTIF!=='undefined'){ NOTIF.srv=null; NOTIF.nonLette=0; NOTIF.letto=0; NOTIF.drop=[]; NOTIF.lista=[]; NOTIF.f=''; notifBadge(); var d=$('notifDrop'); if(d) d.classList.add('hide'); } }
 function cashAudio(){ if(CASH.audio) return CASH.audio; var A=window.AudioContext||window.webkitAudioContext; if(!A) return null; try{ CASH.audio=new A(); }catch(e){ return null; } return CASH.audio; }
 /* "ka-ching" sintetizzato: nessun file audio esterno */
 function cashSuono(){
@@ -9152,27 +9271,29 @@ var CASH_SND_OFF='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" st
 function cashMetodo(m){ return m==='card'?'carta':m==='sepa_debit'?'addebito SEPA':''; }
 function cashDoc(id){ var r=(typeof Store!=='undefined'&&Store.getLocal(id))||null; return {cli:(r&&r.cliente)||'Cliente', num:(r&&r.numero)||''}; }
 function cashMostra(evs, via){
-  try{ if(typeof aggiornaPagamenti==='function') aggiornaPagamenti(true); }catch(e){}
+  try{ if(typeof aggiornaPagamenti==='function' && isTeam()) aggiornaPagamenti(true); }catch(e){}
   var st=$('cashStack'); if(!st){ st=document.createElement('div'); st.id='cashStack'; st.className='cashstack'; st.setAttribute('aria-live','polite'); document.body.appendChild(st); }
   var pag=evs.filter(function(e){ return e.tipo==='pagato'; });
   if(via && evs.length>3){
-    var tot=pag.reduce(function(s,e){ return s+e.c; },0);
-    cashCard(st,{tipo:pag.length?'pagato':'sepa', riepilogo:true, titolo:'Pagamenti arrivati mentre eri via',
-      imp:pag.length?eurC(tot):'', riga:evs.length+' movimenti'+(pag.length?' · '+pag.length+' pagamenti ricevuti':''), dett:'Apri Incassi e fatturazione → Pagamenti'});
+    var tot=pag.reduce(function(s,e){ return s+e.c; },0), soloPag=evs.every(function(e){ return e.tipo==='pagato'||e.tipo==='sepa'; });
+    cashCard(st,{tipo:pag.length?'pagato':soloPag?'sepa':'doc', riepilogo:true, titolo:soloPag?'Pagamenti arrivati mentre eri via':'Novità mentre eri via',
+      imp:pag.length?eurC(tot):'', riga:evs.length+' movimenti'+(pag.length?' · '+pag.length+' pagamenti ricevuti':''), dett:'Apri le notifiche per vederle tutte'});
   } else evs.slice(0,6).forEach(function(e,i){
-    var dd=cashDoc(e.doc), met=cashMetodo(e.m);
-    setTimeout(function(){ cashCard(st,{tipo:e.tipo, ev:e, titolo:e.tipo==='pagato'?'Pagamento ricevuto':'Addebito SEPA avviato',
-      imp:e.c?eurC(e.c):'', cli:dd.cli,
-      riga:[dd.num, e.voce, met, via?'mentre eri via':''].filter(Boolean).join(' · '),
-      dett:e.tipo==='sepa'?'L\'incasso si conferma in qualche giorno lavorativo':''}); }, i*280);
+    var dd=cashDoc(e.doc), met=cashMetodo(e.m), docEv=['firmato','accettato','rifiutato'].indexOf(e.tipo)>=0;
+    setTimeout(function(){ cashCard(st,{tipo:e.tipo, ev:e, titolo:NT_T[e.tipo==='pagato'?'pagamento':e.tipo]||'Notifica',
+      imp:e.c&&!docEv?eurC(e.c):'', cli:e.cli||dd.cli,
+      riga:[e.num||dd.num, e.voce, met, via?'mentre eri via':''].filter(Boolean).join(' · '),
+      dett:e.tipo==='sepa'?'L\'incasso si conferma in qualche giorno lavorativo':e.tipo==='pagamento_ko'?'Controlla il pagamento e, se serve, manda di nuovo il link':''}); }, i*280);
   });
   if(pag.length) cashSuono();
   if(document.visibilityState==='hidden'){ if(!CASH.nuovi) CASH.titolo=document.title; CASH.nuovi+=pag.length||evs.length; document.title='('+CASH.nuovi+') € '+(CASH.titolo||document.title); }
 }
 function cashCard(st, x){
-  var b=document.createElement('div'); b.className='cashcard'+(x.tipo==='sepa'?' sepa':''); b.setAttribute('role','button'); b.tabIndex=0;
+  var cl=x.tipo==='sepa'?' sepa':(x.tipo==='pagamento_ko'||x.tipo==='rifiutato')?' ko':(x.tipo==='firmato'||x.tipo==='accettato'||x.tipo==='doc')?' doc':'';
+  var ic=x.tipo==='pagato'||x.tipo==='sepa'?'€':(NT_IC[x.tipo]||'✓');
+  var b=document.createElement('div'); b.className='cashcard'+cl; b.setAttribute('role','button'); b.tabIndex=0;
   var sp=''; for(var i=0;i<8;i++){ var a=i/8*Math.PI*2, r=30+((i*7)%3)*6; sp+='<i style="--dx:'+Math.round(Math.cos(a)*r)+'px;--dy:'+Math.round(Math.sin(a)*r)+'px;animation-delay:'+(0.25+(i%3)*0.05)+'s"></i>'; }
-  b.innerHTML='<span class="cashcoin"><span class="cashspark">'+sp+'</span><span class="cashic" aria-hidden="true">€</span></span>'+
+  b.innerHTML='<span class="cashcoin"><span class="cashspark">'+sp+'</span><span class="cashic" aria-hidden="true">'+ic+'</span></span>'+
     '<span class="casht"><b>'+esc(x.titolo)+'</b>'+(x.imp?'<span class="cashimp no-i18n">'+esc(x.imp)+'</span>':'')+
     (x.cli?'<span class="cashcli no-i18n">'+esc(x.cli)+'</span>':'')+
     (x.riga?'<small class="no-i18n">'+esc(x.riga)+'</small>':'')+(x.dett?'<small class="cashdett">'+esc(x.dett)+'</small>':'')+'</span>'+
@@ -9189,10 +9310,150 @@ function cashCard(st, x){
   while(st.children.length>4) st.lastChild.remove();
   return b;
 }
+/* ===== v4.29: notifiche — campanella, anteprima e schermata dedicata =====
+   Con la patch 3h le notifiche nascono nel database, una per evento (pagamento ricevuto, addebito SEPA
+   avviato, pagamento non riuscito, ordine firmato, preventivo accettato o rifiutato). L'avviso a comparsa
+   si vede una volta sola per utente, anche con più schede o dispositivi aperti (notifiche_nuove);
+   la campanella conta quelle non ancora viste e si azzera aprendola. Senza la patch resta il controllo
+   del browser (v4.22), ora senza doppioni fra schede, con uno storico sul dispositivo. */
+var NOTIF={srv:null, nonLette:0, letto:0, drop:[], lista:[], f:'', fine:false, busy:false};
+var NT_T={pagamento:'Pagamento ricevuto', sepa:'Addebito SEPA avviato', pagamento_ko:'Pagamento non riuscito',
+  firmato:'Ordine firmato', accettato:'Preventivo accettato', rifiutato:'Preventivo rifiutato'};
+var NT_IC={pagamento:'€', sepa:'€', pagamento_ko:'!', firmato:'✓', accettato:'✓', rifiutato:'✕'};
+var NT_PAG=['pagamento','sepa','pagamento_ko'];
+function notifPuo(){ return !!(USER && sbConnected && SB && !SHARE && !PW_OBBLIGO); }
+function notifRpcManca(e){ var m=(e&&(e.message||''))+' '+(e&&e.code||''); return /PGRST202|schema cache|Could not find the function|does not exist/i.test(m); }
+/* dal formato del database a quello degli avvisi a comparsa */
+function notifEv(n){ return {tipo:n.tipo==='pagamento'?'pagato':n.tipo, doc:n.doc_id, q:n.quota, voce:n.voce||'', c:+n.importo_c||0, m:n.metodo, cli:n.cliente, num:n.numero, nid:n.id}; }
+function notifDaServer(d){
+  d=d||{}; NOTIF.nonLette=+d.non_lette||0; notifBadge();
+  var nuove=d.nuove||[];
+  if(nuove.length){ cashMostra(nuove.map(notifEv), nuove.length>3); NOTIF.drop=[]; if(vistaAttiva()==='notifiche') notifCaricaLista(true); }
+}
+/* --- storico sul dispositivo (solo senza patch 3h) --- */
+function notifLocKey(){ return 'lp_notif_'+((USER&&USER.id)||''); }
+function notifLoc(){ try{ var x=JSON.parse(localStorage.getItem(notifLocKey())||'null'); return x&&x.r?x:{r:[], letto:0}; }catch(e){ return {r:[], letto:0}; } }
+function notifLocSalva(x){ try{ x.r=x.r.slice(-80); localStorage.setItem(notifLocKey(),JSON.stringify(x)); }catch(e){} }
+function notifLocAggiungi(evs){
+  var x=notifLoc(), id=Math.max(Date.now(), (x.r.length?x.r[x.r.length-1].id+1:0));
+  evs.forEach(function(e,i){ var dd=cashDoc(e.doc);
+    x.r.push({id:id+i, at:new Date().toISOString(), tipo:e.tipo==='pagato'?'pagamento':e.tipo, doc_id:e.doc, quota:e.q==null?null:e.q, importo_c:e.c||null,
+      cliente:e.cli||dd.cli, numero:e.num||dd.num, voce:e.voce||'', metodo:e.m||''}); });
+  notifLocSalva(x); NOTIF.nonLette=x.r.filter(function(n){ return n.id>x.letto; }).length; NOTIF.drop=[]; notifBadge();
+}
+function notifLocElenco(gruppo, prima, n){
+  var x=notifLoc();
+  return x.r.slice().reverse().filter(function(r){ return (prima==null || r.id<prima) && (!gruppo || (gruppo==='pagamenti')===(NT_PAG.indexOf(r.tipo)>=0)); })
+    .slice(0,n).map(function(r){ return Object.assign({},r,{letta:r.id<=x.letto}); });
+}
+/* --- lettura --- */
+async function notifElenco(gruppo, prima, n){
+  if(NOTIF.srv===true){
+    var r=await SB.rpc('notifiche_elenco',{p_prima:prima==null?null:prima, p_n:n, p_gruppo:gruppo||null});
+    if(r.error) throw r.error;
+    NOTIF.nonLette=+r.data.non_lette||0; NOTIF.letto=+r.data.letto_fino||0; notifBadge();
+    return r.data.righe||[];
+  }
+  return notifLocElenco(gruppo, prima, n);
+}
+async function notifSegnaLette(righe){
+  var max=(righe||[]).reduce(function(s,n){ return Math.max(s,+n.id||0); },0);
+  if(!max || !NOTIF.nonLette) return;
+  if(NOTIF.srv===true){ try{ var r=await SB.rpc('notifiche_lette',{p_fino:max}); if(!r.error){ NOTIF.nonLette=+r.data.non_lette||0; NOTIF.letto=+r.data.letto_fino||max; } }catch(e){} }
+  else { var x=notifLoc(); x.letto=Math.max(x.letto,max); notifLocSalva(x); NOTIF.nonLette=x.r.filter(function(n){ return n.id>x.letto; }).length; }
+  notifBadge();
+}
+/* --- campanella --- */
+function notifBadge(){
+  var on=notifPuo() && (NOTIF.srv===true || (NOTIF.srv===false && isTeam()));
+  var box=$('notifBox'); if(box) box.classList.toggle('hide',!on);
+  var b=$('notifBadge'), n=NOTIF.nonLette||0;
+  if(b){ b.textContent=n>99?'99+':String(n); b.classList.toggle('hide',!n); }
+  var btn=$('notifBtn'); if(btn){ var t=n?(n===1?'1 notifica nuova':n+' notifiche nuove'):'Notifiche'; btn.title=t; btn.setAttribute('aria-label',t); }
+}
+function notifQuando(at){
+  var d=new Date(at); if(isNaN(d)) return '';
+  var hm=d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}), oggi=new Date(); oggi.setHours(0,0,0,0);
+  var g=Math.round((oggi-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
+  return g<=0?hm : g===1?'ieri '+hm : d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})+' '+hm;
+}
+function notifRiga(n){
+  var met=cashMetodo(n.metodo), riga=[n.numero, n.quota!=null&&!n.voce?'rata '+n.quota:n.voce, met].filter(Boolean).join(' · ');
+  return '<button type="button" class="ntr t-'+esc(n.tipo)+(n.letta?'':' nuova')+'" data-nid="'+esc(n.id)+'">'+
+    '<span class="ntic" aria-hidden="true">'+(NT_IC[n.tipo]||'•')+'</span>'+
+    '<span class="ntt"><span class="ntt1"><b>'+esc(NT_T[n.tipo]||'Notifica')+'</b>'+(n.importo_c?'<span class="ntimp no-i18n">'+esc(eurC(+n.importo_c))+'</span>':'')+'</span>'+
+    '<span class="ntcli no-i18n">'+esc(n.cliente||'Cliente')+'</span>'+(riga?'<small class="no-i18n">'+esc(riga)+'</small>':'')+'</span>'+
+    '<span class="ntq">'+esc(notifQuando(n.at))+'</span></button>';
+}
+var NT_BELL='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+function notifVuoto(t){ return '<div class="ntvuoto"><span aria-hidden="true">'+NT_BELL+'</span><b>'+esc(t||'Nessuna notifica')+'</b><small>Qui arrivano pagamenti ricevuti, addebiti SEPA, firme ed esiti dei preventivi.</small></div>'; }
+async function notifToggle(forza){
+  var d=$('notifDrop'), b=$('notifBtn'); if(!d) return;
+  var apri=typeof forza==='boolean'?forza:d.classList.contains('hide');
+  d.classList.toggle('hide',!apri); if(b) b.setAttribute('aria-expanded',apri?'true':'false');
+  if(!apri) return;
+  if(typeof toggleUserMenu==='function') toggleUserMenu(false);
+  /* telefono: l'anteprima occupa la larghezza dello schermo, subito sotto la campanella */
+  d.style.top=window.innerWidth<=760 && b ? Math.round(b.getBoundingClientRect().bottom+8)+'px' : '';
+  var l=$('notifList'); if(!NOTIF.drop.length) l.innerHTML='<p class="note ntcar">Caricamento…</p>'; else notifDropRender();
+  try{ NOTIF.drop=await notifElenco('', null, 8); notifDropRender(); notifSegnaLette(NOTIF.drop); }
+  catch(e){ l.innerHTML='<p class="note ntcar">Notifiche non disponibili. Riprova tra poco.</p>'; }
+}
+function notifDropRender(){ var l=$('notifList'); if(l) l.innerHTML=NOTIF.drop.length?NOTIF.drop.map(notifRiga).join(''):notifVuoto(); }
+function notifTrova(id){ id=String(id); return NOTIF.drop.concat(NOTIF.lista).filter(function(n){ return String(n.id)===id; })[0]; }
+function notifApri(id){
+  var n=notifTrova(id); if(!n) return;
+  notifToggle(false); n.letta=true;
+  var e=notifEv(n);
+  if(NT_PAG.indexOf(n.tipo)<0){ if(n.doc_id) openDoc(n.doc_id); return; }
+  cashApri({ev:e});
+}
+if(typeof document!=='undefined'){
+  document.addEventListener('click',function(e){
+    var r=e.target && e.target.closest ? e.target.closest('.ntr[data-nid]') : null; if(r){ notifApri(r.getAttribute('data-nid')); return; }
+    var box=$('notifBox'), d=$('notifDrop'); if(box && d && !d.classList.contains('hide') && !box.contains(e.target)) notifToggle(false);
+  });
+  document.addEventListener('keydown',function(e){ if(e.key!=='Escape') return; var d=$('notifDrop'); if(d && !d.classList.contains('hide')){ notifToggle(false); var b=$('notifBtn'); if(b) b.focus(); } });
+}
+/* --- schermata Notifiche --- */
+async function openNotifiche(){
+  notifToggle(false);
+  showView('notifiche');
+  document.querySelectorAll('#ntTabs button').forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-f')===NOTIF.f); });
+  await notifCaricaLista(true);
+}
+function notifFiltro(f){ NOTIF.f=f; document.querySelectorAll('#ntTabs button').forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-f')===f); }); notifCaricaLista(true); }
+async function notifCaricaLista(reset){
+  if(NOTIF.busy) return; NOTIF.busy=true;
+  var l=$('ntList'), more=$('ntMore');
+  if(reset){ NOTIF.lista=[]; NOTIF.fine=false; if(l) l.innerHTML='<p class="note ntcar">Caricamento…</p>'; }
+  try{
+    var ultimo=NOTIF.lista.length?NOTIF.lista[NOTIF.lista.length-1].id:null;
+    var righe=await notifElenco(NOTIF.f, ultimo, 30);
+    NOTIF.lista=NOTIF.lista.concat(righe); NOTIF.fine=righe.length<30;
+    notifListaRender();
+    notifSegnaLette(righe);
+  } catch(e){ if(l) l.innerHTML='<p class="note ntcar">Notifiche non disponibili. Riprova tra poco.</p>'; }
+  finally { NOTIF.busy=false; if(more) more.classList.toggle('hide',NOTIF.fine); }
+}
+function notifGiorno(at){
+  var d=new Date(at); if(isNaN(d)) return '';
+  var oggi=new Date(); oggi.setHours(0,0,0,0); var g=Math.round((oggi-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
+  return g<=0?'Oggi' : g===1?'Ieri' : d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'});
+}
+function notifListaRender(){
+  var l=$('ntList'); if(!l) return;
+  if(!NOTIF.lista.length){ l.innerHTML=notifVuoto(NOTIF.f?'Nessuna notifica in questa sezione':'Nessuna notifica'); return; }
+  var h='', g0=null;
+  NOTIF.lista.forEach(function(n){ var g=notifGiorno(n.at); if(g!==g0){ if(g0!==null) h+='</div>'; h+='<div class="ntday"><h3 class="ntdh">'+esc(g)+'</h3>'; g0=g; } h+=notifRiga(n); });
+  l.innerHTML=h+'</div>';
+  var s=$('ntSub'); if(s) s.textContent=NOTIF.srv===false ? 'Storico su questo dispositivo: con la patch 3h è condiviso fra dispositivi e utenti' : 'Pagamenti ricevuti, addebiti SEPA, firme ed esiti dei preventivi';
+}
 /* clic sull'avviso: la situazione del documento (le sue rate, oppure i dettagli del pagamento) */
 async function cashApri(x){
   var e=x.ev;
-  if(!e || x.riepilogo){ await openIncassi(false,'pagamenti'); return; }
+  if(!e || x.riepilogo){ await openNotifiche(); return; }
+  if(['firmato','accettato','rifiutato'].indexOf(e.tipo)>=0){ if(e.doc) await openDoc(e.doc); return; }
   if(e.q!=null){ rateDiDoc(e.doc); return; }
   await openIncassi(false,'pagamenti');
   var v=typeof vocePerId==='function'?vocePerId(e.doc):null; if(v) pagApri(v);
@@ -19356,6 +19617,73 @@ async function portAssElimina(){
   var id=s.form.id; s.righe=s.righe.filter(function(x){ return x.id!==id; }); s.form=null; portAssRender(); toast('Eliminato');
 }
 
+/* ================= v4.29: TRADUZIONI — anagrafica da completare, notifiche (15/12/2026) ================= */
+(function(){
+  var N={
+    "Partita IVA non valida":["Invalid VAT number", "Geçersiz vergi numarası", "Ungültige USt-IdNr."],
+    "P.IVA / C.F. non valida":["Invalid VAT number / tax code", "Geçersiz vergi numarası / vergi kodu", "Ungültige USt-IdNr. / Steuernummer"],
+    "Codice SDI: 7 caratteri":["SDI code: 7 characters", "SDI kodu: 7 karakter", "SDI-Code: 7 Zeichen"],
+    "Email non valida":["Invalid email", "Geçersiz e-posta", "Ungültige E-Mail"],
+    "PEC non valida":["Invalid PEC", "Geçersiz PEC", "Ungültige PEC"],
+    "CAP della sede: cinque cifre":["Registered office postcode: five digits", "Merkez posta kodu: beş rakam", "PLZ des Sitzes: fünf Ziffern"],
+    "CAP della destinazione: cinque cifre":["Delivery postcode: five digits", "Teslimat posta kodu: beş rakam", "PLZ der Lieferadresse: fünf Ziffern"],
+    "Provincia della sede: due lettere":["Registered office province: two letters", "Merkez ili: iki harf", "Provinz des Sitzes: zwei Buchstaben"],
+    "Provincia della destinazione: due lettere":["Delivery province: two letters", "Teslimat ili: iki harf", "Provinz der Lieferadresse: zwei Buchstaben"],
+    "IBAN non valido":["Invalid IBAN", "Geçersiz IBAN", "Ungültige IBAN"],
+    "BIC / SWIFT: 8 o 11 caratteri":["BIC / SWIFT: 8 or 11 characters", "BIC / SWIFT: 8 veya 11 karakter", "BIC / SWIFT: 8 oder 11 Zeichen"],
+    "Email aggiuntiva non valida":["Invalid additional email", "Geçersiz ek e-posta", "Ungültige zusätzliche E-Mail"],
+    "Email (con il codice SDI)":["Email (with the SDI code)", "E-posta (SDI koduyla)", "E-Mail (mit dem SDI-Code)"],
+    "PEC (con il codice SDI 0000000)":["PEC (with SDI code 0000000)", "PEC (SDI kodu 0000000 ile)", "PEC (mit SDI-Code 0000000)"],
+    "Codice SDI o PEC":["SDI code or PEC", "SDI kodu veya PEC", "SDI-Code oder PEC"],
+    "Tipo di soggetto e forma giuridica del cliente":["Type of entity and legal form of the customer", "Müşterinin kişi türü ve hukuki yapısı", "Rechtsträgerart und Rechtsform des Kunden"],
+    "Forma giuridica":["Legal form", "Hukuki yapı", "Rechtsform"],
+    "Codice fiscale dell'ente (o la P.IVA)":["Tax code of the entity (or VAT number)", "Kurumun vergi kodu (veya vergi numarası)", "Steuernummer der Körperschaft (oder USt-IdNr.)"],
+    "Partita IVA":["VAT number", "Vergi numarası", "USt-IdNr."],
+    "Nome e cognome del titolare":["Owner's first and last name", "Sahibinin adı ve soyadı", "Vor- und Nachname des Inhabers"],
+    "Codice fiscale del titolare":["Owner's tax code", "Sahibinin vergi kodu", "Steuernummer des Inhabers"],
+    "Nome e cognome":["First and last name", "Ad ve soyad", "Vor- und Nachname"],
+    "Codice fiscale":["Tax code", "Vergi kodu", "Steuernummer"],
+    "Codice fiscale dell'ente":["Tax code of the entity", "Kurumun vergi kodu", "Steuernummer der Körperschaft"],
+    "Codice univoco ufficio":["Office unique code", "Ofis benzersiz kodu", "Eindeutiger Amtscode"],
+    "Paese estero della sede":["Foreign country of the registered office", "Merkezin bulunduğu yabancı ülke", "Ausländisches Land des Sitzes"],
+    "Partita IVA o identificativo fiscale estero":["VAT number or foreign tax ID", "Vergi numarası veya yabancı vergi kimliği", "USt-IdNr. oder ausländische Steuer-ID"],
+    "Da correggere":["To be corrected", "Düzeltilecek", "Zu korrigieren"],
+    "Da completare per la fattura":["To complete for invoicing", "Fatura için tamamlanacak", "Für die Rechnung zu ergänzen"],
+    "Puoi salvare lo stesso e aggiungere i dati quando li hai: la scheda resta segnata finché non sono completi.":["You can save anyway and add the details when you have them: the record stays flagged until they are complete.", "Yine de kaydedebilir ve bilgileri elinize geçtiğinde ekleyebilirsiniz: kart tamamlanana kadar işaretli kalır.", "Sie können trotzdem speichern und die Angaben später ergänzen: Der Datensatz bleibt markiert, bis sie vollständig sind."],
+    "Per salvare basta la ragione sociale (o nome e cognome): il resto puoi aggiungerlo dopo.":["The company name (or first and last name) is enough to save: you can add the rest later.", "Kaydetmek için şirket adı (veya ad soyad) yeterli: gerisini sonra ekleyebilirsiniz.", "Zum Speichern genügt der Firmenname (oder Vor- und Nachname): Den Rest können Sie später ergänzen."],
+    "Scheda salvata: alcuni dati sono da correggere":["Record saved: some details need correcting", "Kart kaydedildi: bazı bilgilerin düzeltilmesi gerekiyor", "Datensatz gespeichert: Einige Angaben müssen korrigiert werden"],
+    "Scheda salvata: alcuni dati sono da completare":["Record saved: some details are still missing", "Kart kaydedildi: bazı bilgiler eksik", "Datensatz gespeichert: Einige Angaben fehlen noch"],
+    "Pagamento ricevuto":["Payment received", "Ödeme alındı", "Zahlung erhalten"],
+    "Addebito SEPA avviato":["SEPA debit started", "SEPA tahsilatı başladı", "SEPA-Lastschrift gestartet"],
+    "Pagamento non riuscito":["Payment failed", "Ödeme başarısız", "Zahlung fehlgeschlagen"],
+    "Ordine firmato":["Order signed", "Sipariş imzalandı", "Auftrag unterschrieben"],
+    "Preventivo accettato":["Quote accepted", "Teklif kabul edildi", "Angebot angenommen"],
+    "Preventivo rifiutato":["Quote declined", "Teklif reddedildi", "Angebot abgelehnt"],
+    "Notifica":["Notification", "Bildirim", "Benachrichtigung"],
+    "Notifiche":["Notifications", "Bildirimler", "Benachrichtigungen"],
+    "Vedi tutte":["See all", "Tümünü gör", "Alle anzeigen"],
+    "Apri la schermata Notifiche":["Open the Notifications page", "Bildirimler sayfasını aç", "Benachrichtigungsseite öffnen"],
+    "Nessuna notifica":["No notifications", "Bildirim yok", "Keine Benachrichtigungen"],
+    "Nessuna notifica in questa sezione":["No notifications in this section", "Bu bölümde bildirim yok", "Keine Benachrichtigungen in diesem Bereich"],
+    "Qui arrivano pagamenti ricevuti, addebiti SEPA, firme ed esiti dei preventivi.":["Payments received, SEPA debits, signatures and quote outcomes appear here.", "Alınan ödemeler, SEPA tahsilatları, imzalar ve teklif sonuçları burada görünür.", "Hier erscheinen eingegangene Zahlungen, SEPA-Lastschriften, Unterschriften und Angebotsergebnisse."],
+    "Notifiche non disponibili. Riprova tra poco.":["Notifications not available. Try again shortly.", "Bildirimler kullanılamıyor. Birazdan tekrar deneyin.", "Benachrichtigungen nicht verfügbar. Versuchen Sie es gleich noch einmal."],
+    "Pagamenti ricevuti, addebiti SEPA, firme ed esiti dei preventivi":["Payments received, SEPA debits, signatures and quote outcomes", "Alınan ödemeler, SEPA tahsilatları, imzalar ve teklif sonuçları", "Eingegangene Zahlungen, SEPA-Lastschriften, Unterschriften und Angebotsergebnisse"],
+    "Storico su questo dispositivo: con la patch 3h è condiviso fra dispositivi e utenti":["History on this device: with patch 3h it is shared across devices and users", "Bu cihazdaki geçmiş: 3h yamasıyla cihazlar ve kullanıcılar arasında paylaşılır", "Verlauf auf diesem Gerät: Mit Patch 3h wird er geräte- und benutzerübergreifend geteilt"],
+    "Tutte":["All", "Tümü", "Alle"],
+    "Mostra altre":["Show more", "Daha fazla göster", "Mehr anzeigen"],
+    "Oggi":["Today", "Bugün", "Heute"],
+    "Ieri":["Yesterday", "Dün", "Gestern"],
+    "Novità mentre eri via":["Updates while you were away", "Siz yokken olanlar", "Neuigkeiten während Ihrer Abwesenheit"],
+    "Apri le notifiche per vederle tutte":["Open notifications to see them all", "Hepsini görmek için bildirimleri açın", "Öffnen Sie die Benachrichtigungen, um alle zu sehen"],
+    "Controlla il pagamento e, se serve, manda di nuovo il link":["Check the payment and, if needed, send the link again", "Ödemeyi kontrol edin ve gerekirse bağlantıyı tekrar gönderin", "Prüfen Sie die Zahlung und senden Sie den Link bei Bedarf erneut"],
+    "1 notifica nuova":["1 new notification", "1 yeni bildirim", "1 neue Benachrichtigung"]
+  };
+  for(var k in N){ var a=I18N[k]; if(!a) I18N[k]=N[k]; else { if(a[0]==null) a[0]=N[k][0]; if(a[1]==null) a[1]=N[k][1]; if(a[2]==null) a[2]=N[k][2]; } }
+  I18N_RX.push([/^Da completare · (\d+)$/, 'To complete · $1', 'Tamamlanacak · $1', 'Zu ergänzen · $1'],
+               [/^Da correggere · (\d+)$/, 'To correct · $1', 'Düzeltilecek · $1', 'Zu korrigieren · $1'],
+               [/^(\d+) notifiche nuove$/, '$1 new notifications', '$1 yeni bildirim', '$1 neue Benachrichtigungen'],
+               [/^ieri (\d{2}[:.]\d{2})$/, 'yesterday $1', 'dün $1', 'gestern $1']);
+})();
 /* ================= v4.28: TRADUZIONI DEL PORTALE NEL TOOL (14/12/2026) =================
    Solo le parti del tool (scheda cliente e Assistenza del portale): il portale del cliente resta in italiano. */
 (function(){
@@ -19430,7 +19758,7 @@ async function portAssElimina(){
                [/^aperto (\d+) volte$/, 'opened $1 times', '$1 kez açıldı', '$1-mal geöffnet']);
 })();
 
-var APP_VERSION='v4.28.0';
+var APP_VERSION='v4.29.0';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
@@ -19987,8 +20315,7 @@ function renderClienti(){
       if(dl) extra+='<span class="livtag lv-'+esc(di.livello||'')+'">di '+esc(dl)+'</span>';
     }
     if((c.forma||'').trim()) extra='<span class="livtag forma no-i18n" title="'+esc(c.forma)+'">'+esc(formaBreve(c.forma))+'</span>'+extra;
-    var fst=fiscStato(c);
-    if(fst) extra+='<span class="livtag '+(fst.forz?'fiscf':'warnt')+'" title="'+esc(fst.forz?fiscForzTxt(fst.forz):fst.t)+'">'+esc(FISC_T[fst.k]+(fst.forz?' · forzato':''))+'</span>';
+    extra+=cePrbTag(c);   /* v4.29: dati da completare o da correggere */
     var tel=[c.contatti].concat(multiList(c.telefoni)).filter(Boolean)[0]||'';
     var mail=[c.email].concat(multiList(c.emails)).filter(Boolean)[0]||'';
     tr.innerHTML='<td class="c-cli"><b>'+esc(c.ragione)+'</b><small>'+esc(cliAddr(c))+'</small>'+
@@ -20390,30 +20717,43 @@ function fiscForz(c){ var f=c&&c.fisc_forzato; if(typeof f==='string'){ try{ f=J
 function fiscStato(c){ var k=fiscCheck(c||{}); if(!k) return null; var f=fiscForz(c); return {k:k.k, t:k.t, forz:(f&&f.k===k.k)?f:null}; }
 function fiscForzTxt(f){ if(!f||!f.k) return ''; var d=f.at?new Date(f.at):null, ok=d&&!isNaN(d);
   return (FISC_T[f.k]||'Dati di fatturazione incompleti')+' — forzato'+(ok?' il '+d.toLocaleDateString('it-IT')+' alle '+d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'')+(f.da?' da '+f.da:''); }
-function ceFiscRender(){
-  var box=$('ceFisc'); if(!box) return;
-  ceFormaSync();
-  var o={sdi:($('ceSdi')||{}).value, pec:($('cePec')||{}).value, email:($('ceEmail')||{}).value, contatti:($('ceContatti')||{}).value, emails:multiRead('ceEmails'),
-    soggetto:ceSogg(), forma:($('ceForma')||{}).value, piva:($('cePiva')||{}).value, codFisc:($('ceCodFisc')||{}).value,
-    nome:($('ceNome')||{}).value, cognome:($('ceCognome')||{}).value, paese:($('cePaese')||{}).value};
-  var k=fiscCheck(o), f=fiscForz(CLI.editing), forz=k&&f&&f.k===k.k;
-  box.classList.toggle('hide',!k); box.classList.toggle('forz',!!forz);
-  if(!k){ box.innerHTML=''; return; }
-  box.innerHTML='<b>'+esc(forz?fiscForzTxt(f):k.t)+'</b><small>'+(forz
-    ? 'Completa il dato appena lo ricevi: il segno sparisce al primo salvataggio con i dati completi.'
-    : 'Il salvataggio è bloccato: al terzo tentativo potrai salvare comunque e la scheda resterà segnata.')+'</small>';
-}
-function ceFiscErr(fk,n,fkey){
-  var e=$('ceErr'); if(!e) return;
-  e.innerHTML=esc(fk.t)+(n<FORCE_AFTER
-    ? ' <small class="fhint">Tentativo '+n+' di '+FORCE_AFTER+': al terzo potrai salvare comunque.</small>'
-    : ' <button type="button" class="lnk" id="ceForzaBtn" onclick="ceForza(\''+esc(fkey)+'\')">'+(fk.k==='email'?'Salva senza email':fk.k==='sogg'?'Salva senza forma giuridica':fk.k==='anag'?'Salva con i dati incompleti':'Salva senza SDI né PEC')+'</button>');
-  var fid=fk.k==='email'?'ceEmail':fk.k==='sdipec'?'ceSdi':fk.f==='forma'?'ceFormaSel':fk.f?'ce'+fk.f.charAt(0).toUpperCase()+fk.f.slice(1):'ceSdi';
-  var f=$(fid); if(f && !f.closest('.hide')) f.focus();
-}
-function ceForza(fkey){ CE_FORZA=fkey; saveCliEdit(); }
 function closeCliEdit(){ $('cliEditModal').classList.add('hide'); document.documentElement.classList.remove('modal-open'); CLI.editing=null; }
-async function saveCliEdit(){
+/* ===== v4.29: la scheda si salva anche con dati mancanti =====
+   Prima mancanze e formati errati bloccavano il salvataggio (al terzo tentativo si poteva forzare).
+   Ora basta la ragione sociale: tutto il resto si completa un passo alla volta. I dati mancanti per la
+   fattura sono evidenziati in ambra, quelli scritti male in rosso, nel modulo (dal vivo), nel riquadro
+   in alto con i collegamenti ai campi e nell'elenco dell'anagrafica. I documenti restano controllati
+   come prima al momento dell'emissione. */
+var CE_PRB_ID={soggetto:'ceSoggetto', forma:'ceFormaSel', emails:'ceEmails'};
+function cePrbId(f){ return CE_PRB_ID[f]||('ce'+f.charAt(0).toUpperCase()+f.slice(1)); }
+function cePrb(o){
+  o=o||{}; var t=function(v){ return (''+(v==null?'':v)).trim(); }, out=[], visti={};
+  var add=function(f,m,k){ if(visti[f]) return; visti[f]=1; out.push({f:f, m:m, k:k}); };
+  var sg=t(o.soggetto);
+  /* scritti male */
+  if(t(o.piva) && sg!=='estero' && !taxIdValid(t(o.piva))) add('piva', sg?'Partita IVA non valida':'P.IVA / C.F. non valida', 'err');
+  idFiscFormato(o).forEach(function(x){ add(x.f||'codFisc', x.m, 'err'); });
+  if(sg!=='pa' && t(o.sdi) && !sdiValid(t(o.sdi))) add('sdi', 'Codice SDI: 7 caratteri', 'err');
+  if(t(o.email) && !emailValid(t(o.email))) add('email', 'Email non valida', 'err');
+  if(t(o.pec) && !emailValid(t(o.pec))) add('pec', 'PEC non valida', 'err');
+  if(t(o.cap) && !capValid(t(o.cap))) add('cap', 'CAP della sede: cinque cifre', 'err');
+  if(t(o.destCap) && !capValid(t(o.destCap))) add('destCap', 'CAP della destinazione: cinque cifre', 'err');
+  if(t(o.prov) && !provValid(t(o.prov))) add('prov', 'Provincia della sede: due lettere', 'err');
+  if(t(o.destProv) && !provValid(t(o.destProv))) add('destProv', 'Provincia della destinazione: due lettere', 'err');
+  if(t(o.iban) && !ibanValid(t(o.iban))) add('iban', 'IBAN non valido', 'err');
+  if(t(o.bic) && !bicValid(t(o.bic))) add('bic', 'BIC / SWIFT: 8 o 11 caratteri', 'err');
+  if(multiList(o.emails).some(function(e){ return !emailValid((''+e).trim()); })) add('emails', 'Email aggiuntiva non valida', 'err');
+  /* mancanti per intestare la fattura */
+  idFiscManca(o).forEach(function(x){ add(x.f, x.m.split(':')[0], 'manca'); });
+  if(['privato','estero','pa'].indexOf(sg)<0){
+    var sdi=t(o.sdi).toUpperCase(), pec=t(o.pec);
+    if(sdiReale(sdi)){ if(!fiscEmails(o).length) add('email', 'Email (con il codice SDI)', 'manca'); }
+    else if(!(pec && emailValid(pec))) add(sdi===SDI_GENERICO?'pec':'sdi', sdi===SDI_GENERICO?'PEC (con il codice SDI 0000000)':'Codice SDI o PEC', 'manca');
+  }
+  return out;
+}
+/* il modulo letto come scheda (per salvare e per l'evidenza dal vivo) */
+function ceLeggi(){
   ceFormaSync();
   var rec={ id:(CLI.editing&&CLI.editing.id)||('cli_'+Date.now()+'_'+Math.random().toString(36).slice(2,6)), active:true };
   CLI_FIELDS.concat(CLI_PREF,['note']).forEach(function(f){
@@ -20421,6 +20761,46 @@ async function saveCliEdit(){
     var el=$('ce'+f.charAt(0).toUpperCase()+f.slice(1)); rec[f]=el?(el.value||'').trim():'';
   });
   rec.tipo=cliTipo();
+  rec.prov=(rec.prov||'').toUpperCase(); rec.destProv=(rec.destProv||'').toUpperCase();
+  rec.codFisc=(rec.codFisc||'').replace(/\s+/g,'').toUpperCase();
+  rec.emails=multiRead('ceEmails'); rec.telefoni=multiRead('ceTels');
+  return rec;
+}
+function ceFiscRender(){
+  var box=$('ceFisc'), m=$('cliEditModal'); if(!box||!m) return;
+  var prb=cePrb(ceLeggi());
+  [].forEach.call(m.querySelectorAll('.ffman,.fferr'),function(x){ x.classList.remove('ffman','fferr'); });
+  /* campi nascosti per il tipo di soggetto: niente segno (il modulo stesso è ancora nascosto mentre si apre) */
+  prb.forEach(function(x){ var el=$(cePrbId(x.f)), ff=el&&el.closest('.ff'), h=el&&el.closest('.hide'); if(ff && (!h || h===m)) ff.classList.add(x.k==='err'?'fferr':'ffman'); });
+  var err=prb.filter(function(x){ return x.k==='err'; }), man=prb.filter(function(x){ return x.k==='manca'; });
+  box.classList.toggle('hide',!prb.length); box.classList.toggle('forz',!!err.length);
+  if(!prb.length){ box.innerHTML=''; return; }
+  var chip=function(x){ return '<button type="button" class="fiscchip'+(x.k==='err'?' err':'')+'" data-f="'+esc(x.f)+'">'+esc(x.m)+'</button>'; };
+  box.innerHTML=(err.length?'<b>Da correggere</b><span class="fiscchips">'+err.map(chip).join('')+'</span>':'')+
+    (man.length?'<b>Da completare per la fattura</b><span class="fiscchips">'+man.map(chip).join('')+'</span>':'')+
+    '<small>Puoi salvare lo stesso e aggiungere i dati quando li hai: la scheda resta segnata finché non sono completi.</small>';
+}
+function ceVai(f){
+  var el=$(cePrbId(f)); if(!el) return;
+  var t=el.matches('input,select,textarea')?el:(el.querySelector('input,select,textarea')||el);
+  try{ t.scrollIntoView({block:'center', behavior:'smooth'}); }catch(e){}
+  try{ t.focus({preventScroll:true}); }catch(e){}
+}
+var CE_RAF=0;
+function ceFiscPresto(){ if(CE_RAF) return; CE_RAF=(window.requestAnimationFrame||setTimeout)(function(){ CE_RAF=0; ceFiscRender(); }); }
+if(typeof document!=='undefined'){
+  ['input','change'].forEach(function(t){ document.addEventListener(t,function(e){
+    var m=$('cliEditModal'); if(m && !m.classList.contains('hide') && e.target && m.contains(e.target) && e.target.id!=='ceAccEmail') ceFiscPresto(); },true); });
+  document.addEventListener('click',function(e){ var b=e.target && e.target.closest ? e.target.closest('#ceFisc .fiscchip') : null; if(b) ceVai(b.getAttribute('data-f')); });
+}
+/* elenco dell'anagrafica: segno sulla riga */
+function cePrbTag(c){
+  var prb=cePrb(c||{}); if(!prb.length) return '';
+  var nE=prb.filter(function(x){ return x.k==='err'; }).length;
+  return '<span class="livtag '+(nE?'fiscf':'warnt')+'" title="'+esc(prb.map(function(x){ return x.m; }).join(' · '))+'">'+esc((nE?'Da correggere':'Da completare')+' · '+prb.length)+'</span>';
+}
+async function saveCliEdit(){
+  var rec=ceLeggi();
   /* v4.1: rete del Premium (solo se il database ha la colonna) */
   if(ME.v41){
     if(rec.tipo!=='partner' || rec.listino==='premium') rec.parent_id=null;
@@ -20434,40 +20814,21 @@ async function saveCliEdit(){
       : 'Un partner non può stare sul listino Cliente finale. Scegli Standard, Pro o Premium.');
     return;
   }
-  rec.prov=rec.prov.toUpperCase(); rec.destProv=rec.destProv.toUpperCase();
-  if(!rec.ragione){ setText('ceErr','La ragione sociale è obbligatoria.'); return; }
-  if(rec.piva && rec.soggetto!=='estero' && !taxIdValid(rec.piva)){ setText('ceErr',(rec.soggetto?'Partita IVA':'P.IVA / C.F.')+' non valida. Lascia il campo vuoto se non la conosci.'); return; }
-  rec.codFisc=(rec.codFisc||'').replace(/\s+/g,'').toUpperCase();
-  var cfKo=idFiscFormato(rec)[0]; if(cfKo){ setText('ceErr',cfKo.m+'.'); var cfe=$('ceCodFisc'); if(cfe) cfe.focus(); return; }
-  if(rec.soggetto!=='pa' && rec.sdi && !sdiValid(rec.sdi)){ setText('ceErr','Codice SDI: sono 7 caratteri. Se non lo conosci lascia il campo vuoto e usa la PEC.'); return; }
-  if(rec.email && !emailValid(rec.email)){ setText('ceErr','Indirizzo email non valido.'); return; }
-  if(rec.pec && !emailValid(rec.pec)){ setText('ceErr','Indirizzo PEC non valido.'); return; }
-  var capKo=[['cap','Sede legale'],['destCap','Destinazione merce']].filter(function(p){ return rec[p[0]] && !capValid(rec[p[0]]); })[0];
-  if(capKo){ setText('ceErr',capKo[1]+': il CAP deve avere cinque cifre.'); return; }
-  var prKo=[['prov','Sede legale'],['destProv','Destinazione merce']].filter(function(p){ return rec[p[0]] && !provValid(rec[p[0]]); })[0];
-  if(prKo){ setText('ceErr',prKo[1]+': la provincia è di due lettere (es. MI).'); return; }
-  if(rec.iban && !ibanValid(rec.iban)){ setText('ceErr','IBAN non valido: controlla le cifre di controllo.'); return; }
-  if(rec.bic && !bicValid(rec.bic)){ setText('ceErr','BIC / SWIFT non valido: 8 o 11 caratteri.'); return; }
-  rec.emails=multiRead('ceEmails'); rec.telefoni=multiRead('ceTels');
-  var emKo=rec.emails.filter(function(e){ return !emailValid(e); })[0];
-  if(emKo){ setText('ceErr','Email non valida: '+emKo); return; }
-  /* v4.13: SDI o PEC (0000000 vale come assente); con un SDI vero serve un'email. Al terzo tentativo
-     si può salvare comunque: il segno resta nella scheda con data e autore. */
-  var fk=fiscCheck(rec), fkey=((CLI.editing&&CLI.editing.id)||'nuova')+':'+(fk?fk.k:''), prima=CLI.editing?fiscStato(CLI.editing):null;
-  if(fk){
-    if(prima && prima.forz && prima.k===fk.k) rec.fisc_forzato=prima.forz;
-    else if(CE_FORZA===fkey) rec.fisc_forzato={k:fk.k, at:new Date().toISOString(), da:(USER&&USER.email)||''};
-    else { CE_FAILS[fkey]=(CE_FAILS[fkey]||0)+1; ceFiscErr(fk,CE_FAILS[fkey],fkey); return; }
-  } else rec.fisc_forzato=null;
-  CE_FORZA='';
+  if(!rec.ragione){ setText('ceErr','Per salvare basta la ragione sociale (o nome e cognome): il resto puoi aggiungerlo dopo.'); var rg=$('ceRagione'); if(rg) rg.focus(); return; }
+  var prb=cePrb(rec);
+  rec.fisc_forzato=null;   /* v4.29: il "salva comunque" non serve più: il segno viene dai dati stessi */
+  setText('ceErr','');
   var nuovaP=!CLI.editing && rec.tipo==='partner' && ME.v41;
   var r=await upsertCliente(rec);
   if(r.error){ setText('ceErr',cliErr(r.error.message)); return; }
   closeCliEdit(); await loadClienti(true); renderClienti();
   if(isPremium()){ await loadProfilo(); renderHubRete(); }
+  var msg=!prb.length ? 'Scheda salvata'
+    : prb.some(function(x){ return x.k==='err'; }) ? 'Scheda salvata: alcuni dati sono da correggere'
+    : 'Scheda salvata: alcuni dati sono da completare';
   /* nuovo partner: si resta sulla scheda per abilitare subito le email di accesso */
   if(nuovaP){ var sv=CLI.rows.filter(function(x){ return x.id===rec.id; })[0]; if(sv){ openCliEdit(sv); toast('Scheda salvata: ora abilita le email di accesso'); return; } }
-  toast('Scheda salvata');
+  toast(msg);
 }
 async function deleteCli(){
   var c=CLI.editing; if(!c) return;
