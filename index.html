@@ -3053,6 +3053,25 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
   /* telefoni ed email nelle tabelle: colore dell'app, non il blu del browser */
   .listtbl2 td a[href^="tel:"],.listtbl2 td a[href^="mailto:"]{color:var(--teal-deep);text-decoration:none;font-weight:600}
   .listtbl2 td a[href^="tel:"]:hover,.listtbl2 td a[href^="mailto:"]:hover{text-decoration:underline}
+  /* ===== v4.31 · Area Cliente: stato dell'assistenza ===== */
+  .ptass{border-left:4px solid var(--teal)}
+  .ptass.as-scadenza{border-left-color:#B7791F}
+  .ptass.as-scaduta{border-left-color:var(--danger)}
+  .ptass.as-nessuna{border-left-color:#C9D6D3}
+  .ptasst{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+  .ptasst .ptt{flex:1 1 200px;min-width:0}
+  .ptassq{margin-top:8px;font-size:14px;color:var(--ink)}
+  .ptassq b{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ptassbar{height:8px;margin-top:12px;border-radius:999px;background:#E4ECEA;overflow:hidden}
+  .ptassbar i{display:block;height:100%;border-radius:999px;background:var(--teal)}
+  .ptass.as-scadenza .ptassbar i{background:#B7791F}
+  .ptass.as-scaduta .ptassbar i{background:var(--danger)}
+  .ptassd{display:flex;justify-content:space-between;gap:12px;margin-top:4px;font-size:12px;line-height:1.4;color:var(--muted);font-variant-numeric:tabular-nums}
+  .ptass .ptassd+.ptd,.ptass .ptassq+.ptd{margin-top:8px}
+  .ptchip.as-attiva{background:#E3F4E8;color:#1E6B3A}
+  .ptchip.as-scadenza{background:#FFF3D6;color:#7A4E00}
+  .ptchip.as-scaduta{background:#FBE9E5;color:#A1321F}
+  .ptsub .ptchip{min-height:22px;align-self:center}
 </style>
 </head>
 <body class="locked">
@@ -3720,8 +3739,8 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
 <div id="viewPortale" class="view" data-noi18n>
   <div class="ptwrap">
     <header class="pthead">
-      <div class="pttop"><img id="ptLogo" alt="Lotus Pecas Italia"><span class="ptkick">Area clienti</span></div>
-      <div class="ptid"><div class="ptidl"><h1 id="ptNome">La tua area clienti</h1><div class="ptsub" id="ptSub"></div></div><div class="ptupd" id="ptUpd"></div></div>
+      <div class="pttop"><img id="ptLogo" alt="Lotus Pecas Italia"><span class="ptkick">Area Cliente</span></div>
+      <div class="ptid"><div class="ptidl"><h1 id="ptNome">La tua Area Cliente</h1><div class="ptsub" id="ptSub"></div></div><div class="ptupd" id="ptUpd"></div></div>
     </header>
     <div id="ptBody"></div>
     <footer class="ptfoot" id="ptFoot">Lotus Pecas Italia S.r.l. · P.IVA IT14273320961 · Viale Sabotino 19/2, 20135 Milano (MI)<br>
@@ -3751,7 +3770,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
 <div class="toolbar" id="toolbar">
   <div class="tbgroup">
     <button class="tb ghost ownonly navback" id="edBack" type="button" onclick="navIndietro()" aria-label="Indietro" title="Indietro">←</button>
-    <button class="tb ghost portonly" id="edPortBack" type="button" onclick="portaleTorna()">← Area clienti</button>
+    <button class="tb ghost portonly" id="edPortBack" type="button" onclick="portaleTorna()">← Area Cliente</button>
     <div class="tbtitle"><span class="tb-title">Copia Commissioni</span><span class="tbstate bozza" id="tbState">Bozza</span></div>
   </div>
   <div class="tbgroup tbright">
@@ -8498,9 +8517,9 @@ function mostraEsitoPagamento(q){
     errore:['!','Pagamento non disponibile',({link:'Il link di pagamento non è valido.',firma:'Il documento va prima firmato: completa le firme dal link ricevuto.',modulo:'Il pagamento online non è attivo in questo momento.',config:'Il pagamento online non è ancora configurato.',metodi:'Nessun metodo di pagamento disponibile per questo importo.',servizio:'Servizio momentaneamente non disponibile. Riprova tra qualche minuto.',richiesta:'Questa richiesta di pagamento non è più attiva. Contatta Lotus Pecas Italia.',termini:'Il pagamento online non è ancora pronto. Riprova più tardi o contatta Lotus Pecas Italia.'})[m]||'Contatta Lotus Pecas Italia.']}[esito]||['!','Pagamento',''];
   setText('prIc',M[0]); $('prIc').classList.toggle('ko',M[0]!=='✓'); setText('prTitle',M[1]); setText('prTxt',M[2]);
   $('prAct').innerHTML=(esito==='annullato'||(esito==='errore'&&m==='servizio')) && /^[0-9a-f]{48}$/.test(tok) ? '<a class="tb solid big" href="'+esc(payUrl(tok))+'">Riprova il pagamento</a>' : '';
-  /* v4.28: pagamento partito dal portale → si torna all'area clienti */
+  /* v4.28: pagamento partito dal portale → si torna all'Area Cliente */
   var ptk=''; try{ ptk=sessionStorage.getItem('lp_portale')||''; }catch(e){}
-  if(/^[0-9a-f]{48}$/.test(ptk)) $('prAct').innerHTML+='<a class="tb ghost dark big" href="'+esc(location.pathname+'#c='+ptk)+'">Torna alla tua area clienti</a>';
+  if(/^[0-9a-f]{48}$/.test(ptk)) $('prAct').innerHTML+='<a class="tb ghost dark big" href="'+esc(location.pathname+'#c='+ptk)+'">Torna alla tua Area Cliente</a>';
   showView('pagamento');
 }
 
@@ -19293,7 +19312,7 @@ async function portaleInit(token){
   document.body.classList.add('share-mode','portal-mode'); document.body.classList.remove('locked');
   var ls=$('loginScreen'); if(ls) ls.style.display='none';
   var lg=document.querySelector('img.llogo'), pl=$('ptLogo'); if(lg&&pl) pl.src=lg.getAttribute('src');
-  try{ document.title='Area clienti · Lotus Pecas Italia'; }catch(e){}
+  try{ document.title='Area Cliente · Lotus Pecas Italia'; }catch(e){}
   showView('portale'); portaleRender();
   await portaleAggiorna(true);
 }
@@ -19384,14 +19403,16 @@ async function portaleRicevuta(k){
 function portaleSez(s){ if(!PORT || PORT.sez===s) return; PORT.sez=s; portaleRender(); portaleEvento('sezione',{sezione:s}); try{ window.scrollTo(0,0); }catch(e){} }
 function portaleRender(){
   var b=$('ptBody'); if(!b||!PORT) return;
-  if(PORT.stato==='carico' && !PORT.dati){ b.innerHTML='<div class="ptcard ptmsg"><div class="ptspin"></div><b>Caricamento della tua area clienti…</b></div>'; return; }
-  if(PORT.stato==='errore'){ setText('ptNome','Area clienti'); setText('ptSub',''); var pu=$('ptUpd'); if(pu) pu.innerHTML='';
-    b.innerHTML='<div class="ptcard ptmsg"><b>Area clienti non disponibile</b><p>'+esc(portaleErrTxt(PORT.err))+'</p>'+
+  if(PORT.stato==='carico' && !PORT.dati){ b.innerHTML='<div class="ptcard ptmsg"><div class="ptspin"></div><b>Caricamento della tua Area Cliente…</b></div>'; return; }
+  if(PORT.stato==='errore'){ setText('ptNome','Area Cliente'); setText('ptSub',''); var pu=$('ptUpd'); if(pu) pu.innerHTML='';
+    b.innerHTML='<div class="ptcard ptmsg"><b>Area Cliente non disponibile</b><p>'+esc(portaleErrTxt(PORT.err))+'</p>'+
       (PORT.err!=='LINK_NON_VALIDO'&&PORT.err!=='RICHIESTA'?'<p style="margin-top:14px"><button class="ptbtn" type="button" onclick="portaleAggiorna()">Riprova</button></p>':'')+'</div>'; return; }
   var d=PORT.dati||{}, c=d.cliente||{}, ap=portaleAperte(), ko=ap.filter(function(q){ return q.st==='scaduta'||q.st==='insoluta'; }).length;
-  setText('ptNome', c.ragione||'La tua area clienti');
+  setText('ptNome', c.ragione||'La tua Area Cliente');
   var fisc=c.piva?'P.IVA '+c.piva:(c.cod_fisc?'C.F. '+c.cod_fisc:'');
-  $('ptSub').innerHTML=(fisc?'<span>'+esc(fisc)+'</span>':'')+(c.citta?'<span>'+esc(ptLuogo(c.citta)+(c.prov?' ('+(''+c.prov).toUpperCase()+')':''))+'</span>':'');
+  var ast=portaleAssStato(), abr=portaleAssBreve(ast);
+  $('ptSub').innerHTML=(fisc?'<span>'+esc(fisc)+'</span>':'')+(c.citta?'<span>'+esc(ptLuogo(c.citta)+(c.prov?' ('+(''+c.prov).toUpperCase()+')':''))+'</span>':'')+
+    (abr?'<span class="ptchip as-'+ast.k+'">'+esc(abr)+'</span>':'');
   $('ptUpd').innerHTML='<span>Aggiornata alle '+esc((PORT.at||new Date()).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}))+'</span>'+
     '<button class="ptbtn ghost" type="button" onclick="portaleAggiorna()">'+ptSvg(PT_IC.agg)+(PORT.stato==='carico'?'Aggiornamento…':'Aggiorna')+'</button>';
   var n={pagamenti:portaleOra(ap).length, fatture:(FAT||[]).length, documenti:(PORT.docs||[]).length, assistenza:0};
@@ -19496,6 +19517,50 @@ function portaleDocumentiHtml(){
       (sc?'<button class="ptbtn soft" type="button" onclick="portaleCopiaFirmata(\''+esc(r.id)+'\')">'+ptSvg(PT_IC.ric)+'Copia firmata</button>':'')+'</div></div></div>'; }).join('')+'</div>'+
     '<p class="ptnote">«Apri» mostra il documento come l\'hai firmato, con il pulsante per scaricarlo in PDF. Per tua sicurezza IBAN e documenti d\'identità sono mostrati in parte.</p>';
 }
+/* v4.31: stato dell'assistenza del cliente (attiva, fino a quando). Stesso calcolo dell'Anagrafica:
+   righe Update & Supporto degli ordini firmati + coperture registrate a mano nella scheda (PORT.dati.coperture, patch 3j) */
+function portaleCoperture(){
+  var out=[];
+  (PORT.docs||[]).forEach(function(rec){
+    if(rec.status!=='firmato' || tipoRec(rec)==='pagamento') return;
+    var p=rec.payload||{}, nol=p.pay&&p.pay.mode==='noleggio'?parseInt(p.pay.nol&&p.pay.nol.mesi,10):0, dal=dataFirmaDoc(rec);
+    if(!dal) return;
+    (p.sw||[]).forEach(function(r){ if(!rigaAssistenza(r) || rigaOpz(p,r)) return;
+      var mesi=parseInt(r.mesi,10); if(!(mesi>0)) mesi=nol>0?nol:12;
+      out.push({pacchetto:(''+r.nome).trim(), dal:dal, al:isoAdd(isoAddMonths(dal,mesi),-1), mesi:mesi, fonte:'doc', doc:rec.id, numero:rec.numero});
+    });
+  });
+  ((PORT.dati&&PORT.dati.coperture)||[]).forEach(function(a){ if(a&&isoOk(a.al)) out.push({pacchetto:a.pacchetto||'Assistenza', dal:isoOk(a.dal)?a.dal:'', al:a.al, fonte:'manuale'}); });
+  return out;
+}
+function portaleAssStato(){ try{ return statoCoperture(portaleCoperture()); }catch(e){ console.warn('portale: assistenza',e); return {k:'nessuna',tutte:[]}; } }
+var PT_ASS_T={attiva:'Attiva', scadenza:'In scadenza', scaduta:'Scaduta', nessuna:'Non attiva'};
+function portaleAssChip(st){ var k=PT_ASS_T[st.k]?st.k:'nessuna'; return '<span class="ptchip as-'+k+'">'+PT_ASS_T[k]+'</span>'; }
+/* una riga per l'intestazione: «Assistenza attiva fino al 12/03/2027» */
+function portaleAssBreve(st){
+  if(st.k==='scaduta') return 'Assistenza scaduta il '+isoFmt(st.c.al);
+  if(st.k==='attiva'||st.k==='scadenza') return st.daIniziare ? 'Assistenza dal '+isoFmt(st.c.dal) : 'Assistenza attiva fino al '+isoFmt(st.c.al);
+  return '';
+}
+function portaleAssHtml(){
+  var st=portaleAssStato(), x=st.c, h='<h2>La tua assistenza</h2>';
+  if(!x || st.k==='nessuna' || st.k==='firma')
+    return h+'<div class="ptcard ptass as-nessuna"><div class="ptasst">'+portaleAssChip({k:'nessuna'})+'<div class="ptt">Nessun pacchetto di assistenza attivo</div></div>'+
+      '<div class="ptd">Per attivarlo scrivi o chiama l\'assistenza amministrativa: trovi i contatti qui sotto.</div></div>';
+  var quando = st.k==='scaduta' ? 'Scaduta il <b>'+esc(isoFmt(x.al))+'</b>, '+esc(durataTxt(st.giorni))+' fa'
+             : st.daIniziare ? 'Parte il <b>'+esc(isoFmt(x.dal))+'</b> e copre fino al <b>'+esc(isoFmt(x.al))+'</b>'
+             : 'Attiva fino al <b>'+esc(isoFmt(x.al))+'</b> · '+(st.giorni===0?'scade oggi':'ancora '+esc(durataTxt(st.giorni)));
+  h+='<div class="ptcard ptass as-'+st.k+'"><div class="ptasst">'+portaleAssChip(st)+'<div class="ptt">'+esc(x.pacchetto)+'</div></div><div class="ptd ptassq">'+quando+'</div>';
+  if(x.dal && x.al){
+    var tot=Math.max(1,isoDiff(x.dal,x.al)), fatto=Math.min(tot,Math.max(0,isoDiff(x.dal,isoToday())));
+    h+='<div class="ptassbar" role="img" aria-label="Periodo di copertura trascorso: '+Math.round(fatto/tot*100)+'%"><i style="width:'+Math.round(fatto/tot*100)+'%"></i></div>'+
+       '<div class="ptassd"><span>Dal '+esc(isoFmt(x.dal))+'</span><span>Al '+esc(isoFmt(x.al))+'</span></div>';
+  }
+  if(st.futuro && st.futuro!==x) h+='<div class="ptd">Rinnovo già registrato: dal '+esc(isoFmt(st.futuro.dal))+' al '+esc(isoFmt(st.futuro.al))+'.</div>';
+  else if(st.k==='scadenza') h+='<div class="ptd">Per rinnovarla contatta l\'assistenza amministrativa: trovi i contatti qui sotto.</div>';
+  else if(st.k==='scaduta') h+='<div class="ptd">Per riattivarla contatta l\'assistenza amministrativa: trovi i contatti qui sotto.</div>';
+  return h+'</div>';
+}
 function portaleAssistenzaHtml(){
   var a=(PORT.dati&&PORT.dati.assistenza)||[], g=a.filter(function(x){ return x.sezione==='guida'; }), c=a.filter(function(x){ return x.sezione==='contatto'; }),
       l=a.filter(function(x){ return x.sezione==='legale'; }), h='';
@@ -19515,7 +19580,7 @@ function portaleAssistenzaHtml(){
   if(l.length){ h+='<h2>Condizioni e privacy</h2><div class="ptlist">'+l.map(function(x){ var d=esc(JSON.stringify({titolo:x.titolo,url:x.url}));
     return '<div class="ptli"><div class="ptmain"><div class="ptt">'+esc(x.titolo)+'</div>'+(x.testo?'<div class="ptd">'+esc(x.testo)+'</div>':'')+'</div>'+
       '<div class="ptend"><div class="ptacts"><a class="ptbtn soft" href="'+esc(x.url)+'" target="_blank" rel="noopener" onclick="portaleEvento(\'legale\','+d+')">'+ptSvg(PT_IC.apri)+'Leggi</a></div></div></div>'; }).join('')+'</div>'; }
-  return h||'<div class="ptcard ptempty"><b>Assistenza</b>Per qualsiasi necessità contatta il tuo referente Lotus Pecas Italia.</div>';
+  return portaleAssHtml()+(h||'<div class="ptcard ptempty"><b>Assistenza</b>Per qualsiasi necessità contatta il tuo referente Lotus Pecas Italia.</div>');
 }
 /* documento in sola lettura, come la pagina del preventivo: niente verifica dell'impronta (IBAN mascherati) */
 function portaleDoc(id){
@@ -19600,7 +19665,7 @@ if(typeof document!=='undefined'){
 function portaleLinkDi(cli){ if(!cli) return ''; var c=cliFind(cli.ragione,cli.piva); return c&&PORT_LINK[c.id] ? portaleUrl(PORT_LINK[c.id]) : ''; }
 function portaleNelTesto(t,v){
   var u=portaleLinkDi(v&&v.cli); if(!u || !t || t.indexOf(u)>=0) return t;
-  var riga='Nella Sua area clienti trova rate, ricevute, fatture e documenti firmati:\n'+u, k='\n\nPer qualsiasi dubbio';
+  var riga='Nella Sua Area Cliente trova rate, ricevute, fatture e documenti firmati:\n'+u, k='\n\nPer qualsiasi dubbio';
   return t.indexOf(k)>=0 ? t.replace(k,'\n\n'+riga+k) : t+'\n\n'+riga;
 }
 async function portPanel(c){
@@ -19675,14 +19740,14 @@ async function portDisattiva(){ var x=PORT_CE; if(!x) return;
 function portApri(){ var x=PORT_CE; if(!x||!x.info.token) return; window.open(portaleUrl(x.info.token),'_blank','noopener'); }
 function portTesto(c,url){
   var ref=(''+(c.referente||'')).trim().split(/\s+/)[0]||'';
-  return 'Buongiorno'+(ref?' '+ref:'')+',\n\nda oggi trova in un\'unica pagina la Sua area clienti Lotus Pecas Italia: rate e link per pagare, ricevute, fatture, documenti firmati e i contatti dell\'assistenza.\n\n'+
+  return 'Buongiorno'+(ref?' '+ref:'')+',\n\nda oggi trova in un\'unica pagina la Sua Area Cliente Lotus Pecas Italia: rate e link per pagare, ricevute, fatture, documenti firmati e i contatti dell\'assistenza.\n\n'+
     url+'\n\nIl link è personale: lo conservi e non lo inoltri ad altri.\n\nGrazie e buona giornata,\nLotus Pecas Italia';
 }
 async function portInvia(canale){
   var x=PORT_CE; if(!x||!x.info.token) return; var c=x.c, url=portaleUrl(x.info.token), testo=portTesto(c,url), a='';
   if(canale==='whatsapp'){ a=incTel(c); window.open('https://wa.me/'+a+'?text='+encodeURIComponent(testo),'_blank','noopener'); }
   else if(canale==='email'){ a=(''+(c.email||multiList(c.emails)[0]||c.pec||'')).trim().replace(/[^\w.@+\-]/g,'');
-    location.href='mailto:'+a+'?subject='+encodeURIComponent('La Sua area clienti Lotus Pecas Italia')+'&body='+encodeURIComponent(testo); }
+    location.href='mailto:'+a+'?subject='+encodeURIComponent('La Sua Area Cliente Lotus Pecas Italia')+'&body='+encodeURIComponent(testo); }
   else copiaTesto(url);
   try{ await SB.rpc('portale_link_inviato',{p_cli:c.id, p_canale:canale, p_a:a}); }catch(e){}
   if(x.aperto) portStorico(true);
@@ -19914,15 +19979,15 @@ async function portAssElimina(){
     "Numero di telefono non valido.":["Invalid phone number.", "Geçersiz telefon numarası.", "Ungültige Telefonnummer."],
     "Il link deve iniziare con https://":["The link must start with https://", "Bağlantı https:// ile başlamalı", "Der Link muss mit https:// beginnen"],
     "Salvato: il portale mostra subito la modifica":["Saved: the portal shows the change right away", "Kaydedildi: portal değişikliği hemen gösteriyor", "Gespeichert: Das Portal zeigt die Änderung sofort"],
-    "Area clienti":["Customer area", "Müşteri alanı", "Kundenbereich"],
-    "← Area clienti":["← Customer area", "← Müşteri alanı", "← Kundenbereich"]
+    "Area Cliente":["Customer area", "Müşteri alanı", "Kundenbereich"],
+    "← Area Cliente":["← Customer area", "← Müşteri alanı", "← Kundenbereich"]
   };
   for(var k in N){ var a=I18N[k]; if(!a) I18N[k]=N[k]; else { if(a[0]==null) a[0]=N[k][0]; if(a[1]==null) a[1]=N[k][1]; if(a[2]==null) a[2]=N[k][2]; } }
   I18N_RX.push([/^(\d+) documenti visibili$/, '$1 visible documents', '$1 görünür belge', '$1 sichtbare Dokumente'],
                [/^aperto (\d+) volte$/, 'opened $1 times', '$1 kez açıldı', '$1-mal geöffnet']);
 })();
 
-var APP_VERSION='v4.30.0';
+var APP_VERSION='v4.31.0';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
@@ -20535,8 +20600,9 @@ function coperture(c){
   multiList(c.assistenza).forEach(function(a,i){ if(a&&isoOk(a.al)) out.push({pacchetto:a.pacchetto||'Assistenza', dal:a.dal||'', al:a.al, fonte:'manuale', idx:i, note:a.note||'', da:a.da||''}); });
   return out;
 }
-function statoAssistenza(c){
-  var cs=coperture(c), oggi=isoToday(), firme=cs.filter(function(x){ return x.inFirma; });
+function statoAssistenza(c){ return statoCoperture(coperture(c)); }
+function statoCoperture(cs){
+  var oggi=isoToday(), firme=cs.filter(function(x){ return x.inFirma; });
   var att=cs.filter(function(x){ return !x.inFirma && x.al>=oggi && (!x.dal || x.dal<=oggi); }).sort(function(a,b){ return b.al.localeCompare(a.al); })[0];
   var fut=cs.filter(function(x){ return !x.inFirma && x.dal && x.dal>oggi; }).sort(function(a,b){ return a.dal.localeCompare(b.dal); })[0];
   if(att){ var g=isoDiff(oggi,att.al); return {k:(g<=ASS_SOGLIA && !fut)?'scadenza':'attiva', c:att, giorni:g, tutte:cs, inFirma:firme[0], futuro:fut}; }
