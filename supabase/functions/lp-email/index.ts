@@ -1,4 +1,4 @@
-// Supabase Edge Function "lp-email" · Copia Commissioni v4.23
+// Supabase Edge Function "lp-email" · Copia Commissioni v4.23 (v4.32: messaggi riservati)
 // Invio diretto dei messaggi del tool dalla casella info@lotuspecas.it, con il server di posta del dominio.
 //
 //   POST {azione: 'stato'}                                  →  {pronta, mittente, copia}: l'app mostra "Invia da info@…"
@@ -10,6 +10,10 @@
 //   - mittente sempre "Lotus Pecas Italia" <info@lotuspecas.it>;
 //   - "Rispondi a": chi preme Invia + info@lotuspecas.it;
 //   - copia nascosta a info@lotuspecas.it di ogni invio.
+// v4.32 · messaggi riservati (scopo 'assenza': richieste di ferie, permessi e comunicazioni di malattia del team):
+//   - nessuna copia nascosta alla casella condivisa e "Rispondi a" solo a chi invia;
+//   - nelle attività dell'utente restano destinatari e data, non l'oggetto (può contenere il motivo dell'assenza).
+//   {azione: 'stato'} risponde anche {riservata: true}: l'app usa l'invio diretto per le assenze solo se lo trova.
 // Solo utenti del team (is_team): i partner continuano con il proprio programma di posta.
 // Limiti: 30 invii in 10 minuti per utente, 300 al giorno in tutto (public.rate_ok, patch 2s);
 // 10 destinatari, 5 allegati, 8 MB di allegati. Ogni invio (riuscito o no) resta nelle attività dell'utente
@@ -274,7 +278,7 @@ export function creaHandler(env: Env, deps: Deps) {
     const azione = String(b.azione || '');
     const c = cfg();
 
-    if (azione === 'stato') return json({ pronta: !!c.pass, mittente: c.from, nome: c.nome, copia: c.copia || null, server: c.host + ':' + c.port });
+    if (azione === 'stato') return json({ pronta: !!c.pass, mittente: c.from, nome: c.nome, copia: c.copia || null, server: c.host + ':' + c.port, riservata: true });
     if (azione !== 'invia' && azione !== 'prova') return json({ error: 'AZIONE' }, 400);
     if (!c.pass) return json({ error: 'NON_CONFIGURATA' }, 503);
 
@@ -314,12 +318,14 @@ export function creaHandler(env: Env, deps: Deps) {
     if (!(await deps.rateOk('email:u:' + me.id, 30, 600))) return json({ error: 'TROPPI_INVII' }, 429);
     if (!(await deps.rateOk('email:giorno', 300, 86400))) return json({ error: 'TROPPI_INVII_OGGI' }, 429);
 
-    const rispondiA = [...new Set([chi, c.from.toLowerCase()])].filter((x) => EMAIL.test(x));
+    // messaggio riservato: niente casella condivisa né in copia né fra le risposte
+    const riservata = azione === 'invia' && pulito(b.scopo, 40) === 'assenza';
+    const rispondiA = [...new Set(riservata ? [chi] : [chi, c.from.toLowerCase()])].filter((x) => EMAIL.test(x));
     const id = '<' + crypto.randomUUID() + '@' + (c.from.split('@')[1] || 'lotuspecas.it') + '>';
     const dati = mime({ da: { nome: c.nome, email: c.from }, a, cc, rispondiA, oggetto, testo, allegati, id });
-    const copia = c.copia && EMAIL.test(c.copia) && !a.includes(c.copia) && !cc.includes(c.copia) ? c.copia : '';
+    const copia = !riservata && c.copia && EMAIL.test(c.copia) && !a.includes(c.copia) && !cc.includes(c.copia) ? c.copia : '';
     const dett: Record<string, unknown> = {
-      a, cc, copia: copia || null, oggetto, allegati: allegati.map((x) => x.nome), id,
+      a, cc, copia: copia || null, oggetto: riservata ? 'Richiesta di assenza' : oggetto, allegati: allegati.map((x) => x.nome), id,
       doc: b.doc ? pulito(b.doc, 64) : null, scopo: b.scopo ? pulito(b.scopo, 40) : (azione === 'prova' ? 'prova' : null),
     };
     try {
