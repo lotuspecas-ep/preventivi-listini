@@ -3275,9 +3275,10 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
     .modal.tmmodal .tmfoot .tmb{flex:1 1 140px}
     .tmorario{grid-template-columns:repeat(4,minmax(0,1fr))}
   }
-  /* ================= v4.33 · Report e Gestionale nella barra in alto della Home (tendina) =================
-     Le due sezioni lasciano il corpo della Home: si aprono dal pulsante «Team» nella barra, prima della campanella.
-     Classi tmb… (il contenitore è .tmbnav: .tmbar esiste già nelle viste del modulo), corpi 11–14, pesi 400/600/700,
+  /* ================= v4.33 · Report e Gestionale nella barra in alto della Home (tendine) =================
+     Le due sezioni non stanno nel corpo della Home: dalla v4.33.1 sono due pulsanti con il nome, «Report» e
+     «Gestionale», prima della campanella, ognuno con il suo menu a clic.
+     Classi tmb… (il contenitore è .tmbnav: .tmbar esiste già nelle viste del modulo), corpi 12–14, pesi 400/600/700,
      spazi multipli di 4. */
   .tmbnav{position:relative;display:flex;align-items:center;gap:8px;flex:0 0 auto}
   .tmbnav.hide{display:none}
@@ -3287,42 +3288,60 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
   .tmbbtn:hover,.tmbbtn[aria-expanded="true"]{border-color:var(--teal);box-shadow:0 2px 10px rgba(14,95,93,.10)}
   .tmbbtn:focus-visible{outline:3px solid color-mix(in srgb,var(--teal) 45%,transparent);outline-offset:2px}
   .tmbbtn svg{width:18px;height:18px;flex:0 0 auto}
+  .tmbbtn.tmbb-rep > svg:first-child{color:#7A4609}
+  .tmbbtn.tmbb-ges > svg:first-child{color:#33495E}
   .tmbbtn svg.tmbchev{width:16px;height:16px;color:var(--muted);transition:transform .15s}
   .tmbbtn[aria-expanded="true"] svg.tmbchev{transform:rotate(180deg)}
   .tmbn{box-sizing:border-box;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#C7321F;color:#fff;font-size:12px;line-height:20px;font-weight:700;text-align:center}
   .tmbn.hide{display:none}
-  .tmbs-rep,.tmbi-rep{--k:#9A5B13;--kb:#FBF1E2;--kd:#7A4609}
-  .tmbs-ges,.tmbi-ges{--k:#46607A;--kb:#EDF1F5;--kd:#33495E}
-  .tmbdrop{position:absolute;right:0;top:calc(100% + 8px);z-index:72;box-sizing:border-box;width:360px;max-width:calc(100vw - 24px);padding:8px;border:1px solid var(--line);border-radius:16px;background:#fff;
+  .tmbdrop{position:absolute;right:0;top:calc(100% + 8px);z-index:72;box-sizing:border-box;width:296px;max-width:calc(100vw - 24px);padding:8px;border:1px solid var(--line);border-radius:16px;background:#fff;
     box-shadow:0 16px 44px rgba(22,34,31,.16);text-align:left}
   .tmbdrop.hide{display:none}
-  .tmbsec{display:flex;align-items:center;gap:8px;margin:0;padding:8px 8px 4px;font-size:11px;line-height:1.35;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--kd)}
-  .tmbsec::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--k);flex:0 0 auto}
-  .tmbrow{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:56px;margin:0;padding:8px;border:0;border-radius:12px;background:transparent;
-    font:inherit;color:var(--ink);text-align:left;cursor:pointer}
-  .tmbrow:hover,.tmbrow:focus-visible{background:var(--tint2);outline:0}
-  .tmbic{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--kb);color:var(--kd)}
-  .tmbic svg{width:18px;height:18px}
-  .tmbt{display:flex;flex-direction:column;gap:2px;min-width:0}
-  .tmbt b{font-size:14px;line-height:1.35;font-weight:600}
-  .tmbt small{font-size:12px;line-height:1.35;color:var(--muted)}
+  .tmbmi{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:44px;margin:0;padding:8px 12px;border:0;border-radius:10px;background:transparent;font:inherit;font-size:14px;line-height:1.35;
+    font-weight:400;color:var(--ink);text-align:left;cursor:pointer}
+  .tmbmi:hover,.tmbmi:focus-visible{background:var(--tint2);outline:0}
+  .tmbmi svg{width:18px;height:18px;color:var(--muted);flex:0 0 auto}
+  .tmbmi .tmbml{flex:1 1 auto;min-width:0}
   .tmbchip{display:inline-flex;align-items:center;box-sizing:border-box;height:24px;padding:0 8px;border-radius:999px;background:var(--tint2);color:var(--ink);font-size:12px;line-height:1.2;font-weight:600;white-space:nowrap}
   .tmbchip.todo{background:#FFF1D6;color:#7A4E00}
   .tmbchip.ok{background:#E6F4EA;color:#1E6B3A}
-  .tmbfoot{display:flex;padding:8px}
-  .tmbfoot .tmb{flex:1 1 auto;min-width:0;white-space:nowrap}
+  .tmbhr{height:1px;margin:8px;background:#E4ECEA}
+  /* quando i due pulsanti con il nome non entrano accanto al resto: prima lo stato del sistema resta solo pallino,
+     poi il profilo resta solo con le iniziali, infine i pulsanti scendono su una riga loro sotto il titolo
+     (sempre dentro la barra, sopra il filetto). Soglie misurate sulla lingua più lunga (EN, DE). */
+  @media (min-width:901px) and (max-width:1160px){
+    .hubhead:has(.tmbnav:not(.hide)) .hubright .health #healthTxt{display:none}
+    .hubhead:has(.tmbnav:not(.hide)) .hubright .health{padding:8px}
+  }
+  @media (min-width:901px) and (max-width:1040px){
+    .hubhead:has(.tmbnav:not(.hide)) .ucn,.hubhead:has(.tmbnav:not(.hide)) .uchev{display:none}
+    .hubhead:has(.tmbnav:not(.hide)) .uchip{padding:4px}
+  }
+  @media (max-width:900px){
+    .hubhead:has(.tmbnav:not(.hide)){flex-wrap:wrap}
+    .hubhead:has(.tmbnav:not(.hide)) .hubright{display:contents}
+    /* il titolo cede spazio e va a capo lui: senza questo, sugli schermi stretti scendeva a capo il profilo */
+    .hubhead:has(.tmbnav:not(.hide)) .hubid{flex:1 1 0}
+    .hubhead .tmbnav{order:9;flex:1 1 100%;min-width:0;justify-content:flex-end}
+  }
   @media (max-width:760px){
-    .tmbbtn{width:40px;height:40px;padding:0;justify-content:center}
-    .tmbbtn .tmbl,.tmbbtn svg.tmbchev{display:none}
-    .tmbbtn .tmbn{position:absolute;top:-4px;right:-4px;box-shadow:0 0 0 2px #fff}
+    .tmbbtn{height:40px}
     .tmbdrop{position:fixed;left:12px;right:12px;top:70px;width:auto;max-width:none;max-height:calc(100vh - 96px);overflow:auto}
     /* i comandi rotondi della barra hanno la stessa altezza (40 px): prima la campanella con il numero era più bassa del profilo */
     .hubhead .uchip{padding:2px}
   }
   @media (max-width:520px){
     .hubhead .nbell{width:40px;height:40px}
-    /* con il pulsante del team il titolo va su due righe: il sottotitolo lascia il posto */
-    .hubhead:has(.tmbnav:not(.hide)) .hubs{display:none}
+    /* stessi spazi di prima fra stato, campanella e profilo (6 px), così la barra entra anche a 320 px */
+    .hubhead:has(.tmbnav:not(.hide)){column-gap:6px}
+    .hubhead:has(.tmbnav:not(.hide)) .hublogo{margin-right:4px}
+    /* telefono: i due pulsanti riempiono la riga, larghi quanto serve al nome (in EN e DE «Gestionale» è lungo);
+       la freccia si toglie per fare posto e, se proprio non basta, il nome finisce con i puntini */
+    .hubhead .tmbnav .tmbbox{flex:1 1 auto;min-width:0}
+    .hubhead .tmbnav .tmbbox:first-child{flex-shrink:0}
+    .hubhead .tmbnav .tmbbtn{width:100%;min-width:0;justify-content:center}
+    .hubhead .tmbnav .tmbbtn svg.tmbchev{display:none}
+    .hubhead .tmbnav .tmbl{min-width:0;overflow:hidden;text-overflow:ellipsis}
   }
   @media print{ .tmbnav{display:none !important} }
 </style>
@@ -11942,7 +11961,6 @@ function setLang(l,daProfilo){
   if(I18N_OBS){ I18N_OBS.disconnect(); I18N_OBS=null; }
   i18nRestore(); LANG=l; i18nStart();
   try{ if($('viewIncassi').classList.contains('active')) renderSezione(); }catch(e){}
-  try{ if(typeof tmBarRender==='function' && TM.home && TM.ok) tmBarRender(); }catch(e){}   /* v4.33 */
 }
 /* v4.26.2: la lingua del profilo anche nei metadati dell'account: la usa l'email "Password dimenticata" di Supabase */
 function linguaMetaSync(l){
@@ -19570,7 +19588,8 @@ async function editEsciOk(){ if(ESCI_OK || !editModificato()) return true; retur
 
 /* ================= v4.32: REPORT E GESTIONALE DEL TEAM (15/12/2026) =================
    Due sezioni riservate al team Lotus Pecas (patch 3k): i Partner non le vedono e il database le rifiuta.
-   Dalla v4.33 non stanno più nel corpo della Home: si aprono dal pulsante «Team» nella barra in alto (tendina).
+   Dalla v4.33 non stanno più nel corpo della Home: si aprono da due pulsanti nella barra in alto, «Report» e
+   «Gestionale», ognuno con il suo menu a tendina (v4.33.1; nella v4.33.0 era un solo pulsante «Team»).
    REPORT: settimana con dettaglio giornaliero, note con priorità, link e allegati (3 MB), segnalazioni da registrare
    su Supsis, promemoria per utente (predefinito venerdì alle 11:00), lettura di tutti i report per gli amministratori.
    GESTIONALE: calendario del team, richieste di ferie e permessi con email e WhatsApp precompilati, approvazione
@@ -19694,18 +19713,19 @@ async function tmChiusure(forza){
 async function tmVoci(dal,al){ var d=await tmRpc('team_voci_lista',{p_dal:dal,p_al:al}); if(d){ TM.voci=d; TM.vociDal=dal; TM.vociAl=al; } return d; }
 async function tmIo(crea){ var d=await tmRpc('team_io',{p_crea:!!crea},!crea); if(d){ TM.io=d.dipendente; TM.admin=!!d.admin; } return TM.io; }
 function tmDip(id){ return TM.dip.filter(function(x){ return x.id===id; })[0]||null; }
-/* ---- HOME (v4.33): l'ingresso a Report e Gestionale è il pulsante «Team» nella barra in alto, con tendina;
+/* ---- HOME (v4.33.1): Report e Gestionale sono due pulsanti nella barra in alto, ognuno con il suo menu a tendina;
    nel corpo della Home resta solo il promemoria del report, quando scatta ---- */
-var TMB={aperto:false};
-var TMB_IC={ team:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
-  rep:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
-  repteam:'<path d="M3 3v18h18"/><path d="M8 17V9M13 17V5M18 17v-6"/>',
-  nota:'<path d="M4 4h16v12l-4 4H4z"/><path d="M16 20v-4h4"/>', segn:'<path d="M4 22V4"/><path d="M4 4h13l-2 4 2 4H4"/>',
+var TMB={aperto:''};   /* '' | 'rep' | 'ges' */
+var TMB_IC={ rep:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
   cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  nota:'<path d="M4 4h16v12l-4 4H4z"/><path d="M16 20v-4h4"/>', segn:'<path d="M4 22V4"/><path d="M4 4h13l-2 4 2 4H4"/>',
+  barre:'<path d="M3 3v18h18"/><path d="M8 17V9M13 17V5M18 17v-6"/>', ora:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   rich:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/>',
+  dip:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  imp:'<path d="M4 6h8M16 6h4M4 12h2M10 12h10M4 18h10M18 18h2"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/>',
   piu:'<path d="M12 5v14M5 12h14"/>', giu:'<path d="m6 9 6 6 6-6"/>' };
 function tmbSvg(k,cls){ return '<svg'+(cls?' class="'+cls+'"':'')+' viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TMB_IC[k]+'</svg>'; }
-function tmHomeMostra(vis){ var b=$('tmBar'); if(b){ b.classList.toggle('hide',!vis); if(!vis){ b.innerHTML=''; TMB.aperto=false; } } if(!vis){ var r=$('tmRem'); if(r) r.classList.add('hide'); } }
+function tmHomeMostra(vis){ var b=$('tmBar'); if(b){ b.classList.toggle('hide',!vis); if(!vis){ b.innerHTML=''; TMB.aperto=''; } } if(!vis){ var r=$('tmRem'); if(r) r.classList.add('hide'); } }
 function tmHomeReset(){ TM.ok=null; TM.home=null; TM.io=null; TM.admin=false; TM.dip=[]; TM.voci=[]; TM.chius=[]; TM.dipAt=0; TM.chiusAt=0; clearTimeout(TM.remT); tmHomeMostra(false); }
 async function tmHome(){
   if(!tmPuo()){ tmHomeMostra(false); return; }
@@ -19715,56 +19735,56 @@ async function tmHome(){
   TM.ok=true; TM.home=d; TM.admin=!!d.admin; tmHomeRender();
 }
 function tmHomeRender(){ if(!TM.home) return; tmHomeMostra(true); tmBarRender(); tmRemRender(); }
-/* dati della tendina. Il pallino conta le cose da fare: report da inviare (quando è scattato il promemoria),
-   segnalazioni ancora da registrare su Supsis e, per gli amministratori, richieste da approvare */
+/* i pallini contano le cose da fare. Report: report da inviare (quando è scattato il promemoria) e segnalazioni
+   ancora da registrare su Supsis. Gestionale: richieste da approvare, solo per gli amministratori */
 function tmbDati(){
-  var h=TM.home||{}, st=h.report?h.report.stato:'', dov=tmRemDovuto(), att=h.admin?(+h.da_approvare||0):(+h.mie_attesa||0);
-  return { st:st, stTxt:st==='inviato'?'Inviato':st==='bozza'?'Bozza':'Da compilare', stCls:st==='inviato'?'ok':(dov?'todo':''), sett:h.settimana?tmSettimanaTxt(h.settimana):'',
-    alte:+h.note_alte||0, segn:+h.segn_aperte||0, team:h.report_team||null, ass:(h.assenti_oggi||[]).length, att:att, admin:!!h.admin, chi:h.chiusura||null,
-    fare:(dov?1:0)+(+h.segn_aperte||0)+(h.admin?(+h.da_approvare||0):0) };
+  var h=TM.home||{}, st=h.report?h.report.stato:'', dov=tmRemDovuto(), segn=+h.segn_aperte||0;
+  return { stTxt:st==='inviato'?'Inviato':st==='bozza'?'Bozza':'Da compilare', stCls:st==='inviato'?'ok':(dov?'todo':''), alte:+h.note_alte||0, segn:segn, team:h.report_team||null,
+    ass:(h.assenti_oggi||[]).length, att:h.admin?(+h.da_approvare||0):(+h.mie_attesa||0), admin:!!h.admin, nRep:(dov?1:0)+segn, nGes:h.admin?(+h.da_approvare||0):0 };
 }
-function tmbChip(n,cls){ return '<span class="tmbchip no-i18n'+(cls?' '+cls:'')+'">'+n+'</span>'; }
-function tmbRiga(ic,k,tit,sub,dx,tab){ return '<button class="tmbrow" type="button" role="menuitem" onclick="tmBarVai(\''+k+'\',\''+tab+'\')"><span class="tmbic tmbi-'+k+'">'+tmbSvg(ic)+'</span>'+
-  '<span class="tmbt"><b>'+tit+'</b><small>'+sub+'</small></span>'+(dx||'<span></span>')+'</button>'; }
+function tmbChip(n,cls,tit){ return '<span class="tmbchip'+(cls?' '+cls:'')+'"'+(tit?' title="'+tit+'"':'')+'><span class="no-i18n">'+n+'</span></span>'; }
+function tmbVoce(ic,tit,dx,dove,tab){ return '<button class="tmbmi" type="button" role="menuitem" onclick="tmBarVai(\''+dove+'\',\''+(tab||'')+'\')">'+tmbSvg(ic)+'<span class="tmbml">'+tit+'</span>'+(dx||'')+'</button>'; }
+function tmbPulsante(k,ic,nome,tit,n,voci){ var K=k==='rep'?'Rep':'Ges';
+  return '<div class="tmbbox"><button class="tmbbtn tmbb-'+k+'" type="button" id="tmBarBtn'+K+'" onclick="tmBarToggle(\''+k+'\')" aria-haspopup="menu" aria-expanded="false" aria-controls="tmBarDrop'+K+'" title="'+tit+'">'+
+      tmbSvg(ic)+'<span class="tmbl">'+nome+'</span><span class="tmbn no-i18n'+(n?'':' hide')+'" id="tmBarN'+K+'">'+(n>99?'99+':n)+'</span>'+tmbSvg('giu','tmbchev')+'</button>'+
+    '<div class="tmbdrop hide" id="tmBarDrop'+K+'" role="menu" aria-label="'+nome+'">'+voci+'</div></div>'; }
 function tmBarRender(){
   var box=$('tmBar'), h=TM.home; if(!box||!h) return;
   var d=tmbDati(), aperto=TMB.aperto;
-  var ass=d.ass ? '<span class="no-i18n">'+d.ass+'</span> <span>'+(d.ass===1?'assente oggi':'assenti oggi')+'</span>' : '<span>Nessun assente oggi</span>';
-  /* la prossima chiusura va su una riga sua: accodata agli assenti andava a capo a metà data */
-  if(d.chi) ass+='</small><small><span>Prossima chiusura</span> <span class="no-i18n">'+tmGM(d.chi.dal)+(d.chi.al!==d.chi.dal?' – '+tmGM(d.chi.al):'')+'</span>';
-  box.innerHTML='<div class="tmbbox"><button class="tmbbtn" type="button" id="tmBarBtn" onclick="tmBarToggle()" aria-haspopup="menu" aria-expanded="false" aria-controls="tmBarDrop" title="Report e Gestionale del team">'+
-      tmbSvg('team')+'<span class="tmbl">Team</span><span class="tmbn no-i18n'+(d.fare?'':' hide')+'" id="tmBarN">'+(d.fare>99?'99+':d.fare)+'</span>'+tmbSvg('giu','tmbchev')+'</button>'+
-    '<div class="tmbdrop hide" id="tmBarDrop" role="menu" aria-label="Report e Gestionale del team">'+
-      '<div class="tmbsec tmbs-rep">Report</div>'+
-      tmbRiga('rep','rep','Report della settimana','<span class="no-i18n">'+esc(d.sett)+'</span>','<span class="tmbchip'+(d.stCls?' '+d.stCls:'')+'" id="tmBarSt">'+d.stTxt+'</span>','sett')+
-      (d.alte?tmbRiga('nota','rep','Note ad alta priorità','Ancora aperte',tmbChip(d.alte,'todo'),'note'):'')+
-      (d.segn?tmbRiga('segn','rep','Segnalazioni da registrare','Da riportare su Supsis',tmbChip(d.segn,'todo'),'segn'):'')+
-      (d.team?tmbRiga('repteam','rep','Report del team','Inviati questa settimana',tmbChip((d.team.inviati||0)+'/'+(d.team.totale||0)),'team'):'')+
-      '<div class="tmbsec tmbs-ges">Gestionale</div>'+
-      tmbRiga('cal','ges','Calendario del team',ass,'','cal')+
-      tmbRiga('rich','ges','Richieste',d.admin?'Ferie e permessi da approvare':'Le mie richieste in attesa',tmbChip(d.att,d.att&&d.admin?'todo':''),'richieste')+
-      '<div class="tmbfoot"><button class="tmb soft" type="button" onclick="tmBarVai(\'nuova\')">'+tmbSvg('piu')+'<span>Nuova richiesta</span></button></div>'+
-    '</div></div>';
-  TMB.aperto=false; if(aperto) tmBarToggle(true);
+  box.innerHTML=
+    tmbPulsante('rep','rep','Report','Report settimanali',d.nRep,
+      tmbVoce('rep','Questa settimana','<span class="tmbchip'+(d.stCls?' '+d.stCls:'')+'" id="tmBarSt">'+d.stTxt+'</span>','rep','sett')+
+      tmbVoce('nota','Note',d.alte?tmbChip(d.alte,'todo','note ad alta priorità'):'','rep','note')+
+      tmbVoce('segn','Segnalazioni',d.segn?tmbChip(d.segn,'todo','segnalazioni da registrare'):'','rep','segn')+
+      (d.team?tmbVoce('barre','Report del team',tmbChip((d.team.inviati||0)+'/'+(d.team.totale||0),'','report del team inviati'),'rep','team'):'')+
+      '<div class="tmbhr"></div>'+tmbVoce('ora','Promemoria','','prom'))+
+    tmbPulsante('ges','cal','Gestionale','Gestionale del team',d.nGes,
+      tmbVoce('cal','Calendario',d.ass?'<span class="tmbchip"><span class="no-i18n">'+d.ass+'</span>&nbsp;<span>'+(d.ass===1?'assente oggi':'assenti oggi')+'</span></span>':'','ges','cal')+
+      tmbVoce('rich','Richieste',d.att?tmbChip(d.att,d.admin?'todo':'',d.admin?'richieste da approvare':'mie richieste in attesa'):'','ges','richieste')+
+      tmbVoce('barre','Riepilogo','','ges','riepilogo')+
+      (d.admin?tmbVoce('dip','Dipendenti','','ges','dip')+tmbVoce('imp','Impostazioni','','ges','imp'):'')+
+      '<div class="tmbhr"></div>'+tmbVoce('piu','Nuova richiesta','','nuova'));
+  TMB.aperto=''; if(aperto) tmBarToggle(aperto,true);
 }
-function tmBarToggle(forza){
-  var d=$('tmBarDrop'), b=$('tmBarBtn'); if(!d||!b){ TMB.aperto=false; return; }
-  var apri=typeof forza==='boolean'?forza:d.classList.contains('hide');
-  d.classList.toggle('hide',!apri); b.setAttribute('aria-expanded',apri?'true':'false'); TMB.aperto=apri;
-  if(!apri) return;
-  if(typeof toggleUserMenu==='function') toggleUserMenu(false);
-  if(typeof notifToggle==='function' && $('notifDrop') && !$('notifDrop').classList.contains('hide')) notifToggle(false);
-  /* telefono: la tendina occupa la larghezza dello schermo, subito sotto il pulsante */
-  d.style.top=window.innerWidth<=760 ? Math.round(b.getBoundingClientRect().bottom+8)+'px' : '';
-  var f=d.querySelector('.tmbrow'); if(f) try{ f.focus({preventScroll:true}); }catch(e){}
+/* un solo menu aperto alla volta; k = 'rep' | 'ges', false = chiudi tutto */
+function tmBarToggle(k,forza){
+  var box=$('tmBar'); if(!box) return;
+  var apri=k?(typeof forza==='boolean'?forza:TMB.aperto!==k):false;
+  ['rep','ges'].forEach(function(x){ var K=x==='rep'?'Rep':'Ges', d=$('tmBarDrop'+K), b=$('tmBarBtn'+K); if(!d||!b) return; var su=apri && x===k;
+    d.classList.toggle('hide',!su); b.setAttribute('aria-expanded',su?'true':'false');
+    if(su){ /* telefono: il menu occupa la larghezza dello schermo, subito sotto il pulsante */
+      d.style.top=window.innerWidth<=760 ? Math.round(b.getBoundingClientRect().bottom+8)+'px' : '';
+      var f=d.querySelector('.tmbmi'); if(f) try{ f.focus({preventScroll:true}); }catch(e){} } });
+  TMB.aperto=apri?k:'';
+  if(apri){ if(typeof toggleUserMenu==='function') toggleUserMenu(false); if(typeof notifToggle==='function' && $('notifDrop') && !$('notifDrop').classList.contains('hide')) notifToggle(false); }
 }
 function tmBarVai(dove,tab){
   tmBarToggle(false);
-  if(dove==='rep') tmReportApri(null,null,tab||'sett'); else if(dove==='ges') tmGestApri(tab||'cal'); else if(dove==='nuova') tmVoceNuova();
+  if(dove==='rep') tmReportApri(null,null,tab||'sett'); else if(dove==='ges') tmGestApri(tab||'cal'); else if(dove==='nuova') tmVoceNuova(); else if(dove==='prom') tmPromApri();
 }
 if(typeof document!=='undefined'){
   document.addEventListener('click',function(e){ var box=$('tmBar'); if(box && TMB.aperto && !box.contains(e.target)) tmBarToggle(false); });
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape' && TMB.aperto){ tmBarToggle(false); var b=$('tmBarBtn'); if(b) try{ b.focus(); }catch(x){} } });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape' && TMB.aperto){ var b=$('tmBarBtn'+(TMB.aperto==='rep'?'Rep':'Ges')); tmBarToggle(false); if(b) try{ b.focus(); }catch(x){} } });
 }
 /* promemoria del report: dal giorno e dall'ora scelti (predefinito venerdì alle 11:00) finché il report non è inviato;
    il lunedì e fino alla scadenza successiva ricorda quello della settimana scorsa, se manca */
@@ -19789,7 +19809,7 @@ function tmRemRender(){
 }
 function tmRemRinvia(sett){ try{ localStorage.setItem(tmRemChiave(sett), String(Date.now()+2*3600*1000)); }catch(e){} tmRemRender(); toast('Te lo ricordo fra due ore'); }
 /* avviso a comparsa quando scatta l'ora con l'app aperta su un'altra pagina */
-function tmRemAvviso(){ if(tmRemDovuto() && vistaAttiva()!=='hub' && vistaAttiva()!=='report') toast('È ora del report settimanale: lo trovi in Home, nel menu Team'); }
+function tmRemAvviso(){ if(tmRemDovuto() && vistaAttiva()!=='hub' && vistaAttiva()!=='report') toast('È ora del report settimanale: lo trovi in Home, nel menu Report'); }
 /* ---- finestra comune ---- */
 var TM_MODAL=null;
 function tmModalApri(titolo,html,chiudi){ TM_MODAL={chiudi:chiudi||null}; $('tmModalT').textContent=titolo; $('tmModalB').innerHTML=html;
@@ -20585,7 +20605,7 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape' && $('tmMod
     "Più tardi":["Later", "Daha sonra", "Später"],
     "Compila ora":["Fill in now", "Şimdi doldur", "Jetzt ausfüllen"],
     "Te lo ricordo fra due ore":["I'll remind you in two hours", "İki saat sonra hatırlatırım", "Ich erinnere dich in zwei Stunden"],
-    "È ora del report settimanale: lo trovi in Home, nel menu Team":["Time for the weekly report: you'll find it in Home, in the Team menu", "Haftalık rapor zamanı: Ana sayfada, Ekip menüsünde", "Zeit für den Wochenbericht: auf der Startseite im Menü Team"],
+    "È ora del report settimanale: lo trovi in Home, nel menu Report":["Time for the weekly report: you'll find it in Home, in the Reports menu", "Haftalık rapor zamanı: Ana sayfada, Raporlar menüsünde", "Zeit für den Wochenbericht: auf der Startseite im Menü Berichte"],
     "Report settimanale":["Weekly report", "Haftalık rapor", "Wochenbericht"],
     "Attività della settimana, note e segnalazioni":["Week's activity, notes and issue reports", "Haftanın faaliyetleri, notlar ve bildirimler", "Tätigkeiten der Woche, Notizen und Meldungen"],
     "Report di":["Report by", "Raporu yazan:", "Bericht von"],
@@ -20870,21 +20890,12 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape' && $('tmMod
   I18N_FRAG=null;
 })();
 
-/* v4.33: testi della tendina «Team» nella barra della Home in EN, TR, DE */
+/* v4.33: testi dei menu «Report» e «Gestionale» nella barra della Home in EN, TR, DE (gli altri sono già nel blocco v4.32) */
 (function(){
   var N={
-    "Report e Gestionale del team":["Team reports and management", "Ekip raporları ve yönetimi", "Berichte und Teamverwaltung"],
-    "Note ad alta priorità":["High-priority notes", "Yüksek öncelikli notlar", "Notizen mit hoher Priorität"],
-    "Ancora aperte":["Still open", "Hâlâ açık", "Noch offen"],
-    "Segnalazioni da registrare":["Issues to log", "Kaydedilecek bildirimler", "Zu erfassende Meldungen"],
-    "Da riportare su Supsis":["To be logged on Supsis", "Supsis'e girilecek", "In Supsis einzutragen"],
     "Report del team":["Team reports", "Ekip raporları", "Teamberichte"],
-    "Inviati questa settimana":["Sent this week", "Bu hafta gönderilenler", "Diese Woche gesendet"],
     "assente oggi":["absent today", "bugün yok", "heute abwesend"],
-    "Nessun assente oggi":["No one absent today", "Bugün izinli yok", "Heute niemand abwesend"],
-    "Prossima chiusura":["Next closure", "Sonraki tatil", "Nächste Schließung"],
-    "Ferie e permessi da approvare":["Holidays and leave to approve", "Onaylanacak izinler", "Urlaub und Freistellungen zu genehmigen"],
-    "Le mie richieste in attesa":["My pending requests", "Bekleyen taleplerim", "Meine offenen Anträge"]
+    "report del team inviati":["team reports sent", "gönderilen ekip raporu", "gesendete Teamberichte"]
   };
   for(var k in N){ var a=I18N[k]; if(!a) I18N[k]=N[k]; else { if(a[0]==null) a[0]=N[k][0]; if(a[1]==null) a[1]=N[k][1]; if(a[2]==null) a[2]=N[k][2]; } }
   I18N_FRAG=null;
@@ -21603,7 +21614,7 @@ async function portAssElimina(){
                [/^aperto (\d+) volte$/, 'opened $1 times', '$1 kez açıldı', '$1-mal geöffnet']);
 })();
 
-var APP_VERSION='v4.33.0';
+var APP_VERSION='v4.33.1';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
