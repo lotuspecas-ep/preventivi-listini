@@ -2702,6 +2702,215 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
     .ac-x{justify-content:flex-start}
   }
   @media (max-width:520px){ .rrow,.rdbody .rrow,.arow{grid-template-columns:1fr} .sezbar{overflow-x:auto} .sezt{flex:0 0 auto} }
+
+
+  /* ================= v4.28: ADATTAMENTO TELEFONO, TABLET E DESKTOP ================= */
+  /* il titolo nascosto della colonna Azioni (sr-only, assoluto) usciva dalla tabella e allargava la pagina */
+  .lcard2,.tblwrap{position:relative}
+  /* filtri a schede: scorrono nella loro riga invece di allargare la pagina */
+  .segtabs{max-width:100%;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .segtabs::-webkit-scrollbar{display:none}
+  .segtabs button{flex:0 0 auto;white-space:nowrap}
+  @media (max-width:760px){ .tblwrap table.listtbl2{min-width:0} }
+  /* Utenti e accessi: righe a scheda fino a 980 px, stati su una riga, data come il resto */
+  .accst{white-space:nowrap}
+  .uttbl tbody td{font-size:13px}
+  .uttbl .c-last .utlab{display:none}
+  @media (max-width:980px){
+    .uttbl thead{display:none}
+    .uttbl,.uttbl tbody{display:block;width:100%}
+    .uttbl tr.utgrp,.uttbl tr.utvuoto{display:block}
+    .uttbl tr.utgrp td,.uttbl tr.utvuoto td{display:block;width:100%}
+    .uttbl tr.lrow{display:grid !important;grid-template-columns:auto auto 1fr auto !important;gap:6px 8px;align-items:center;padding:12px 14px 12px 34px;border-bottom:1px solid #E6EEED;background:#fff}
+    .uttbl tr.lrow td{display:block;width:auto;padding:0 !important;border:0 !important;background:transparent !important;min-width:0}
+    .uttbl tr.lrow td.c-cli{grid-column:1 / 4;grid-row:1}
+    .uttbl tr.lrow td.c-act{grid-column:4;grid-row:1 / 3;margin:0;text-align:right}
+    .uttbl tr.lrow td:nth-child(2){grid-column:1;grid-row:2;display:flex;gap:4px;flex-wrap:wrap}
+    .uttbl tr.lrow td:nth-child(3){grid-column:2;grid-row:2}
+    .uttbl tr.lrow td.c-last{grid-column:3;grid-row:2;color:var(--muted);font-size:12px}
+    .uttbl .c-last .utlab{display:inline}
+    .uttbl .utcell small{overflow-wrap:anywhere}
+  }
+  @media (max-width:640px){
+    .uttbl tr.lrow{padding-left:14px;grid-template-columns:auto auto 1fr !important}
+    .uttbl tr.lrow td.c-cli{grid-column:1 / -1}
+    .uttbl tr.lrow td.c-act{grid-column:1 / -1;grid-row:3}
+    .uttbl tr.lrow td.c-act .abtn{width:100%;margin:4px 0 0}
+    /* filtri a schede su più righe, tutti visibili */
+    .ltools .segtabs{display:flex;flex-wrap:wrap;width:100%;overflow:visible}
+    .ltools .segtabs button{flex:1 1 auto;justify-content:center}
+  }
+  /* Anagrafica su tablet: righe a scheda come sul telefono (la tabella a 6 colonne non ci stava) */
+  @media (min-width:761px) and (max-width:980px){
+    #viewClienti .listtbl2 thead{display:none}
+    #viewClienti .listtbl2,#viewClienti .listtbl2 tbody,#viewClienti .listtbl2 td{display:block;width:100%}
+    #viewClienti .listtbl2 tr{display:grid !important;grid-template-columns:1fr auto;gap:2px 14px;padding:12px 16px;border-bottom:1px solid var(--line)}
+    #viewClienti .listtbl2 tbody td{padding:2px 0;border:0}
+    #viewClienti .listtbl2 td.c-cli,#viewClienti .listtbl2 td.c-act{grid-column:1 / -1}
+    #viewClienti .listtbl2 td.c-act{text-align:left;margin-top:6px}
+  }
+  /* elenchi documenti: i filtri vanno a capo sul telefono invece di nascondersi a destra */
+  @media (max-width:640px){ .filters{flex-wrap:wrap;overflow:visible} .filters .ftab{flex:1 1 auto;justify-content:center} }
+  /* Incassi: le cinque sezioni in griglia sul telefono (prima Fatture restava fuori schermo) */
+  @media (max-width:520px){
+    .sezbar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;border-bottom:0;overflow:visible}
+    .sezt{justify-content:center;padding:9px 6px;font-size:13px;border:1px solid #C3D3D0;border-radius:10px;background:rgba(255,255,255,.55)}
+    .sezt.on{border-color:var(--sacc);background:#fff;box-shadow:inset 0 -3px 0 var(--sacc)}
+    .sezt.on::before{display:none}
+  }
+  /* ================= v4.28: PORTALE CLIENTE ================= */
+  body.portal-mode{background:#E6EEED}
+  #viewPortale .ptwrap{max-width:860px;margin:0 auto;padding:0 14px 40px}
+  .pthead{background:linear-gradient(120deg,var(--teal),var(--teal-deep));color:#fff;border-radius:0 0 22px 22px;padding:18px 20px 22px;margin:0 -14px 16px;
+    box-shadow:0 8px 26px rgba(14,95,93,.25)}
+  .pthead .pttop{display:flex;align-items:center;gap:12px;justify-content:space-between}
+  .pthead img{height:38px;width:auto;background:#fff;border-radius:10px;padding:5px 8px}
+  .ptkick{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.85;font-weight:700}
+  .pthead h1{font-size:23px;line-height:1.15;margin:14px 0 4px;font-weight:750;letter-spacing:.1px;overflow-wrap:anywhere}
+  .ptsub{font-size:13px;opacity:.9;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+  .ptref{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:650;cursor:pointer}
+  .ptref:hover{background:rgba(255,255,255,.26)}
+  .pttabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#fff;border-radius:14px;padding:5px;box-shadow:0 2px 10px rgba(22,34,31,.07);
+    position:sticky;top:8px;z-index:5;margin-bottom:16px}
+  .pttabs button{border:0;background:transparent;border-radius:10px;padding:10px 6px;font-size:13.5px;font-weight:650;color:var(--muted);cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px;justify-content:center}
+  .pttabs button svg{width:20px;height:20px}
+  .pttabs button.on{background:var(--tint);color:var(--teal-deep)}
+  .pttabs .ptn{font-size:11px;font-weight:750;background:var(--teal);color:#fff;border-radius:999px;padding:1px 7px;line-height:16px}
+  .pttabs .ptn.ko{background:var(--danger)}
+  .ptsec h2{font-size:16px;margin:22px 2px 10px;font-weight:750;color:var(--ink)}
+  .ptsec h2:first-child{margin-top:4px}
+  .ptsec h2 small{font-weight:500;color:var(--muted);font-size:13px;margin-left:6px}
+  .ptcard{background:#fff;border-radius:16px;box-shadow:0 2px 12px rgba(22,34,31,.07);padding:16px 18px;margin-bottom:10px;border:1px solid #E1EAE8}
+  .ptnext{border:0;background:linear-gradient(135deg,#fff,var(--tint2));box-shadow:0 6px 22px rgba(14,95,93,.14);border-left:5px solid var(--teal)}
+  .ptnext.ko{border-left-color:var(--danger)}
+  .ptnext .ptk{font-size:12px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:var(--teal-deep)}
+  .ptnext.ko .ptk{color:var(--danger)}
+  .ptrow{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .ptmain{min-width:0;flex:1 1 220px}
+  .ptt{font-weight:700;font-size:15px;color:var(--ink);overflow-wrap:anywhere}
+  .ptd{font-size:13px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+  .ptamt{font-size:19px;font-weight:780;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ptnext .ptamt{font-size:26px}
+  .ptend{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+  .ptchip{display:inline-block;font-size:11.5px;font-weight:750;border-radius:999px;padding:3px 9px;background:#EEF3F2;color:var(--muted);white-space:nowrap}
+  .ptchip.st-scaduta,.ptchip.st-insoluta,.ptchip.f-scartata{background:#FBE9E5;color:var(--danger)}
+  .ptchip.st-scadenza{background:#FFF3D6;color:#8A5A00}
+  .ptchip.st-futura{background:var(--tint);color:var(--teal-deep)}
+  .ptchip.st-pagata,.ptchip.f-consegnata{background:#E3F4E8;color:#1E6B3A}
+  .ptchip.st-automatica,.ptchip.st-elaborazione,.ptchip.f-inviata{background:#E8EEF8;color:#2F4F86}
+  a.ptbtn,button.ptbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:11px;padding:11px 18px;font-size:14px;font-weight:700;
+    background:var(--teal);color:#fff;text-decoration:none;cursor:pointer;min-height:44px;white-space:nowrap}
+  a.ptbtn:hover,button.ptbtn:hover{background:var(--teal-deep)}
+  .ptbtn.sec{background:var(--tint);color:var(--teal-deep)}
+  .ptbtn.sec:hover{background:#DCEFED}
+  .ptbtn svg{width:17px;height:17px}
+  .pthow{margin-top:12px;background:var(--tint2);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--ink)}
+  .pthow summary{cursor:pointer;font-weight:650;color:var(--teal-deep)}
+  .pthow dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0 2px}
+  .pthow dt{color:var(--muted)}
+  .pthow dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+  .ptlist{background:#fff;border-radius:16px;box-shadow:0 2px 12px rgba(22,34,31,.07);border:1px solid #E1EAE8;overflow:hidden;margin-bottom:10px}
+  .ptli{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:13px 16px;border-top:1px solid #EDF2F1;flex-wrap:wrap}
+  .ptli:first-child{border-top:0}
+  .ptli .ptt{font-size:14.5px}
+  .ptmore{display:block;width:100%;border:0;background:#F6FAF9;color:var(--teal-deep);font-weight:700;padding:12px;cursor:pointer;font-size:13.5px}
+  .ptnote{font-size:13px;color:var(--muted);margin:2px 2px 12px;line-height:1.5}
+  .ptempty{text-align:center;color:var(--muted);padding:26px 16px;font-size:14px}
+  .ptempty b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+  .ptgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-bottom:10px}
+  .ptguide{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;background:#fff;border-radius:16px;padding:16px;border:1px solid #E1EAE8;
+    box-shadow:0 2px 12px rgba(22,34,31,.07);transition:transform .12s, box-shadow .12s}
+  .ptguide:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(22,34,31,.12)}
+  .ptguide .ptgi{width:40px;height:40px;border-radius:11px;background:var(--tint);color:var(--teal-deep);display:flex;align-items:center;justify-content:center}
+  .ptguide .ptgi svg{width:21px;height:21px}
+  .ptguide .ptgh{font-size:12px;color:var(--muted);margin-top:auto}
+  .ptguide .ptgh b{color:var(--teal-deep)}
+  .ptcontact .ptend{gap:8px}
+  /* piani di pagamento per documento (come Incassi → Rate, senza totali) */
+  .ptplan{background:#fff;border-radius:16px;box-shadow:0 2px 12px rgba(22,34,31,.07);border:1px solid #E1EAE8;border-left:5px solid var(--teal);margin-bottom:10px;overflow:hidden}
+  .ptplan.late{border-left-color:#D2553A}
+  .ptplan.done{border-left-color:#2E9A5E}
+  .ptph{appearance:none;border:0;background:transparent;font:inherit;color:inherit;text-align:left;width:100%;display:flex;align-items:flex-start;gap:12px;padding:16px 18px 6px;cursor:pointer}
+  .ptpt{flex:1 1 auto;min-width:0}
+  .ptpt b{display:block;font-size:16px;font-weight:750;overflow-wrap:anywhere}
+  .ptpt small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+  .ptchev{flex:0 0 auto;color:var(--muted);transition:transform .15s}
+  .ptchev svg{width:22px;height:22px}
+  .ptplan.open .ptchev{transform:rotate(180deg)}
+  .ptpb{padding:6px 18px 0}
+  .ptpb .rtl{gap:4px}
+  .ptpb .rq{width:14px;height:14px;border-radius:4px}
+  .ptpc{display:block;font-size:13px;color:var(--muted);margin-top:7px}
+  .ptpc b{color:var(--ink);font-size:14px}
+  .ptpn{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 18px 0}
+  .ptpn small{display:block;font-size:11px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .ptplan.late .ptpn small{color:var(--danger)}
+  .ptpn b{display:block;font-size:15.5px;font-weight:750;margin-top:2px}
+  .ptpn span{display:block;font-size:14px;font-variant-numeric:tabular-nums;margin-top:1px}
+  .ptpn.ok{justify-content:flex-start;align-items:center}
+  .ptpn.ok span.ptd{display:inline;margin:0}
+  .ptpm{max-width:220px;text-align:right}
+  .ptpst{padding:10px 18px 0}
+  .ptplan>:last-child{padding-bottom:16px}
+  .ptpd{border-top:1px solid #EDF2F1;margin-top:14px;padding:4px 18px 16px;background:#FBFDFC}
+  .ptpr{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-bottom:1px dashed #E3EBEA}
+  .ptpr .ptt{font-size:14px}
+  .ptpr .ptamt{font-size:16px}
+  .ptpr .ptbtn{min-height:38px;padding:8px 13px;font-size:13px}
+  .ptpact{padding-top:12px}
+  @media (max-width:560px){ .ptpm{max-width:none;text-align:left;width:100%} .ptpn .ptbtn{flex:1 1 100%} .ptph{padding:14px 14px 4px} .ptpb,.ptpn,.ptpst{padding-left:14px;padding-right:14px} .ptpd{padding-left:14px;padding-right:14px} }
+  .ptfoot{text-align:center;font-size:12px;color:var(--muted);margin-top:28px;line-height:1.7}
+  .ptfoot a{color:var(--teal-deep);font-weight:650}
+  .ptmsg{text-align:center;padding:40px 18px}
+  .ptmsg b{display:block;font-size:18px;margin-bottom:8px;color:var(--ink)}
+  .ptmsg p{color:var(--muted);font-size:14px;line-height:1.55;max-width:460px;margin:0 auto}
+  .ptspin{width:30px;height:30px;border:3px solid var(--tint);border-top-color:var(--teal);border-radius:50%;margin:0 auto 14px;animation:ptspin 0.9s linear infinite}
+  @keyframes ptspin{to{transform:rotate(360deg)}}
+  .portonly{display:none !important}
+  body.portal-mode .portonly{display:inline-flex !important}
+  body.portal-mode #btnCopy,body.portal-mode #btnPrevLog,body.portal-mode #btnMembers{display:none !important}
+  @media (max-width:560px){
+    .pthead h1{font-size:20px}
+    .pttabs button{font-size:12px;padding:8px 2px}
+    .ptcard{padding:14px}
+    .ptli{padding:12px 14px;gap:6px}
+    .ptli .ptbtn{min-height:38px;padding:8px 12px;font-size:13px}
+    .ptend{width:100%;justify-content:space-between}
+    .ptnext .ptend .ptbtn{flex:1 1 auto}
+  }
+  /* nel tool: scheda cliente → Portale cliente */
+  .ptpanel{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px;background:linear-gradient(180deg,#fff,var(--tint2))}
+  .ptp-h{display:flex;align-items:flex-start;gap:10px}
+  .ptp-h .ptp-ic{width:34px;height:34px;border-radius:9px;background:var(--tint);color:var(--teal-deep);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .ptp-h .ptp-ic svg{width:19px;height:19px}
+  .ptp-h b{display:block;font-size:14px}
+  .ptp-h small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+  .ptp-h .ptp-txt{flex:1 1 auto;min-width:0}
+  .ptp-st{font-size:11.5px;font-weight:750;border-radius:999px;padding:3px 9px;background:#EEF3F2;color:var(--muted);white-space:nowrap}
+  .ptp-st.on{background:#E3F4E8;color:#1E6B3A}
+  .ptp-meta{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+  .ptp-warn{font-size:12.5px;color:#8A5A00;background:#FFF3D6;border-radius:8px;padding:7px 10px;margin:8px 0 0}
+  .ptp-url{margin-top:10px}
+  .ptp-url input{width:100%;font-size:12px;color:var(--muted)}
+  .ptp-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+  .ptp-act .tb{min-height:36px;padding:8px 14px}
+  .ptp-lnk{border:0;background:none;color:var(--teal-deep);font-weight:650;font-size:12.5px;cursor:pointer;padding:4px 2px;text-decoration:underline;text-underline-offset:2px}
+  .ptp-lnk.ko{color:var(--danger)}
+  .ptp-log{margin-top:10px;border-top:1px solid var(--line);padding-top:8px;max-height:260px;overflow:auto}
+  .ptp-ev{display:grid;grid-template-columns:118px 1fr;gap:2px 10px;font-size:12.5px;padding:5px 0;border-bottom:1px dashed #E3EBEA}
+  .ptp-ev time{color:var(--muted);font-variant-numeric:tabular-nums}
+  .ptp-ev small{grid-column:2;color:var(--muted)}
+  .ptp-ev.cli b{color:var(--teal-deep)}
+  /* amministratori: contenuti dell'Assistenza */
+  .ptas-sec{margin:4px 0 16px}
+  .ptas-sec h3{font-size:13.5px;margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .ptas-row{display:flex;align-items:center;gap:10px;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:6px;background:#fff}
+  .ptas-row.off{opacity:.55}
+  .ptas-row .ptmain small{display:block;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+  .ptas-form{border:1px solid var(--teal);border-radius:12px;padding:12px;background:var(--tint2);margin:6px 0 12px}
+  .ptas-form .fgrid{margin-bottom:8px}
+  .ptas-err{color:var(--danger);font-size:12.5px;min-height:16px}
 </style>
 </head>
 <body class="locked">
@@ -3102,6 +3311,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
         <h1 class="ltitle2">Anagrafica Clienti e Partners</h1>
         <div class="note" id="cliSub">Schede riutilizzabili per compilare i documenti</div>
       </div>
+      <button class="tb ghost dark hide" type="button" id="cliPortAss" onclick="portAssApri()">Assistenza del portale</button>
       <button class="tb solid" type="button" onclick="openCliEdit(null)">+ Nuova scheda</button>
     </div>
     <div class="ltools">
@@ -3354,10 +3564,24 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
   </div>
 </div>
 
+<div id="viewPortale" class="view" data-noi18n>
+  <div class="ptwrap">
+    <header class="pthead">
+      <div class="pttop"><img id="ptLogo" alt="Lotus Pecas Italia"><span class="ptkick">Area clienti</span></div>
+      <h1 id="ptNome">La tua area clienti</h1>
+      <div class="ptsub" id="ptSub"></div>
+    </header>
+    <div id="ptBody"></div>
+    <footer class="ptfoot" id="ptFoot">Lotus Pecas Italia S.r.l. · P.IVA IT14273320961 · Viale Sabotino 19/2, 20135 Milano (MI)<br>
+      <a href="termini.html" target="_blank" rel="noopener" onclick="portaleEvento('legale',{titolo:'Termini e condizioni'})">Termini e condizioni</a> ·
+      <a href="privacy.html" target="_blank" rel="noopener" onclick="portaleEvento('legale',{titolo:'Informativa privacy'})">Privacy</a></footer>
+  </div>
+</div>
 <div id="viewEditor" class="view">
 <div class="toolbar" id="toolbar">
   <div class="tbgroup">
     <button class="tb ghost ownonly navback" id="edBack" type="button" onclick="navIndietro()" aria-label="Indietro" title="Indietro">←</button>
+    <button class="tb ghost portonly" id="edPortBack" type="button" onclick="portaleTorna()">← Area clienti</button>
     <div class="tbtitle"><span class="tb-title">Copia Commissioni</span><span class="tbstate bozza" id="tbState">Bozza</span></div>
   </div>
   <div class="tbgroup tbright">
@@ -4280,12 +4504,20 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
   </div>
 </div>
 
+<div class="modal hide" id="ptAssModal" role="dialog" aria-modal="true" aria-labelledby="ptAssTitle">
+  <div class="mbackdrop" onclick="portAssChiudi()"></div>
+  <div class="mcard">
+    <div class="mhead"><span id="ptAssTitle">Assistenza del portale clienti</span><button class="mx" type="button" onclick="portAssChiudi()" aria-label="Chiudi">&times;</button></div>
+    <div class="mbody" id="ptAssBody"></div>
+  </div>
+</div>
 <div class="modal hide" id="cliEditModal" role="dialog" aria-modal="true" aria-labelledby="ceTitle">
   <div class="mbackdrop" onclick="closeCliEdit()"></div>
   <div class="mcard">
     <div class="mhead"><span id="ceTitle">Scheda cliente</span><button class="mx" type="button" onclick="closeCliEdit()" aria-label="Chiudi">&times;</button></div>
     <div class="mbody">
       <div class="asspanel hide" id="ceAss"></div>
+      <div class="ptpanel hide" id="cePortale"></div>
       <div class="cesec">Anagrafica</div>
       <div class="tipopick" id="ceTipo" role="radiogroup" aria-label="Tipo di scheda">
         <label class="on"><input type="radio" name="cetipo" value="finale" checked onchange="cliTipoChanged()">
@@ -6377,7 +6609,7 @@ var LSKEY='lp_docs_v2';
 function toast(msg){ var t=$('toast'); if(!t)return; t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(function(){ t.classList.remove('show'); },3000); }
 function showView(name){
   var prima=vistaAttiva(); if(!NAV_SKIP && prima && prima!==name) navPush(prima);
-  ['viewHub','viewList','viewEditor','viewShare','viewListino','viewClienti','viewProfilo','viewUtenti','viewImpostazioni','viewPagamento','viewIncassi'].forEach(function(v){ var el=$(v); if(el) el.classList.toggle('active', v==='view'+name.charAt(0).toUpperCase()+name.slice(1)); });
+  ['viewHub','viewList','viewEditor','viewShare','viewListino','viewClienti','viewProfilo','viewUtenti','viewImpostazioni','viewPagamento','viewIncassi','viewPortale'].forEach(function(v){ var el=$(v); if(el) el.classList.toggle('active', v==='view'+name.charAt(0).toUpperCase()+name.slice(1)); });
   try{ window.scrollTo(0,0); }catch(e){}
   navEtichette();
 }
@@ -6883,7 +7115,7 @@ function utRigaHtml(u){
   return '<td class="c-cli"><div class="utcell"><span class="utav">'+esc(iniziali(nome,u.email))+'</span><span><b class="no-i18n">'+esc(nome||u.email)+'</b><small class="no-i18n">'+esc(nome?u.email:(u.telefono||''))+'</small></span></div></td>'+
     '<td>'+(RUOLI[u.ruolo]?'<span class="livtag ruolo">'+esc(RUOLI[u.ruolo].t)+'</span>':'')+(u.tipo!=='team'&&!u.partner_id?'<span class="livtag">azienda da collegare</span>':'')+'</td>'+
     '<td><span class="accst '+(st.k==='ok'?'ok':st.k==='sospesi'?'ko':'wait')+'">'+esc(st.t)+'</span></td>'+
-    '<td>'+(u.ultimo_accesso?esc(new Date(u.ultimo_accesso).toLocaleDateString('it-IT')):'<span class="note">mai</span>')+'</td>'+
+    '<td class="c-last"><span class="utlab">Ultimo accesso </span>'+(u.ultimo_accesso?esc(new Date(u.ultimo_accesso).toLocaleDateString('it-IT')):'<span class="note">mai</span>')+'</td>'+
     '<td class="c-act">'+(u.io?'<button type="button" class="abtn" data-a="me">Il mio profilo</button>':'<button type="button" class="abtn primary" data-a="edit">'+(u.registrato?'Gestisci':'Crea accesso')+'</button>')+'</td>';
 }
 function renderUtenti(){
@@ -6991,7 +7223,7 @@ function openUtente(u,preset){
   $('utAzioni').classList.toggle('hide',nuovo);
   $('utMfa').classList.toggle('hide',!(u&&u.registrato&&!u.io));
   if(u&&u.registrato){ $('utSosp').classList.toggle('hide',!!u.sospeso); $('utRiatt').classList.toggle('hide',!u.sospeso);
-    var st=utStato(u); $('utStato').innerHTML='<span class="accst '+(st.k==='ok'?'ok':st.k==='sospesi'?'ko':'wait')+'">'+esc(st.t)+'</span> '+(u.ultimo_accesso?'Ultimo accesso '+esc(new Date(u.ultimo_accesso).toLocaleString('it-IT')):'Mai entrato')+' · account dal '+esc(new Date(u.creato).toLocaleDateString('it-IT'));
+    var st=utStato(u); $('utStato').innerHTML='<span class="accst '+(st.k==='ok'?'ok':st.k==='sospesi'?'ko':'wait')+'">'+esc(st.t)+'</span> '+(u.ultimo_accesso?'Ultimo accesso '+esc(new Date(u.ultimo_accesso).toLocaleString('it-IT')):'Mai entrato')+(u.creato&&!isNaN(new Date(u.creato))?' · account dal '+esc(new Date(u.creato).toLocaleDateString('it-IT')):'');
     $('utStato').classList.remove('hide'); $('utAttBox').open=false; $('utAtt').innerHTML='';
     /* v4.26.1: invito via email dal tool; il rinvio manda un nuovo link, la password non cambia */
     setText('utInvito', u.primo_accesso?'Invia o rinvia invito via email':'Invia link per scegliere la password');
@@ -8089,6 +8321,9 @@ function mostraEsitoPagamento(q){
     errore:['!','Pagamento non disponibile',({link:'Il link di pagamento non è valido.',firma:'Il documento va prima firmato: completa le firme dal link ricevuto.',modulo:'Il pagamento online non è attivo in questo momento.',config:'Il pagamento online non è ancora configurato.',metodi:'Nessun metodo di pagamento disponibile per questo importo.',servizio:'Servizio momentaneamente non disponibile. Riprova tra qualche minuto.',richiesta:'Questa richiesta di pagamento non è più attiva. Contatta Lotus Pecas Italia.',termini:'Il pagamento online non è ancora pronto. Riprova più tardi o contatta Lotus Pecas Italia.'})[m]||'Contatta Lotus Pecas Italia.']}[esito]||['!','Pagamento',''];
   setText('prIc',M[0]); $('prIc').classList.toggle('ko',M[0]!=='✓'); setText('prTitle',M[1]); setText('prTxt',M[2]);
   $('prAct').innerHTML=(esito==='annullato'||(esito==='errore'&&m==='servizio')) && /^[0-9a-f]{48}$/.test(tok) ? '<a class="tb solid big" href="'+esc(payUrl(tok))+'">Riprova il pagamento</a>' : '';
+  /* v4.28: pagamento partito dal portale → si torna all'area clienti */
+  var ptk=''; try{ ptk=sessionStorage.getItem('lp_portale')||''; }catch(e){}
+  if(/^[0-9a-f]{48}$/.test(ptk)) $('prAct').innerHTML+='<a class="tb ghost dark big" href="'+esc(location.pathname+'#c='+ptk)+'">Torna alla tua area clienti</a>';
   showView('pagamento');
 }
 
@@ -9503,7 +9738,7 @@ function comRender(rigenera){
   if(rigenera){
     $('comA').value= wa ? incTel(v.cli) : em ? (''+(v.cli.email||'')).trim() : '';
     $('comOgg').value=comOggetto(v,c.tipo);
-    $('comTesto').value=comTesto(v,c.tipo,c.canale);
+    $('comTesto').value=portaleNelTesto(comTesto(v,c.tipo,c.canale),v);
   }
   $('comInvia').disabled=false;
   if(ric){ var sh=ricPuoCondividere();
@@ -10867,10 +11102,13 @@ function init(){
   [['lpass',doLogin],['mbEmail',addMember],['ceRagione',saveCliEdit],['cePiva',saveCliEdit],['lemail',function(){ $('lpass').focus(); }],['pinIn',shareOpen],['npass',doNewPw],['remail',doReset]].forEach(function(p){
     var el=$(p[0]); if(el) el.addEventListener('keydown',function(e){ if(e.key==='Enter') p[1](); }); });
   document.addEventListener('keydown',function(e){ if(e.key!=='Escape') return;
-    ['errModal','signModal','shareModal','uploadModal','cliMissModal','doneModal','logModal','lshareModal','pkModal','cliPickModal','cliEditModal','utModal'].forEach(function(id){ var m=$(id); if(m&&!m.classList.contains('hide')){ if(id==='signModal') cancelSign(); else { m.classList.add('hide'); document.documentElement.classList.remove('modal-open'); } } }); });
+    ['errModal','signModal','shareModal','uploadModal','cliMissModal','doneModal','logModal','lshareModal','pkModal','cliPickModal','cliEditModal','utModal','ptAssModal'].forEach(function(id){ var m=$(id); if(m&&!m.classList.contains('hide')){ if(id==='signModal') cancelSign(); else { m.classList.add('hide'); document.documentElement.classList.remove('modal-open'); } } }); });
   stampVersion();
   var lst=$('listinoBody'); if(lst) lst.addEventListener('change',onListinoEdit); initListinoDnD();
   checkAppUpdate();
+  /* v4.28: portale cliente (#c=<token>) */
+  var ctok=portaleToken();
+  if(ctok){ portaleInit(ctok); return; }
   var ltok=new URLSearchParams(location.search).get('l');
   if(ltok){ openListinoToken(ltok); return; }
   var qs=new URLSearchParams(location.search);
@@ -10897,6 +11135,8 @@ if(typeof document!=='undefined'){ document.addEventListener('DOMContentLoaded',
    Ordine: frase esatta → regole con numeri/nomi → frammenti noti dentro la frase. */
 var LANGS=[{k:'it',t:'Italiano',s:'IT'},{k:'en',t:'English',s:'EN'},{k:'tr',t:'Türkçe',s:'TR'},{k:'de',t:'Deutsch',s:'DE'}];
 var LANG=(function(){
+  /* v4.28: il portale cliente è solo in italiano */
+  try{ if(/(?:^#|&)c=[0-9a-f]{48}(?:&|$)/.test(location.hash||'')) return 'it'; }catch(e){}
   /* v4.26.2: il link dell'invito (?accesso=…&lingua=xx) apre la pagina di accesso nella lingua del profilo dell'utente */
   try{ var q=new URLSearchParams(location.search), ql=q.get('lingua');
     if(q.get('accesso') && (ql==='it'||ql==='en'||ql==='tr'||ql==='de')){ try{ localStorage.setItem('lp_lang',ql); }catch(e){} return ql; } }catch(e){}
@@ -18671,7 +18911,526 @@ async function editEsciOk(){ if(ESCI_OK || !editModificato()) return true; retur
   for(var k in N){ var a=I18N[k]; if(!a) I18N[k]=N[k]; else { if(a[0]==null) a[0]=N[k][0]; if(a[1]==null) a[1]=N[k][1]; if(a[2]==null) a[2]=N[k][2]; } }
 })();
 
-var APP_VERSION='v4.27.3';
+/* ================= v4.28: PORTALE CLIENTE (14/12/2026) =================
+   Ogni scheda cliente può avere un link personale (#c=<token>: il frammento dopo # non arriva a nessun server).
+   Decisioni di Edoardo: stesso principio del link del preventivo (niente password né secondo fattore); anche i
+   clienti dei partner, con i soli documenti del partner; nessun totale complessivo; fatture in elenco (il PDF
+   arriverà con SuperBill); ordini firmati consultabili; Assistenza gestita dagli amministratori; solo italiano.
+   Dati dalla funzione lp-portale (patch 3g). Rate, pagamenti e ricevute con lo stesso motore di Incassi → Rate.
+   Ogni apertura e ogni azione del cliente resta nello storico della scheda. */
+var PORT=null, PORT_LINK={}, PORT_OK=null, PORT_CE=null, PORT_AS=null;
+var PORT_SEZ=[['pagamenti','Pagamenti','<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>'],
+  ['fatture','Fatture','<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>'],
+  ['documenti','Documenti','<path d="M9 12l2 2 4-4"/><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>'],
+  ['assistenza','Assistenza','<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>']];
+var PT_IC={paga:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>', ric:'<path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/>',
+  apri:'<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>', libro:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M8 7h8M8 11h6"/>',
+  tel:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+  wa:'<path d="M21 11.5a8.4 8.4 0 0 1-12.6 7.3L3 20l1.3-5.2A8.4 8.4 0 1 1 21 11.5z"/>', mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  portale:'<path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'};
+function portaleToken(){ var m=/(?:^#|&)c=([0-9a-f]{48})(?:&|$)/.exec(location.hash||''); return m?m[1]:''; }
+function portaleUrl(tok){ return location.origin+location.pathname+'#c='+tok; }
+async function portaleChiama(azione,extra,keep){
+  var r=await fetch(SB_AUTO.url+'/functions/v1/lp-portale',{method:'POST',keepalive:!!keep,headers:{'Content-Type':'application/json',apikey:SB_AUTO.key},
+    body:JSON.stringify(Object.assign({azione:azione,token:PORT.token},extra||{}))});
+  var j=null; try{ j=await r.json(); }catch(e){}
+  if(!r.ok) return {error:(j&&j.error)||'SERVIZIO'};
+  return j||{error:'SERVIZIO'};
+}
+/* azioni del cliente nello storico della scheda: mai bloccanti */
+function portaleEvento(tipo,d){ if(!PORT||!PORT.token) return; try{ portaleChiama('evento',{tipo:tipo,dettaglio:d||{}},true).catch(function(){}); }catch(e){} }
+async function portaleInit(token){
+  LANG='it';
+  PORT={token:token, stato:'carico', sez:'pagamenti', err:'', tuttiPag:false};
+  try{ sessionStorage.setItem('lp_portale',token); }catch(e){}
+  document.body.classList.add('share-mode','portal-mode'); document.body.classList.remove('locked');
+  var ls=$('loginScreen'); if(ls) ls.style.display='none';
+  var lg=document.querySelector('img.llogo'), pl=$('ptLogo'); if(lg&&pl) pl.src=lg.getAttribute('src');
+  try{ document.title='Area clienti · Lotus Pecas Italia'; }catch(e){}
+  showView('portale'); portaleRender();
+  await portaleAggiorna(true);
+}
+async function portaleAggiorna(primo){
+  if(!primo){ PORT.stato='carico'; portaleRender(); }
+  try{ var r=await portaleChiama('apri');
+    if(r.error){ PORT.stato='errore'; PORT.err=r.error; }
+    else { portaleCarica(r); PORT.stato='pronto'; }
+  }catch(e){ PORT.stato='errore'; PORT.err='SERVIZIO'; }
+  portaleRender();
+}
+function portaleCarica(d){
+  PORT.dati=d; PORT.at=new Date();
+  PAG={}; (d.pagamenti||[]).forEach(function(x){ PAG[x.doc_id]=x; });
+  PAGQ={}; PAGQ_OK=true; (d.quote||[]).forEach(function(x){ (PAGQ[x.doc_id]=PAGQ[x.doc_id]||{})[x.quota]=x; });
+  INC={}; INC_OK=true; (d.incassi||[]).forEach(function(x){ INC[x.doc_id]=x; });
+  FAT_OK=true; FAT=(d.fatture||[]).slice(); FAT_DOC={};
+  FAT.forEach(function(f){ (FAT_DOC[f.doc_id]=FAT_DOC[f.doc_id]||[]).push(f); });
+  Object.keys(FAT_DOC).forEach(function(k){ FAT_DOC[k].sort(fatCmp); });
+  PORT.docs=(d.documenti||[]).map(function(row){ return {id:row.id, tipo:row.tipo||'ordine', status:row.status, numero:row.numero||'', data:row.data||'', cliente:row.cliente,
+    importo:row.importo, payMode:row.pay_mode, plan:row.plan, signed:row.signed, hash:row.hash||'', hashVer:row.hash_ver||'', created_at:row.created_at, updated_at:row.updated_at,
+    payload:row.payload||{}}; });
+  RATE_CC={};
+  PORT.voci=PORT.docs.map(function(r){ try{ return incVoce(r); }catch(e){ console.warn('portale: voce',r.numero,e); return null; } }).filter(Boolean);
+  PORT.rate=[]; PORT.voci.forEach(function(v){ try{ PORT.rate=PORT.rate.concat(rateDi(v)); }catch(e){ console.warn('portale: rate',v.r.numero,e); } });
+}
+function portaleErrTxt(code){
+  return {LINK_NON_VALIDO:'Questo link non è più attivo: potrebbe essere stato sostituito da uno nuovo. Chiedi a Lotus Pecas Italia il link aggiornato.',
+    TROPPE_RICHIESTE:'Troppe richieste ravvicinate: riprova tra qualche minuto.', RICHIESTA:'Link non valido: controlla di averlo copiato per intero.'}[code]
+    || 'Servizio non raggiungibile in questo momento: riprova tra poco.';
+}
+function ptSvg(d){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'; }
+/* rate da pagare (con importo residuo) e pagamenti ricevuti */
+function portaleAperte(){ return (PORT.rate||[]).filter(function(q){ return q.resC>0; }).sort(function(a,b){ return (a.date||'9').localeCompare(b.date||'9'); }); }
+function portalePagate(){ return (PORT.rate||[]).filter(function(q){ return q.pagC>0; }).sort(function(a,b){ return ((b.il||b.date||'')+'').localeCompare((a.il||a.date||'')+''); }); }
+/* link di pagamento della rata: link della rata (v4.19) o link del documento (Stripe), mai per le rate già in addebito automatico */
+function portaleLinkRata(q){
+  var v=q.v;
+  if(!(q.resC>0) || q.st==='automatica' || q.st==='elaborazione') return '';
+  if(!q.stripe) return rataLinkAttivo(q) ? payUrl(q.ql.token) : '';
+  if(!comLinkAttivo(v)) return '';
+  var tutte=rateDi(v);
+  /* rate automatiche (v4.26): prima l'anticipo, che ha il suo link */
+  if(v.x.piano && v.x.piano.modello==='abbonamento' && tutte.some(function(x){ return x.abbAnt && x.resC>0; })) return '';
+  var prima=tutte.filter(function(x){ return x.stripe && x.resC>0 && x.st!=='automatica' && x.st!=='elaborazione'; })[0];
+  return prima===q ? payUrl(v.x.token) : '';
+}
+function portaleAzioneLabel(q){ var v=q.v; return (q.stripe && v.x && v.x.piano && v.x.piano.modello==='abbonamento') ? 'Attiva l\'addebito automatico' : 'Paga ora'; }
+function portaleMetodo(q){
+  var v=q.v, pay=(v.p&&v.p.pay)||{}, m=pay.method;
+  if(q.st==='automatica') return 'Addebito automatico alla scadenza';
+  if(q.st==='elaborazione') return 'Pagamento in corso di accredito';
+  if(q.stripe) return 'Pagamento online con addebito SEPA o carta';
+  return {sdd:'Addebito SEPA sul tuo conto alla scadenza', riba:'Ri.Ba.: la tua banca ti presenta l\'effetto alla scadenza', bonifico:'Bonifico bancario', stripe:'Pagamento online'}[m] || '';
+}
+function portaleChip(q){ return '<span class="ptchip st-'+esc(q.st)+'">'+esc(RATA_T[q.st]||q.st)+'</span>'; }
+function portaleCausale(q){ return (tipoRec(q.v.r)==='pagamento'?'Richiesta di pagamento ':'Ordine ')+(q.v.r.numero||'')+' · '+q.label; }
+function portaleRataHtml(q,next){
+  var link=portaleLinkRata(q), pay=(q.v.p&&q.v.p.pay)||{}, bk=pay.bank||{}, k=PORT.rate.indexOf(q);
+  var h='<div class="ptcard'+(next?' ptnext'+(q.st==='scaduta'||q.st==='insoluta'?' ko':''):'')+'">';
+  if(next) h+='<div class="ptk">'+(q.st==='scaduta'||q.st==='insoluta'?'Da pagare · scaduta':'Prossima scadenza')+'</div>';
+  h+='<div class="ptrow"><div class="ptmain"><div class="ptt">'+esc(q.label)+'</div>'+
+    '<div class="ptd">'+esc(ricDocTxt(q.v))+'</div>'+
+    '<div class="ptd">Scadenza <b>'+esc(isoFmt(q.date))+'</b> · '+portaleChip(q)+(q.pagC>0?' · già pagati '+esc(eurC(q.pagC)):'')+'</div>'+
+    (portaleMetodo(q)?'<div class="ptd">'+esc(portaleMetodo(q))+'</div>':'')+'</div>'+
+    '<div class="ptend"><span class="ptamt">'+esc(eurC(q.resC))+'</span>'+
+    (link?'<a class="ptbtn" href="'+esc(link)+'" onclick="portalePaga('+k+')">'+ptSvg(PT_IC.paga)+esc(portaleAzioneLabel(q))+'</a>':'')+'</div></div>';
+  if(!link && !q.stripe && pay.method==='bonifico' && bk.iban && q.st!=='elaborazione')
+    h+='<details class="pthow"><summary>Coordinate per il bonifico</summary><dl>'+
+      '<dt>Intestatario</dt><dd>Lotus Pecas Italia Srl</dd><dt>IBAN</dt><dd>'+esc(bk.iban)+' <button class="ptp-lnk" type="button" onclick="portaleCopia(\''+esc(bk.iban)+'\')">Copia</button></dd>'+
+      (bk.banca?'<dt>Banca</dt><dd>'+esc(bk.banca)+'</dd>':'')+'<dt>Importo</dt><dd>'+esc(eurC(q.resC))+'</dd><dt>Causale</dt><dd>'+esc(portaleCausale(q))+'</dd></dl></details>';
+  return h+'</div>';
+}
+function portalePaga(k){ var q=PORT.rate[k]; if(!q) return; portaleEvento('paga',{doc:q.v.r.id, numero:q.v.r.numero, voce:q.label, quota:''+q.i, importo:eurC(q.resC)}); }
+function portaleCopia(t){ try{ navigator.clipboard.writeText(t); toast('Copiato'); }catch(e){ toast('Copia non riuscita'); } }
+async function portaleRicevuta(k){
+  var q=PORT.rate[k]; if(!q) return;
+  toast('Preparazione della ricevuta…');
+  try{ scaricaFile(await ricFile(q)); toast('Ricevuta scaricata'); portaleEvento('ricevuta',{doc:q.v.r.id, numero:q.v.r.numero, voce:q.label}); }
+  catch(e){ toast('Ricevuta non disponibile: riprova tra poco'); }
+}
+function portaleSez(s){ if(!PORT || PORT.sez===s) return; PORT.sez=s; portaleRender(); portaleEvento('sezione',{sezione:s}); try{ window.scrollTo(0,0); }catch(e){} }
+function portaleRender(){
+  var b=$('ptBody'); if(!b||!PORT) return;
+  if(PORT.stato==='carico' && !PORT.dati){ b.innerHTML='<div class="ptcard ptmsg"><div class="ptspin"></div><b>Caricamento della tua area clienti…</b></div>'; return; }
+  if(PORT.stato==='errore'){ setText('ptNome','Area clienti'); setText('ptSub','');
+    b.innerHTML='<div class="ptcard ptmsg"><b>Area clienti non disponibile</b><p>'+esc(portaleErrTxt(PORT.err))+'</p>'+
+      (PORT.err!=='LINK_NON_VALIDO'&&PORT.err!=='RICHIESTA'?'<p style="margin-top:14px"><button class="ptbtn" type="button" onclick="portaleAggiorna()">Riprova</button></p>':'')+'</div>'; return; }
+  var d=PORT.dati||{}, c=d.cliente||{}, ap=portaleAperte(), ko=ap.filter(function(q){ return q.st==='scaduta'||q.st==='insoluta'; }).length;
+  setText('ptNome', c.ragione||'La tua area clienti');
+  var fisc=c.piva?'P.IVA '+c.piva:(c.cod_fisc?'C.F. '+c.cod_fisc:'');
+  $('ptSub').innerHTML=(fisc?'<span>'+esc(fisc)+'</span>':'')+(c.citta?'<span>'+esc(c.citta+(c.prov?' ('+c.prov+')':''))+'</span>':'')+
+    '<span>Aggiornata alle '+esc((PORT.at||new Date()).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}))+'</span>'+
+    '<button class="ptref" type="button" onclick="portaleAggiorna()">'+(PORT.stato==='carico'?'Aggiornamento…':'Aggiorna')+'</button>';
+  var n={pagamenti:portaleOra(ap).length, fatture:(FAT||[]).length, documenti:(PORT.docs||[]).length, assistenza:0};
+  var h='<nav class="pttabs" role="tablist" aria-label="Sezioni">'+PORT_SEZ.map(function(t){
+    var cnt=n[t[0]], badge=t[0]==='pagamenti'&&cnt?'<span class="ptn'+(ko?' ko':'')+'">'+cnt+'</span>':'';
+    return '<button type="button" role="tab" aria-selected="'+(PORT.sez===t[0])+'" class="'+(PORT.sez===t[0]?'on':'')+'" onclick="portaleSez(\''+t[0]+'\')">'+ptSvg(t[2])+'<span>'+esc(t[1])+'</span>'+badge+'</button>'; }).join('')+'</nav>';
+  h+='<section class="ptsec">'+({pagamenti:portalePagamentiHtml, fatture:portaleFattureHtml, documenti:portaleDocumentiHtml, assistenza:portaleAssistenzaHtml}[PORT.sez]||portalePagamentiHtml)()+'</section>';
+  b.innerHTML=h;
+}
+/* da pagare adesso: scadute, in scadenza entro 30 giorni o con il link per pagare */
+function portaleOra(ap){ var lim30=isoAdd(oggiIso(),30);
+  return (ap||portaleAperte()).filter(function(q){ return ['scaduta','insoluta','scadenza'].indexOf(q.st)>=0 || !!portaleLinkRata(q) || (q.date&&q.date<=lim30); }); }
+function portalePagamentiHtml(){
+  var ap=portaleAperte(), pg=portalePagate(), h='';
+  if(!PORT.docs.length) return '<div class="ptcard ptempty"><b>Nessun documento</b>Qui troverai rate, pagamenti e ricevute dei tuoi ordini firmati con Lotus Pecas Italia.</div>';
+  /* in evidenza: la rata più urgente (scaduta, in scadenza entro 30 giorni o con il link per pagare) */
+  var ora=portaleOra(ap);
+  h+='<h2>Da pagare adesso'+(ora.length?' <small>'+(ora.length===1?'1 rata':ora.length+' rate')+'</small>':'')+'</h2>';
+  if(!ap.length) h+='<div class="ptcard ptempty"><b>Sei in regola</b>Non ci sono rate da pagare.</div>';
+  else if(!ora.length) h+='<div class="ptcard ptempty"><b>Sei in regola</b>Nessuna rata da pagare nei prossimi 30 giorni.</div>';
+  else { h+=portaleRataHtml(ora[0],true); if(ora.length>1) h+='<p class="ptnote">'+(ora.length===2?'Un\'altra rata è':'Altre '+(ora.length-1)+' rate sono')+' da pagare adesso: le trovi nei piani qui sotto.</p>'; }
+  var pi=portalePiani();
+  if(pi.length) h+='<h2>I tuoi piani di pagamento <small>'+(pi.length===1?'1 documento':pi.length+' documenti')+'</small></h2>'+pi.map(portalePianoHtml).join('');
+  h+='<h2>Pagamenti ricevuti'+(pg.length?' <small>'+(pg.length===1?'1 pagamento':pg.length+' pagamenti')+'</small>':'')+'</h2>';
+  if(!pg.length) return h+'<div class="ptcard ptempty">Ancora nessun pagamento registrato.</div>';
+  var lim=PORT.tuttiPag?pg.length:5;
+  h+='<div class="ptlist">'+pg.slice(0,lim).map(function(q){ var k=PORT.rate.indexOf(q);
+    return '<div class="ptli"><div class="ptmain"><div class="ptt">'+esc(q.label)+'</div><div class="ptd">'+esc(ricDocTxt(q.v))+'</div>'+
+      '<div class="ptd">Pagato il '+esc(isoFmt(q.il||q.date))+(q.met?' · '+esc(q.met):'')+'</div></div>'+
+      '<div class="ptend"><span class="ptamt">'+esc(eurC(q.pagC))+'</span><button class="ptbtn sec" type="button" onclick="portaleRicevuta('+k+')">'+ptSvg(PT_IC.ric)+'Ricevuta</button></div></div>'; }).join('')+
+    (pg.length>lim?'<button class="ptmore" type="button" onclick="PORT.tuttiPag=true;portaleRender()">Mostra tutti i '+pg.length+' pagamenti</button>':'')+'</div>';
+  return h+'<p class="ptnote">La ricevuta conferma il pagamento ricevuto e non è una fattura: le fatture elettroniche sono nella sezione Fatture.</p>';
+}
+/* ---- piani di pagamento per documento: come Incassi → Rate, senza totali ----
+   quadratini (verde pagata, rosso scaduta, giallo in scadenza, grigio da pagare, azzurro addebito automatico),
+   rate pagate su totale rate, prossima rata con data e importo; a richiesta tutte le rate del documento */
+function portalePiani(){
+  var ord=function(x){ var nx=x.rate.filter(function(q){ return q.resC>0; })[0], ko=x.rate.some(function(q){ return q.st==='scaduta'||q.st==='insoluta'; });
+    return (ko?'0':nx?'1':'2')+(nx?(nx.date||'9'):'')+(nx?'':String(99999999-(+(''+(x.v.r.data||'0')).replace(/\D/g,'')||0)).padStart(8,'0')); };
+  return (PORT.voci||[]).map(function(v){ var r=[]; try{ r=rateDi(v)||[]; }catch(e){} return {v:v, rate:r}; })
+    .filter(function(x){ return x.rate.length; }).sort(function(a,b){ return ord(a).localeCompare(ord(b)); });
+}
+function portaleMetodoDoc(v){
+  var pay=(v.p&&v.p.pay)||{};
+  if(v.x) return v.x.piano&&v.x.piano.modello==='abbonamento' ? 'Rate con addebito automatico' : 'Pagamento online';
+  return {sdd:'Addebito SEPA', riba:'Ri.Ba.', bonifico:'Bonifico', stripe:'Pagamento online'}[pay.method] || '';
+}
+function portalePiano(id){ PORT.aperti=PORT.aperti||{}; PORT.aperti[id]=!PORT.aperti[id]; portaleRender();
+  if(PORT.aperti[id]){ var r=(PORT.docs||[]).filter(function(x){ return x.id===id; })[0]; portaleEvento('documento',{doc:id, numero:r&&r.numero, sezione:'piano'}); } }
+function portalePianoHtml(x){
+  var v=x.v, rate=x.rate, id=v.r.id, aperto=!!(PORT.aperti&&PORT.aperti[id]), pay=(v.p&&v.p.pay)||{}, bk=pay.bank||{};
+  var np=rate.filter(function(q){ return q.st==='pagata'; }).length, sc=rate.filter(function(q){ return q.st==='scaduta'||q.st==='insoluta'; }),
+      nx=rate.filter(function(q){ return q.resC>0; })[0], link=nx?portaleLinkRata(nx):'';
+  var sq=rate.map(function(q){ return '<i class="rq rs-'+esc(q.st)+(q.st!=='pagata'&&q.pagC>0?' parz':'')+'" title="'+esc(q.label+' · '+isoFmt(q.date)+' · '+(RATA_T[q.st]||q.st))+'"></i>'; }).join('');
+  var tipo=tipoRec(v.r)==='pagamento'?'Richiesta di pagamento':'Ordine', sub=[(pay.mode==='noleggio'||v.r.payMode==='noleggio')?'Noleggio':'', portaleMetodoDoc(v)].filter(Boolean).join(' · ');
+  var h='<div class="ptplan'+(sc.length?' late':'')+(!nx?' done':'')+(aperto?' open':'')+'" data-doc="'+esc(id)+'">'+
+    '<button type="button" class="ptph" aria-expanded="'+aperto+'" onclick="portalePiano(\''+esc(id)+'\')">'+
+      '<span class="ptpt"><b>'+esc(tipo+' '+(v.r.numero||''))+'</b><small>'+esc((v.r.data?'del '+isoFmt(v.r.data):'')+(sub?' · '+sub:''))+'</small></span>'+
+      '<span class="ptchev">'+ptSvg('<path d="m6 9 6 6 6-6"/>')+'</span></button>'+
+    '<div class="ptpb"><span class="rtl" aria-hidden="true">'+sq+'</span><span class="ptpc"><b>'+np+'/'+rate.length+'</b> pagate</span></div>';
+  if(nx) h+='<div class="ptpn"><div class="ptmain"><small>'+(sc.length?'Prima rata scaduta':'Prossima rata')+'</small><b>'+esc(nx.label)+'</b>'+
+      '<span>'+esc(isoFmt(nx.date))+' · '+esc(eurC(nx.resC))+'</span></div>'+
+      (link?'<a class="ptbtn" href="'+esc(link)+'" onclick="portalePaga('+PORT.rate.indexOf(nx)+')">'+ptSvg(PT_IC.paga)+esc(portaleAzioneLabel(nx))+'</a>':'<span class="ptd ptpm">'+esc(portaleMetodo(nx))+'</span>')+'</div>';
+  else h+='<div class="ptpn ok"><span class="ptchip st-pagata">Piano completato</span><span class="ptd">tutte le rate sono pagate</span></div>';
+  if(sc.length || (nx&&nx.st==='scadenza')) h+='<div class="ptpst">'+(sc.length?'<span class="ptchip st-scaduta">'+esc(sc.length===1?'1 rata scaduta':sc.length+' rate scadute')+'</span>':'<span class="ptchip st-scadenza">In scadenza</span>')+'</div>';
+  if(aperto){
+    h+='<div class="ptpd">'+rate.map(function(q){ var k=PORT.rate.indexOf(q), l=portaleLinkRata(q);
+      return '<div class="ptpr"><div class="ptmain"><div class="ptt">'+esc(q.label)+'</div><div class="ptd">'+esc(isoFmt(q.date))+' · '+portaleChip(q)+
+        (q.pagC>0&&q.il?' · pagata il '+esc(isoFmt(q.il)):'')+'</div></div>'+
+        '<div class="ptend"><span class="ptamt">'+esc(eurC(q.resC>0?q.resC:q.amtC))+'</span>'+
+        (l?'<a class="ptbtn" href="'+esc(l)+'" onclick="portalePaga('+k+')">'+ptSvg(PT_IC.paga)+'Paga</a>':'')+
+        (q.pagC>0?'<button class="ptbtn sec" type="button" onclick="portaleRicevuta('+k+')">'+ptSvg(PT_IC.ric)+'Ricevuta</button>':'')+'</div></div>'; }).join('');
+    if(nx && !nx.stripe && pay.method==='bonifico' && bk.iban)
+      h+='<details class="pthow"><summary>Coordinate per il bonifico</summary><dl>'+
+        '<dt>Intestatario</dt><dd>Lotus Pecas Italia Srl</dd><dt>IBAN</dt><dd>'+esc(bk.iban)+' <button class="ptp-lnk" type="button" onclick="portaleCopia(\''+esc(bk.iban)+'\')">Copia</button></dd>'+
+        (bk.banca?'<dt>Banca</dt><dd>'+esc(bk.banca)+'</dd>':'')+'<dt>Importo</dt><dd>'+esc(eurC(nx.resC))+'</dd><dt>Causale</dt><dd>'+esc(portaleCausale(nx))+'</dd></dl></details>';
+    h+='<div class="ptpact"><button class="ptbtn sec" type="button" onclick="portaleDoc(\''+esc(id)+'\')">'+ptSvg(PT_IC.apri)+'Apri il documento</button></div></div>';
+  }
+  return h+'</div>';
+}
+var PT_FAT_T={emessa:'Emessa', inviata:'Inviata allo SdI', consegnata:'Consegnata', scartata:'In verifica'};
+function portaleFattureHtml(){
+  var fl=(FAT||[]).slice().sort(function(a,b){ return (b.data||'').localeCompare(a.data||'') || (''+b.numero).localeCompare(''+a.numero); });
+  var h='<h2>Fatture'+(fl.length?' <small>'+(fl.length===1?'1 fattura':fl.length+' fatture')+'</small>':'')+'</h2>'+
+    '<p class="ptnote">Le fatture elettroniche ti arrivano anche dal Sistema di Interscambio (cassetto fiscale e software di fatturazione). Il PDF sarà disponibile qui a breve: per una copia contatta l\'amministrazione dalla sezione <a href="#" onclick="portaleSez(\'assistenza\');return false">Assistenza</a>.</p>';
+  if(!fl.length) return h+'<div class="ptcard ptempty"><b>Nessuna fattura</b>Qui troverai le fatture dei tuoi ordini.</div>';
+  var doc={}; PORT.docs.forEach(function(r){ doc[r.id]=r; });
+  return h+'<div class="ptlist">'+fl.map(function(f){ var r=doc[f.doc_id];
+    return '<div class="ptli"><div class="ptmain"><div class="ptt">Fattura n. '+esc(f.numero||'—')+'</div>'+
+      '<div class="ptd">'+(f.data?'del '+esc(isoFmt(f.data)):'')+(r?' · '+esc((tipoRec(r)==='pagamento'?'Richiesta di pagamento ':'Ordine ')+(r.numero||'')):'')+(f.scadenza?' · scadenza '+esc(isoFmt(f.scadenza)):'')+'</div></div>'+
+      '<div class="ptend">'+(f.importo_c!=null?'<span class="ptamt">'+esc(eurC(+f.importo_c||0))+'</span>':'')+'<span class="ptchip f-'+esc(f.stato)+'">'+esc(PT_FAT_T[f.stato]||f.stato)+'</span></div></div>'; }).join('')+'</div>';
+}
+function portaleDocumentiHtml(){
+  var dl=PORT.docs.slice().sort(function(a,b){ return (b.data||'').localeCompare(a.data||''); });
+  var h='<h2>Documenti firmati'+(dl.length?' <small>'+dl.length+'</small>':'')+'</h2>';
+  if(!dl.length) return h+'<div class="ptcard ptempty"><b>Nessun documento</b>Qui troverai gli ordini firmati e le richieste di pagamento.</div>';
+  return h+'<div class="ptlist">'+dl.map(function(r){
+    var sc=r.payload&&r.payload.meta&&r.payload.meta.signedCopy, fd=dataFirmaDoc(r), pg=tipoRec(r)==='pagamento';
+    return '<div class="ptli"><div class="ptmain"><div class="ptt">'+(pg?'Richiesta di pagamento ':'Ordine ')+esc(r.numero||'')+'</div>'+
+      '<div class="ptd">'+(r.data?'del '+esc(isoFmt(r.data)):'')+(!pg&&fd?' · firmato il '+esc(isoFmt(fd)):'')+'</div></div>'+
+      '<div class="ptend"><button class="ptbtn sec" type="button" onclick="portaleDoc(\''+esc(r.id)+'\')">'+ptSvg(PT_IC.apri)+'Apri</button>'+
+      (sc?'<button class="ptbtn sec" type="button" onclick="portaleCopiaFirmata(\''+esc(r.id)+'\')">'+ptSvg(PT_IC.ric)+'Copia firmata</button>':'')+'</div></div>'; }).join('')+'</div>'+
+    '<p class="ptnote">«Apri» mostra il documento come l\'hai firmato, con il pulsante per scaricarlo in PDF. Per tua sicurezza IBAN e documenti d\'identità sono mostrati in parte.</p>';
+}
+function portaleAssistenzaHtml(){
+  var a=(PORT.dati&&PORT.dati.assistenza)||[], g=a.filter(function(x){ return x.sezione==='guida'; }), c=a.filter(function(x){ return x.sezione==='contatto'; }),
+      l=a.filter(function(x){ return x.sezione==='legale'; }), h='';
+  var host=function(u){ try{ return new URL(u).host.replace(/^www\./,''); }catch(e){ return ''; } };
+  if(c.length){ h+='<h2>Contatti</h2>'+c.map(function(x,i){
+    var tel=x.tipo==='telefono', num=(''+x.valore).replace(/[^\d+]/g,''), wa=num.replace(/^\+/,'').replace(/^00/,''), d=esc(JSON.stringify({titolo:x.titolo,tipo:x.tipo}));
+    if(tel && !/^\d{10,}$/.test(wa)) wa=''; else if(tel && wa.length===10 && wa.charAt(0)==='3') wa='39'+wa;
+    return '<div class="ptcard ptcontact"><div class="ptrow"><div class="ptmain"><div class="ptt">'+esc(x.titolo)+'</div>'+(x.testo?'<div class="ptd">'+esc(x.testo)+'</div>':'')+
+      '<div class="ptd"><b>'+esc(x.valore)+'</b></div></div><div class="ptend">'+
+      (tel?'<a class="ptbtn sec" href="tel:'+esc(num)+'" onclick="portaleEvento(\'contatto\','+d+')">'+ptSvg(PT_IC.tel)+'Chiama</a>'+
+           (wa?'<a class="ptbtn" href="https://wa.me/'+esc(wa)+'" target="_blank" rel="noopener" onclick="portaleEvento(\'contatto\','+d+')">'+ptSvg(PT_IC.wa)+'WhatsApp</a>':'')
+          :'<a class="ptbtn" href="mailto:'+esc(x.valore)+'" onclick="portaleEvento(\'contatto\','+d+')">'+ptSvg(PT_IC.mail)+'Scrivi</a>')+
+      '</div></div></div>'; }).join(''); }
+  if(g.length){ h+='<h2>Guide e tutorial</h2><div class="ptgrid">'+g.map(function(x){ var d=esc(JSON.stringify({titolo:x.titolo,url:x.url}));
+    return '<a class="ptguide" href="'+esc(x.url)+'" target="_blank" rel="noopener" onclick="portaleEvento(\'guida\','+d+')"><span class="ptgi">'+ptSvg(PT_IC.libro)+'</span>'+
+      '<span class="ptt">'+esc(x.titolo)+'</span>'+(x.testo?'<span class="ptd">'+esc(x.testo)+'</span>':'')+'<span class="ptgh">'+esc(host(x.url))+' · <b>Apri la guida ↗</b></span></a>'; }).join('')+'</div>'; }
+  if(l.length){ h+='<h2>Condizioni e privacy</h2><div class="ptlist">'+l.map(function(x){ var d=esc(JSON.stringify({titolo:x.titolo,url:x.url}));
+    return '<div class="ptli"><div class="ptmain"><div class="ptt">'+esc(x.titolo)+'</div>'+(x.testo?'<div class="ptd">'+esc(x.testo)+'</div>':'')+'</div>'+
+      '<div class="ptend"><a class="ptbtn sec" href="'+esc(x.url)+'" target="_blank" rel="noopener" onclick="portaleEvento(\'legale\','+d+')">'+ptSvg(PT_IC.apri)+'Leggi</a></div></div>'; }).join('')+'</div>'; }
+  return h||'<div class="ptcard ptempty"><b>Assistenza</b>Per qualsiasi necessità contatta il tuo referente Lotus Pecas Italia.</div>';
+}
+/* documento in sola lettura, come la pagina del preventivo: niente verifica dell'impronta (IBAN mascherati) */
+function portaleDoc(id){
+  var r=(PORT.docs||[]).filter(function(x){ return x.id===id; })[0]; if(!r) return;
+  P=migrate(clone(r.payload));
+  DOC={id:r.id, created:null, status:r.status, hash:r.hash||'', hashVer:r.hashVer||'', tipo:r.tipo, creatorCli:(r.payload&&r.payload.creator)||{}};
+  SHARE={token:PORT.token, preview:true, portale:true};
+  document.body.classList.add('portal-doc');
+  renderStructure(); applyLock(); showView('editor');
+  portaleEvento('documento',{doc:r.id, numero:r.numero});
+}
+function portaleTorna(){ document.body.classList.remove('portal-doc'); SHARE=null; showView('portale'); portaleRender(); }
+async function portaleCopiaFirmata(id){
+  toast('Apertura della copia firmata…');
+  var w=null; try{ w=window.open('', '_blank'); }catch(e){}
+  try{ var r=await portaleChiama('copia',{doc:id});
+    if(r.error||!r.url){ if(w) w.close(); toast(r.error==='NESSUNA_COPIA'?'Copia firmata non disponibile':'Copia non disponibile: riprova tra poco'); return; }
+    if(w) w.location.href=r.url; else location.href=r.url;
+  }catch(e){ if(w) w.close(); toast('Copia non disponibile: riprova tra poco'); }
+}
+
+/* ---- nel tool: link attivi (per avvisi, solleciti e ricevute) e pannello della scheda ---- */
+async function portaleLinkCarica(){
+  if(!(sbConnected&&SB)) return;
+  try{ var r=await SB.rpc('portale_link_attivi'); if(r.error){ PORT_OK=false; return; }
+    PORT_OK=true; PORT_LINK={}; (r.data||[]).forEach(function(x){ PORT_LINK[x.cliente_id]=x.token; }); }catch(e){ PORT_OK=false; }
+}
+function portaleLinkDi(cli){ if(!cli) return ''; var c=cliFind(cli.ragione,cli.piva); return c&&PORT_LINK[c.id] ? portaleUrl(PORT_LINK[c.id]) : ''; }
+function portaleNelTesto(t,v){
+  var u=portaleLinkDi(v&&v.cli); if(!u || !t || t.indexOf(u)>=0) return t;
+  var riga='Nella Sua area clienti trova rate, ricevute, fatture e documenti firmati:\n'+u, k='\n\nPer qualsiasi dubbio';
+  return t.indexOf(k)>=0 ? t.replace(k,'\n\n'+riga+k) : t+'\n\n'+riga;
+}
+async function portPanel(c){
+  var el=$('cePortale'); if(!el) return; PORT_CE=null;
+  if(!c||!c.id||!(sbConnected&&SB)){ el.classList.add('hide'); return; }
+  el.classList.remove('hide');
+  el.innerHTML='<div class="ptp-h"><span class="ptp-ic">'+ptSvg(PT_IC.portale)+'</span><span class="ptp-txt"><b>Portale cliente</b><small>Caricamento…</small></span></div>';
+  var r; try{ r=await SB.rpc('portale_link_info',{p_cli:c.id}); }catch(e){ r={error:e}; }
+  if(CLI.editing!==c) return;
+  if(r.error||!r.data){
+    if(r.error && isAdmin()) el.innerHTML='<div class="ptp-h"><span class="ptp-ic">'+ptSvg(PT_IC.portale)+'</span><span class="ptp-txt"><b>Portale cliente</b><small>Non disponibile: sul database serve la patch 3g.</small></span></div>';
+    else el.classList.add('hide');
+    return;
+  }
+  PORT_CE={c:c, info:r.data, storico:null, aperto:false}; portPanelRender();
+}
+var PT_AZ={aperto:'Ha aperto il portale', paga:'Ha aperto il pagamento', ricevuta:'Ha scaricato la ricevuta', documento:'Ha aperto il documento',
+  copia_firmata:'Ha scaricato la copia firmata', guida:'Ha aperto la guida', contatto:'Ha usato il contatto', legale:'Ha aperto', sezione:'Ha aperto la sezione',
+  link_creato:'Link creato', link_rigenerato:'Link rigenerato: il precedente non funziona più', link_riattivato:'Link riattivato (nuovo)',
+  link_disattivato:'Link disattivato', link_inviato:'Link inviato'};
+function ptDispositivo(ua){ ua=ua||''; return /iPhone|iPad/.test(ua)?'iPhone/iPad':/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows':/Mac OS/.test(ua)?'Mac':ua?'browser':''; }
+function portPanelRender(){
+  var el=$('cePortale'), x=PORT_CE; if(!el||!x) return;
+  var i=x.info, url=i.token?portaleUrl(i.token):'', h='';
+  h+='<div class="ptp-h"><span class="ptp-ic">'+ptSvg(PT_IC.portale)+'</span><span class="ptp-txt"><b>Portale cliente</b>'+
+    '<small>Una pagina per il cliente: rate e link di pagamento, ricevute, fatture, documenti firmati e assistenza.</small></span>'+
+    '<span class="ptp-st'+(i.attivo?' on':'')+'">'+(i.attivo?'Attivo':i.esiste?'Disattivato':'Non attivo')+'</span></div>';
+  if(!i.fiscale) h+='<p class="ptp-warn">Manca la P.IVA o il codice fiscale: il portale trova i documenti del cliente con questi dati.</p>';
+  h+='<div class="ptp-meta"><span>'+(i.documenti===1?'1 documento visibile':(i.documenti||0)+' documenti visibili')+'</span>'+(i.ambito==='partner'?' · <span>'+(isTeam()?'solo le vendite del partner':'solo quelli della tua azienda')+'</span>':'')+
+    (i.esiste?' · <span>'+(i.aperture===1?'aperto 1 volta':'aperto '+(i.aperture||0)+' volte')+'</span>'+(i.ultimo_accesso?' · <span>ultimo accesso</span> '+esc(dtFmt(i.ultimo_accesso,true)):''):'')+'</div>';
+  if(i.attivo){
+    h+='<div class="ptp-url"><input class="box" id="cePortUrl" readonly value="'+esc(url)+'" onclick="this.select()" aria-label="Link del portale"></div>'+
+      '<div class="ptp-act"><button class="tb solid" type="button" onclick="portInvia(\'whatsapp\')">WhatsApp</button>'+
+      '<button class="tb ghost dark" type="button" onclick="portInvia(\'email\')">Email</button>'+
+      '<button class="tb ghost dark" type="button" onclick="portInvia(\'copia\')">Copia link</button>'+
+      '<button class="tb ghost dark" type="button" onclick="portApri()">Apri</button></div>'+
+      '<div class="ptp-act"><button class="ptp-lnk" type="button" onclick="portStorico()">'+(x.aperto?'Nascondi storico':'Storico')+'</button>'+
+      '<button class="ptp-lnk" type="button" onclick="portRigenera()">Rigenera link</button>'+
+      '<button class="ptp-lnk ko" type="button" onclick="portDisattiva()">Disattiva</button></div>';
+  } else {
+    h+='<div class="ptp-act"><button class="tb solid" type="button" onclick="portCrea()">'+(i.esiste?'Riattiva con un link nuovo':'Crea il link del portale')+'</button>'+
+      (i.esiste?'<button class="ptp-lnk" type="button" onclick="portStorico()">'+(x.aperto?'Nascondi storico':'Storico')+'</button>':'')+'</div>';
+  }
+  if(x.aperto){
+    var ev=x.storico;
+    h+='<div class="ptp-log">'+(ev===null?'<div class="note">Caricamento…</div>':!ev.length?'<div class="note">Nessuna attività.</div>':ev.map(function(e){
+      var d=e.dettaglio||{}, cli=e.attore==='cliente', ext=[d.voce,d.numero,d.titolo,d.sezione?({pagamenti:'Pagamenti',fatture:'Fatture',documenti:'Documenti',assistenza:'Assistenza'}[d.sezione]||d.sezione):'',
+        d.canale?({whatsapp:'via WhatsApp',email:'via email',copia:'copiato'}[d.canale]||d.canale):'', d.importo].filter(Boolean).join(' · ');
+      return '<div class="ptp-ev'+(cli?' cli':'')+'"><time>'+esc(dtFmt(e.at,true))+'</time><span><b>'+esc(cli?'Cliente':e.attore||'')+'</b> · <span>'+esc(PT_AZ[e.azione]||e.azione)+'</span></span>'+
+        ((ext||(cli&&e.ua))?'<small>'+esc([ext, cli?ptDispositivo(e.ua):''].filter(Boolean).join(' · '))+'</small>':'')+'</div>'; }).join(''))+'</div>';
+  }
+  el.innerHTML=h;
+}
+async function portRpc(nome,args){
+  var r; try{ r=await SB.rpc(nome,args); }catch(e){ r={error:e}; }
+  if(r.error){ toast(((r.error.message||'')+'').replace(/^PORTALE:\s*/,'')||'Operazione non riuscita'); return null; }
+  return r.data;
+}
+async function portAggiornaInfo(d){
+  if(!PORT_CE||!d) return; PORT_CE.info=d;
+  if(d.attivo&&d.token) PORT_LINK[PORT_CE.c.id]=d.token; else delete PORT_LINK[PORT_CE.c.id];
+  if(PORT_CE.aperto) await portStorico(true); else portPanelRender();
+}
+async function portCrea(){ var x=PORT_CE; if(!x) return; var d=await portRpc('portale_link_crea',{p_cli:x.c.id, p_nuovo:false}); if(d){ await portAggiornaInfo(d); toast('Link del portale creato'); } }
+async function portRigenera(){ var x=PORT_CE; if(!x) return;
+  if(!confirm('Creare un link nuovo per il portale di '+(x.c.ragione||'questo cliente')+'? Quello attuale smette subito di funzionare: andrà inviato di nuovo.')) return;
+  var d=await portRpc('portale_link_crea',{p_cli:x.c.id, p_nuovo:true}); if(d){ await portAggiornaInfo(d); toast('Nuovo link creato: invialo al cliente'); } }
+async function portDisattiva(){ var x=PORT_CE; if(!x) return;
+  if(!confirm('Disattivare il portale di '+(x.c.ragione||'questo cliente')+'? Il link smette subito di funzionare.')) return;
+  var d=await portRpc('portale_link_disattiva',{p_cli:x.c.id}); if(d){ await portAggiornaInfo(d); toast('Portale disattivato'); } }
+function portApri(){ var x=PORT_CE; if(!x||!x.info.token) return; window.open(portaleUrl(x.info.token),'_blank','noopener'); }
+function portTesto(c,url){
+  var ref=(''+(c.referente||'')).trim().split(/\s+/)[0]||'';
+  return 'Buongiorno'+(ref?' '+ref:'')+',\n\nda oggi trova in un\'unica pagina la Sua area clienti Lotus Pecas Italia: rate e link per pagare, ricevute, fatture, documenti firmati e i contatti dell\'assistenza.\n\n'+
+    url+'\n\nIl link è personale: lo conservi e non lo inoltri ad altri.\n\nGrazie e buona giornata,\nLotus Pecas Italia';
+}
+async function portInvia(canale){
+  var x=PORT_CE; if(!x||!x.info.token) return; var c=x.c, url=portaleUrl(x.info.token), testo=portTesto(c,url), a='';
+  if(canale==='whatsapp'){ a=incTel(c); window.open('https://wa.me/'+a+'?text='+encodeURIComponent(testo),'_blank','noopener'); }
+  else if(canale==='email'){ a=(''+(c.email||multiList(c.emails)[0]||c.pec||'')).trim().replace(/[^\w.@+\-]/g,'');
+    location.href='mailto:'+a+'?subject='+encodeURIComponent('La Sua area clienti Lotus Pecas Italia')+'&body='+encodeURIComponent(testo); }
+  else copiaTesto(url);
+  try{ await SB.rpc('portale_link_inviato',{p_cli:c.id, p_canale:canale, p_a:a}); }catch(e){}
+  if(x.aperto) portStorico(true);
+}
+async function portStorico(ricarica){
+  var x=PORT_CE; if(!x) return;
+  if(!ricarica){ x.aperto=!x.aperto; if(!x.aperto){ portPanelRender(); return; } }
+  x.storico=null; portPanelRender();
+  var d=await portRpc('portale_storico',{p_cli:x.c.id, p_max:100}); if(PORT_CE!==x) return;
+  x.storico=d||[]; portPanelRender();
+}
+
+/* ---- amministratori: contenuti dell'Assistenza del portale ---- */
+var PT_AS_SEZ=[['contatto','Contatti','Numeri ed email mostrati al cliente'],['guida','Guide e tutorial','Pagine con istruzioni su prodotti e processi'],['legale','Condizioni e privacy','Termini, informativa privacy e altri documenti']];
+async function portAssApri(){
+  if(!isAdmin()) return;
+  PORT_AS={righe:null, form:null, err:''};
+  $('ptAssModal').classList.remove('hide'); document.documentElement.classList.add('modal-open');
+  portAssRender();
+  var d=await portRpc('portale_contenuti_lista',{}); if(!PORT_AS) return;
+  PORT_AS.righe=d||[]; portAssRender();
+}
+function portAssChiudi(){ PORT_AS=null; $('ptAssModal').classList.add('hide'); document.documentElement.classList.remove('modal-open'); }
+function portAssRender(){
+  var b=$('ptAssBody'), s=PORT_AS; if(!b||!s) return;
+  if(s.righe===null){ b.innerHTML='<p class="note">Caricamento…</p>'; return; }
+  var h='<p class="note" style="margin-top:0">Quello che il cliente vede nella sezione Assistenza del suo portale. Le modifiche valgono subito per tutti i clienti.</p>';
+  PT_AS_SEZ.forEach(function(z){
+    var rr=s.righe.filter(function(x){ return x.sezione===z[0]; }).sort(function(a,b){ return (a.ordine-b.ordine)||(''+a.titolo).localeCompare(''+b.titolo); });
+    h+='<div class="ptas-sec"><h3><span><span>'+esc(z[1])+'</span> <small class="note">'+esc(z[2])+'</small></span><button class="tb ghost dark" type="button" onclick="portAssForm(\''+z[0]+'\',\'\')">+ Aggiungi</button></h3>';
+    if(s.form && !s.form.id && s.form.sezione===z[0]) h+=portAssFormHtml();
+    rr.forEach(function(x){
+      if(s.form && s.form.id===x.id){ h+=portAssFormHtml(); return; }
+      h+='<div class="ptas-row'+(x.attivo?'':' off')+'"><div class="ptmain"><b>'+esc(x.titolo)+'</b>'+(x.attivo?'':' <span class="ptchip">nascosto</span>')+
+        '<small>'+(x.sezione==='contatto'?'<span>'+(x.tipo==='email'?'Email':'Telefono')+'</span> · '+esc(x.valore):esc(x.url))+'</small>'+(x.testo?'<small>'+esc(x.testo)+'</small>':'')+'</div>'+
+        '<button class="tb ghost dark" type="button" onclick="portAssForm(\''+z[0]+'\',\''+esc(x.id)+'\')">Modifica</button></div>'; });
+    if(!rr.length && !(s.form && !s.form.id && s.form.sezione===z[0])) h+='<p class="note">Nessun contenuto.</p>';
+    h+='</div>';
+  });
+  b.innerHTML=h;
+}
+function portAssForm(sez,id){
+  var s=PORT_AS; if(!s) return;
+  var x=id ? s.righe.filter(function(r){ return r.id===id; })[0] : null;
+  var maxO=s.righe.filter(function(r){ return r.sezione===sez; }).reduce(function(a,r){ return Math.max(a,+r.ordine||0); },0);
+  s.form=x ? JSON.parse(JSON.stringify(x)) : {id:'', sezione:sez, titolo:'', testo:'', url:'', tipo:sez==='contatto'?'telefono':'', valore:'', ordine:maxO+10, attivo:true};
+  s.err=''; portAssRender();
+  setTimeout(function(){ var t=$('ptaTitolo'); if(t) t.focus(); },30);
+}
+function portAssFormHtml(){
+  var f=PORT_AS.form, con=f.sezione==='contatto';
+  return '<div class="ptas-form"><div class="fgrid two">'+
+    '<label class="ff"><span>Titolo *</span><input class="box" id="ptaTitolo" maxlength="120" value="'+esc(f.titolo)+'"></label>'+
+    (con?'<label class="ff"><span>Tipo</span><select class="box" id="ptaTipo"><option value="telefono"'+(f.tipo!=='email'?' selected':'')+'>Telefono (Chiama e WhatsApp)</option><option value="email"'+(f.tipo==='email'?' selected':'')+'>Email</option></select></label>'+
+         '<label class="ff"><span>Numero o email *</span><input class="box" id="ptaValore" maxlength="200" value="'+esc(f.valore)+'"></label>'
+        :'<label class="ff"><span>Link (https://…) *</span><input class="box" id="ptaUrl" maxlength="500" inputmode="url" value="'+esc(f.url)+'"></label>')+
+    '<label class="ff"><span>Descrizione</span><input class="box" id="ptaTesto" maxlength="600" value="'+esc(f.testo)+'"></label>'+
+    '<label class="ff"><span>Ordine</span><input class="box" id="ptaOrdine" inputmode="numeric" value="'+esc(f.ordine)+'"></label>'+
+    '</div><label class="ck"><input type="checkbox" id="ptaAttivo"'+(f.attivo?' checked':'')+'> Visibile ai clienti</label>'+
+    '<div class="ptas-err" id="ptaErr">'+esc(PORT_AS.err||'')+'</div>'+
+    '<div class="ptp-act"><button class="tb solid" type="button" onclick="portAssSalva()">Salva</button><button class="tb ghost dark" type="button" onclick="PORT_AS.form=null;portAssRender()">Annulla</button>'+
+    (f.id?'<button class="ptp-lnk ko" type="button" onclick="portAssElimina()">Elimina</button>':'')+'</div></div>';
+}
+async function portAssSalva(){
+  var s=PORT_AS; if(!s||!s.form) return; var f=s.form, v=function(id){ var e=$(id); return e?(''+e.value).trim():''; };
+  f.titolo=v('ptaTitolo'); f.testo=v('ptaTesto'); f.ordine=parseInt(v('ptaOrdine'),10)||0; f.attivo=!!($('ptaAttivo')||{}).checked;
+  if(f.sezione==='contatto'){ f.tipo=v('ptaTipo')||'telefono'; f.valore=v('ptaValore'); f.url=''; } else { f.url=v('ptaUrl'); f.tipo=''; f.valore=''; }
+  var err=!f.titolo?'Scrivi il titolo.' : f.sezione==='contatto' ? (!f.valore?'Scrivi il numero o l\'email.' : f.tipo==='email'&&!emailValid(f.valore)?'Email non valida.' : f.tipo==='telefono'&&(f.valore.replace(/\D/g,'').length<6)?'Numero di telefono non valido.':'')
+    : (!/^https:\/\/\S+$/.test(f.url)?'Il link deve iniziare con https://':'');
+  if(err){ s.err=err; setText('ptaErr',err); return; }
+  var d=await portRpc('portale_contenuto_salva',{p:f}); if(!d||PORT_AS!==s) return;
+  s.righe=s.righe.filter(function(r){ return r.id!==d.id; }).concat([d]); s.form=null; portAssRender(); toast('Salvato: il portale mostra subito la modifica');
+}
+async function portAssElimina(){
+  var s=PORT_AS; if(!s||!s.form||!s.form.id) return;
+  if(!confirm('Eliminare «'+s.form.titolo+'» dall\'Assistenza del portale?')) return;
+  var r; try{ r=await SB.rpc('portale_contenuto_elimina',{p_id:s.form.id}); }catch(e){ r={error:e}; }
+  if(r.error){ toast(((r.error.message||'')+'').replace(/^PORTALE:\s*/,'')||'Non eliminato'); return; }
+  var id=s.form.id; s.righe=s.righe.filter(function(x){ return x.id!==id; }); s.form=null; portAssRender(); toast('Eliminato');
+}
+
+/* ================= v4.28: TRADUZIONI DEL PORTALE NEL TOOL (14/12/2026) =================
+   Solo le parti del tool (scheda cliente e Assistenza del portale): il portale del cliente resta in italiano. */
+(function(){
+  var N={
+    "Portale cliente":["Customer portal", "Müşteri portalı", "Kundenportal"],
+    "Una pagina per il cliente: rate e link di pagamento, ricevute, fatture, documenti firmati e assistenza.":["One page for the customer: instalments and payment links, receipts, invoices, signed documents and support.", "Müşteri için tek sayfa: taksitler ve ödeme bağlantıları, makbuzlar, faturalar, imzalı belgeler ve destek.", "Eine Seite für den Kunden: Raten und Zahlungslinks, Quittungen, Rechnungen, unterschriebene Dokumente und Support."],
+    "Attivo":["Active", "Etkin", "Aktiv"],
+    "Disattivato":["Deactivated", "Devre dışı", "Deaktiviert"],
+    "Non attivo":["Not active", "Etkin değil", "Nicht aktiv"],
+    "Manca la P.IVA o il codice fiscale: il portale trova i documenti del cliente con questi dati.":["VAT number or tax code missing: the portal finds the customer's documents with these details.", "Vergi numarası veya vergi kodu eksik: portal müşterinin belgelerini bu bilgilerle bulur.", "USt-IdNr. oder Steuernummer fehlt: Das Portal findet die Dokumente des Kunden über diese Angaben."],
+    "1 documento visibile":["1 visible document", "1 görünür belge", "1 sichtbares Dokument"],
+    "solo quelli della tua azienda":["only your company's", "yalnızca şirketinizinkiler", "nur die Ihres Unternehmens"],
+    "solo le vendite del partner":["only the partner's sales", "yalnızca iş ortağının satışları", "nur die Verkäufe des Partners"],
+    "aperto 1 volta":["opened once", "1 kez açıldı", "1-mal geöffnet"],
+    "ultimo accesso":["last access", "son erişim", "letzter Zugriff"],
+    "Link del portale":["Portal link", "Portal bağlantısı", "Portal-Link"],
+    "Copia link":["Copy link", "Bağlantıyı kopyala", "Link kopieren"],
+    "Nascondi storico":["Hide history", "Geçmişi gizle", "Verlauf ausblenden"],
+    "Rigenera link":["Regenerate link", "Bağlantıyı yenile", "Link neu erstellen"],
+    "Disattiva":["Deactivate", "Devre dışı bırak", "Deaktivieren"],
+    "Riattiva con un link nuovo":["Reactivate with a new link", "Yeni bağlantıyla yeniden etkinleştir", "Mit neuem Link reaktivieren"],
+    "Crea il link del portale":["Create the portal link", "Portal bağlantısını oluştur", "Portal-Link erstellen"],
+    "Nessuna attività.":["No activity.", "Etkinlik yok.", "Keine Aktivität."],
+    "Non disponibile: sul database serve la patch 3g.":["Not available: the database needs patch 3g.", "Kullanılamıyor: veritabanında 3g yaması gerekli.", "Nicht verfügbar: Die Datenbank braucht Patch 3g."],
+    "Ha aperto il portale":["Opened the portal", "Portalı açtı", "Hat das Portal geöffnet"],
+    "Ha aperto il pagamento":["Opened the payment", "Ödemeyi açtı", "Hat die Zahlung geöffnet"],
+    "Ha scaricato la ricevuta":["Downloaded the receipt", "Makbuzu indirdi", "Hat die Quittung heruntergeladen"],
+    "Ha aperto il documento":["Opened the document", "Belgeyi açtı", "Hat das Dokument geöffnet"],
+    "Ha scaricato la copia firmata":["Downloaded the signed copy", "İmzalı kopyayı indirdi", "Hat die unterschriebene Kopie heruntergeladen"],
+    "Ha aperto la guida":["Opened the guide", "Kılavuzu açtı", "Hat die Anleitung geöffnet"],
+    "Ha usato il contatto":["Used the contact", "İletişimi kullandı", "Hat den Kontakt genutzt"],
+    "Ha aperto":["Opened", "Açtı", "Hat geöffnet"],
+    "Ha aperto la sezione":["Opened the section", "Bölümü açtı", "Hat den Bereich geöffnet"],
+    "Link creato":["Link created", "Bağlantı oluşturuldu", "Link erstellt"],
+    "Link rigenerato: il precedente non funziona più":["Link regenerated: the previous one no longer works", "Bağlantı yenilendi: öncekisi artık çalışmıyor", "Link neu erstellt: der vorherige funktioniert nicht mehr"],
+    "Link riattivato (nuovo)":["Link reactivated (new)", "Bağlantı yeniden etkinleştirildi (yeni)", "Link reaktiviert (neu)"],
+    "Link disattivato":["Link deactivated", "Bağlantı devre dışı bırakıldı", "Link deaktiviert"],
+    "Link inviato":["Link sent", "Bağlantı gönderildi", "Link gesendet"],
+    "via WhatsApp":["via WhatsApp", "WhatsApp ile", "per WhatsApp"],
+    "via email":["by email", "e-posta ile", "per E-Mail"],
+    "copiato":["copied", "kopyalandı", "kopiert"],
+    "Link del portale creato":["Portal link created", "Portal bağlantısı oluşturuldu", "Portal-Link erstellt"],
+    "Nuovo link creato: invialo al cliente":["New link created: send it to the customer", "Yeni bağlantı oluşturuldu: müşteriye gönderin", "Neuer Link erstellt: an den Kunden senden"],
+    "Portale disattivato":["Portal deactivated", "Portal devre dışı bırakıldı", "Portal deaktiviert"],
+    "Assistenza del portale":["Portal support", "Portal desteği", "Portal-Support"],
+    "Assistenza del portale clienti":["Customer portal support", "Müşteri portalı desteği", "Support im Kundenportal"],
+    "Quello che il cliente vede nella sezione Assistenza del suo portale. Le modifiche valgono subito per tutti i clienti.":["What the customer sees in the Support section of their portal. Changes apply immediately to all customers.", "Müşterinin portalındaki Destek bölümünde gördükleri. Değişiklikler tüm müşteriler için hemen geçerlidir.", "Was der Kunde im Support-Bereich seines Portals sieht. Änderungen gelten sofort für alle Kunden."],
+    "Numeri ed email mostrati al cliente":["Numbers and emails shown to the customer", "Müşteriye gösterilen numaralar ve e-postalar", "Dem Kunden angezeigte Nummern und E-Mails"],
+    "Guide e tutorial":["Guides and tutorials", "Kılavuzlar ve eğitimler", "Anleitungen und Tutorials"],
+    "Pagine con istruzioni su prodotti e processi":["Pages with instructions on products and processes", "Ürün ve süreç talimatları içeren sayfalar", "Seiten mit Anleitungen zu Produkten und Abläufen"],
+    "Condizioni e privacy":["Terms and privacy", "Koşullar ve gizlilik", "Bedingungen und Datenschutz"],
+    "Termini, informativa privacy e altri documenti":["Terms, privacy notice and other documents", "Koşullar, gizlilik bildirimi ve diğer belgeler", "Bedingungen, Datenschutzhinweis und weitere Dokumente"],
+    "+ Aggiungi":["+ Add", "+ Ekle", "+ Hinzufügen"],
+    "nascosto":["hidden", "gizli", "ausgeblendet"],
+    "Nessun contenuto.":["No content.", "İçerik yok.", "Kein Inhalt."],
+    "Titolo *":["Title *", "Başlık *", "Titel *"],
+    "Telefono (Chiama e WhatsApp)":["Phone (Call and WhatsApp)", "Telefon (Ara ve WhatsApp)", "Telefon (Anruf und WhatsApp)"],
+    "Numero o email *":["Number or email *", "Numara veya e-posta *", "Nummer oder E-Mail *"],
+    "Link (https://…) *":["Link (https://…) *", "Bağlantı (https://…) *", "Link (https://…) *"],
+    "Visibile ai clienti":["Visible to customers", "Müşterilere görünür", "Für Kunden sichtbar"],
+    "Scrivi il titolo.":["Enter the title.", "Başlığı yazın.", "Titel eingeben."],
+    "Scrivi il numero o l'email.":["Enter the number or email.", "Numarayı veya e-postayı yazın.", "Nummer oder E-Mail eingeben."],
+    "Email non valida.":["Invalid email.", "Geçersiz e-posta.", "Ungültige E-Mail."],
+    "Numero di telefono non valido.":["Invalid phone number.", "Geçersiz telefon numarası.", "Ungültige Telefonnummer."],
+    "Il link deve iniziare con https://":["The link must start with https://", "Bağlantı https:// ile başlamalı", "Der Link muss mit https:// beginnen"],
+    "Salvato: il portale mostra subito la modifica":["Saved: the portal shows the change right away", "Kaydedildi: portal değişikliği hemen gösteriyor", "Gespeichert: Das Portal zeigt die Änderung sofort"],
+    "Area clienti":["Customer area", "Müşteri alanı", "Kundenbereich"],
+    "← Area clienti":["← Customer area", "← Müşteri alanı", "← Kundenbereich"]
+  };
+  for(var k in N){ var a=I18N[k]; if(!a) I18N[k]=N[k]; else { if(a[0]==null) a[0]=N[k][0]; if(a[1]==null) a[1]=N[k][1]; if(a[2]==null) a[2]=N[k][2]; } }
+  I18N_RX.push([/^(\d+) documenti visibili$/, '$1 visible documents', '$1 görünür belge', '$1 sichtbare Dokumente'],
+               [/^aperto (\d+) volte$/, 'opened $1 times', '$1 kez açıldı', '$1-mal geöffnet']);
+})();
+
+var APP_VERSION='v4.28.0';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
@@ -18846,6 +19605,7 @@ async function loadClienti(force){
   try{ var n=await SB.rpc('clienti_conteggi'); if(!n.error&&n.data) CLI.counts=n.data; }catch(e){}
   setText('cntClienti',CLI.rows.length);
   fillCliDatalists();
+  portaleLinkCarica();
   return true;
 }
 function fillCliDatalists(){
@@ -19162,6 +19922,7 @@ function cliErr(m){
 async function openClienti(tab){
   if(tab==='partner'||tab==='finale') CLI.tab=tab;
   showView('clienti');
+  var ptA=$('cliPortAss'); if(ptA) ptA.classList.toggle('hide',!isAdmin());
   $('cliBody').innerHTML='<tr><td colspan="6" class="note">Caricamento…</td></tr>';
   await loadClienti(true); renderClienti();
 }
@@ -19415,6 +20176,7 @@ function openCliEdit(c){
   document.querySelectorAll('#cliEditModal .mbody input, #cliEditModal .mbody select').forEach(function(el){ if(el.closest('#ceAccList')||el.closest('#ceAss')||el.id==='ceAccEmail') return; el.disabled=!puo; });
   ceReteRender();
   assPanel(c);
+  portPanel(c);
   $('cliEditModal').classList.remove('hide'); document.documentElement.classList.add('modal-open');
   setTimeout(function(){ var r=$('ceRagione'); if(r) r.focus(); },60);
 }
