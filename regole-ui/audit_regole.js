@@ -1,8 +1,9 @@
-/* Regole di coerenza UI · Copia Commissioni e portale cliente (v1, 15/12/2026)
+/* Regole di coerenza UI · Copia Commissioni e portale cliente (v2, 16/12/2026)
    window.__auditUI({root, mobile}) → { bloccanti:{...}, debito:{...} } con esempi.
    Bloccanti: sbordo orizzontale, testo sovrapposto, testo tagliato, font fuori dal sistema,
    pulsanti della stessa riga con altezze o centri diversi, elementi non allineati al pulsante della riga,
-   contrasto < 3:1. Debito: corpo e peso fuori scala, contrasto < 4,5:1 su testo piccolo, bersagli < 40 px su telefono. */
+   contrasto < 3:1, menu a tendina di sistema (v2), righe della stessa lista con colonne diverse (v2).
+   Debito: corpo e peso fuori scala, contrasto < 4,5:1 su testo piccolo, bersagli < 40 px su telefono. */
 (function(){
   var SCALA=[11,12,13,14,15,16,18,20,22,24,28,32,40,44], PESI=[400,500,600,700,800];
   function norm(f){ return (f||'').replace(/["'\s]/g,'').toLowerCase(); }
@@ -51,7 +52,7 @@
   function linkLike(b){ var c=getComputedStyle(b), bg=rgba(c.backgroundColor); return (!bg || bg.a<0.05) && (parseFloat(c.borderTopWidth)===0 || c.borderTopStyle==='none') && c.backgroundImage==='none'; }
   window.__auditUI=function(o){
     o=o||{}; var root=o.root||document.body, mob=o.mobile!=null?o.mobile:innerWidth<=760;
-    var B={sbordo:[], sovrapposto:[], tagliato:[], font:[], righePulsanti:[], allineamento:[], contrasto:[]};
+    var B={sbordo:[], sovrapposto:[], tagliato:[], font:[], righePulsanti:[], allineamento:[], contrasto:[], tendina:[], colonne:[]};
     var D={corpo:[], peso:[], contrasto:[], bersaglio:[]};
     var esclusi='#cashStack,.toast,.sr-only,[aria-hidden="true"],script,style,noscript,option,svg,.hide';
     var W=innerWidth, dw=Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
@@ -83,6 +84,18 @@
         if((c2.overflowY==='hidden'||c2.overflowY==='clip') && e.scrollHeight>e.clientHeight+2 && !c2.webkitLineClamp.match(/\d/) && e.clientHeight>0 && e.clientHeight<200){ B.tagliato.push(desc(e)+' → in verticale '+(e.scrollHeight-e.clientHeight)+' px'); break; }
       }
     }
+    /* v2 · testo che esce da un contenitore che taglia (overflow nascosto) più in alto: es. la terza azione di una riga
+       fuori dalla scheda su telefono. Non conta dove ci sono i puntini. */
+    T.forEach(function(t){
+      var pun=false, anc=null;
+      for(var e=t.el, k=0; e && e!==document.body && k<10; e=e.parentElement, k++){
+        var c=getComputedStyle(e); if(c.textOverflow==='ellipsis') pun=true;
+        if(k>0 && (c.overflowX==='hidden'||c.overflowX==='clip')){ anc=e; break; }
+      }
+      if(!anc || pun) return; var ra=anc.getBoundingClientRect();
+      var fuori=t.rs.some(function(r){ return r.right>ra.right+1 || r.left<ra.left-1; });
+      if(fuori) B.tagliato.push(desc(t.el)+' → esce da '+desc(anc));
+    });
     /* sovrapposizioni fra testi di elementi diversi */
     for(var i=0;i<T.length;i++) for(var j=i+1;j<T.length;j++){
       var a=T[i], b=T[j]; if(contiene(a.el,b.el)) continue;
@@ -93,6 +106,15 @@
     var P=[].filter.call(root.querySelectorAll('button, a.ptbtn, a.tb, a.btn, [role="button"]'), function(b){
       return vis(b) && !b.closest(esclusi) && !b.classList.contains('lnk') && (b.innerText||'').trim().length>0 && getComputedStyle(b).display!=='inline'
         && b.getBoundingClientRect().height<=56 && !linkLike(b); });
+    /* v2 · pulsanti tagliati da un contenitore con overflow nascosto (es. la terza azione di una riga su telefono) */
+    P.forEach(function(b){
+      for(var e=b.parentElement, k=0; e && e!==document.body && k<10; e=e.parentElement, k++){
+        var c=getComputedStyle(e); if(!(c.overflowX==='hidden'||c.overflowX==='clip')) continue;
+        var ra=e.getBoundingClientRect(), rb=b.getBoundingClientRect();
+        if(rb.right>ra.right+1 || rb.left<ra.left-1) B.tagliato.push(desc(b)+' → pulsante tagliato da '+desc(e));
+        break;
+      }
+    });
     function gruppo(b){ var g=b.parentElement && b.parentElement.closest('.filters,.segtabs,[role="tablist"],.pttabs'); return g||null; }
     function box(b){ var g=gruppo(b); return (g||b).getBoundingClientRect(); }
     for(i=0;i<P.length;i++){
@@ -120,6 +142,34 @@
         });
       }
     }
+    /* v2 · menu a tendina: dove il browser lo permette (appearance:base-select) nessun <select> con l'elenco di sistema */
+    var baseOk=false; try{ baseOk=CSS.supports('appearance','base-select'); }catch(e){}
+    if(baseOk) [].forEach.call(root.querySelectorAll('select'), function(s){
+      if(!vis(s) || s.closest(esclusi) || s.multiple || s.size>1 || s.closest('#doc.docLocked,#doc.exporting')) return;
+      var ap=getComputedStyle(s).appearance, b=s.firstElementChild;
+      if(ap!=='base-select') B.tendina.push(desc(s)+' → appearance '+ap);
+      else if(!(b && b.tagName==='BUTTON' && b.querySelector('selectedcontent'))) B.tendina.push(desc(s)+' → senza il pulsante con il testo scelto (uiSelPrep)');
+    });
+    /* v2 · liste: le righe con la stessa classe nella stessa lista devono avere le colonne negli stessi punti */
+    var G=new Map();
+    [].forEach.call(root.querySelectorAll('*'), function(el){
+      if(!el.className || typeof el.className!=='string' || el.closest(esclusi)) return;
+      var cs=getComputedStyle(el); if(!/grid/.test(cs.display) || !vis(el)) return;
+      var kids=[].filter.call(el.children, function(c){ return vis(c); }); if(kids.length<3) return;
+      var r=el.getBoundingClientRect(); if(r.width<400) return;
+      var c1=el.className.trim().split(/\s+/)[0], lista=null, a=el.parentElement;
+      for(var k=0; a && k<4; a=a.parentElement, k++){ if(a.querySelectorAll(':scope .'+CSS.escape(c1)).length>1){ lista=a; break; } }
+      if(!lista) return;
+      var key=c1+'|'+Math.round(r.width); if(!G.has(lista)) G.set(lista,new Map()); var m=G.get(lista); if(!m.has(key)) m.set(key,[]);
+      m.get(key).push({el:el, x:kids.map(function(c){ return Math.round(c.getBoundingClientRect().left-r.left); })});
+    });
+    G.forEach(function(m){ m.forEach(function(rows){
+      if(rows.length<2) return; var ref=null;
+      rows.forEach(function(rw){ if(!ref || rw.x.length>ref.x.length) ref=rw; });
+      rows.forEach(function(rw){ if(rw===ref || rw.x.length!==ref.x.length) return;
+        var d=0; for(var i=0;i<rw.x.length;i++) d=Math.max(d,Math.abs(rw.x[i]-ref.x[i]));
+        if(d>2) B.colonne.push(desc(rw.el)+' → colonne spostate di '+d+' px rispetto a '+desc(ref.el)); });
+    }); });
     function uniq(a){ return Array.from(new Set(a)); }
     Object.keys(B).forEach(function(k){ B[k]=uniq(B[k]); }); Object.keys(D).forEach(function(k){ D[k]=uniq(D[k]); });
     return {bloccanti:B, debito:D};

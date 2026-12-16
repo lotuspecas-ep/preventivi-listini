@@ -3505,6 +3505,93 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
     .sfblock .pseg.small label{min-height:44px}
     .sfblock .sfin .box{min-height:44px}
   }
+  /* v4.36.2: menu a tendina dell'app al posto dell'elenco di sistema (Chrome ed Edge dalla 135; gli altri browser tengono il loro).
+     Il <select> resta quello di sempre: valori, data-k, tastiera e stampa non cambiano. Cambia solo l'aspetto. */
+  @supports (appearance:base-select){
+    select,::picker(select){appearance:base-select}
+    select.tmin{appearance:base-select}
+    select{display:inline-flex;align-items:center;gap:8px;min-width:0;cursor:pointer;color:var(--ink);background-color:#fff;
+      text-overflow:ellipsis;white-space:nowrap;overflow:hidden;line-height:1.35}
+    select:disabled{cursor:default}
+    select > button.uisb{display:flex;align-items:center;flex:1 1 auto;min-width:0;width:100%;margin:0;padding:0;border:0;background:transparent;
+      font:inherit;color:inherit;text-align:left;cursor:inherit;box-shadow:none;min-height:0}
+    select > button.uisb selectedcontent{display:block;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    select > button.uisb selectedcontent::checkmark{display:none}
+    select::picker-icon{content:'';flex:0 0 auto;width:16px;height:16px;margin-left:auto;background-color:var(--teal-deep);
+      -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/16px 16px no-repeat;
+      mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/16px 16px no-repeat;
+      transition:rotate .15s}
+    select:open::picker-icon{rotate:180deg}
+    select:disabled::picker-icon,#doc.docLocked select::picker-icon,#doc.exporting select::picker-icon{display:none}
+    select:open{border-color:var(--teal);box-shadow:0 0 0 3px rgba(18,124,122,.14)}
+    ::picker(select){border:1px solid #DCE6E4;border-radius:12px;padding:4px;margin:4px 0;background:#fff;color:var(--ink);
+      box-shadow:0 12px 32px rgba(14,48,46,.16),0 2px 6px rgba(14,48,46,.08);max-block-size:min(360px,60vh);min-inline-size:anchor-size(self-inline);
+      font-family:var(--font,inherit);font-size:14px;overflow:auto;opacity:1;transition:opacity .12s,display .12s allow-discrete,overlay .12s allow-discrete}
+    @starting-style{ ::picker(select):popover-open{opacity:0} }
+    select option{display:flex;align-items:center;gap:8px;min-height:36px;padding:8px 12px;border-radius:8px;font-size:14px;font-weight:400;line-height:1.35;
+      color:var(--ink);background:transparent;white-space:normal;cursor:pointer;outline:none}
+    select option::checkmark{order:2;margin-left:auto;padding-left:12px;content:'';width:16px;height:16px;flex:0 0 16px;background-color:var(--teal-deep);
+      -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/16px 16px no-repeat;
+      mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/16px 16px no-repeat}
+    select option:hover,select option:focus-visible{background:#EEF6F5}
+    select option:checked{background:#E3F1EF;color:#0E5E5C;font-weight:600}
+    select option:disabled{color:var(--muted);cursor:default;background:transparent}
+    select option[value=""]{color:var(--muted)}
+    select option[value=""]:empty{min-height:32px}
+    select option[value=""]:empty::before{content:'—'}
+    select optgroup{display:block;padding:0}
+    select optgroup legend,select optgroup::label{display:block;padding:8px 12px 4px;font-size:11px;font-weight:600;line-height:1.35;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+    select hr{border:0;border-top:1px solid #E6EEEC;margin:4px 8px}
+    /* campi delle tabelle del documento: senza bordo come prima, il menu resta largo almeno quanto la cella */
+    #doc table select.in{background-color:transparent}
+    .scin select.scT{gap:4px}
+    .scin select.scT::picker-icon{width:12px;height:12px;-webkit-mask-size:12px 12px;mask-size:12px 12px}
+    /* telefono: righe più alte, elenco più comodo da toccare */
+    @media (max-width:760px){ select option{min-height:44px} ::picker(select){max-block-size:min(420px,70vh)} }
+    /* il menu non prende più la larghezza della voce più lunga: gli ordinamenti restano fermi quando cambia la scelta */
+    .lsort select{min-width:180px}
+    /* «Senza scadenza annuale» intero nella colonna Tipo licenza: si stringe un po' il nome */
+    #tblSw.sf-on thead th:nth-child(1){width:27% !important}
+    #tblSw.sf-on thead th:nth-child(2){width:28% !important}
+    #doc table select.in{gap:4px}
+    /* il testo scelto ora è testo della pagina: corpi in scala */
+    select.box{font-size:14px}
+    .ltbl select.box{font-size:12px}
+  }
+  /* v4.36.2: Abbonamenti (Incassi e fatturazione) — tutte le righe usano le stesse colonne della tabella (subgrid).
+     Prima ogni riga calcolava le sue colonne: con «Invia link» le altre colonne si stringevano e il testo partiva più a sinistra. */
+  @media (min-width:1101px){
+    .atab{display:grid;grid-template-columns:minmax(130px,1.3fr) minmax(130px,1.4fr) 120px minmax(150px,1.3fr) 130px max-content;column-gap:12px}
+    .atab>.arow{grid-column:1/-1;grid-template-columns:subgrid}
+  }
+  @media (min-width:1280px){
+    .atab{grid-template-columns:minmax(160px,1.3fr) minmax(160px,1.4fr) 140px minmax(170px,1.3fr) 150px max-content}
+  }
+  /* fino a 1100 px la riga diventa una scheda a due colonne (come sotto i 980 px): sei colonne più le azioni non ci stanno */
+  @media (max-width:1100px){
+    .arow{grid-template-columns:1fr 1fr;gap:8px 12px}
+    .arow.ahead{display:none}
+    .ac-p,.ac-x{grid-column:1/-1}
+  }
+  /* testi della tabella in scala (regole UI: 11 solo maiuscole, 12, 14) e pulsanti alti come gli altri */
+  .arow b{font-size:14px;line-height:1.35}
+  .arow small,.arow .abbserv{font-size:12px;line-height:1.35}
+  .arow.ahead{font-size:11px;letter-spacing:.06em}
+  .abadge2{font-size:12px;line-height:1.35;padding:4px 10px}
+  .ac-x .tb{min-height:var(--ctl);padding:8px 14px;box-sizing:border-box}
+  /* telefono e tablet: le azioni della riga si dividono la larghezza in parti uguali (prima la terza usciva dalla scheda) */
+  /* documento su telefono: la PEC del fornitore va a capo invece di uscire dalla scheda */
+  #doc .card.supplier .v{overflow-wrap:anywhere}
+  /* tablet (761–1100 px): due righe con colonne fisse uguali per tutti — cliente, servizio, canone, stato; sotto periodo e azioni */
+  @media (min-width:761px) and (max-width:1100px){
+    .arow{grid-template-columns:minmax(0,1.3fr) minmax(0,1.4fr) 120px 140px;gap:8px 12px}
+    .arow .ac-s{grid-column:4;grid-row:1}
+    .arow .ac-p{grid-column:1/3;grid-row:2}
+    .arow .ac-x{grid-column:3/5;grid-row:2;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+  }
+  @media (max-width:760px){ .ac-x{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px} .ac-x>*{min-width:0;width:100%;justify-content:center} }
+  /* Rate e scadenze, vista per documento: la colonna dello stato ha una larghezza fissa, così le card restano allineate fra loro */
+  @media (min-width:981px){ .rdh{grid-template-columns:minmax(170px,1.2fr) minmax(220px,2fr) minmax(160px,1fr) 140px 20px} .rdst .rbadge{white-space:normal} }
 </style>
 </head>
 <body class="locked">
@@ -22998,7 +23085,7 @@ async function sfIncLink(v,o){
   I18N_FRAG=null;
 })();
 
-var APP_VERSION='v4.36.1';
+var APP_VERSION='v4.36.2';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
@@ -24078,6 +24165,29 @@ async function deleteCli(){
   var r=await SB.from('clienti').delete().eq('id',c.id);
   if(r.error){ setText('ceErr',cliErr(r.error.message)); return; }
   closeCliEdit(); await loadClienti(true); renderClienti(); toast('Scheda eliminata');
+}
+
+/* ================= v4.36.2: MENU A TENDINA DELL'APP =================
+   Con appearance:base-select (Chrome ed Edge dalla 135) il <select> si disegna con lo stile dell'app (CSS del blocco v4.36.2).
+   Ogni <select> riceve come primo figlio un pulsante con <selectedcontent>: il testo scelto si accorcia con i puntini
+   e la freccia resta visibile. Valori, data-k, eventi, tastiera, traduzioni e stampa restano quelli del <select>.
+   Gli altri browser (Safari, Firefox) tengono il loro menu: nessun pulsante aggiunto. */
+var UISEL_ON=(function(){ try{ return typeof window!=='undefined' && !!(window.CSS && CSS.supports && CSS.supports('appearance','base-select')); }catch(e){ return false; } })();
+function uiSelPrep(s){
+  if(!UISEL_ON || !s || s.tagName!=='SELECT' || s.multiple || s.size>1) return;
+  var f=s.firstElementChild; if(f && f.tagName==='BUTTON') return;
+  var b=document.createElement('button'); b.type='button'; b.className='uisb';
+  b.appendChild(document.createElement('selectedcontent')); s.insertBefore(b,s.firstChild);
+}
+function uiSelTutti(root){ if(UISEL_ON) [].forEach.call((root||document).querySelectorAll('select'),uiSelPrep); }
+if(UISEL_ON && typeof MutationObserver!=='undefined' && typeof document!=='undefined'){
+  new MutationObserver(function(ms){
+    for(var i=0;i<ms.length;i++){ var m=ms[i], t=m.target;
+      if(t && t.tagName==='SELECT'){ uiSelPrep(t); continue; }
+      for(var j=0;j<m.addedNodes.length;j++){ var n=m.addedNodes[j]; if(n.nodeType!==1) continue;
+        if(n.tagName==='SELECT') uiSelPrep(n); else if(n.firstElementChild && n.tagName!=='SELECTEDCONTENT') uiSelTutti(n); } }
+  }).observe(document.documentElement,{childList:true,subtree:true});
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ uiSelTutti(); }); else uiSelTutti();
 }
 
 </script>
