@@ -77,6 +77,8 @@
 //   giorni dopo la data della disdetta, mai prima della fine del vincolo) e la imposta su Stripe (cancel_at, oppure fasi
 //   della schedule se il passaggio all'annuale non è ancora avvenuto). Disdetta annullata: si toglie la chiusura.
 // - Chiusura: 'concluso' se c'era una disdetta, altrimenti 'interrotto' (es. recesso o insoluto).
+// v4.36.1 (prova in sandbox con test clock): il primo canone annuale, emesso dalla schedule al cambio di fase, ha
+//   billing_reason 'subscription_update' (non 'subscription_cycle'): per gli abbonamenti senza scadenza conta come canone.
 //
 // Le chiamate a Stripe usano l'API REST con fetch (nessuna libreria): più semplice da testare.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -656,7 +658,7 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
       const inv = await stripeApi(KEY, 'invoices?subscription=' + encodeURIComponent(p.stripe_sub) + '&limit=50', undefined, 'GET', f);
       out.pagamenti = (inv?.data || []).map((i: any) => ({ id: i.id, numero: i.number || '',
         data: quandoIso(i.status_transitions?.paid_at || i.created), importo_c: Number(i.status === 'paid' ? i.amount_paid : i.amount_due),
-        stato: i.status, voce: i.billing_reason === 'subscription_create' ? 'primo' : i.billing_reason === 'subscription_cycle' ? 'canone' : String(i.billing_reason || ''),
+        stato: i.status, voce: i.billing_reason === 'subscription_create' ? 'primo' : canoneFattura(i, p.abbonamento) ? 'canone' : String(i.billing_reason || ''),
         periodo: i.lines?.data?.[0]?.period ? { da: quandoIso(i.lines.data[0].period.start), a: quandoIso(i.lines.data[0].period.end) } : null,
         url: i.hosted_invoice_url || null, pdf: i.invoice_pdf || null }));
       out.link.stripe = dash + 'subscriptions/' + p.stripe_sub;
@@ -779,7 +781,7 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
         if (p.stato === 'link_aperto' && p.sessione === o.id) { patch.stato = 'da_pagare'; patch.sessione = null; patch.sessione_url = null; patch.sessione_scade = null; }
         azione = 'pagamento_link_scaduto'; break;
       case 'invoice.paid':
-        if (o.billing_reason === 'subscription_cycle') {
+        if (canoneFattura(o, ab)) {
           ab.pagati = Number(ab.pagati || 0) + 1; ab.stato = 'attivo';
           // pagata fuori Stripe (v4.11): amount_paid può essere 0, conta l'importo della fattura
           const importo = o.paid_out_of_band ? Number(o.amount_due || o.total || 0) : Number(o.amount_paid || 0);
@@ -925,6 +927,11 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
     return json({ ok: true, chiuso: r?.status === 'canceled' });
   }
   // ---- v4.36: abbonamento senza scadenza ----
+  // fattura di un canone: ciclo normale oppure, senza scadenza, il primo canone annuale al cambio di fase (v4.36.1)
+  function canoneFattura(i: any, ab: any): boolean {
+    if (i?.billing_reason === 'subscription_cycle') return true;
+    return ab?.modello === 'continuo' && i?.billing_reason === 'subscription_update' && Number(i.amount_due || i.total || 0) > 0;
+  }
   async function avviaContinuo(p: any, subId: string, ancora: number, co: Continuo, ab: Record<string, any>) {
     const fineV = aggiungi(ancora, 'month', co.vincolo);
     Object.assign(ab, { stato: 'attivo', periodi: co.nV, pagati: 0, fine: '', modello: 'continuo', ancora, inizio: isoDi(ancora), ogni: co.ogniV,
@@ -1042,7 +1049,7 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
       if (b?.azione === 'stato') {
         if (!(await db.team(req.headers.get('Authorization') || ''))) return json({ error: 'NON_AUTORIZZATO' }, 403);
         return json({ configurata: !!KEY, modalita: LIVE ? 'live' : KEY ? 'test' : '', webhook: !!WHS,
-          endpoint: (env.get('SUPABASE_URL') || '') + '/functions/v1/lp-pagamenti', rate: true, continuo: true, versione: '4.36' });
+          endpoint: (env.get('SUPABASE_URL') || '') + '/functions/v1/lp-pagamenti', rate: true, continuo: true, versione: '4.36.1' });
       }
       if (b?.azione === 'dettaglio') {
         if (!(await db.team(req.headers.get('Authorization') || ''))) return json({ error: 'NON_AUTORIZZATO' }, 403);
