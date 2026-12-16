@@ -5,7 +5,7 @@
 -- Idempotente: si può rieseguire. SQL Editor → incolla tutto → Run.
 -- Ritorno indietro: supabase_patch3p_indietro.sql
 --
--- Perché (decisioni di Edoardo del 16/12/2026):
+-- Perché (decisioni del 16/12/2026):
 --   - ISTAT applicato a mano, non automatico. Clausola art. 4 del documento: dal primo rinnovo, al massimo una volta
 --     l'anno, indice FOI, comunicazione scritta almeno 60 giorni prima; entro la decorrenza il cliente può disdire.
 --     Lo registrano gli amministratori o l'autore del documento; aumenti e riduzioni.
