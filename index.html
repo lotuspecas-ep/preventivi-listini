@@ -20719,7 +20719,7 @@ function tecAssistenza(c){
   /* v4.36: coperture registrate a mano + coperture dei contratti firmati (clienti_tecnico, patch 3n: solo pacchetto e date) */
   var L=(Array.isArray(c.assistenza)?c.assistenza:[]).concat(Array.isArray(c.coperture_doc)?c.coperture_doc:[]).filter(function(x){ return x && x.al; }).sort(function(a,b){ return (''+b.al).localeCompare(''+a.al); }), x=L[0]; if(!x) return '';
   var oggi=isoToday(), att=(''+x.al)>=oggi;
-  if((''+x.al)===SF_SEMPRE) return '<span class="tmchip s-inviato">In assistenza</span> <span class="no-i18n">'+esc(x.pacchetto||'')+'</span> <span>senza scadenza · fino a disdetta</span>';
+  if((''+x.al)===SF_SEMPRE) return '<span class="tmchip s-inviato">In assistenza</span> <span class="no-i18n">'+esc((x.pacchetto||'')+(x.pacchetto?' ·':''))+'</span> <span>senza scadenza · fino a disdetta</span>';
   return '<span class="tmchip '+(att?'s-inviato':'s-dafare')+'">'+(att?'In assistenza':'Fuori assistenza')+'</span> <span class="no-i18n">'+esc((x.pacchetto||'')+(x.pacchetto?' · ':'')+tmGM(''+x.al)+'/'+(''+x.al).slice(0,4))+'</span>';
 }
 function tecCliHtml(c){
