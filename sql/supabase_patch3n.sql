@@ -20,7 +20,10 @@
 --      Una disdetta già registrata la cambia solo un amministratore.
 --   3) rinnovo_disdetta_annulla(doc, motivo): solo amministratori (disdetta ritirata o registrata per errore).
 --   4) portale_apri: restituisce anche le disdette dei documenti del cliente (data di fine), per «fino a disdetta».
---      Copia della versione in uso in backup.funzioni_20261216_3n.
+--   5) clienti_tecnico (scheda del tecnico, patch 3m): oltre alle coperture registrate a mano, anche quelle dei contratti
+--      firmati (decisione di Edoardo del 16/12), calcolate come nell'app: righe Update & Supporto, dalla firma per i mesi
+--      della riga; senza scadenza fino alla disdetta. Al tecnico vanno solo pacchetto e date (niente prezzi né documenti).
+--   Copia delle due funzioni in uso in backup.funzioni_20261216_3n.
 -- Niente cambia per i documenti già emessi: senza righe senza scadenza la tabella resta vuota.
 -- Si ferma se portale_apri in uso non è quella della patch 3j o se manca la patch 3m: niente viene modificato.
 -- =====================================================================
@@ -37,6 +40,9 @@ begin
   if to_regprocedure('public.portale_apri(text, text, text)') is null then raise exception 'Patch 3n: portale_apri assente (patch 3g). Niente modificato.'; end if;
   select pg_get_functiondef('public.portale_apri(text, text, text)'::regprocedure) into f;
   if f not like '%v4.31: coperture di assistenza registrate a mano%' then raise exception 'Patch 3n: portale_apri in uso non è quella della patch 3j. Niente modificato.'; end if;
+  if to_regprocedure('public.clienti_tecnico()') is null then raise exception 'Patch 3n: clienti_tecnico assente (patch 3m). Niente modificato.'; end if;
+  select pg_get_functiondef('public.clienti_tecnico()'::regprocedure) into f;
+  if f not like '%_team_solo%' or f not like '%''assistenza'', c.assistenza%' then raise exception 'Patch 3n: clienti_tecnico in uso non è quella della patch 3m. Niente modificato.'; end if;
 end
 $chk$;
 
@@ -45,7 +51,7 @@ create schema if not exists backup;
 create table if not exists backup.funzioni_20261216_3n as
   select p.proname, pg_get_functiondef(p.oid) as def, now() as at
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-  where n.nspname = 'public' and p.proname = 'portale_apri';
+  where n.nspname = 'public' and p.proname in ('portale_apri', 'clienti_tecnico');
 alter table backup.funzioni_20261216_3n enable row level security;
 
 -- 1) tabella ----------------------------------------------------------------------------------------
@@ -197,6 +203,58 @@ begin
         from public.rinnovi r where r.doc_id = any(ids) and r.fine is not null), '[]'::jsonb));
 end $$;
 
+-- 4) scheda del tecnico: coperture dei contratti firmati -------------------------------------------------------------
+create or replace function public._coperture_doc(p_ragione text, p_piva text) returns jsonb
+language sql stable set search_path = public as $$
+  -- v4.36 (3n): coperture di assistenza dei contratti firmati di un cliente, come coperture() dell'app: stesso cliente
+  -- (P.IVA, oppure ragione sociale se manca), righe Update & Supporto non opzionali, dalla firma per i mesi della riga
+  -- (vuoti: durata del noleggio o 12); righe senza scadenza fino alla disdetta (9999-12-31 = fino a disdetta).
+  with docs as (
+    select d.id, d.payload p,
+           left(coalesce(d.payload #>> '{sign,acc,tsIso}', d.payload #>> '{sign,vess,tsIso}', d.payload #>> '{sign,mand,tsIso}',
+                         d.payload #>> '{meta,signedCopy,dataFirma}', d.payload #>> '{meta,signedCopy,ts}', d.payload #>> '{head,data}', d.data::text, ''), 10) as dal
+      from public.documenti d
+     where d.status = 'firmato' and coalesce(d.tipo, 'ordine') <> 'pagamento'
+       and case when upper(regexp_replace(coalesce(p_piva, ''), '[^A-Za-z0-9]', '', 'g')) <> ''
+                 and upper(regexp_replace(coalesce(d.payload #>> '{cli,piva}', ''), '[^A-Za-z0-9]', '', 'g')) <> ''
+                then upper(regexp_replace(p_piva, '[^A-Za-z0-9]', '', 'g')) = upper(regexp_replace(d.payload #>> '{cli,piva}', '[^A-Za-z0-9]', '', 'g'))
+                else trim(coalesce(p_ragione, '')) <> ''
+                 and lower(trim(coalesce(nullif(trim(d.payload #>> '{cli,ragione}'), ''), d.cliente, ''))) = lower(trim(p_ragione)) end
+  ), righe as (
+    select x.id, x.p, x.dal, r.v
+      from docs x, jsonb_array_elements(case when jsonb_typeof(x.p -> 'sw') = 'array' then x.p -> 'sw' else '[]'::jsonb end) r(v)
+     where x.dal ~ '^\d{4}-\d{2}-\d{2}$' and jsonb_typeof(r.v) = 'object' and trim(coalesce(r.v ->> 'nome', '')) <> ''
+       and case when coalesce(r.v ->> 'cat', '') <> '' then r.v ->> 'cat' = 'update' else (r.v ->> 'nome') ~* '(update|support|assistenz|manutenz)' end
+       and not (lower(coalesce(x.p #>> '{opz,on}', '')) = 'true' and coalesce(r.v ->> 'opz', '') in ('agg', 'dec'))
+  )
+  select coalesce(jsonb_agg(jsonb_build_object('pacchetto', trim(v ->> 'nome'), 'dal', dal,
+           'al', case when v ->> 'rinnovo' = 'tacito' and v ->> 'tipo' in ('Abbonamento', 'Annuale') and jsonb_typeof(p -> 'abb') = 'object'
+                           and coalesce(p #>> '{pay,mode}', 'classica') <> 'noleggio'
+                      then coalesce((select (n.fine - 1)::text from public.rinnovi n where n.doc_id = righe.id and n.fine is not null), '9999-12-31')
+                      else ((dal::date + make_interval(months => case
+                              when coalesce(v ->> 'mesi', '') ~ '^[1-9][0-9]{0,2}$' then (v ->> 'mesi')::int
+                              when coalesce(p #>> '{pay,mode}', '') = 'noleggio' and coalesce(p #>> '{pay,nol,mesi}', '') ~ '^[1-9][0-9]{0,2}$' then (p #>> '{pay,nol,mesi}')::int
+                              else 12 end))::date - 1)::text end)), '[]'::jsonb)
+    from righe
+$$;
+revoke all on function public._coperture_doc(text, text) from public, anon, authenticated;
+
+create or replace function public.clienti_tecnico() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+-- (3m) · v4.36 (3n): anche le coperture di assistenza dei contratti firmati (coperture_doc: solo pacchetto e date)
+begin
+  perform public._team_solo();
+  return coalesce((select jsonb_agg(jsonb_build_object(
+      'id', c.id, 'ragione', c.ragione,
+      'sede', c.sede, 'cap', c.cap, 'citta', c.citta, 'prov', c.prov,
+      'dest', c.dest, 'dest_cap', c.dest_cap, 'dest_citta', c.dest_citta, 'dest_prov', c.dest_prov,
+      'referente', c.referente, 'referente2', c.referente2, 'email', c.email, 'emails', c.emails, 'telefoni', c.telefoni,
+      'assistenza', c.assistenza, 'coperture_doc', public._coperture_doc(c.ragione, c.piva)) order by lower(c.ragione))
+    from public.clienti c where c.tipo = 'finale' and c.active), '[]'::jsonb);
+end $$;
+revoke all on function public.clienti_tecnico() from public, anon;
+grant execute on function public.clienti_tecnico() to authenticated;
+
 commit;
 
 -- Verifica (attese: tutte true)
@@ -208,4 +266,6 @@ select
   has_function_privilege('authenticated', 'public.rinnovo_disdetta(text, date, date, text)', 'execute')                  as disdetta_team,
   not has_function_privilege('anon', 'public.rinnovo_disdetta(text, date, date, text)', 'execute')                       as disdetta_chiusa_anon,
   pg_get_functiondef('public.portale_apri(text, text, text)'::regprocedure) like '%v4.36 (3n)%'                           as portale_3n,
-  (select count(*) from backup.funzioni_20261216_3n) = 1                                                                 as copia_portale;
+  pg_get_functiondef('public.clienti_tecnico()'::regprocedure) like '%v4.36 (3n)%'                                       as tecnico_3n,
+  not has_function_privilege('authenticated', 'public._coperture_doc(text, text)', 'execute')                            as calcolo_interno,
+  (select count(*) from backup.funzioni_20261216_3n) = 2                                                                 as copia_2_funzioni;
