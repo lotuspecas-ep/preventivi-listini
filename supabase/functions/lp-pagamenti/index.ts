@@ -1,4 +1,4 @@
-// Supabase Edge Function "lp-pagamenti" · Copia Commissioni v4.11 · v4.17 richieste di pagamento dirette · v4.19 link per rata · v4.25 email e testi del Checkout
+// Supabase Edge Function "lp-pagamenti" · Copia Commissioni v4.11 · v4.17 richieste di pagamento dirette · v4.19 link per rata · v4.25 email e testi del Checkout · v4.36 abbonamento senza scadenza
 // Modulo "Pagamenti digitali (Stripe)": un solo endpoint per più usi.
 //
 //   GET  ?p=<token>            link di pagamento del cliente (dopo la firma). Crea al momento una
@@ -66,6 +66,18 @@
 // - Azione 'chiudi_abbonamento' (team): recesso, l'abbonamento si chiude subito su Stripe.
 // Nota: aggiungi() ora resta nel mese (31/01 + 1 mese = 28/02): prima andava al 03/03 e apriva un periodo in più.
 //
+// v4.36 (patch 3n): abbonamento senza scadenza (piano.modello = 'continuo'). Righe del documento con rinnovo tacito,
+// vincolo minimo e cadenza in payload.abb (il piano deve coincidere con il documento firmato: continuoDi).
+// - Il link è un abbonamento SENZA cancel_at: prezzo ogni 1, 2 o 3 mesi (interval_count); prima fattura = canone 1 +
+//   voci una tantum. Dopo il vincolo continua alla stessa cadenza fino alla disdetta.
+// - Cadenza annuale: nel vincolo si paga a mesi; alla fine del vincolo una subscription schedule passa al prezzo annuale
+//   (stesso prodotto, una fase di un anno, poi 'release': l'abbonamento resta annuale).
+// - Azione 'disdetta' (team): legge la disdetta registrata in public.rinnovi (rinnovo_disdetta, patch 3n: amministratori o
+//   autore), calcola la fine dall'ancora dell'abbonamento (prima scadenza del vincolo o di un rinnovo almeno «preavviso»
+//   giorni dopo la data della disdetta, mai prima della fine del vincolo) e la imposta su Stripe (cancel_at, oppure fasi
+//   della schedule se il passaggio all'annuale non è ancora avvenuto). Disdetta annullata: si toglie la chiusura.
+// - Chiusura: 'concluso' se c'era una disdetta, altrimenti 'interrotto' (es. recesso o insoluto).
+//
 // Le chiamate a Stripe usano l'API REST con fetch (nessuna libreria): più semplice da testare.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -107,6 +119,8 @@ type Db = {
   evento(doc: string, azione: string, dettaglio: Record<string, unknown>, attore?: string): Promise<void>;
   team(authz: string): Promise<boolean>;
   rateOk(chiave: string, max: number, sec: number): Promise<boolean>;
+  rinnovo(doc: string): Promise<any | null>;
+  aggiornaRinnovo(doc: string, patch: Record<string, unknown>): Promise<void>;
 };
 
 // ---------- Stripe: parametri annidati in form-urlencoded ----------
@@ -276,6 +290,36 @@ export function testoRate(c: Ctx, r: Rate, modo: string): string {
 export function testoDopoAcconto(r: Rate, centAcconto = 0): string {
   return `${centAcconto > 0 ? `L'anticipo comprende ${eur(centAcconto)} di arrotondamento del piano. ` : ''}Subito dopo si attiva l'addebito automatico ${parole(r.canoni).dei} ${r.n} ${parole(r.canoni).pl} da ${eur(r.rataC)} ${ogniTesto(r.ogni)}, dal ${dataIt(r.prima)}.`;
 }
+// v4.36: abbonamento senza scadenza. Il piano vale solo se coincide con il documento (righe con rinnovo tacito, payload.abb):
+// cadenza nel vincolo (l'annuale si paga a mesi), numero di canoni del vincolo, canone dopo il vincolo uguale a quello del contratto
+export type Continuo = { nV: number; ogniV: number; importoV: number; ogniR: number; importoR: number; vincolo: number; preavviso: number };
+export function continuoDi(piano: any, d: any): Continuo | null {
+  if (piano?.modello !== 'continuo') return null;
+  const pl = d?.payload || {}, ab = pl.abb;
+  if (!ab || typeof ab !== 'object' || pl.pay?.mode === 'noleggio') return null;
+  if (!(pl.sw || []).some((r: any) => r && r.rinnovo === 'tacito' && (r.tipo === 'Abbonamento' || r.tipo === 'Annuale'))) return null;
+  const cad = Number(ab.cad), vin = Number(ab.vincolo), g = Number(ab.preavviso ?? 60);
+  if (![1, 2, 3, 12].includes(cad) || ![12, 24, 36].includes(vin)) return null;
+  const ogniV = cad === 12 ? 1 : cad, r = (Array.isArray(piano.ricorrenti) ? piano.ricorrenti : [])[0] || {}, rin = piano.rinnovo || {};
+  if ((piano.ricorrenti || []).length !== 1 || r.intervallo !== 'month' || Number(r.ogni || 1) !== ogniV || Number(r.periodi) !== vin / ogniV || !(Number(r.importoC) > 0)) return null;
+  if (Number(rin.ogni) !== cad || !(Number(ab.canC) > 0) || Number(rin.importoC) !== Number(ab.canC)) return null;
+  return { nV: vin / ogniV, ogniV, importoV: Number(r.importoC), ogniR: cad, importoR: Number(ab.canC), vincolo: vin, preavviso: g >= 0 && g <= 365 ? g : 60 };
+}
+const ogniR = (n: number) => n === 12 ? 'ogni anno' : ogniTesto(n);
+// testo del Checkout: cosa si paga oggi, nel vincolo e dopo
+export function testoContinuo(c: Ctx, co: Continuo, unaC = 0): string {
+  const oggi = unaC > 0 ? `importo una tantum ${eur(unaC)} + canone 1 di ${co.nV} ${eur(co.importoV)}, totale ${eur(unaC + co.importoV)}` : `canone 1 di ${co.nV}, ${eur(co.importoV)}`;
+  return `${c.intro} Oggi: ${oggi}. Poi: canoni dal 2 al ${co.nV}, ${eur(co.importoV)} ciascuno, addebitati in automatico con lo stesso metodo ${ogniTesto(co.ogniV)} (vincolo minimo di ${co.vincolo} mesi). Dopo il vincolo l'abbonamento si rinnova ${ogniR(co.ogniR)} a ${eur(co.importoR)}, fino alla disdetta con preavviso di ${co.preavviso} giorni. Importi IVA inclusa.`.slice(0, 1200);
+}
+// fine del contratto dopo una disdetta ricevuta il giorno «richiesta» (aaaa-mm-gg): la prima scadenza del vincolo o di un
+// rinnovo, contata dall'ancora in mesi di calendario, che cade almeno «preavviso» giorni dopo. Mai prima della fine del vincolo.
+// Stessa regola dell'app (sfFine): la data restituita è il primo giorno non più coperto.
+export function fineDisdettaUnix(ancora: number, vincolo: number, ogni: number, preavviso: number, richiesta: string): number {
+  const minimo = unixGiorno(richiesta) + Math.max(0, preavviso) * 86400;
+  if (!isFinite(minimo) || !(ancora > 0)) return NaN;
+  for (let k = 0; k < 600; k++) { const b = aggiungi(ancora, 'month', vincolo + k * ogni); if (b >= minimo) return b; }
+  return NaN;
+}
 export function testoCondizioni(app: string, c: Ctx): string {
   return `Accetto le [condizioni generali di fornitura](${app}termini.html) di Lotus Pecas Italia S.r.l. per la ${c.rif.charAt(0).toLowerCase()}${c.rif.slice(1)}.`;
 }
@@ -329,6 +373,9 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
       if (!rr) return torna('errore', token, 'importo');
       return await pagaRate(p, token, d, c, rr, metodi, numero, richiesta, imp);
     }
+    // v4.36: abbonamento senza scadenza, solo se il piano coincide con il documento firmato
+    const co = piano.modello === 'continuo' ? continuoDi(piano, d) : null;
+    if (piano.modello === 'continuo' && !co) return torna('errore', token, 'importo');
     const unaC = Number(piano.unaTantumC) > 0 ? Number(piano.unaTantumC) : 0;
     const righe: any[] = [];
     if (unaC) righe.push({ quantity: 1, price_data: { currency: 'eur', unit_amount: unaC,
@@ -336,9 +383,10 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
     ric.forEach((r) => {
       const anno = r.intervallo === 'year', n = Number(r.periodi || 0);
       righe.push({ quantity: 1, price_data: { currency: 'eur', unit_amount: Number(r.importoC),
-        recurring: { interval: anno ? 'year' : 'month' },
+        recurring: co ? { interval: 'month', interval_count: co.ogniV } : { interval: anno ? 'year' : 'month' },
         product_data: { name: `${String(r.nome || 'Canone').slice(0, 120)} · ${c.rif}`.slice(0, 250),
-          description: conCliente(`${n} ${periodi(anno, n)} da ${eur(Number(r.importoC))} IVA inclusa`, c).slice(0, 500) } } });
+          description: conCliente(co ? `Canone ${ogniTesto(co.ogniV)} da ${eur(Number(r.importoC))} IVA inclusa, ${co.nV} nel vincolo di ${co.vincolo} mesi; poi ${eur(co.importoR)} ${ogniR(co.ogniR)} fino alla disdetta`
+            : `${n} ${periodi(anno, n)} da ${eur(Number(r.importoC))} IVA inclusa`, c).slice(0, 500) } } });
     });
     if (!righe.length) return torna('errore', token, 'importo');
     const meta = { doc_id: p.doc_id, numero, origine: 'copia-commissioni' };
@@ -350,7 +398,7 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
       client_reference_id: p.doc_id,
       metadata: meta,
       locale: 'it',
-      success_url: APP + '?pagamento=ok&p=' + token,
+      success_url: APP + '?pagamento=ok' + (co ? '&v=continuo' : '') + '&p=' + token,
       cancel_url: APP + '?pagamento=annullato&p=' + token,
       customer_email: em.email || undefined,
       wallet_options: { link: { display: imp.link === true ? 'auto' : 'never' } },
@@ -358,9 +406,12 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
     const testi: Record<string, unknown> = { after_submit: { message: LP_DATI } };
     if (ric.length) {
       const r0 = ric[0], n0 = Number(r0.periodi || 0);
-      params.subscription_data = { metadata: meta, description: `${c.rif} · ${n0} ${periodi(r0.intervallo === 'year', n0)}` };
+      params.subscription_data = co
+        ? { metadata: { ...meta, modello: 'continuo', vincolo: String(co.vincolo), ogni: String(co.ogniR), preavviso: String(co.preavviso) },
+            description: `${c.rif} · abbonamento senza scadenza, vincolo ${co.vincolo} mesi` }
+        : { metadata: meta, description: `${c.rif} · ${n0} ${periodi(r0.intervallo === 'year', n0)}` };
       // il consenso al riutilizzo del metodo lo mostra Stripe; qui il collegamento all'ordine firmato (o alla richiesta)
-      testi.submit = { message: testoCanoni(c, ric, unaC) };
+      testi.submit = { message: co ? testoContinuo(c, co, unaC) : testoCanoni(c, ric, unaC) };
     } else {
       params.customer_creation = 'always';
       params.payment_intent_data = { metadata: meta, description: `${c.rif} · importo una tantum` };
@@ -689,11 +740,17 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
           // v4.26: con il periodo di prova l'ancora è la fine della prova (data della prima rata)
           try { const sub = await stripeApi(KEY, 'subscriptions/' + o.subscription, undefined, 'GET', f); ancora = Math.max(Number(sub.billing_cycle_anchor || 0), Number(sub.trial_end || 0)) || Number(sub.start_date || ancora); }
           catch (e) { await db.evento(p.doc_id, 'pagamento_avviso', { errore: 'ancora: ' + String((e as Error).message || e) }); }
+          // v4.36: abbonamento senza scadenza: nessuna data di chiusura (se il piano non coincide con il documento, si chiude come prima)
+          const co = p.piano?.modello === 'continuo' ? continuoDi(p.piano, await db.documento(p.doc_id)) : null;
+          if (p.piano?.modello === 'continuo' && !co) await db.evento(p.doc_id, 'pagamento_avviso', { errore: 'Abbonamento senza scadenza: il piano non coincide con il documento, impostata la chiusura alla fine del vincolo.' });
+          if (co) await avviaContinuo(p, o.subscription, ancora, co, ab);
+          else {
           // v4.26: N periodi di interval_count mesi (rate ogni 2 o 3 mesi)
           const fine = aggiungi(ancora, ric[0].intervallo, Number(ric[0].periodi) * Math.max(1, Number(ric[0].ogni || 1)));
           try { await stripeApi(KEY, 'subscriptions/' + o.subscription, { cancel_at: fine, proration_behavior: 'none' }, 'POST', f); }
           catch (e) { await db.evento(p.doc_id, 'pagamento_avviso', { errore: String((e as Error).message || e) }); }
           Object.assign(ab, { stato: 'attivo', periodi: Number(ric[0].periodi), pagati: 0, fine: new Date(fine * 1000).toISOString() });
+          }
           if (patch.stato === 'pagato' && !(rr && zero)) ab.pagati = 1;
           if (rr) {
             Object.assign(ab, { modello: 'abbonamento', ogni: rr.ogni, prima: isoDi(ancora), fatture: [] as any[] });
@@ -736,7 +793,10 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
       case 'invoice.payment_failed':
         ab.stato = 'insoluto'; azione = 'canone_non_pagato'; break;
       case 'customer.subscription.deleted':
-        ab.stato = Number(ab.pagati || 0) >= Number(ab.periodi || 0) ? 'concluso' : 'interrotto'; azione = 'abbonamento_chiuso'; break;
+        // v4.36: senza scadenza = concluso solo dopo una disdetta (altrimenti recesso o insoluto)
+        ab.stato = ab.modello === 'continuo' ? (ab.disdetta && ab.disdetta.fine ? 'concluso' : 'interrotto')
+          : Number(ab.pagati || 0) >= Number(ab.periodi || 0) ? 'concluso' : 'interrotto';
+        azione = 'abbonamento_chiuso'; break;
       case 'charge.refunded': {
         // v4.26: addebito di un abbonamento (una rata o un canone): si scala solo quanto rimborsato su quell'addebito
         // (amount_refunded è cumulativo); il link resta attivo per le altre rate
@@ -864,6 +924,70 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
     await db.evento(p.doc_id, 'abbonamento_recesso', { abbonamento: p.stripe_sub, motivo: motivo.slice(0, 500), stato: r?.status || '' }, chi);
     return json({ ok: true, chiuso: r?.status === 'canceled' });
   }
+  // ---- v4.36: abbonamento senza scadenza ----
+  async function avviaContinuo(p: any, subId: string, ancora: number, co: Continuo, ab: Record<string, any>) {
+    const fineV = aggiungi(ancora, 'month', co.vincolo);
+    Object.assign(ab, { stato: 'attivo', periodi: co.nV, pagati: 0, fine: '', modello: 'continuo', ancora, inizio: isoDi(ancora), ogni: co.ogniV,
+      vincolo_fine: isoDi(fineV), rinnovo: { ogni: co.ogniR, importoC: co.importoR } });
+    if (co.ogniR !== co.ogniV) {
+      try { ab.schedule = await fasiAnnuali(subId, fineV, co, null); }
+      catch (e) { await db.evento(p.doc_id, 'pagamento_avviso', { errore: 'Passaggio al canone annuale dopo il vincolo non impostato su Stripe: ' + String((e as Error).message || e) }); }
+    }
+  }
+  // cadenza annuale (nel vincolo a mesi): fase mensile fino alla fine del vincolo, poi annuale con lo stesso prodotto.
+  // fineU = fine dopo una disdetta: l'ultima fase termina lì e l'abbonamento si chiude ('cancel'); senza disdetta la fase
+  // annuale dura un anno e poi la schedule rilascia l'abbonamento, che resta annuale ('release').
+  async function fasiAnnuali(subId: string, fineV: number, co: Continuo, fineU: number | null): Promise<string> {
+    const sub = await stripeApi(KEY, 'subscriptions/' + encodeURIComponent(subId), undefined, 'GET', f);
+    const sid = typeof sub?.schedule === 'string' ? sub.schedule : (sub?.schedule?.id || '');
+    let sch: any = sid ? await stripeApi(KEY, 'subscription_schedules/' + sid, undefined, 'GET', f) : null;
+    if (!sch || !['active', 'not_started'].includes(String(sch.status))) sch = await stripeApi(KEY, 'subscription_schedules', { from_subscription: subId }, 'POST', f, `sched-${subId}-${fineV}`);
+    const ora = Math.floor(Date.now() / 1000);
+    const ph: any[] = Array.isArray(sch.phases) ? sch.phases : [];
+    const cur = ph.find((x: any) => Number(x.start_date) <= ora && ora < Number(x.end_date)) || ph[0];
+    if (!cur) throw new Error('fase corrente non trovata');
+    const voce = (x: any) => ({ price: typeof x.price === 'string' ? x.price : x.price?.id, quantity: Number(x.quantity || 1) });
+    const it = sub?.items?.data?.[0] || {}, prodotto = typeof it.price?.product === 'string' ? it.price.product : it.price?.product?.id;
+    const mensile = { items: (cur.items || []).map(voce), start_date: Number(cur.start_date), end_date: fineV, proration_behavior: 'none' };
+    const annuale: Record<string, unknown> = { items: [{ price_data: { currency: 'eur', product: prodotto, unit_amount: co.importoR, recurring: { interval: 'year' } }, quantity: 1 }],
+      billing_cycle_anchor: 'phase_start', proration_behavior: 'none' };
+    if (fineU) annuale.end_date = fineU; else annuale.duration = { interval: 'year', interval_count: 1 };
+    const phases = fineU && fineU <= fineV ? [mensile] : [mensile, annuale];
+    await stripeApi(KEY, 'subscription_schedules/' + sch.id, { phases, end_behavior: fineU ? 'cancel' : 'release', proration_behavior: 'none',
+      metadata: { modello: 'continuo', vincolo_fine: isoDi(fineV) } }, 'POST', f);
+    return String(sch.id);
+  }
+  // disdetta registrata (o annullata) nel database → data di chiusura su Stripe
+  async function applicaDisdetta(p: any, chi: string): Promise<Response> {
+    if (!KEY) return json({ error: 'CONFIG' }, 400);
+    if (!p || p.piano?.modello !== 'continuo' || !p.stripe_sub) return json({ error: 'NESSUN_ABBONAMENTO' }, 409);
+    const co = continuoDi(p.piano, await db.documento(p.doc_id));
+    if (!co) return json({ error: 'PIANO' }, 409);
+    const rin = await db.rinnovo(p.doc_id);
+    const sub = await stripeApi(KEY, 'subscriptions/' + encodeURIComponent(p.stripe_sub), undefined, 'GET', f);
+    if (['canceled', 'incomplete_expired'].includes(String(sub?.status))) return json({ error: 'ABBONAMENTO_CHIUSO' }, 409);
+    const ab = { ...(p.abbonamento || {}) };
+    const ancora = Number(ab.ancora || 0) || Number(sub?.start_date || 0);
+    const fineV = aggiungi(ancora, 'month', co.vincolo), ora = Math.floor(Date.now() / 1000);
+    const richiesta = rin && rin.disdetta_il && rin.fine ? String(rin.disdetta_il).slice(0, 10) : '';
+    const fineU = richiesta ? fineDisdettaUnix(ancora, co.vincolo, co.ogniR, co.preavviso, richiesta) : null;
+    if (fineU !== null && !(fineU > ora + 300)) return json({ error: 'FINE_PASSATA' }, 409);
+    let modo = 'cancel_at';
+    const sid = typeof sub?.schedule === 'string' ? sub.schedule : (sub?.schedule?.id || '');
+    if (co.ogniR !== co.ogniV && ora < fineV) { ab.schedule = await fasiAnnuali(p.stripe_sub, fineV, co, fineU); modo = 'fasi'; }
+    else {
+      if (sid) { try { await stripeApi(KEY, 'subscription_schedules/' + sid + '/release', {}, 'POST', f); } catch (_) { /* già rilasciata */ } }
+      await stripeApi(KEY, 'subscriptions/' + encodeURIComponent(p.stripe_sub), { cancel_at: fineU ?? '', proration_behavior: 'none' }, 'POST', f);
+    }
+    const fine = fineU ? isoDi(fineU) : null;
+    const patchR: Record<string, unknown> = { stripe: { ok: true, at: new Date().toISOString(), da: chi, modo, cancel_at: fineU ? new Date(fineU * 1000).toISOString() : null } };
+    if (fine && rin && String(rin.fine || '').slice(0, 10) !== fine) patchR.fine = fine;
+    if (rin) await db.aggiornaRinnovo(p.doc_id, patchR);
+    if (fine) ab.disdetta = { il: richiesta, fine }; else delete ab.disdetta;
+    await db.aggiorna(p.doc_id, { abbonamento: ab });
+    await db.evento(p.doc_id, fine ? 'stripe_disdetta_applicata' : 'stripe_disdetta_tolta', { abbonamento: p.stripe_sub, fine, modo }, chi);
+    return json({ ok: true, fine, modo });
+  }
   // ---- v4.11: canone non riuscito pagato in altro modo ----
   const METODI = ['bonifico', 'riba', 'sdd', 'assegno', 'contanti', 'escrow', 'pos', 'altro'];
   async function canoneFuoriStripe(p: any, b: any, chi: string): Promise<Response> {
@@ -908,10 +1032,17 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
         if (b.azione === 'chiudi_abbonamento') return await chiudiAbbonamento(p, String(b.motivo || '').trim(), emailDi(authz));
         return await canoneFuoriStripe(p, b, emailDi(authz));
       }
+      // v4.36: disdetta registrata nel database (rinnovo_disdetta) → chiusura su Stripe
+      if (b?.azione === 'disdetta') {
+        const authz = req.headers.get('Authorization') || '';
+        if (!(await db.team(authz))) return json({ error: 'NON_AUTORIZZATO' }, 403);
+        const p = await db.pagamento({ doc: String(b.doc || '') });
+        return await applicaDisdetta(p, emailDi(authz));
+      }
       if (b?.azione === 'stato') {
         if (!(await db.team(req.headers.get('Authorization') || ''))) return json({ error: 'NON_AUTORIZZATO' }, 403);
         return json({ configurata: !!KEY, modalita: LIVE ? 'live' : KEY ? 'test' : '', webhook: !!WHS,
-          endpoint: (env.get('SUPABASE_URL') || '') + '/functions/v1/lp-pagamenti', rate: true, versione: '4.26' });
+          endpoint: (env.get('SUPABASE_URL') || '') + '/functions/v1/lp-pagamenti', rate: true, continuo: true, versione: '4.36' });
       }
       if (b?.azione === 'dettaglio') {
         if (!(await db.team(req.headers.get('Authorization') || ''))) return json({ error: 'NON_AUTORIZZATO' }, 403);
@@ -983,6 +1114,15 @@ function dbSupabase(env: Env): Db {
       const u = createClient(url, chiave(env, 'SUPABASE_PUBLISHABLE_KEYS', 'SUPABASE_ANON_KEY'), { global: { headers: { Authorization: authz } }, auth: { persistSession: false } });
       const r = await u.rpc('mio_profilo');
       return !r.error && !!r.data?.team;
+    },
+    async rinnovo(doc) {
+      const r = await sb.from('rinnovi').select('*').eq('doc_id', doc).maybeSingle();
+      if (r.error) { if (/rinnovi/.test(r.error.message || '')) return null; throw r.error; }   // senza patch 3n
+      return r.data;
+    },
+    async aggiornaRinnovo(doc, patch) {
+      const r = await sb.from('rinnovi').update({ ...patch, updated_at: new Date().toISOString() }).eq('doc_id', doc);
+      if (r.error) throw r.error;
     },
     async rateOk(k, max, sec) {
       const r = await sb.rpc('rate_ok', { p_chiave: k, p_max: max, p_sec: sec });

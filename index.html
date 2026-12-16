@@ -3462,6 +3462,49 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
     .utxrow .tmin,.utxrow .tmb{width:100%}
     .tcbar .tmin{max-width:none}
   }
+  /* v4.36: abbonamento senza scadenza (riquadro sotto le righe software, stato in Rate e scadenze) */
+  .sfblock{margin:16px 0 0;padding:16px;border:1px solid #DCE6E4;border-radius:16px;background:#F7FBFA}
+  .sfblock .sfh{font-size:14px;line-height:1.4;color:var(--ink);margin-bottom:12px}
+  .sfblock .sfh b{font-weight:700}
+  .sfblock .sfh small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--muted)}
+  .sfblock .sfgrid{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-start}
+  .sfblock .sff{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .sfblock .sfl{font-size:11px;font-weight:600;line-height:1.35;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .sfblock .pseg.small label{font-size:13px;font-weight:600;min-height:40px;padding:8px 12px;border-radius:10px}
+  .sfblock .sfin{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--ink)}
+  .sfblock .sfin .box{width:72px;min-height:40px;font-size:14px;text-align:right}
+  .sfblock .sfvals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+  .sfblock .sfv{display:flex;flex-direction:column;gap:4px;min-width:0;padding:12px;border:1px solid #DCE6E4;border-radius:12px;background:#fff}
+  .sfblock .sfv span{font-size:12px;line-height:1.35;color:var(--muted)}
+  .sfblock .sfv b{font-size:15px;line-height:1.35;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+  .sfblock .sfnote{margin:12px 0 0;font-size:13px;line-height:1.45;color:var(--muted)}
+  .sfblock .sferr{margin-top:12px;padding:8px 12px;border-radius:8px;font-size:13px;line-height:1.45;color:#9C2F17;background:#FCE9E4}
+  .sfblock .sfmano{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:12px;font-size:13px;line-height:1.45;color:#7A4E00}
+  .sfblock .sfmano .lnk{font-size:13px}
+  #doc.docLocked .sfblock .sfin .box,#doc.exporting .sfblock .sfin .box{border:0;background:transparent;padding:0;width:auto;min-height:0;text-align:left}
+  .in.sfmesi{background:#F1F6F5;color:var(--muted)}
+  /* con una riga senza scadenza il menu del tipo si allarga (la durata è il vincolo, bastano poche cifre) */
+  #tblSw.sf-on thead th:nth-child(2){width:22% !important}
+  #tblSw.sf-on thead th:nth-child(3){width:8% !important}
+  .totbox .l.sfpoi span:first-child{color:var(--ink)}
+  .totbox .l.sfpoi .sfnet{display:block;font-size:12px;font-weight:400;color:var(--muted);opacity:1;font-variant-numeric:tabular-nums}
+  /* finestra della disdetta */
+  .sffld{display:flex;flex-direction:column;gap:4px;margin-top:12px}
+  .sffld span{font-size:12px;font-weight:600;line-height:1.35;color:var(--muted)}
+  .sffld .box{min-height:40px;font-size:14px}
+  .sfmnote{margin:12px 0 0;font-size:13px;line-height:1.45;color:var(--muted)}
+  .sfmnote b{color:var(--ink);font-weight:700}
+  .sfstato{display:inline-flex;align-items:center;min-height:32px;padding:4px 12px;border-radius:999px;background:#E8F3F2;color:#0E5E5C;font-size:13px;font-weight:600;line-height:1.35}
+  .sfstato.on{background:#FDF1E1;color:#7A4E00}
+  /* Rate e scadenze: lo stato lungo («Da pagare · pagata in parte») va a capo nella sua colonna invece di coprire i messaggi */
+  .rrow .rc-s{min-width:0}
+  .rrow .rc-s .rbadge{white-space:normal;max-width:100%}
+  @media (max-width:640px){
+    .sfblock{padding:12px}
+    .sfblock .sfvals{grid-template-columns:minmax(0,1fr)}
+    .sfblock .pseg.small label{min-height:44px}
+    .sfblock .sfin .box{min-height:44px}
+  }
 </style>
 </head>
 <body class="locked">
@@ -4329,6 +4372,29 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
         </tr></thead><tbody></tbody>
       </table></div>
       <div class="addrow"><button class="add fromlist" type="button" onclick="openPicker('sw')">&#9776; Scegli dal listino</button><button class="add" type="button" onclick="addLine('sw')">+ Aggiungi riga software</button></div>
+      <div class="sfblock hide" id="sfBox">
+        <div class="sfh"><b>Abbonamento senza scadenza</b> <small>vincolo minimo, poi rinnovo tacito fino a disdetta</small></div>
+        <div class="sfgrid">
+          <div class="sff"><div class="sfl">Vincolo minimo</div><div class="pseg small">
+            <label><input class="sr" type="radio" name="psfvinc" value="12" data-sf="vincolo">12 mesi</label>
+            <label><input class="sr" type="radio" name="psfvinc" value="24" data-sf="vincolo">24 mesi</label>
+            <label><input class="sr" type="radio" name="psfvinc" value="36" data-sf="vincolo">36 mesi</label></div></div>
+          <div class="sff"><div class="sfl">Cadenza dei canoni</div><div class="pseg small">
+            <label><input class="sr" type="radio" name="psfcad" value="1" data-sf="cad">Mensile</label>
+            <label><input class="sr" type="radio" name="psfcad" value="2" data-sf="cad">Bimestrale</label>
+            <label><input class="sr" type="radio" name="psfcad" value="3" data-sf="cad">Trimestrale</label>
+            <label><input class="sr" type="radio" name="psfcad" value="12" data-sf="cad">Annuale</label></div></div>
+          <label class="sff sfpre"><span class="sfl">Preavviso di disdetta</span><span class="sfin"><input class="box" id="sfPreavv" inputmode="numeric" maxlength="3" data-sf="preavviso" aria-label="Preavviso di disdetta in giorni"><span>giorni</span></span></label>
+        </div>
+        <div class="sfvals">
+          <div class="sfv"><span>Canone nel vincolo</span><b id="sfCanV">—</b></div>
+          <div class="sfv"><span>Dopo il vincolo, fino a disdetta</span><b id="sfCanR">—</b></div>
+          <div class="sfv"><span>Vincolo minimo</span><b id="sfFineV">—</b></div>
+        </div>
+        <p class="sfnote" id="sfNote"></p>
+        <div class="sferr hide" id="sfErr" role="alert"></div>
+        <div class="sfmano hide" id="sfMano"><span>Piano di pagamento modificato a mano</span><button class="lnk" type="button" onclick="sfRipristina()">Ripristina il piano a canoni</button></div>
+      </div>
     </div>
 
     <div class="sec" id="secHw">
@@ -4573,6 +4639,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
         <b>2. Riserva di proprietà hardware</b> — I beni hardware consegnati restano di proprietà esclusiva del fornitore fino al saldo integrale e definitivo della relativa fattura.<br>
         <b>3. Foro competente</b> — Per ogni controversia derivante dall'interpretazione, esecuzione o risoluzione del contratto è esclusivamente competente il Foro di Milano.
       </div>
+      <div class="clause hide" id="clauseSF" data-noi18n></div>
       <div class="clause hide" id="clauseNoleggio">
         <b>4. Durata e rinnovo</b> — Durata minima iniziale di 12 mesi dalla data di attivazione. Alla scadenza il contratto si intende tacitamente e automaticamente rinnovato per periodi di 12 mesi, salvo disdetta scritta via raccomandata A/R o PEC (lotuspecasitalia@legalmail.it) almeno 30 giorni prima della scadenza.<br>
         <b>5.1 Licenze software</b> — vincolate ai termini EULA dei produttori; il fornitore non risponde di anomalie o bug di terze parti.<br>
@@ -5769,11 +5836,15 @@ function validateDoc(p,c){
   if(p.pay.method==='stripe'){
     var spi=stripePianoLink(p,c), smod=stripeModello(p,c,p===P?docCreato():undefined);
     if(!stripeOn()) e.push({k:'pay.method',sec:'Pagamento',msg:'Il modulo Stripe è spento: scegli un altro metodo o fallo attivare da Pagamenti → Impostazioni Stripe.'});
-    if(smod==='link'){
+    if(smod==='continuo'){ var sfp=stripePianoSF(p,c); if(sfp.err) e.push({k:'pay.method',sec:'Pagamento',msg:sfp.err});
+      else if(Math.max(sfp.primoC,sfp.rinnovo.importoC)>SEPA_MAX_C) push('pay.stripe.sepa','Un addebito supera 10.000 €: oltre il limite di un addebito SEPA','Pagamento'); }
+    else if(smod==='link'){
       if(spi.err) e.push({k:'pay.method',sec:'Pagamento',msg:spi.err});
       if(spi.primoC>SEPA_MAX_C) push('pay.stripe.sepa','Alla firma più di 10.000 €: oltre il limite di un addebito SEPA','Pagamento');
     } else if(stripeQuote(c).some(function(x){ return x.amtC>SEPA_MAX_C; })) push('pay.stripe.sepa','Una scadenza supera 10.000 €: oltre il limite di un addebito SEPA','Pagamento');
   }
+  /* v4.36: abbonamento senza scadenza (mai forzabile: decide totale, piano e contratto) */
+  if(sfAttivo(p)){ var sfe=sfCalc(p,c).err; if(sfe) e.push({k:'pay.mode',sec:'Pagamento',msg:sfe}); }
   /* campo mancante: obbligatorio, ma forzabile se non è del nucleo */
   function req(k,v,msg,sec){ if(!(''+(v==null?'':v)).trim()) push(k,msg,sec); }
   /* formato: se vuoto è obbligatorio; se non valido è forzabile */
@@ -5960,7 +6031,7 @@ function lineRow(kind,i,scOn){
   var sc=scOn?'<td class="cellnum sc-col price-col c-sc'+(scVuoto?' sc-empty':'')+'" data-lab="Sconto"><span class="scin"><input class="in cellnum" inputmode="decimal" data-k="'+kind+'.'+i+'.sc" placeholder="0"><select class="in scT" data-k="'+kind+'.'+i+'.scT" aria-label="Tipo di sconto"><option value="%">%</option><option value="€">€</option></select></span></td>':'';
   if(kind==='sw') tr.innerHTML=
     '<td class="c-nome">'+chip+'<input class="in" data-k="sw.'+i+'.nome" aria-label="Nome software o servizio"></td>'+
-    '<td class="c-tipo" data-lab="Licenza"><select class="in" data-k="sw.'+i+'.tipo"><option value=""></option><option value="Perpetua">Perpetua</option><option value="Abbonamento">Abbonamento</option><option value="Annuale">Annuale</option></select></td>'+
+    '<td class="c-tipo" data-lab="Licenza"><select class="in" data-k="sw.'+i+'.tipo"><option value=""></option><option value="Perpetua">Perpetua</option><option value="Abbonamento">Abbonamento</option><option value="Annuale">Annuale</option><option value="Abbonamento" data-sf="1" data-i18n-ctx="sf">Senza scadenza</option><option value="Annuale" data-sf="1">Senza scadenza annuale</option></select></td>'+
     '<td class="cellnum c-mesi" data-lab="Mesi"><input class="in cellnum durin" inputmode="numeric" data-k="sw.'+i+'.mesi" placeholder="—"></td>'+
     '<td class="cellnum c-qty" data-lab="Q.tà"><input class="in cellnum" inputmode="decimal" data-k="sw.'+i+'.qty"></td>'+
     '<td class="cellnum price-col c-price" data-lab="Prezzo"><input class="in cellnum" inputmode="decimal" data-k="sw.'+i+'.price"></td>'+sc+
@@ -6167,6 +6238,8 @@ function refresh(){
   collect();
   speseMarca();
   incassoDefault();
+  sfNormalizza();
+  sfSync();
   stripeSync();
   var c=computeAll(P); LAST.c=c;
   secVuote(); cliDocSoggRender();
@@ -6196,6 +6269,7 @@ function refresh(){
   $('clauseClassica').classList.toggle('hide',nol); $('clauseNoleggio').classList.toggle('hide',!nol);
   setText('vessText',nol?VESS_NOLEGGIO:VESS_CLASSICA);
   setText('deliveryNote', nol?('Noleggio operativo'+(mesi?' di '+mesi+' mesi':'')+': i canoni sono indicati IVA inclusa e con imponibile. Rinnovo tacito di 12 mesi salvo disdetta.'):'Vendita classica: gli importi del piano sono indicati IVA inclusa e con imponibile.');
+  sfDoc(c); sfUi(c);
   /* anticipo */
   $('stepAnt').classList.toggle('off',!pay.ant.on);
   setText('pvAnt', pay.ant.on? eurBothTxt(c.antC)+' · '+(''+c.antPct).replace('.',',')+'%' : 'Nessuno');
@@ -6383,6 +6457,7 @@ function renderTotals(c){
   h+='<div class="l grand"><span>'+(isPrev()?'Totale preventivo (IVA incl.)':isPg()?'Totale richiesta (IVA incl.)':'Totale ordine (IVA incl.)')+'</span><span>'+eurC(c.totC)+'</span></div>';
   if(c.nol && c.mesi>0) h+='<div class="l sub"><span>Canone mensile ('+c.mesi+' mesi)</span><span>'+eurC(c.canoneC)+' <small class="netto">IVA incl. '+eurC(c.canoneIvaC)+'</small></span></div>';
   h+=opzTotHtml(c);
+  h+=sfTotHtml(P);
   if(isPrev() && !prevPayOn()){ $('totBox').innerHTML=h; renderDiff(); return; }
   h+='<div class="l head2"><span>Piano di pagamento</span><span>imponibile · IVA inclusa</span></div>';
   var sched=c.sched, uguali=sched.length>6 && sched.every(function(r){ return r.amtC===sched[0].amtC; });
@@ -6412,9 +6487,11 @@ function onDocInput(e){
   if(t.classList.contains('ibanin')) dot(t,ibanValid(t.value),!t.value.trim());
   if(t.classList.contains('bicin')) dot(t,bicValid(t.value),!t.value.trim());
   if(isLocked()) return;
+  if(t.hasAttribute && t.hasAttribute('data-sf')){ sfCampo(t); refresh(); return; }
   var mk=(t.getAttribute&&t.getAttribute('data-k'))||'';
   var mm=/^sw\.(\d+)\.(mesi|tipo|price|qty)$/.exec(mk);
   if(mm && P.sw[+mm[1]]) delete P.sw[+mm[1]].nomult;
+  if(mm && mm[2]==='tipo') sfTipoScelto(t);
   if(t.hasAttribute('data-rate')) return;        /* gestite su change */
   if(t.id==='antAmt'){ $('antManual').value='1'; }
   if(t.id==='antPct'){ $('antManual').value=''; }
@@ -8676,7 +8753,7 @@ function stripeRighe(pi,docDate){
    automatici) si genera solo scegliendo il pagamento digitale su un piano non toccato, e si aggiorna da solo
    finché nessuno modifica le sue voci. */
 var STRIPE_PREV=null, STRIPE_AUTO_SIG=null, STRIPE_ATTESA=false;
-function stripeAutoReset(){ STRIPE_PREV=null; STRIPE_AUTO_SIG=null; STRIPE_ATTESA=false; }
+function stripeAutoReset(){ STRIPE_PREV=null; STRIPE_AUTO_SIG=null; STRIPE_ATTESA=false; sfReset(); }
 function stripeVoceAuto(v){ return /^(Alla firma|Subito), online$/.test(''+(v||'')); }
 function pianoAMano(p){
   var pay=p.pay||{};
@@ -8735,6 +8812,7 @@ function ogniT(n){ return n===1?'ogni mese':'ogni '+n+' mesi'; }
    creato: data di creazione del documento (docCreato() nell'editor, r.created_at negli elenchi) */
 function stripeModello(p,c,creato){
   var pay=(p&&p.pay)||{}; if(pay.method!=='stripe') return '';
+  if(sfAttivo(p)) return 'continuo';   /* v4.36: abbonamento senza data di chiusura */
   if(pay.plan==='rateale' && creato!==undefined && docRateAuto(creato) && !stripePianoRate(p,c).err) return 'abbonamento';
   if(pay.plan!=='custom' || (pay.ant&&pay.ant.on)) return 'rate';
   if(!(pay.custom||[]).length) return 'link';
@@ -8744,6 +8822,7 @@ function stripeModello(p,c,creato){
 /* quote del piano (anticipo compreso) con importo, per i link per rata e i controlli */
 function stripeQuote(c){ return (c.sched||[]).map(function(q,i){ return {i:i, label:q.label, date:q.date, amtC:+q.amtC||0}; }).filter(function(q){ return q.amtC>0; }); }
 function stripeSync(){
+  if(sfAttivo(P)){ STRIPE_PREV=P.pay.method; STRIPE_AUTO_SIG=null; STRIPE_ATTESA=false; return false; }   /* v4.36: piano a canoni */
   var pay=P.pay, prima=STRIPE_PREV, cur=JSON.stringify(pay.custom||[]);
   /* si lascia il pagamento digitale: il piano automatico torna quello del tipo di vendita */
   if(prima==='stripe' && pay.method!=='stripe' && !isLocked() && pay.plan==='custom' && stripeVoceAuto(((pay.custom||[])[0]||{}).voce) && (STRIPE_AUTO_SIG===null || cur===STRIPE_AUTO_SIG)){
@@ -8825,7 +8904,9 @@ function renderStripeBlock(c){
   var mod=stripeModello(P,c,docCreato()), pi=stripePianoLink(P,c), e=$('stripeErr');
   var errs=[]; if(pi.err && mod==='link') errs.push(pi.err);
   if(!isLocked() && !stripeOn()) errs.push(IMP.ok?'Il modulo Stripe è spento: un amministratore lo attiva da Pagamenti → Impostazioni Stripe.':'Modulo Stripe non disponibile su questo database.');
+  var psf=mod==='continuo'?stripePianoSF(P,c):null; if(psf && psf.err){ errs.push(psf.err); e.textContent=errs.join(' '); }
   e.textContent=errs.join(' '); e.classList.toggle('hide',!errs.length);
+  if(mod==='continuo'){ setText('stripeHelp', psf.err?STRIPE_HELP_LINK:stripeHelpSF(psf)); renderStripeSF(c,psf); return; }
   if(mod==='abbonamento'){ var pra=stripePianoRate(P,c); setText('stripeHelp', stripeHelpAbb(pra)); renderStripeAbb(c,pra); return; }
   setText('stripeHelp', mod==='rate' ? STRIPE_HELP_RATE : STRIPE_HELP_LINK);
   if(mod==='rate'){ renderStripeRate(c);
@@ -8945,6 +9026,7 @@ async function preparaPagamento(manuale){
   if(!manuale){ var s0=(c.sched||[])[0];
     if(s0 && isoOk(s0.date) && s0.date<isoToday()){ toast('Link di pagamento non creato: la prima scadenza ('+isoFmt(s0.date)+') è già passata. Se è già pagata registrala in Incassi e fatturazione → Rate, poi crea da lì il link della rata da pagare.'); return null; } }
   var smo=stripeModello(P,c,docCreato());
+  if(smo==='continuo') return await preparaContinuo(DOC.id,P,c,manuale);
   if(smo==='abbonamento') return await preparaRate(DOC.id,P,c,manuale);
   if(smo==='rate') return await preparaPrimaRata(c,manuale);
   var pi=stripePianoLink(P,c); if(pi.err){ if(manuale) toast(pi.err); return null; }
@@ -9065,7 +9147,8 @@ function mostraEsitoPagamento(q){
     $('prAct').innerHTML='<a class="tb solid big" href="'+esc(payUrl(poi))+'">Attiva le rate automatiche</a>';
     showView('pagamento'); setTimeout(function(){ location.href=payUrl(poi); },3500); return;
   }
-  var M={ok:vr==='rate'?['✓','Addebito automatico attivato','Le rate saranno addebitate alle scadenze del piano con il metodo che hai scelto. Riceverai da Stripe le ricevute via email; con l\'addebito SEPA la banca completa ogni addebito in alcuni giorni lavorativi.']
+  var M={ok:vr==='continuo'?['✓','Abbonamento attivato','Grazie. Il primo canone è pagato e i successivi saranno addebitati automaticamente con il metodo che hai scelto, fino alla disdetta. Riceverai da Stripe le ricevute via email.']
+      :vr==='rate'?['✓','Addebito automatico attivato','Le rate saranno addebitate alle scadenze del piano con il metodo che hai scelto. Riceverai da Stripe le ricevute via email; con l\'addebito SEPA la banca completa ogni addebito in alcuni giorni lavorativi.']
       :['✓','Grazie, pagamento avviato','Se hai pagato con carta l\'incasso è immediato. Con l\'addebito SEPA la banca completa l\'operazione in alcuni giorni lavorativi: riceverai la conferma da Stripe via email.'],
     annullato:['!','Pagamento non completato','Non è stato addebitato nulla. Puoi riprovare quando vuoi dallo stesso link.'],
     gia:['✓','Pagamento già effettuato','Per questo documento il pagamento risulta già avviato o completato.'],
@@ -9151,7 +9234,7 @@ function incVoce(r){
     fatture:fl, fat:fl.filter(fatValida).slice(-1)[0]||null,
     scaduto:stato==='aperto' && !!scad && scad<oggiIso(), sol:(y.solleciti||[])[0]||null, metodo:met, v:incVenditore(r)};
 }
-function incVoci(){ return Store.list().filter(function(r){ return r.status==='firmato' || (tipoRec(r)==='pagamento' && r.status==='inviato'); }).map(incVoce); }
+function incVoci(){ return Store.list().filter(function(r){ return r.status==='firmato' || (tipoRec(r)==='pagamento' && r.status==='inviato'); }).map(incVoceX); }
 
 /* ================= v4.18: RATE E SCADENZE =================
    Una riga per ogni scadenza del piano dei documenti firmati e delle richieste di pagamento inviate.
@@ -9486,6 +9569,7 @@ function rateDocCard(v,rate,f){
     h+='<div class="rdbody"><div class="rdtools"><span class="note">'+esc(rateN(rate.length))+' · '+esc(rateMetodo(v))+'</span>';
     var scPag=rateScaduteDaSegnare(v,rate);
     h+=linkBtnDi(v,false);
+    h+=sfAzioni(v);
     if(scPag.length) h+='<button type="button" class="tb ghost dark" onclick="rateSegnaScadute(\''+esc(id)+'\')">'+esc(T('Segna pagate le rate scadute'))+' ('+scPag.length+')</button>';
     h+='<button type="button" class="tb ghost dark" onclick="openDoc(\''+esc(id)+'\')">'+esc(T('Apri documento'))+'</button></div>'+
       '<div class="rtab">'+rateTesta(false)+rate.map(function(q){ return rataRiga(q,false); }).join('')+'</div></div>';
@@ -9661,6 +9745,7 @@ function abbVoci(voci){
     if(v.stato==='chiuso') return;
     var p=v.p||{}, pay=p.pay||{}, x=v.x, ab=(x&&x.abbonamento)||{}, pz=(x&&x.piano)||{}, ric=pz.ricorrenti||[], dal=dataFirmaDoc(v.r)||v.r.data||'';
     var st=function(a,b){ if(b && b<oggi) return 'scaduto'; if(a && a>oggi) return 'avvio'; if(b && isoDiff(oggi,b)<=ASS_SOGLIA) return 'rinnovo'; return 'attivo'; };
+    if(v._sf){ out.push(sfAbb(v,st)); if(v._sf.x) return; }   /* v4.36: senza scadenza */
     if(x && ric.length && +ab.periodi>0 && pz.modello!=='abbonamento'){
       var rate=rateDi(v), n=+ab.periodi, step=ric[0].intervallo==='year'?12:1, can=ric.reduce(function(a,q){ return a+(+q.importoC||0); },0);
       var ini=rate[0]?rate[0].date:dal, fine=(''+(ab.fine||'')).slice(0,10)||isoAddMonths(ini,n*step), k;
@@ -9682,6 +9767,7 @@ function abbVoci(voci){
       if(l.k!=='sw' || l.opz || !(l.totC>0)) return;
       var r=(p.sw||[])[l.i]||{}, mesi=parseInt(r.mesi,10);
       if(!(r.tipo==='Abbonamento'||r.tipo==='Annuale') || !(mesi>0) || !(r.nome||'').trim()) return;
+      if(v._sf && rigaSF(r)) return;
       var al2=dal?isoAdd(isoAddMonths(dal,mesi),-1):'';
       var ivaC=Math.round(l.totC*(1+IVA_RATE)), ann=r.tipo==='Annuale';
       out.push({v:v, tipo:'servizio', nome:r.nome.trim(), dal:dal, al:al2, meseC:Math.round(ivaC/mesi), canC:ann?Math.round(ivaC*12/mesi):Math.round(ivaC/mesi), per:ann?'anno':'mese',
@@ -9708,6 +9794,7 @@ function abbRiga(a){
   var v=a.v, oggi=oggiIso(), tot=Math.max(1,isoDiff(a.dal||oggi,a.al||oggi)), fatto=a.dal?Math.min(tot,Math.max(0,isoDiff(a.dal,oggi))):0, g=a.al?isoDiff(oggi,a.al):null;
   var quando=!a.al?'—':a.k==='scaduto'||a.k==='concluso'?'finito il '+isoFmt(a.al):a.k==='avvio'?'dal '+isoFmt(a.dal):(g===0?'scade oggi':'fino al '+isoFmt(a.al)+' · '+(g<=ASS_SOGLIA?'tra '+g+' giorni':'restano '+durataTxt(g)));
   var prog=a.periodi?'<small><b class="no-i18n">'+a.pagati+'/'+a.periodi+'</b> <span>canoni pagati</span></small>':'<small><span class="no-i18n">'+esc(a.mesi||'')+'</span> <span>mesi</span></small>';
+  if(a.sf){ quando=a.sfq; prog='<small>'+esc(a.sfp)+'</small>'; }
   var serv=a.servizi&&a.servizi.length?'<small class="abbserv"><span>comprende</span> <span class="no-i18n">'+esc(a.servizi.join(', '))+'</span></small>':'';
   return '<div class="arow ak-'+a.k+'" data-doc="'+esc(v.r.id)+'">'+
     '<div class="ac-cli"><b class="no-i18n">'+esc(v.r.cliente||'—')+'</b><small><span class="no-i18n">'+esc(v.r.numero||'')+'</span> · <span>'+esc(T(ABB_TIPO_T[a.tipo]))+'</span></small></div>'+
@@ -9811,7 +9898,7 @@ async function aggiornaPagamenti(forza){
     try{
       /* stato dei documenti (firme arrivate nel frattempo), mai mentre si modifica un documento */
       if(!$('viewEditor').classList.contains('active')){ try{ await syncDown(); }catch(e){} }
-      await loadImpostazioni(); await loadPagamenti(); await loadIncassi(); await loadFatture();
+      await loadImpostazioni(); await loadPagamenti(); await loadIncassi(); await loadRinnovi(); await loadFatture();
       PAY_AT=Date.now();
     } finally { PAY_BUSY=null; }
     renderPayKpi();
@@ -10717,6 +10804,10 @@ function comTesto(v,tipo,canale){
     t.push('Come concordato, Le invio il link per attivare l\'addebito automatico '+(pz.parola==='canoni'?'dei canoni':'delle rate')+' dell\'ordine '+b+num+b+del+'.');
     t.push(pianoRateTesto(pz).replace(/^Oggi paga l'anticipo di [^;]+; subito dopo attiva/,'Con il link attiva'));
     t.push('Può farlo in modo sicuro, con addebito SEPA o carta, da questo link:\n'+link);
+  } else if(tipo==='link' && pz.modello==='continuo'){
+    t.push('Come concordato, Le invio il link per il pagamento dell\'ordine '+b+num+b+del+'.');
+    t.push(sfLinkTesto(pz,b));
+    t.push('Può pagare in modo sicuro, con addebito SEPA o carta, da questo link:\n'+link);
   } else if(tipo==='link'){
     t.push('Come concordato, Le invio il link per il pagamento dell\'ordine '+b+num+b+del+'.');
     t.push(r0 ? 'Al pagamento online verranno addebitati '+b+eurC(pz.primoC)+b+'; i successivi '+(r0.periodi-1)+' canoni '+(r0.intervallo==='year'?'annuali':'mensili')+' da '+eurC(can)+' saranno addebitati in automatico.'
@@ -11065,6 +11156,7 @@ async function incLink(v,o){
     if(antA) comApri(nvA,'link',null,null,antA); else if(nvA) comApri(nvA,'link');
     return tokA;
   }
+  if(v._sf) return await sfIncLink(v,o);   /* v4.36: abbonamento senza scadenza */
   if(linkPerRata(v) || pianoNonUniforme(v)){
     toast('Le rate del documento hanno importi o date diversi: crea il link della singola rata da Incassi e fatturazione → Rate');
     if(!o.noCom) rateDiDoc(v.r.id);
@@ -21611,6 +21703,7 @@ function portaleCarica(d){
   PAG={}; (d.pagamenti||[]).forEach(function(x){ PAG[x.doc_id]=x; });
   PAGQ={}; PAGQ_OK=true; (d.quote||[]).forEach(function(x){ (PAGQ[x.doc_id]=PAGQ[x.doc_id]||{})[x.quota]=x; });
   INC={}; INC_OK=true; (d.incassi||[]).forEach(function(x){ INC[x.doc_id]=x; });
+  RIN={}; RIN_OK=Array.isArray(d.rinnovi); (d.rinnovi||[]).forEach(function(x){ RIN[x.doc_id]=x; });
   FAT_OK=true; FAT=(d.fatture||[]).slice(); FAT_DOC={};
   FAT.forEach(function(f){ (FAT_DOC[f.doc_id]=FAT_DOC[f.doc_id]||[]).push(f); });
   Object.keys(FAT_DOC).forEach(function(k){ FAT_DOC[k].sort(fatCmp); });
@@ -21618,7 +21711,7 @@ function portaleCarica(d){
     importo:row.importo, payMode:row.pay_mode, plan:row.plan, signed:row.signed, hash:row.hash||'', hashVer:row.hash_ver||'', created_at:row.created_at, updated_at:row.updated_at,
     payload:row.payload||{}}; });
   RATE_CC={};
-  PORT.voci=PORT.docs.map(function(r){ try{ return incVoce(r); }catch(e){ console.warn('portale: voce',r.numero,e); return null; } }).filter(Boolean);
+  PORT.voci=PORT.docs.map(function(r){ try{ return incVoceX(r); }catch(e){ console.warn('portale: voce',r.numero,e); return null; } }).filter(Boolean);
   PORT.rate=[]; PORT.voci.forEach(function(v){ try{ PORT.rate=PORT.rate.concat(rateDi(v)); }catch(e){ console.warn('portale: rate',v.r.numero,e); } });
 }
 function portaleErrTxt(code){
@@ -21809,7 +21902,7 @@ function portaleCoperture(){
     if(!dal) return;
     (p.sw||[]).forEach(function(r){ if(!rigaAssistenza(r) || rigaOpz(p,r)) return;
       var mesi=parseInt(r.mesi,10); if(!(mesi>0)) mesi=nol>0?nol:12;
-      out.push({pacchetto:(''+r.nome).trim(), dal:dal, al:isoAdd(isoAddMonths(dal,mesi),-1), mesi:mesi, fonte:'doc', doc:rec.id, numero:rec.numero});
+      out.push({pacchetto:(''+r.nome).trim(), dal:dal, al:sfAl(rec,r,isoAdd(isoAddMonths(dal,mesi),-1)), mesi:mesi, fonte:'doc', doc:rec.id, numero:rec.numero});
     });
   });
   ((PORT.dati&&PORT.dati.coperture)||[]).forEach(function(a){ if(a&&isoOk(a.al)) out.push({pacchetto:a.pacchetto||'Assistenza', dal:isoOk(a.dal)?a.dal:'', al:a.al, fonte:'manuale'}); });
@@ -21821,7 +21914,7 @@ function portaleAssChip(st){ var k=PT_ASS_T[st.k]?st.k:'nessuna'; return '<span 
 /* una riga per l'intestazione: «In assistenza fino al 12/03/2027» */
 function portaleAssBreve(st){
   if(st.k==='scaduta') return 'Fuori assistenza il '+isoFmt(st.c.al);
-  if(st.k==='attiva'||st.k==='scadenza') return st.daIniziare ? 'Assistenza dal '+isoFmt(st.c.dal) : 'In assistenza fino al '+isoFmt(st.c.al);
+  if(st.k==='attiva'||st.k==='scadenza') return st.daIniziare ? 'Assistenza dal '+isoFmt(st.c.dal) : st.c.al===SF_SEMPRE ? 'In assistenza fino a disdetta' : 'In assistenza fino al '+isoFmt(st.c.al);
   return '';
 }
 function portaleAssHtml(){
@@ -21831,9 +21924,10 @@ function portaleAssHtml(){
       '<div class="ptd">Per attivarlo scrivi o chiama l\'assistenza amministrativa: trovi i contatti qui sotto.</div></div>';
   var quando = st.k==='scaduta' ? 'Scaduta il <b>'+esc(isoFmt(x.al))+'</b>, '+esc(durataTxt(st.giorni))+' fa'
              : st.daIniziare ? 'Parte il <b>'+esc(isoFmt(x.dal))+'</b> e copre fino al <b>'+esc(isoFmt(x.al))+'</b>'
+             : x.al===SF_SEMPRE ? 'Attiva, senza scadenza: continua fino a disdetta'
              : 'Attiva fino al <b>'+esc(isoFmt(x.al))+'</b> · '+(st.giorni===0?'scade oggi':'ancora '+esc(durataTxt(st.giorni)));
   h+='<div class="ptcard ptass as-'+st.k+'"><div class="ptasst">'+portaleAssChip(st)+'<div class="ptt">'+esc(x.pacchetto)+'</div></div><div class="ptd ptassq">'+quando+'</div>';
-  if(x.dal && x.al){
+  if(x.dal && x.al && x.al!==SF_SEMPRE){
     var tot=Math.max(1,isoDiff(x.dal,x.al)), fatto=Math.min(tot,Math.max(0,isoDiff(x.dal,isoToday())));
     h+='<div class="ptassbar" role="img" aria-label="Periodo di copertura trascorso: '+Math.round(fatto/tot*100)+'%"><i style="width:'+Math.round(fatto/tot*100)+'%"></i></div>'+
        '<div class="ptassd"><span>Dal '+esc(isoFmt(x.dal))+'</span><span>Al '+esc(isoFmt(x.al))+'</span></div>';
@@ -22355,11 +22449,556 @@ async function portAssElimina(){
   for(var k in N){ var a=I18N[k]; if(!a) I18N[k]=N[k]; else { if(a[0]==null) a[0]=N[k][0]; if(a[1]==null) a[1]=N[k][1]; if(a[2]==null) a[2]=N[k][2]; } }
 })();
 
-var APP_VERSION='v4.35.0';
+/* ================= v4.36: ABBONAMENTO SENZA SCADENZA =================
+   Riga software «Abbonamento senza scadenza» / «Annuale senza scadenza»: tipo Abbonamento o Annuale + rinnovo:'tacito'.
+   Vincolo minimo (12, 24 o 36 mesi) = mesi della riga: lineMesi, computeAll, stripePiano e l'impronta non cambiano e il
+   totale del documento è il valore del vincolo. Dopo il vincolo si rinnova di periodo in periodo (cadenza unica per
+   documento: 1, 2, 3 o 12 mesi) fino alla disdetta del cliente.
+   Nel documento, solo se usati: la riga ha rinnovo:'tacito'; p.abb = {cad, vincolo, preavviso, canNetC, speseC, canC}
+   (canone a periodo dopo il vincolo: imponibile delle righe, spese di incasso per scadenza, totale IVA inclusa).
+   Piano: voci a canoni (canone 1 con le voci una tantum alla data del documento, poi un canone per periodo del vincolo),
+   con ogni metodo. Cadenza annuale: nel vincolo si paga a mesi, dal primo rinnovo all'anno (decisione del 16/12).
+   Dopo il vincolo il documento è sigillato: i rinnovi li calcola l'app dalle date del piano fino alla disdetta
+   (tabella rinnovi, patch 3n). Con Stripe: abbonamento senza data di chiusura (lp-pagamenti v4.36, modello 'continuo'). */
+var SF_CAD=[1,2,3,12], SF_VINC=[12,24,36], SF_PREAVV=60, SF_ORIZZ=12;   /* rinnovi mostrati fino a 12 mesi da oggi */
+var SF_CAD_T={1:'Mensile',2:'Bimestrale',3:'Trimestrale',12:'Annuale'};
+var SF_PER_T={1:'mese',2:'bimestre',3:'trimestre',12:'anno'};
+var SF_OGNI_T={1:'ogni mese',2:'ogni 2 mesi',3:'ogni 3 mesi',12:'ogni anno'};
+var SF_AGG_T={1:'mensili',2:'bimestrali',3:'trimestrali',12:'annuali'};
+var SF_PEC='lotuspecasitalia@legalmail.it';
+function rigaSF(r){ return !!(r && r.rinnovo==='tacito' && (r.tipo==='Abbonamento'||r.tipo==='Annuale')); }
+/* righe senza scadenza che contano (le voci opzionali restano fuori dal totale e dal canone) */
+function sfIdx(p){ var o=opzAttivi(p), out=[]; ((p&&p.sw)||[]).forEach(function(r,i){ if(rigaSF(r) && !(o && opzTipo(r))) out.push(i); }); return out; }
+function sfAttivo(p){ return !!(p && p.abb && typeof p.abb==='object' && sfIdx(p).length); }
+function sfCad(p){ var c=+(((p&&p.abb)||{}).cad); return SF_CAD.indexOf(c)>=0?c:1; }
+function sfVincolo(p){ var v=+(((p&&p.abb)||{}).vincolo); return SF_VINC.indexOf(v)>=0?v:12; }
+function sfPreavviso(p){ var g=parseInt(((p&&p.abb)||{}).preavviso,10); return (g>=0 && g<=365)?g:SF_PREAVV; }
+/* cadenza nel vincolo: l'annuale si paga a mesi fino al primo rinnovo */
+function sfCadVinc(p){ var c=sfCad(p); return c===12?1:c; }
+/* importi: canone a periodo per difetto (come stripePiano), i centesimi restano nel primo pagamento: la somma delle
+   scadenze è sempre il totale del documento e il primo pagamento non scende mai sotto il canone */
+function sfCalc(p,c){
+  var cad=sfCad(p), cv=sfCadVinc(p), vin=sfVincolo(p), n=vin/cv, S=0, err='', idx=sfIdx(p);
+  idx.forEach(function(i){ var l=((c&&c.lines)||[]).filter(function(x){ return x.k==='sw' && x.i===i; })[0]; if(l) S+=(+l.totC||0); });
+  var spesa=speseIncassoAttive(p)?(+c.incassoUnit||0):0;
+  var netV=Math.floor(S*cv/vin), netR=Math.floor(S*cad/vin);
+  var perV=Math.floor((netV+spesa)*(1+IVA_RATE)), perR=Math.floor((netR+spesa)*(1+IVA_RATE));
+  var primo=(+c.totC||0)-perV*(n-1);
+  var una=(c.lines||[]).some(function(l){ return !l.opz && l.totC>0 && !(l.k==='sw' && idx.indexOf(l.i)>=0); }) || c.speseC>0 || c.attivC>0;
+  if(((p.pay||{}).mode)==='noleggio') err='Abbonamento senza scadenza: solo con la vendita classica. Il noleggio operativo ha già la sua durata e il suo rinnovo.';
+  else if(!(S>0)) err='Le righe senza scadenza non hanno un importo.';
+  else if(cad!==12 && idx.some(function(i){ return (p.sw[i]||{}).tipo==='Annuale'; })) err='Le righe «Annuale senza scadenza» richiedono la cadenza annuale.';
+  else if(primo<=0) err='Lo sconto sul totale supera le voci una tantum e il primo canone: riducilo o applicalo sulle righe.';
+  return {cad:cad, cv:cv, vin:vin, n:n, S:S, spesa:spesa, netV:netV, netR:netR, perV:perV, perR:perR, primo:primo, una:primo-perV, conUna:una, err:err};
+}
+/* voci del piano a canoni */
+function sfVoci(p,s,docDate){
+  var out=[];
+  for(var k=1;k<=s.n;k++) out.push({voce:'Canone '+k+' di '+s.n+(k===1 && s.conUna?' e voci una tantum':''),
+    date:k===1?docDate:isoAddMonths(docDate,(k-1)*s.cv), amt:fmtAmtC(k===1?s.primo:s.perV)});
+  return out;
+}
+/* confronto delle voci indipendente dall'ordine delle chiavi (il database riordina il JSON) */
+function sfSig(rows){ return JSON.stringify((rows||[]).map(function(r){ return [''+((r&&r.voce)||''), ''+((r&&r.date)||''), ''+((r&&r.amt)||'')]; })); }
+/* il piano del documento è quello a canoni (calcolato ora sul documento) */
+function sfPianoAuto(p,c){ if(!sfAttivo(p) || (p.pay||{}).plan!=='custom' || (p.pay.ant&&p.pay.ant.on)) return false;
+  var s=sfCalc(p,c); return !s.err && sfSig(p.pay.custom)===sfSig(sfVoci(p,s,c.docDate)); }
+
+/* ---- editor ---- */
+var SF_AUTO_SIG=null, SF_PREV=null, SF_FORZA=false;
+function sfReset(){ SF_AUTO_SIG=null; SF_PREV=null; SF_FORZA=false; }
+/* righe e impostazioni: senza righe senza scadenza p.abb sparisce; le righe prendono i mesi del vincolo */
+function sfNormalizza(){
+  if(!P || isLocked()) return;
+  (P.sw||[]).forEach(function(r){ if(r && r.rinnovo && !(r.tipo==='Abbonamento'||r.tipo==='Annuale')) delete r.rinnovo; });
+  var idx=[]; (P.sw||[]).forEach(function(r,i){ if(rigaSF(r)) idx.push(i); });
+  if(!idx.length){ if(P.abb) delete P.abb; return; }
+  if(!P.abb || typeof P.abb!=='object') P.abb={cad:1, vincolo:12, preavviso:SF_PREAVV};
+  var vin=String(sfVincolo(P));
+  idx.forEach(function(i){ var r=P.sw[i]; if(r.mesi!==vin){ r.mesi=vin; delete r.nomult; } });
+}
+/* scelta nel menu «Licenza» della riga: le voci «senza scadenza» hanno data-sf */
+function sfTipoScelto(sel){
+  var m=/^sw\.(\d+)\.tipo$/.exec(sel.getAttribute('data-k')||''); if(!m || !P || isLocked()) return;
+  var r=P.sw[+m[1]]; if(!r) return;
+  var op=sel.options[sel.selectedIndex];
+  if(op && op.hasAttribute('data-sf')){ r.rinnovo='tacito'; if(!P.abb) P.abb={cad:1, vincolo:12, preavviso:SF_PREAVV};
+    if(sel.value==='Annuale') P.abb.cad=12; }   /* il prezzo annuo si rinnova ogni anno */
+  else delete r.rinnovo;
+}
+/* campi del riquadro (senza data-k: non entrano nel documento finché non servono) */
+function sfCampo(t){
+  if(!P || !P.abb || isLocked()) return;
+  var k=t.getAttribute('data-sf');
+  if(k==='cad'||k==='vincolo'){ if(t.checked) P.abb[k]=+t.value; }
+  else if(k==='preavviso'){ var g=parseInt(t.value,10); P.abb.preavviso=(g>=0 && g<=365)?g:SF_PREAVV; }
+}
+function sfRipristina(){ if(isLocked()) return; SF_FORZA=true; refresh(); }
+/* piano a canoni: nasce quando compare la prima riga senza scadenza e si aggiorna da solo finché nessuno lo modifica
+   (come il piano automatico del pagamento digitale). Al caricamento vale se coincide con quello calcolato. */
+function sfSync(){
+  var on=sfAttivo(P), was=SF_PREV; SF_PREV=on;
+  if(!P || isLocked()) return false;
+  var pay=P.pay, cur=sfSig(pay.custom);
+  if(!on){
+    if(was===true && pay.plan==='custom' && SF_AUTO_SIG!==null && cur===SF_AUTO_SIG){ pay.plan='unico'; pay.custom=[]; renderCustom(); sfRadio('pay.plan'); }
+    SF_AUTO_SIG=null; return false;
+  }
+  var c0=computeAll(P), s0=sfCalc(P,c0);
+  if(!s0.err){ P.abb.canNetC=s0.netR; P.abb.speseC=s0.spesa; P.abb.canC=s0.perR; }
+  if(s0.err){ SF_FORZA=false; return false; }
+  if(was===null && !SF_FORZA){
+    /* al caricamento: è il piano a canoni se coincide; se cambiano solo le date (es. ordine nato da un preventivo con
+       un'altra data) si riallinea. Importi o voci cambiati a mano restano come sono. */
+    var g0=sfVoci(P,s0,c0.docDate), same=function(a,b){ return JSON.stringify((a||[]).map(function(r){ return [''+(r.voce||''),''+(r.amt||'')]; }))===JSON.stringify(b.map(function(r){ return [r.voce,r.amt]; })); };
+    if(pay.plan==='custom' && !(pay.ant&&pay.ant.on) && cur!==sfSig(g0) && same(pay.custom,g0)){ pay.custom=g0; SF_AUTO_SIG=sfSig(g0); renderCustom(); sfCustomDom(); return true; }
+    if(pay.plan==='custom' && cur===sfSig(g0)) SF_AUTO_SIG=cur; return false; }
+  /* anticipo acceso a mano: il piano diventa a mano (si torna ai canoni con «Ripristina il piano a canoni») */
+  if(pay.ant && pay.ant.on && !SF_FORZA){ SF_AUTO_SIG=null; return false; }
+  var auto=pay.plan==='custom' && SF_AUTO_SIG!==null && cur===SF_AUTO_SIG;
+  if(!(auto || was===false || SF_FORZA)){ SF_AUTO_SIG=null; return false; }
+  SF_FORZA=false;
+  /* due passaggi: le spese di incasso dipendono dal numero di scadenze */
+  pay.ant.on=false; pay.plan='custom'; pay.custom=sfVoci(P,s0,c0.docDate);
+  var c1=computeAll(P), s1=sfCalc(P,c1); if(!s1.err){ pay.custom=sfVoci(P,s1,c1.docDate); P.abb.canNetC=s1.netR; P.abb.speseC=s1.spesa; P.abb.canC=s1.perR; }
+  SF_AUTO_SIG=sfSig(pay.custom);
+  renderCustom(); sfCustomDom();
+  sfRadio('pay.plan'); sfRadio('pay.ant.on');
+  return true;
+}
+function sfCustomDom(){ document.querySelectorAll('#customBody [data-k]').forEach(function(el){ var v=getPath(P,el.getAttribute('data-k')); el.value=(v==null?'':v); }); }
+function sfRadio(k){ document.querySelectorAll('#doc [data-k="'+k+'"]').forEach(function(el){ var v=getPath(P,k); if(el.type==='radio') el.checked=(v===el.value); else if(el.type==='checkbox') el.checked=!!v; }); }
+/* stato a video: voce del menu, mesi bloccati, riquadro con vincolo, cadenza e canone dopo il vincolo */
+function sfUi(c){
+  var lock=isLocked(), vin=sfVincolo(P);
+  (P.sw||[]).forEach(function(r,i){
+    var sel=document.querySelector('#doc [data-k="sw.'+i+'.tipo"]'), sf=rigaSF(r);
+    if(sel){ var want=-1; for(var j=0;j<sel.options.length;j++){ var o=sel.options[j]; if(o.value===(r.tipo||'') && (!!o.hasAttribute('data-sf'))===sf){ want=j; break; } }
+      if(want>=0 && sel.selectedIndex!==want) sel.selectedIndex=want; }
+    var mi=document.querySelector('#doc [data-k="sw.'+i+'.mesi"]');
+    if(mi){ if(sf){ mi.readOnly=true; mi.classList.add('sfmesi'); mi.title='Vincolo minimo: si cambia nel riquadro «Abbonamento senza scadenza» delle condizioni di pagamento'; if(mi.value!==(''+r.mesi)) mi.value=r.mesi; }
+      else if(mi.classList.contains('sfmesi')){ mi.readOnly=false; mi.classList.remove('sfmesi'); mi.removeAttribute('title'); } }
+    var td=document.querySelector('[data-tot="sw.'+i+'"] small.mult'); if(td && sf) td.textContent='vincolo '+vin+' mesi';
+  });
+  var tb=$('tblSw'); if(tb) tb.classList.toggle('sf-on',(P.sw||[]).some(rigaSF));
+  var box=$('sfBox'); if(!box) return;
+  var vis=!!(P.abb && (P.sw||[]).some(rigaSF));
+  box.classList.toggle('hide',!vis); if(!vis) return;
+  var s=sfCalc(P,c), cad=sfCad(P);
+  box.querySelectorAll('[data-sf]').forEach(function(el){ var k=el.getAttribute('data-sf');
+    if(el.type==='radio') el.checked=(+el.value===(k==='cad'?cad:vin));
+    else if(k==='preavviso' && document.activeElement!==el) el.value=sfPreavviso(P);
+    el.disabled=lock; });
+  box.querySelectorAll('.pseg label').forEach(function(l){ var i=l.querySelector('input'); if(i) l.classList.toggle('on',i.checked); });
+  var ab=P.abb||{}, canR=lock?(+ab.canC||s.perR):s.perR;
+  /* testi a pezzi: ogni nodo si traduce da solo (importi e date restano come sono) */
+  $('sfCanV').innerHTML=s.err?'—':'<span class="no-i18n">'+eurC(s.perV)+'</span> · <span data-i18n-ctx="sf">'+SF_OGNI_T[s.cv]+'</span> <span class="no-i18n">× '+s.n+'</span>';
+  $('sfCanR').innerHTML=s.err?'—':'<span class="no-i18n">'+eurC(canR)+'</span> · <span data-i18n-ctx="sf">'+SF_OGNI_T[cad]+'</span>';
+  setText('sfFineV', 'fino al '+isoFmt(isoAdd(isoAddMonths(c.docDate,vin),-1)));
+  var e=$('sfErr'); e.textContent=s.err; e.classList.toggle('hide',!s.err);
+  $('sfNote').innerHTML=s.err?'':(cad===12?'<span>Nel vincolo il cliente paga a mesi; dal primo rinnovo il canone è annuale (12 mensilità).</span> ':'')+
+    '<span>Totale del documento = valore del vincolo minimo.</span> <span>Dopo il vincolo il contratto si rinnova '+SF_OGNI_T[cad]+' fino alla disdetta, con preavviso di '+sfPreavviso(P)+' giorni.</span>'+
+    (s.spesa>0?' <span>Il canone comprende '+eurC(Math.round(s.spesa*(1+IVA_RATE)))+' di spese di incasso per scadenza.</span>':'');
+  var mano=!lock && !s.err && !sfPianoAuto(P,c);
+  $('sfMano').classList.toggle('hide',!mano);
+}
+/* ---- documento: clausola, approvazione specifica, riepilogo ---- */
+var VESS_CLASSICA_SF="Ai sensi e per gli effetti degli artt. 1341 e 1342 c.c., il Cliente dichiara di aver letto e di approvare specificamente le clausole relative a: art. 1 (limitazioni di responsabilità del fornitore sul software), art. 2 (riserva di proprietà sull'hardware), art. 3 (foro esclusivamente competente di Milano) e art. 4 (abbonamento senza scadenza: vincolo minimo, tacito rinnovo, preavviso e modalità di disdetta, canoni del vincolo dovuti anche in caso di recesso anticipato, adeguamento ISTAT del canone).";
+function sfClausola(p){
+  var ab=p.abb||{}, cad=sfCad(p), cv=sfCadVinc(p), vin=sfVincolo(p), g=sfPreavviso(p), per=SF_PER_T[cad];
+  var can=+ab.canC||0, net=+ab.canNetC||0, sp=+ab.speseC||0;
+  var nomi=sfIdx(p).map(function(i){ return ((p.sw[i]||{}).nome||'').trim(); }).filter(Boolean);
+  var h='<b>4. Abbonamento senza scadenza</b> — Le voci indicate come «senza scadenza»'+(nomi.length?' ('+esc(nomi.join(', '))+')':'')+
+    ' hanno un vincolo minimo di '+vin+' mesi dalla data del primo canone indicata nel piano di pagamento. Durante il vincolo il Cliente paga '+(vin/cv)+' canoni '+SF_AGG_T[cv]+', come da piano. '+
+    'Alla scadenza del vincolo il contratto si rinnova tacitamente di '+per+' in '+per+', al canone di '+eurC(can)+' IVA inclusa per '+per+' ('+eurC(net)+' + IVA'+(sp>0?', più '+eurC(sp)+' + IVA di spese di incasso':'')+'), dovuto all\'inizio di ogni periodo con lo stesso metodo di pagamento'+(cad===12?' (dal primo rinnovo il canone è annuale)':'')+
+    ', salvo disdetta scritta inviata con raccomandata A/R o PEC ('+SF_PEC+') almeno '+g+' giorni prima della scadenza del vincolo o del periodo in corso. '+
+    'La disdetta ha effetto alla scadenza del vincolo o del periodo in corso; i canoni del vincolo minimo restano comunque dovuti. '+
+    'Dal primo rinnovo il canone può essere aggiornato una volta l\'anno in base alla variazione dell\'indice ISTAT dei prezzi al consumo per le famiglie di operai e impiegati (FOI), con comunicazione scritta almeno 60 giorni prima dell\'applicazione; entro tale data il Cliente può disdire.';
+  if(((p.cli||{}).soggetto||'')==='privato') h+=' Se il Cliente è un consumatore restano salvi i diritti previsti dal Codice del Consumo (D.Lgs. 206/2005), compreso il recesso entro 14 giorni per i contratti conclusi a distanza o fuori dai locali commerciali.';
+  return h;
+}
+function sfTotHtml(p){
+  if(!sfAttivo(p)) return '';
+  var ab=p.abb||{}, cad=sfCad(p);
+  return '<div class="l sub sfpoi"><span>Dopo il vincolo di '+sfVincolo(p)+' mesi, fino a disdetta · '+SF_OGNI_T[cad]+'</span><span>'+eurC(netC(+ab.canC||0))+' <small class="sfnet">IVA incl. '+eurC(+ab.canC||0)+'</small></span></div>';
+}
+function sfDoc(c){
+  var on=sfAttivo(P) && P.pay.mode!=='noleggio', cl=$('clauseSF');
+  if(cl){ cl.classList.toggle('hide',!on); if(on) cl.innerHTML=sfClausola(P); }
+  if(on){ setText('vessText',VESS_CLASSICA_SF);
+    setText('deliveryNote','Vendita classica con abbonamento senza scadenza: vincolo minimo di '+sfVincolo(P)+' mesi, poi rinnovo tacito '+SF_OGNI_T[sfCad(P)]+' fino a disdetta. Gli importi del piano sono indicati IVA inclusa e con imponibile.'); }
+}
+
+/* ---- Stripe: abbonamento senza data di chiusura (modello 'continuo') ---- */
+function stripePianoSF(p,c){
+  var s=sfCalc(p,c), ab=p.abb||{}, pay=p.pay||{}, ko=function(m){ return {modello:'continuo', impC:c.impC, totaleC:c.totC, unaTantumC:0, primoC:0, ricorrenti:[], err:m}; };
+  if(s.err) return ko(s.err);
+  if(pay.ant && pay.ant.on) return ko('Con il pagamento digitale l\'abbonamento senza scadenza non ha anticipo: le voci una tantum si pagano con il primo canone.');
+  if(!sfPianoAuto(p,c)) return ko('Con il pagamento digitale il piano deve restare quello a canoni: premi «Ripristina il piano a canoni».');
+  if(s.una<0) return ko('Lo sconto sul totale supera le voci una tantum: con il pagamento digitale riducilo o applicalo sulle righe.');
+  return {modello:'continuo', impC:c.impC, totaleC:c.totC, unaTantumC:s.una, primoC:s.primo, err:'',
+    ricorrenti:[{nome:'Abbonamento senza scadenza', importoC:s.perV, intervallo:'month', ogni:s.cv, periodi:s.n}],
+    rinnovo:{ogni:s.cad, importoC:(+ab.canC||s.perR), vincolo:s.vin, preavviso:sfPreavviso(p)}};
+}
+function stripeHelpSF(pi){
+  var r=pi.rinnovo||{}, r0=pi.ricorrenti[0]||{};
+  return 'Dopo la firma il Cliente paga online, dal link ricevuto, il primo canone e le voci una tantum, con addebito diretto SEPA o con carta, sulla piattaforma di pagamento Stripe, e autorizza l\'addebito automatico dei canoni successivi con lo stesso metodo ('+(SF_OGNI_T[r0.ogni]||'')+' nel vincolo di '+r.vincolo+' mesi, poi '+(SF_OGNI_T[r.ogni]||'')+' fino alla disdetta). Il mandato SEPA è raccolto da Stripe al momento del pagamento.';
+}
+function renderStripeSF(c,pi){
+  var h='';
+  if(pi.err){ $('stripePlan').innerHTML=''; return; }
+  var r0=pi.ricorrenti[0], r=pi.rinnovo;
+  h+='<div class="sp-r"><span>'+(isPg()?'Subito, online':'Alla firma, online')+'</span><b>'+eurC(pi.primoC)+'</b></div>';
+  h+='<div class="sp-r sub"><span>'+(pi.unaTantumC>0?'canone 1 di '+r0.periodi+' e '+eurC(pi.unaTantumC)+' di voci una tantum':'canone 1 di '+r0.periodi)+'</span><b></b></div>';
+  h+='<div class="sp-r"><span>Poi '+(r0.periodi-1)+' canoni con addebito automatico, '+SF_OGNI_T[r0.ogni]+'</span><b>'+eurC(r0.importoC)+' × '+(r0.periodi-1)+'</b></div>';
+  h+='<div class="sp-r tot"><span>Totale ordine · vincolo di '+r.vincolo+' mesi</span><b>'+eurC(pi.totaleC)+'</b></div>';
+  h+='<div class="sp-r"><span>Dopo il vincolo, fino a disdetta</span><b><span class="no-i18n">'+eurC(r.importoC)+'</span> <span data-i18n-ctx="sf">'+SF_OGNI_T[r.ogni]+'</span></b></div>';
+  if(Math.max(pi.primoC,r.importoC)>SEPA_MAX_C) h+='<div class="sp-w">Un addebito supera 10.000 €, il limite di un singolo addebito SEPA: servirà la carta (se ammessa) oppure il bonifico.</div>';
+  h+='<div class="sp-n">Un link: il cliente paga il primo canone e attiva l\'addebito automatico. Nessuna data di chiusura: si ferma alla disdetta, registrata in Incassi e fatturazione → Rate. Il link nasce '+(isPg()?'all\'invio della richiesta':'all\'emissione e il cliente lo trova dopo la firma')+'.</div>';
+  $('stripePlan').innerHTML=h;
+}
+/* lp-pagamenti v4.36 sa creare l'abbonamento senza chiusura? (azione 'stato' → continuo:true). Con una versione
+   precedente l'abbonamento si chiuderebbe da solo alla fine del vincolo: il link non si crea. */
+var STRIPE_SF_OK=null;
+async function stripeSfOk(){
+  if(STRIPE_SF_OK===true) return true;
+  try{ var r=await SB.functions.invoke('lp-pagamenti',{body:{azione:'stato'}}); STRIPE_SF_OK=!!(r && !r.error && r.data && r.data.continuo); }catch(e){ STRIPE_SF_OK=false; }
+  return STRIPE_SF_OK;
+}
+async function preparaContinuo(id,p,c,manuale){
+  var pi=stripePianoSF(p,c); if(pi.err){ if(manuale) toast(pi.err); return null; }
+  if(!(await stripeSfOk())){ toast('Link non creato: l\'abbonamento senza scadenza richiede lp-pagamenti v4.36 su Supabase (Edge Functions).'); return null; }
+  var piano={modello:'continuo', impC:pi.impC, totaleC:pi.totaleC, unaTantumC:pi.unaTantumC, primoC:pi.primoC, ricorrenti:pi.ricorrenti, rinnovo:pi.rinnovo};
+  var r=await SB.rpc('pagamento_prepara',{p_doc:id, p_piano:piano});
+  if(r.error){ toast('Link di pagamento non preparato: '+r.error.message); return null; }
+  await loadPagamenti(); if(DOC && DOC.id===id) renderShPay(); if(manuale) toast('Link di pagamento pronto');
+  return r.data;
+}
+
+/* ---- dopo il vincolo: rinnovi calcolati, disdetta (tabella rinnovi, patch 3n) ---- */
+var RIN={}, RIN_OK=null;
+async function loadRinnovi(){
+  if(!(sbConnected&&SB)) return;
+  try{ var r=await SB.from('rinnovi').select('*');
+    if(r.error){ RIN_OK=false; return; } RIN_OK=true; RIN={}; (r.data||[]).forEach(function(x){ RIN[x.doc_id]=x; }); }catch(e){ RIN_OK=false; }
+}
+/* data di fine: la prima scadenza (del vincolo o di un rinnovo) che cade almeno «preavviso» giorni dopo la disdetta.
+   Le date si contano dall'inizio, come Stripe: mesi di calendario, ultimo giorno del mese se manca.
+   È il primo giorno non più coperto: l'ultimo giorno del contratto è il giorno prima. */
+function sfFine(inizio,vin,cad,preavviso,richiesta){
+  if(!isoOk(inizio) || !isoOk(richiesta)) return '';
+  var minimo=isoAdd(richiesta,+preavviso||0);
+  for(var k=0;k<600;k++){ var b=isoAddMonths(inizio,vin+k*cad); if(b>=minimo) return b; }
+  return '';
+}
+function sfCont(v){ var x=v.x; return !!(x && x.piano && x.piano.modello==='continuo' && x.stato!=='annullato'); }
+/* inizio del contratto: Stripe = primo pagamento (ancora dell'abbonamento); altrimenti la data della prima scadenza del piano */
+function sfInfo(v){
+  var p=v.p||{}; if(!sfAttivo(p) || (p.pay||{}).mode==='noleggio') return null;
+  var c=rateTot(v.r); if(!c) return null;
+  var ab=p.abb||{}, cad=sfCad(p), cv=sfCadVinc(p), vin=sfVincolo(p), s0=c.sched||[], x=sfCont(v)?v.x:null, inizio='';
+  if(x){ var sa=(x.abbonamento||{}); inizio=(''+(sa.inizio||'')).slice(0,10);
+    if(!isoOk(inizio)){ var b0=(''+(x.created_at||'')).slice(0,10), bf=(''+(dataFirmaDoc(v.r)||'')).slice(0,10); inizio=(bf>b0?bf:b0)||(''+(v.r.data||oggiIso())).slice(0,10); } }
+  else inizio=(s0[0] && isoOk(s0[0].date))?s0[0].date:(''+(v.r.data||'')).slice(0,10);
+  var rin=RIN[v.r.id]||null, fine=(rin && isoOk(rin.fine))?rin.fine:'';
+  return {cad:cad, cv:cv, vin:vin, n:vin/cv, inizio:inizio, vincFine:isoAddMonths(inizio,vin), fine:fine, rin:rin, preavviso:sfPreavviso(p),
+    canC:(x && x.piano && x.piano.rinnovo && +x.piano.rinnovo.importoC)||(+ab.canC||0), vincC:c.totC, n0:s0.length, x:x};
+}
+/* periodi di rinnovo fino alla disdetta o all'orizzonte (oggi + 12 mesi, sempre almeno il prossimo) */
+function sfRinnovi(R){
+  var out=[], lim=isoAddMonths(oggiIso(),SF_ORIZZ);
+  for(var k=1;k<=240;k++){ var d=isoAddMonths(R.inizio,R.vin+(k-1)*R.cad);
+    if(R.fine && d>=R.fine) break; if(d>lim && out.length) break; out.push({k:k, date:d, amtC:R.canC}); }
+  return out;
+}
+/* voce di Incassi con i rinnovi maturati: incVoce (funzione protetta) resta com'è, si corregge qui */
+function incVoceX(r){
+  var v=incVoce(r); try{ sfVoce(v); }catch(e){ console.warn('rinnovi',r.numero,e); } return v;
+}
+function sfVoce(v){
+  if(v.stato==='chiuso') return;
+  var R=sfInfo(v); if(!R) return; v._sf=R;
+  var oggi=oggiIso();
+  if(!R.x){
+    var mat=sfRinnovi(R).filter(function(q){ return q.date<=oggi; }), dov=mat.reduce(function(a,q){ return a+q.amtC; },0);
+    if(dov>0){
+      var tot=R.vincC+dov; v.tot=tot;
+      if((v.inc||0)<tot){
+        if(v.stato==='incassato'){ v.stato='aperto'; v.k='parziale'; v.lab=INC_STATI.parziale; }
+        v.dovuto=Math.max(0,tot-(v.inc||0));
+        if((v.inc||0)>=R.vincC && !v.quotaMan){ var cum=R.vincC; for(var i=0;i<mat.length;i++){ cum+=mat[i].amtC; if(cum>(v.inc||0)){ v.scad=mat[i].date; break; } } }
+        v.scaduto=v.stato==='aperto' && !!v.scad && v.scad<oggi;
+      }
+    }
+  } else {
+    var ab=R.x.abbonamento||{};
+    if(R.x.stato==='pagato'){ v.lab='Senza scadenza · '+(+ab.pagati||0)+' canoni pagati'; if(ab.stato==='insoluto'){ v.lab='Canone non pagato'; if((+ab.pagati||0)>=R.n) v.dovuto=R.canC; } }
+  }
+  sfRate(v);
+}
+/* rate e scadenze del contratto senza scadenza: vincolo (come rateDi) + rinnovi. Il risultato resta in v._rate,
+   così ogni chiamata successiva a rateDi (funzione protetta) restituisce l'elenco completo. */
+function sfRate(v){
+  var R=v._sf; if(!R) return rateDi(v);
+  if(v._sfOk) return v._rate; v._sfOk=true;
+  var oggi=oggiIso(), out, ren=sfRinnovi(R);
+  if(R.x){
+    var x=R.x, pz=x.piano||{}, ab=x.abbonamento||{}, r0=(pz.ricorrenti||[])[0]||{}, pag=+ab.pagati||0, chiuso=ab.stato==='concluso'||ab.stato==='interrotto';
+    var lista=[], n=R.n;
+    for(var k=0;k<n;k++) lista.push({date:isoAddMonths(R.inizio,k*R.cv), amtC:k===0?(+pz.primoC||+r0.importoC||0):(+r0.importoC||0),
+      label:'Canone '+(k+1)+' di '+n, nota:k===0 && (+pz.unaTantumC)>0?'con le voci una tantum':''});
+    ren.forEach(function(q){ lista.push({date:q.date, amtC:q.amtC, label:'Rinnovo '+q.k+' · '+SF_PER_T[R.cad], nota:''}); });
+    out=lista.map(function(q,k){ var st;
+      if(k<pag) st='pagata';
+      else if(k===pag && ab.stato==='insoluto') st='insoluta';
+      else if(k===0 && x.stato==='fallito') st='insoluta';
+      else if(k===0 && v.stato==='elaborazione') st='elaborazione';
+      else if(chiuso || k===0) st=rateStatoData(q.date,oggi);
+      else st='automatica';
+      return {i:k, n:lista.length, label:q.label, nota:q.nota, date:q.date, amtC:q.amtC, pagC:st==='pagata'?q.amtC:0, resC:st==='pagata'?0:q.amtC, st:st, stripe:true, sfRin:k>=n?k-n+1:0};
+    });
+  } else {
+    var base=rateDi(v).slice(), extra=Math.max(0,(+((v.y||{}).incassato_c)||0)-R.vincC);
+    out=base;
+    ren.forEach(function(q){ var pg=Math.min(q.amtC,extra), res=q.amtC-pg; extra-=pg;
+      out.push({i:R.n0+q.k-1, n:R.n0+ren.length, label:'Rinnovo '+q.k+' · '+SF_PER_T[R.cad], nota:'', date:q.date, amtC:q.amtC, pagC:pg, resC:res,
+        st:res<=0?'pagata':rateStatoData(q.date,oggi), stripe:false, sfRin:q.k}); });
+  }
+  var sol=((v.y||{}).solleciti)||[], lq=PAGQ[v.r.id]||{}, cum=0;
+  out.forEach(function(q,j){ q.v=v; q.j=j; q.msg=sol.filter(function(m){ return m.quota===q.i; }); cum+=q.amtC; q.copC=cum;
+    if(!q.stripe){ q.ql=lq[q.i]||null; if(q.ql && q.ql.stato==='in_elaborazione' && q.resC>0) q.st='elaborazione'; } });
+  if(R.x){ var ev=(R.x.eventi||[]).slice().reverse(), d0=function(s){ return (''+(s||'')).slice(0,10); },
+      primo=ev.filter(function(e){ return /^checkout\.session\.(completed|async_payment_succeeded)$/.test(e.tipo); }).map(function(e){ return d0(e.at); }),
+      cic=ev.filter(function(e){ return e.tipo==='invoice.paid'; }).map(function(e){ return d0(e.at); }),
+      met=R.x.metodo==='card'?'Carta (Stripe)':R.x.metodo==='sepa_debit'?'Addebito SEPA (Stripe)':'Stripe';
+    out.forEach(function(q){ if(q.pagC<=0) return; q.met=met; q.il=(q.i===0?(primo[primo.length-1]||d0(R.x.incassato_il)):cic[q.i-1])||q.date; }); }
+  else ratePagateIl(v,out);
+  v._rate=out; return out;
+}
+/* testo breve dello stato del contratto */
+function sfStatoTxt(R){
+  if(!R) return '';
+  if(R.fine) return 'Disdetto · ultimo giorno '+isoFmt(isoAdd(R.fine,-1));
+  return R.vincFine>oggiIso() ? 'Senza scadenza · vincolo fino al '+isoFmt(isoAdd(R.vincFine,-1)) : 'Senza scadenza · in rinnovo '+SF_OGNI_T[R.cad];
+}
+/* chi registra la disdetta: amministratori e autore del documento (decisione del 16/12; lo controlla anche il database) */
+function sfPuoDisdire(v){ return !!(USER && (isAdmin() || v.r.owner===USER.id)); }
+function sfAzioni(v){
+  var R=v._sf; if(!R) return '';
+  var id=esc(v.r.id), h='<span class="sfstato'+(R.fine?' on':'')+'">'+esc(sfStatoTxt(R))+'</span>';
+  if(RIN_OK===false) return h;
+  if(!R.fine && sfPuoDisdire(v)) h+='<button type="button" class="tb ghost dark" onclick="sfDisdetta(\''+id+'\')">'+esc(T('Registra disdetta'))+'</button>';
+  if(R.fine && isAdmin()) h+='<button type="button" class="tb ghost dark" onclick="sfDisdettaAnnulla(\''+id+'\')">'+esc(T('Annulla disdetta'))+'</button>';
+  if(R.fine && R.x && R.rin && !(R.rin.stripe && R.rin.stripe.ok) && isTeam()) h+='<button type="button" class="tb ghost dark" onclick="sfStripeApplica(\''+id+'\')">'+esc(T('Applica su Stripe'))+'</button>';
+  return h;
+}
+var SF_DIS=null;
+function sfDisPrev(){
+  var d=($('sfDisData')||{}).value||'', o=SF_DIS; if(!o) return;
+  var f=sfFine(o.R.inizio,o.R.vin,o.R.cad,o.R.preavviso,d), el=$('sfDisFine');
+  if(el) el.innerHTML=f?'<span>Ultimo giorno del contratto:</span> <b class="no-i18n">'+esc(isoFmt(isoAdd(f,-1)))+'</b>. <span>'+(f>o.R.vincFine?'Dopo il vincolo: si rispettano il preavviso di '+o.R.preavviso+' giorni e la fine del periodo.':'È la fine del vincolo minimo.')+'</span>'+(o.R.x?' <span>Su Stripe l\'ultimo addebito è quello del periodo che finisce in quella data.</span>':'')
+    :'<span>Indica la data in cui è arrivata la disdetta.</span>';
+}
+async function sfDisdetta(id){
+  var v=vocePerId(id); if(!v || !v._sf){ toast('Documento non trovato'); return; }
+  var R=v._sf; if(!sfPuoDisdire(v)){ toast('La disdetta la registrano gli amministratori o l\'autore del documento'); return; }
+  SF_DIS={R:R, v:v};
+  var h='<p class="pltxt"><b class="no-i18n">'+esc(v.r.numero||'')+' · '+esc(v.r.cliente||'')+'</b><span>Abbonamento senza scadenza · vincolo di '+R.vin+' mesi, poi '+esc(SF_OGNI_T[R.cad])+' · preavviso '+R.preavviso+' giorni</span></p>'+
+    '<label class="sffld"><span>Data in cui è arrivata la disdetta (PEC o raccomandata)</span><input class="box" type="date" id="sfDisData" value="'+oggiIso()+'" max="'+oggiIso()+'" oninput="sfDisPrev()"></label>'+
+    '<label class="sffld"><span>Nota (facoltativa)</span><input class="box" id="sfDisNota" maxlength="300" placeholder="Es. PEC del cliente, protocollo"></label>'+
+    '<p class="sfmnote" id="sfDisFine"></p>';
+  var attesa=plChiedi(h,{titolo:'Registra la disdetta', ok:'Registra'}); sfDisPrev();
+  var ok=await attesa;
+  if(!ok){ SF_DIS=null; return; }
+  var d=($('sfDisData')||{}).value||'', nota=(($('sfDisNota')||{}).value||'').trim(); SF_DIS=null;
+  if(!isoOk(d) || d>oggiIso()){ toast('Data della disdetta non valida'); return; }
+  var fine=sfFine(R.inizio,R.vin,R.cad,R.preavviso,d);
+  var r=await SB.rpc('rinnovo_disdetta',{p_doc:id, p_richiesta:d, p_fine:fine, p_nota:nota});
+  if(r.error){ toast(/rinnovo_disdetta|schema cache|function/i.test(r.error.message||'')?'Serve la patch 3n sul database':'Disdetta non registrata: '+r.error.message); return; }
+  if(r.data) RIN[id]=r.data;
+  toast('Disdetta registrata: il contratto termina il '+isoFmt(isoAdd(fine,-1)));
+  if(R.x) await sfStripeApplica(id,true);
+  await loadRinnovi(); renderSezione(); renderPayKpi();
+}
+async function sfDisdettaAnnulla(id){
+  var v=vocePerId(id); if(!v || !v._sf || !isAdmin()) return;
+  var h='<p class="pltxt"><b class="no-i18n">'+esc(v.r.numero||'')+' · '+esc(v.r.cliente||'')+'</b><span>'+esc(sfStatoTxt(v._sf))+'</span></p>'+
+    '<label class="sffld"><span>Motivo</span><input class="box" id="sfAnnMot" maxlength="300" placeholder="Es. disdetta ritirata dal cliente, registrata per errore"></label>'+
+    '<p class="sfmnote">Il contratto torna a rinnovarsi fino a una nuova disdetta.'+(v._sf.x?' Su Stripe si toglie la data di chiusura.':'')+'</p>';
+  if(!(await plChiedi(h,{titolo:'Annulla la disdetta', ok:'Annulla la disdetta'}))) return;
+  var mot=(($('sfAnnMot')||{}).value||'').trim();
+  var r=await SB.rpc('rinnovo_disdetta_annulla',{p_doc:id, p_motivo:mot});
+  if(r.error){ toast('Non annullata: '+r.error.message); return; }
+  if(r.data) RIN[id]=r.data;
+  toast('Disdetta annullata');
+  if(v._sf.x) await sfStripeApplica(id,true);
+  await loadRinnovi(); renderSezione(); renderPayKpi();
+}
+async function sfStripeApplica(id,quiet){
+  var r=null, e='';
+  try{ r=await SB.functions.invoke('lp-pagamenti',{body:{azione:'disdetta', doc:id}}); if(r.error) e=r.error.message||'errore'; else if(r.data && r.data.error) e=r.data.error; }catch(x){ e=x.message||String(x); }
+  if(e){ toast('Stripe non aggiornato ('+e+'): riprova con «Applica su Stripe»'); return false; }
+  if(!quiet) toast('Stripe aggiornato'); else toast(r.data && r.data.fine ? 'Disdetta registrata anche su Stripe: ultimo addebito prima del '+isoFmt(r.data.fine) : 'Stripe aggiornato');
+  await loadPagamenti(); await loadRinnovi(); renderSezione();
+  return true;
+}
+/* assistenza: una riga Update & Supporto senza scadenza copre fino alla disdetta (data convenzionale nelle coperture) */
+var SF_SEMPRE='9999-12-31';
+function sfAl(rec,r,al){
+  var p=(rec&&rec.payload)||{};
+  if(!rigaSF(r) || !sfAttivo(p) || (p.pay||{}).mode==='noleggio') return al;
+  var rin=RIN[rec.id]; return (rin && isoOk(rin.fine)) ? isoAdd(rin.fine,-1) : SF_SEMPRE;
+}
+/* Incassi → Abbonamenti: una voce per il contratto senza scadenza */
+function sfAbb(v,st){
+  var R=v._sf, p=v.p||{}, oggi=oggiIso(), x=R.x, ab=(x&&x.abbonamento)||{};
+  var nomi=sfIdx(p).map(function(i){ return ((p.sw[i]||{}).nome||'').trim(); }).filter(Boolean);
+  var al=R.fine?isoAdd(R.fine,-1):'', k;
+  if(al && al<oggi) k='concluso';
+  else if(x && ab.stato==='insoluto') k='insoluto';
+  else if(!x && (v._rate||[]).some(function(q){ return q.st==='scaduta'; })) k='insoluto';
+  else k=R.inizio>oggi?'avvio':(al && isoDiff(oggi,al)<=ASS_SOGLIA)?'rinnovo':'attivo';
+  return {v:v, tipo:x?'stripe':'sf', nome:(nomi.join(', ')||'Abbonamento')+' · senza scadenza', dal:R.inizio, al:al||isoAdd(R.vincFine,-1),
+    meseC:Math.round(R.canC/R.cad), canC:R.canC, per:SF_PER_T[R.cad], pagati:+ab.pagati||0, periodi:0, mesi:R.vin, k:k, rate:v._rate,
+    sf:true, sfq:sfStatoTxt(R), sfp:x?((+ab.pagati||0)+' canoni pagati'):('vincolo '+R.vin+' mesi, poi '+SF_OGNI_T[R.cad])};
+}
+if(typeof ABB_TIPO_T!=='undefined') ABB_TIPO_T.sf='Abbonamento senza scadenza';
+/* testo del messaggio con il link (WhatsApp, email) */
+function sfLinkTesto(pz,b){
+  var r0=(pz.ricorrenti||[])[0]||{}, r=pz.rinnovo||{};
+  return 'Al pagamento online verranno addebitati '+b+eurC(pz.primoC)+b+' (primo canone'+((+pz.unaTantumC)>0?' e voci una tantum':'')+'); i successivi '+(r0.periodi-1)+' canoni da '+eurC(r0.importoC)+' saranno addebitati in automatico '+(SF_OGNI_T[r0.ogni]||'')+
+    '. Dopo il vincolo di '+r.vincolo+' mesi l\'abbonamento continua a '+eurC(r.importoC)+' '+(SF_OGNI_T[r.ogni]||'')+', fino alla disdetta.';
+}
+/* link creato da Incassi dopo la firma (qualunque metodo scelto nel documento) */
+async function sfIncLink(v,o){
+  o=o||{};
+  var p=migrate(clone(v.r.payload)), c=computeAll(p), pi=stripePianoSF(p,c);
+  if(pi.err){ toast(pi.err); return null; }
+  var r0=pi.ricorrenti[0], r=pi.rinnovo, met=(p.pay||{}).method;
+  var h='<p class="pltxt"><b class="no-i18n">'+esc(v.r.numero||'')+' · '+esc(v.r.cliente||'')+'</b><span>Abbonamento senza scadenza</span></p><div class="plrows">'+
+    '<div><span>Al pagamento online</span><b>'+eurC(pi.primoC)+'</b><small>primo canone'+(pi.unaTantumC>0?' e '+eurC(pi.unaTantumC)+' di voci una tantum':'')+'</small></div>'+
+    '<div><span>Poi '+(r0.periodi-1)+' canoni automatici</span><b>'+eurC(r0.importoC)+'</b><small>'+esc(SF_OGNI_T[r0.ogni])+', fino alla fine del vincolo</small></div>'+
+    '<div class="tot"><span>Totale del vincolo</span><b>'+eurC(pi.totaleC)+'</b><small>uguale al totale del documento</small></div>'+
+    '<div><span>Dopo il vincolo</span><b>'+eurC(r.importoC)+'</b><small>'+esc(SF_OGNI_T[r.ogni])+', fino alla disdetta</small></div></div>'+
+    '<p class="note">Il cliente sceglie addebito SEPA'+((IMP.stripe&&IMP.stripe.carta!==false)?' o carta':'')+'. I canoni partono dal giorno del pagamento.</p>'+
+    (met && met!=='stripe' ? '<p class="note">Nel documento il metodo è '+esc(METODI_T[met]||met)+': il link è un\'alternativa e il documento firmato non cambia.</p>' : '');
+  if(!(await plChiedi(h,{titolo:'Crea il link dell\'abbonamento', ok:'Crea il link'}))) return null;
+  var tok=await preparaContinuo(v.r.id,p,c,true);
+  renderSezione(); renderPayKpi();
+  if(!tok || o.noCom) return tok;
+  var nv=incVoci().filter(function(q){ return q.r.id===v.r.id; })[0]; if(nv) comApri(nv,'link');
+  return tok;
+}
+
+/* v4.36: testi dell'abbonamento senza scadenza (EN, TR, DE). Il cliente (link, PDF, portale) resta in italiano.
+   «Senza scadenza» nel menu della riga ha il suo contesto (data-i18n-ctx="sf"): nel resto dell'app la stessa parola
+   vuol dire «senza data di pagamento». Frasi con numeri e date: modelli in I18N_RX. */
+(function(){
+  var N={
+    "Abbonamento senza scadenza":["Subscription with no end date","Süresiz abonelik","Abonnement ohne Enddatum"],
+    "vincolo minimo, poi rinnovo tacito fino a disdetta":["minimum term, then automatic renewal until cancelled","asgari süre, ardından fesih bildirimine kadar otomatik yenileme","Mindestlaufzeit, danach stillschweigende Verlängerung bis zur Kündigung"],
+    "Vincolo minimo":["Minimum term","Asgari süre","Mindestlaufzeit"],
+    "Cadenza dei canoni":["Billing frequency","Ödeme sıklığı","Zahlungsrhythmus"],
+    "Mensile":["Monthly","Aylık","Monatlich"],
+    "Bimestrale":["Every 2 months","İki ayda bir","Zweimonatlich"],
+    "Trimestrale":["Quarterly","Üç ayda bir","Vierteljährlich"],
+    "Preavviso di disdetta":["Notice period","Fesih bildirim süresi","Kündigungsfrist"],
+    "Preavviso di disdetta in giorni":["Notice period in days","Gün olarak fesih bildirim süresi","Kündigungsfrist in Tagen"],
+    "Canone nel vincolo":["Fee during the minimum term","Asgari süre boyunca ücret","Gebühr in der Mindestlaufzeit"],
+    "Dopo il vincolo, fino a disdetta":["After the minimum term, until cancelled","Asgari süreden sonra, fesihe kadar","Nach der Mindestlaufzeit, bis zur Kündigung"],
+    "Piano di pagamento modificato a mano":["Payment plan edited manually","Ödeme planı elle değiştirildi","Zahlungsplan manuell geändert"],
+    "Ripristina il piano a canoni":["Restore the instalment plan","Taksit planını geri yükle","Ratenplan wiederherstellen"],
+    "Senza scadenza annuale":["No end date, annual","Süresiz, yıllık","Ohne Enddatum, jährlich"],
+    "bimestre":["two months","iki ay","zwei Monate"],
+    "trimestre":["quarter","üç ay","Quartal"],
+    "Totale del documento = valore del vincolo minimo.":["Document total = value of the minimum term.","Belge toplamı = asgari sürenin değeri.","Dokumentsumme = Wert der Mindestlaufzeit."],
+    "Nel vincolo il cliente paga a mesi; dal primo rinnovo il canone è annuale (12 mensilità).":["During the minimum term the customer pays monthly; from the first renewal the fee is annual (12 monthly fees).","Asgari süre boyunca müşteri aylık öder; ilk yenilemeden itibaren ücret yıllıktır (12 aylık ücret).","In der Mindestlaufzeit zahlt der Kunde monatlich; ab der ersten Verlängerung ist die Gebühr jährlich (12 Monatsgebühren)."],
+    "Abbonamento senza scadenza: solo con la vendita classica. Il noleggio operativo ha già la sua durata e il suo rinnovo.":["Subscription with no end date: only with a standard sale. The operating lease already has its own term and renewal.","Süresiz abonelik: yalnızca klasik satışta. Operasyonel kiralamanın kendi süresi ve yenilemesi vardır.","Abonnement ohne Enddatum: nur beim klassischen Verkauf. Die Miete hat bereits eigene Laufzeit und Verlängerung."],
+    "Le righe senza scadenza non hanno un importo.":["The rows with no end date have no amount.","Süresiz satırların tutarı yok.","Die Zeilen ohne Enddatum haben keinen Betrag."],
+    "Le righe «Annuale senza scadenza» richiedono la cadenza annuale.":["«No end date, annual» rows require annual billing.","«Süresiz, yıllık» satırlar yıllık ödeme sıklığı gerektirir.","Zeilen «Ohne Enddatum, jährlich» erfordern jährliche Zahlung."],
+    "Lo sconto sul totale supera le voci una tantum e il primo canone: riducilo o applicalo sulle righe.":["The discount on the total exceeds the one-off items and the first fee: reduce it or apply it to the rows.","Toplam indirim tek seferlik kalemleri ve ilk ücreti aşıyor: azaltın veya satırlara uygulayın.","Der Rabatt auf die Summe übersteigt die einmaligen Posten und die erste Gebühr: verringern oder auf die Zeilen anwenden."],
+    "Con il pagamento digitale l'abbonamento senza scadenza non ha anticipo: le voci una tantum si pagano con il primo canone.":["With digital payment the subscription has no down payment: one-off items are paid with the first fee.","Dijital ödemede süresiz aboneliğin peşinatı yoktur: tek seferlik kalemler ilk ücretle ödenir.","Bei digitaler Zahlung hat das Abonnement keine Anzahlung: Einmalposten werden mit der ersten Gebühr bezahlt."],
+    "Con il pagamento digitale il piano deve restare quello a canoni: premi «Ripristina il piano a canoni».":["With digital payment the plan must stay the instalment plan: press «Restore the instalment plan».","Dijital ödemede plan taksit planı olarak kalmalı: «Taksit planını geri yükle»ye basın.","Bei digitaler Zahlung muss der Ratenplan bleiben: «Ratenplan wiederherstellen» drücken."],
+    "Lo sconto sul totale supera le voci una tantum: con il pagamento digitale riducilo o applicalo sulle righe.":["The discount on the total exceeds the one-off items: with digital payment reduce it or apply it to the rows.","Toplam indirim tek seferlik kalemleri aşıyor: dijital ödemede azaltın veya satırlara uygulayın.","Der Rabatt auf die Summe übersteigt die Einmalposten: bei digitaler Zahlung verringern oder auf die Zeilen anwenden."],
+    "Registra disdetta":["Record cancellation","Feshi kaydet","Kündigung erfassen"],
+    "Annulla disdetta":["Undo cancellation","Feshi geri al","Kündigung aufheben"],
+    "Applica su Stripe":["Apply on Stripe","Stripe'ta uygula","In Stripe anwenden"],
+    "Registra la disdetta":["Record the cancellation","Feshi kaydet","Kündigung erfassen"],
+    "Annulla la disdetta":["Undo the cancellation","Feshi geri al","Kündigung aufheben"],
+    "Data in cui è arrivata la disdetta (PEC o raccomandata)":["Date the cancellation arrived (certified email or registered letter)","Fesih bildiriminin geldiği tarih (PEC veya iadeli taahhütlü mektup)","Eingangsdatum der Kündigung (PEC oder Einschreiben)"],
+    "Es. PEC del cliente, protocollo":["E.g. customer's certified email, reference","Örn. müşterinin PEC'i, protokol","z. B. PEC des Kunden, Aktenzeichen"],
+    "Es. disdetta ritirata dal cliente, registrata per errore":["E.g. withdrawn by the customer, recorded by mistake","Örn. müşteri geri çekti, yanlışlıkla kaydedildi","z. B. vom Kunden zurückgezogen, irrtümlich erfasst"],
+    "Ultimo giorno del contratto:":["Last day of the contract:","Sözleşmenin son günü:","Letzter Vertragstag:"],
+    "È la fine del vincolo minimo.":["It is the end of the minimum term.","Asgari sürenin sonudur.","Das ist das Ende der Mindestlaufzeit."],
+    "Su Stripe l'ultimo addebito è quello del periodo che finisce in quella data.":["On Stripe the last charge is the one for the period ending on that date.","Stripe'ta son tahsilat, o tarihte biten döneme aittir.","In Stripe ist die letzte Abbuchung die des Zeitraums, der an diesem Datum endet."],
+    "Indica la data in cui è arrivata la disdetta.":["Enter the date the cancellation arrived.","Fesih bildiriminin geldiği tarihi girin.","Gib das Eingangsdatum der Kündigung an."],
+    "Il contratto torna a rinnovarsi fino a una nuova disdetta.":["The contract renews again until a new cancellation.","Sözleşme yeni bir fesihe kadar yeniden yenilenir.","Der Vertrag verlängert sich wieder bis zu einer neuen Kündigung."],
+    "Su Stripe si toglie la data di chiusura.":["On Stripe the end date is removed.","Stripe'ta bitiş tarihi kaldırılır.","In Stripe wird das Enddatum entfernt."],
+    "Disdetta annullata":["Cancellation undone","Fesih geri alındı","Kündigung aufgehoben"],
+    "Stripe aggiornato":["Stripe updated","Stripe güncellendi","Stripe aktualisiert"],
+    "Serve la patch 3n sul database":["Patch 3n is needed on the database","Veritabanında yama 3n gerekli","Patch 3n in der Datenbank erforderlich"],
+    "Data della disdetta non valida":["Invalid cancellation date","Geçersiz fesih tarihi","Ungültiges Kündigungsdatum"],
+    "La disdetta la registrano gli amministratori o l'autore del documento":["Cancellations are recorded by administrators or the document's author","Fesihleri yöneticiler veya belgenin yazarı kaydeder","Kündigungen erfassen Administratoren oder der Ersteller des Dokuments"],
+    "Link non creato: l'abbonamento senza scadenza richiede lp-pagamenti v4.36 su Supabase (Edge Functions).":["Link not created: the subscription with no end date requires lp-pagamenti v4.36 on Supabase (Edge Functions).","Bağlantı oluşturulmadı: süresiz abonelik Supabase'de lp-pagamenti v4.36 gerektirir (Edge Functions).","Link nicht erstellt: das Abonnement ohne Enddatum erfordert lp-pagamenti v4.36 in Supabase (Edge Functions)."],
+    "con le voci una tantum":["with the one-off items","tek seferlik kalemlerle","mit den Einmalposten"],
+    "Crea il link dell'abbonamento":["Create the subscription link","Abonelik bağlantısını oluştur","Abonnement-Link erstellen"],
+    "Al pagamento online":["At online payment","Çevrimiçi ödemede","Bei der Online-Zahlung"],
+    "Totale del vincolo":["Total of the minimum term","Asgari süre toplamı","Summe der Mindestlaufzeit"],
+    "Dopo il vincolo":["After the minimum term","Asgari süreden sonra","Nach der Mindestlaufzeit"],
+    "uguale al totale del documento":["equal to the document total","belge toplamına eşit","gleich der Dokumentsumme"],
+    "fino alla fine del vincolo":["until the end of the minimum term","asgari sürenin sonuna kadar","bis zum Ende der Mindestlaufzeit"],
+    "fino alla disdetta":["until cancelled","fesihe kadar","bis zur Kündigung"],
+    "I canoni partono dal giorno del pagamento.":["Fees start on the payment day.","Ücretler ödeme gününden başlar.","Die Gebühren beginnen am Zahlungstag."],
+    "Un link: il cliente paga il primo canone e attiva l'addebito automatico. Nessuna data di chiusura: si ferma alla disdetta, registrata in Incassi e fatturazione → Rate. Il link nasce all'emissione e il cliente lo trova dopo la firma.":["One link: the customer pays the first fee and activates automatic debit. No end date: it stops at the cancellation, recorded in Collections and invoicing → Instalments. The link is created at issue and the customer finds it after signing.","Tek bağlantı: müşteri ilk ücreti öder ve otomatik tahsilatı başlatır. Bitiş tarihi yok: Tahsilat ve faturalama → Taksitler'de kaydedilen fesihte durur. Bağlantı düzenlemede oluşur ve müşteri imzadan sonra bulur.","Ein Link: Der Kunde zahlt die erste Gebühr und aktiviert die automatische Abbuchung. Kein Enddatum: Sie endet mit der Kündigung, erfasst unter Inkasso und Rechnungen → Raten. Der Link entsteht bei der Ausstellung, der Kunde findet ihn nach der Unterschrift."],
+    "Un link: il cliente paga il primo canone e attiva l'addebito automatico. Nessuna data di chiusura: si ferma alla disdetta, registrata in Incassi e fatturazione → Rate. Il link nasce all'invio della richiesta.":["One link: the customer pays the first fee and activates automatic debit. No end date: it stops at the cancellation, recorded in Collections and invoicing → Instalments. The link is created when the request is sent.","Tek bağlantı: müşteri ilk ücreti öder ve otomatik tahsilatı başlatır. Bitiş tarihi yok: Tahsilat ve faturalama → Taksitler'de kaydedilen fesihte durur. Bağlantı talep gönderildiğinde oluşur.","Ein Link: Der Kunde zahlt die erste Gebühr und aktiviert die automatische Abbuchung. Kein Enddatum: Sie endet mit der Kündigung, erfasst unter Inkasso und Rechnungen → Raten. Der Link entsteht beim Senden der Anfrage."],
+    "Vincolo minimo: si cambia nel riquadro «Abbonamento senza scadenza» delle condizioni di pagamento":["Minimum term: change it in the «Subscription with no end date» box","Asgari süre: «Süresiz abonelik» kutusundan değiştirilir","Mindestlaufzeit: im Feld «Abonnement ohne Enddatum» ändern"]
+  };
+  N[VESS_CLASSICA_SF]=["Pursuant to articles 1341 and 1342 of the Italian Civil Code, the Customer declares to have read and specifically approves the clauses concerning: art. 1 (limitations of the supplier's liability for software), art. 2 (retention of title to hardware), art. 3 (exclusive jurisdiction of the Court of Milan) and art. 4 (subscription with no end date: minimum term, automatic renewal, notice period and cancellation method, minimum-term fees due even in case of early withdrawal, ISTAT adjustment of the fee).",
+    "Müşteri, İtalyan Medeni Kanunu'nun 1341 ve 1342. maddeleri uyarınca şu maddeleri okuduğunu ve özellikle onayladığını beyan eder: madde 1 (yazılım için tedarikçi sorumluluğunun sınırları), madde 2 (donanım üzerinde mülkiyetin saklı tutulması), madde 3 (Milano Mahkemesi'nin münhasır yetkisi) ve madde 4 (süresiz abonelik: asgari süre, otomatik yenileme, fesih bildirim süresi ve şekli, erken fesihte de ödenecek asgari süre ücretleri, ücretin ISTAT'a göre güncellenmesi).",
+    "Gemäß Art. 1341 und 1342 des italienischen Zivilgesetzbuchs erklärt der Kunde, die Klauseln gelesen zu haben und ausdrücklich zu genehmigen zu: Art. 1 (Haftungsbeschränkungen des Lieferanten für Software), Art. 2 (Eigentumsvorbehalt an der Hardware), Art. 3 (ausschließlicher Gerichtsstand Mailand) und Art. 4 (Abonnement ohne Enddatum: Mindestlaufzeit, stillschweigende Verlängerung, Kündigungsfrist und -form, Gebühren der Mindestlaufzeit auch bei vorzeitigem Rücktritt geschuldet, ISTAT-Anpassung der Gebühr)."];
+  for(var k in N){ var a=I18N[k]; if(!a) I18N[k]=N[k]; else { for(var i=0;i<3;i++) if(a[i]==null) a[i]=N[k][i]; } }
+  var OG={'ogni mese':['every month','her ay','jeden Monat'],'ogni 2 mesi':['every 2 months','2 ayda bir','alle 2 Monate'],'ogni 3 mesi':['every 3 months','3 ayda bir','alle 3 Monate'],'ogni anno':['every year','her yıl','jedes Jahr']};
+  var PER={mese:['month','ay','Monat'],bimestre:['two months','iki ay','zwei Monate'],trimestre:['quarter','üç ay','Quartal'],anno:['year','yıl','Jahr']};
+  /* «ogni mese», «ogni 3 mesi»…: solo nel loro contesto (come frammenti cambierebbero frasi già tradotte) */
+  I18N_CTX.sf={'Senza scadenza':['No end date','Süresiz','Ohne Enddatum']}; for(var o in OG) I18N_CTX.sf[o]=OG[o];
+  var og=function(s,i){ return (OG[s]||[s,s,s])[i]; }, OGRX='(ogni mese|ogni 2 mesi|ogni 3 mesi|ogni anno)';
+  I18N_RX.push(
+    [new RegExp('^fino al (\\d{2}/\\d{2}/\\d{4})$'),'until $1','$1 tarihine kadar','bis $1'],
+    [new RegExp('^Rinnovo (\\d+) · (mese|bimestre|trimestre|anno)$'),function(m){ return 'Renewal '+m[1]+' · '+PER[m[2]][0]; },function(m){ return 'Yenileme '+m[1]+' · '+PER[m[2]][1]; },function(m){ return 'Verlängerung '+m[1]+' · '+PER[m[2]][2]; }],
+    [new RegExp('^Canone (\\d+) di (\\d+) e voci una tantum$'),'Fee $1 of $2 and one-off items','Ücret $1/$2 ve tek seferlik kalemler','Gebühr $1 von $2 und Einmalposten'],
+    [new RegExp('^canone 1 di (\\d+) e (€ [\\d.,]+) di voci una tantum$'),'fee 1 of $1 and $2 of one-off items','ücret 1/$1 ve $2 tek seferlik kalem','Gebühr 1 von $1 und $2 Einmalposten'],
+    [new RegExp('^canone 1 di (\\d+)$'),'fee 1 of $1','ücret 1/$1','Gebühr 1 von $1'],
+    [new RegExp('^Poi (\\d+) canoni con addebito automatico, '+OGRX+'$'),function(m){ return 'Then '+m[1]+' fees by automatic debit, '+og(m[2],0); },function(m){ return 'Sonra otomatik tahsilatla '+m[1]+' ücret, '+og(m[2],1); },function(m){ return 'Dann '+m[1]+' Gebühren per automatischer Abbuchung, '+og(m[2],2); }],
+    [new RegExp('^Poi (\\d+) canoni automatici$'),'Then $1 automatic fees','Sonra $1 otomatik ücret','Dann $1 automatische Gebühren'],
+    [new RegExp('^Totale ordine · vincolo di (\\d+) mesi$'),'Order total · minimum term of $1 months','Sipariş toplamı · $1 aylık asgari süre','Auftragssumme · Mindestlaufzeit $1 Monate'],
+    [new RegExp('^Dopo il vincolo di (\\d+) mesi, fino a disdetta · '+OGRX+'$'),function(m){ return 'After the '+m[1]+'-month minimum term, until cancelled · '+og(m[2],0); },function(m){ return m[1]+' aylık asgari süreden sonra, fesihe kadar · '+og(m[2],1); },function(m){ return 'Nach der Mindestlaufzeit von '+m[1]+' Monaten, bis zur Kündigung · '+og(m[2],2); }],
+    [new RegExp('^Dopo il vincolo il contratto si rinnova '+OGRX+' fino alla disdetta, con preavviso di (\\d+) giorni\\.$'),function(m){ return 'After the minimum term the contract renews '+og(m[1],0)+' until cancelled, with '+m[2]+' days\' notice.'; },function(m){ return 'Asgari süreden sonra sözleşme fesihe kadar '+og(m[1],1)+' yenilenir, '+m[2]+' gün önceden bildirimle.'; },function(m){ return 'Nach der Mindestlaufzeit verlängert sich der Vertrag '+og(m[1],2)+' bis zur Kündigung, mit '+m[2]+' Tagen Kündigungsfrist.'; }],
+    [new RegExp('^Il canone comprende (€ [\\d.,]+) di spese di incasso per scadenza\\.$'),'The fee includes $1 of collection costs per instalment.','Ücret, taksit başına $1 tahsilat masrafı içerir.','Die Gebühr enthält $1 Inkassokosten pro Fälligkeit.'],
+    [new RegExp('^Dopo il vincolo: si rispettano il preavviso di (\\d+) giorni e la fine del periodo\\.$'),'After the minimum term: the $1-day notice and the end of the period apply.','Asgari süreden sonra: $1 günlük bildirim ve dönem sonu geçerlidir.','Nach der Mindestlaufzeit: $1 Tage Kündigungsfrist und Ende des Zeitraums gelten.'],
+    [new RegExp('^Disdetto · ultimo giorno (\\d{2}/\\d{2}/\\d{4})$'),'Cancelled · last day $1','Feshedildi · son gün $1','Gekündigt · letzter Tag $1'],
+    [new RegExp('^Senza scadenza · vincolo fino al (\\d{2}/\\d{2}/\\d{4})$'),'No end date · minimum term until $1','Süresiz · asgari süre $1 tarihine kadar','Ohne Enddatum · Mindestlaufzeit bis $1'],
+    [new RegExp('^Senza scadenza · in rinnovo '+OGRX+'$'),function(m){ return 'No end date · renewing '+og(m[1],0); },function(m){ return 'Süresiz · '+og(m[1],1)+' yenileniyor'; },function(m){ return 'Ohne Enddatum · Verlängerung '+og(m[1],2); }],
+    [new RegExp('^Senza scadenza · (\\d+) canoni pagati$'),'No end date · $1 fees paid','Süresiz · $1 ücret ödendi','Ohne Enddatum · $1 Gebühren bezahlt'],
+    [new RegExp('^vincolo (\\d+) mesi, poi '+OGRX+'$'),function(m){ return 'minimum term '+m[1]+' months, then '+og(m[2],0); },function(m){ return 'asgari süre '+m[1]+' ay, sonra '+og(m[2],1); },function(m){ return 'Mindestlaufzeit '+m[1]+' Monate, dann '+og(m[2],2); }],
+    [new RegExp('^vincolo (\\d+) mesi$'),'minimum term $1 months','asgari süre $1 ay','Mindestlaufzeit $1 Monate'],
+    [new RegExp('^Abbonamento senza scadenza · vincolo di (\\d+) mesi, poi '+OGRX+' · preavviso (\\d+) giorni$'),function(m){ return 'Subscription with no end date · minimum term '+m[1]+' months, then '+og(m[2],0)+' · notice '+m[3]+' days'; },function(m){ return 'Süresiz abonelik · asgari süre '+m[1]+' ay, sonra '+og(m[2],1)+' · bildirim '+m[3]+' gün'; },function(m){ return 'Abonnement ohne Enddatum · Mindestlaufzeit '+m[1]+' Monate, dann '+og(m[2],2)+' · Kündigungsfrist '+m[3]+' Tage'; }],
+    [new RegExp('^Vendita classica con abbonamento senza scadenza: vincolo minimo di (\\d+) mesi, poi rinnovo tacito '+OGRX+' fino a disdetta\\. Gli importi del piano sono indicati IVA inclusa e con imponibile\\.$'),function(m){ return 'Standard sale with subscription with no end date: minimum term of '+m[1]+' months, then automatic renewal '+og(m[2],0)+' until cancelled. Plan amounts are shown incl. VAT and with the taxable amount.'; },function(m){ return 'Süresiz abonelikli klasik satış: '+m[1]+' aylık asgari süre, ardından fesihe kadar '+og(m[2],1)+' otomatik yenileme. Plan tutarları KDV dahil ve matrahla gösterilir.'; },function(m){ return 'Klassischer Verkauf mit Abonnement ohne Enddatum: Mindestlaufzeit '+m[1]+' Monate, danach stillschweigende Verlängerung '+og(m[2],2)+' bis zur Kündigung. Die Beträge des Plans sind inkl. MwSt. und mit Nettobetrag angegeben.'; }],
+    [new RegExp('^Disdetta registrata: il contratto termina il (\\d{2}/\\d{2}/\\d{4})$'),'Cancellation recorded: the contract ends on $1','Fesih kaydedildi: sözleşme $1 tarihinde sona eriyor','Kündigung erfasst: der Vertrag endet am $1'],
+    [new RegExp('^Disdetta registrata anche su Stripe: ultimo addebito prima del (\\d{2}/\\d{2}/\\d{4})$'),'Cancellation also recorded on Stripe: last charge before $1','Fesih Stripe\'ta da kaydedildi: son tahsilat $1 öncesi','Kündigung auch in Stripe erfasst: letzte Abbuchung vor dem $1'],
+    [new RegExp('^Disdetta non registrata: (.+)$'),'Cancellation not recorded: $1','Fesih kaydedilmedi: $1','Kündigung nicht erfasst: $1'],
+    [new RegExp('^Stripe non aggiornato \\((.+)\\): riprova con «Applica su Stripe»$'),'Stripe not updated ($1): try again with «Apply on Stripe»','Stripe güncellenmedi ($1): «Stripe\'ta uygula» ile tekrar deneyin','Stripe nicht aktualisiert ($1): erneut mit «In Stripe anwenden»'],
+    [new RegExp('^'+OGRX+', fino alla fine del vincolo$'),function(m){ return og(m[1],0)+', until the end of the minimum term'; },function(m){ return og(m[1],1)+', asgari sürenin sonuna kadar'; },function(m){ return og(m[1],2)+', bis zum Ende der Mindestlaufzeit'; }],
+    [new RegExp('^'+OGRX+', fino alla disdetta$'),function(m){ return og(m[1],0)+', until cancelled'; },function(m){ return og(m[1],1)+', fesihe kadar'; },function(m){ return og(m[1],2)+', bis zur Kündigung'; }],
+    [new RegExp('^primo canone e (€ [\\d.,]+) di voci una tantum$'),'first fee and $1 of one-off items','ilk ücret ve $1 tek seferlik kalem','erste Gebühr und $1 Einmalposten']
+  );
+  I18N_FRAG=null;
+})();
+
+var APP_VERSION='v4.36.0';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
-var APP_BUILD='2026-12-15';
+var APP_BUILD='2026-12-16';
 var APP_PUBBLICATA='';
 /* Regole di calcolo con cui viene sigillato il documento. Si incrementa
    ogni volta che cambiano struttura o calcoli: i documenti emessi con una
@@ -22961,7 +23600,7 @@ function coperture(c){
     (p.sw||[]).forEach(function(r){ if(!rigaAssistenza(r) || rigaOpz(p,r)) return;   /* v4.16: un'assistenza opzionale non è una copertura */
       var mesi=parseInt(r.mesi,10); if(!(mesi>0)) mesi=nol>0?nol:12;
       var firmato=rec.status==='firmato', dal=firmato?dataFirmaDoc(rec):'';
-      out.push({pacchetto:r.nome.trim(), dal:dal, al:dal?isoAdd(isoAddMonths(dal,mesi),-1):'', mesi:mesi,
+      out.push({pacchetto:r.nome.trim(), dal:dal, al:dal?sfAl(rec,r,isoAdd(isoAddMonths(dal,mesi),-1)):'', mesi:mesi,
         fonte:'doc', doc:rec.id, numero:rec.numero, inFirma:!firmato});
     });
   });
@@ -22988,6 +23627,7 @@ function assBadge(st,compact){
   var lab={attiva:'Attiva',scadenza:'In scadenza',scaduta:'Scaduta'}[st.k];
   var quando = st.k==='scaduta' ? 'scaduta il '+isoFmt(c.al)+' · '+durataTxt(st.giorni)+' fa'
              : st.daIniziare ? 'dal '+isoFmt(c.dal)
+             : c.al===SF_SEMPRE ? 'senza scadenza · fino a disdetta'
              : 'fino al '+isoFmt(c.al)+' · '+(st.giorni===0?'scade oggi':'restano '+durataTxt(st.giorni));
   return '<span class="abadge '+st.k+'">'+lab+'</span><small class="apk">'+esc(c.pacchetto)+'</small><small>'+esc(quando)+'</small>'+
     (compact&&st.k==='scaduta'&&st.inFirma?'<small class="afirma">rinnovo '+esc(st.inFirma.numero||'')+' da firmare</small>':'');
