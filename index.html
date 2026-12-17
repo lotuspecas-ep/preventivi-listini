@@ -3959,6 +3959,35 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
     .pgcont li{grid-template-columns:minmax(0,1fr) auto}
     .pgcont li .tb:last-child{grid-column:1 / -1}
   }
+  /* v4.40.2: «Documento emesso · come vuoi procedere?»: prima la firma online, poi la firma su carta */
+  .shcard{display:flex;flex-direction:column;gap:8px;box-sizing:border-box;margin:12px 0 0;padding:16px;border:1px solid #DCE6E4;border-radius:16px;background:#fff}
+  .shpane > .shcard:first-child{margin-top:0}
+  .shcard-t{font-size:15px;font-weight:600;line-height:1.25;color:var(--ink)}
+  .shcard > .note{margin:0;font-size:13px;line-height:1.45}
+  .shcard > .note b{font-weight:600;color:var(--ink)}
+  .shcard > .tb,.shcard-btns .tb{display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;min-height:var(--ctl);margin:0;padding:0 16px;border-radius:10px;font-size:14px;font-weight:600;white-space:nowrap}
+  .shcard > .tb{align-self:stretch}
+  .shcard .sharebox{margin-top:0}
+  .shcard-btns{display:flex;flex-wrap:wrap;gap:8px}
+  .shcard-btns .tb{flex:1 1 180px}
+  /* il riquadro con link e PIN ora si vede subito dopo l'emissione: corpi in scala, pulsanti come gli altri della finestra */
+  #shareModal .mhead,#shareModal .shtabs{background:#fff}
+  #shareModal .sharebox .ff > span,#shareModal .pinbox .pl{font-size:11px;letter-spacing:.06em}
+  #shareModal .pinbox b.mono{font-size:32px}
+  #shareModal .btnrow .tb{min-height:var(--ctl);border-radius:10px;font-size:14px;font-weight:600}
+  #shareModal .mfoot .lnk{font-size:13px}
+  /* v4.40.2: commenti accanto alla data negli elenchi Ordini e Preventivi; senza commenti l'icona è chiara */
+  .ldocd{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:2px}
+  .listtbl2 td .ldocd small{margin-top:0}
+  .ldocd .dcslot{margin:0}
+  .dccmb{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:24px;min-height:24px;margin:0;padding:0;border:0;border-radius:999px;background:transparent;font:inherit;cursor:pointer}
+  .dccmb:focus-visible{outline:3px solid rgba(21,138,136,.5);outline-offset:2px}
+  .dccmb:hover .dccm,.dccmb:focus-visible .dccm{background:var(--tint)}
+  .dccm.vuoto{justify-content:center;min-width:24px;padding:0 4px;border-color:transparent;background:transparent;color:var(--muted)}
+  .dccmb:hover .dccm.vuoto,.dccmb:focus-visible .dccm.vuoto{border-color:#DCE6E4;color:var(--teal-deep)}
+  @media (max-width:760px){
+    .ldocd .dccmb{min-width:44px;min-height:44px;margin:-10px 0}
+  }
 </style>
 </head>
 <body class="locked">
@@ -5443,14 +5472,11 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
       </div>
 
       <div class="shpane" data-t="cliente">
-        <p class="note"><b id="shCosa"></b> Il cliente riceve il link via email e il PIN da te su un altro canale (telefono, WhatsApp, SMS): senza entrambi non apre il documento. Ogni apertura viene registrata nello storico.</p>
-        <div class="chcard hide" id="shPdfOnly">
-          <div class="cht">Firma su carta o con firma digitale</div>
-          <p class="note">Scarica il PDF, fallo firmare e poi usa "Carica copia firmata".</p>
-          <button class="tb ghost dark" type="button" onclick="shareDownload()">Scarica PDF</button>
-        </div>
-        <p class="note" id="shState"></p>
-        <button class="tb solid" type="button" id="shGen" onclick="generateShare()">Genera link e PIN per il cliente</button>
+        <!-- v4.40.2: prima la firma online (link e PIN, creati da soli all'emissione), poi la firma su carta con «Carica copia firmata» -->
+        <div class="shcard" id="shOnline">
+          <div class="shcard-t" id="shOnT">Firma online con link e PIN</div>
+          <p class="note"><b id="shCosa"></b> Il cliente riceve il link via email e il PIN da te su un altro canale (telefono, WhatsApp, SMS): senza entrambi non apre il documento. Ogni apertura viene registrata nello storico.</p>
+          <p class="note" id="shState"></p>
         <div id="shResult" class="hide sharebox">
           <label class="ff"><span>Link per il cliente</span><input class="box mono" id="shUrl" readonly></label>
           <div class="pinbox">
@@ -5464,6 +5490,13 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
             <button class="tb solid" type="button" onclick="shTab('email')">Invia per email</button>
           </div>
           <p class="note">L'email non contiene il PIN: mandali sempre su due canali diversi.</p>
+        </div>
+          <button class="tb solid" type="button" id="shGen" onclick="generateShare()">Genera link e PIN per il cliente</button>
+        </div>
+        <div class="shcard hide" id="shPdfOnly">
+          <div class="shcard-t">Firma su carta o con firma digitale</div>
+          <p class="note">Scarica il PDF, fallo firmare e poi usa "Carica copia firmata".</p>
+          <div class="shcard-btns"><button class="tb ghost dark" type="button" onclick="shareDownload()">Scarica PDF</button><button class="tb ghost dark" type="button" id="shUpBtn" onclick="shCaricaFirmata()">Carica copia firmata</button></div>
         </div>
       </div>
 
@@ -7597,7 +7630,7 @@ async function finishEmit(sig){
   }
   toast(saved.remote?'Emesso e registrato nel database':'Emesso · salvato in locale (database non raggiungibile)');
   logEvento('emesso','firma emittente','',{});
-  if(usaStripe(P)) await preparaPagamento(false);
+  if(usaStripe(P)) await preparaPagamento(false,true);
   if(typeof openShare==='function') openShare(true);
 }
 async function verifyStored(){
@@ -9628,13 +9661,14 @@ function renderPayKpi(){
   setText('hkPgPag', pgv.filter(function(x){ return x.stato==='incassato'; }).length);
 }
 /* dopo l'emissione (e dalla condivisione): prepara il link di pagamento */
-async function preparaPagamento(manuale){
+async function preparaPagamento(manuale,quieto){
   if(!usaStripe(P) || !(sbConnected&&SB) || !DOC.id) return null;
   var c=computeAll(P);
   /* v4.21: documento caricato con le sue date reali: se la prima scadenza è già passata il link non
-     nasce da solo (spesso è già stata pagata, es. con bonifico). Lo si crea da Incassi → Rate. */
+     nasce da solo (spesso è già stata pagata, es. con bonifico). Lo si crea da Incassi → Rate.
+     v4.40.2: all'emissione (quieto) nessun avviso: Stripe si mostra solo dopo la firma del cliente */
   if(!manuale){ var s0=(c.sched||[])[0];
-    if(s0 && isoOk(s0.date) && s0.date<isoToday()){ toast('Link di pagamento non creato: la prima scadenza ('+isoFmt(s0.date)+') è già passata. Se è già pagata registrala in Incassi e fatturazione → Rate, poi crea da lì il link della rata da pagare.'); return null; } }
+    if(s0 && isoOk(s0.date) && s0.date<isoToday()){ if(!quieto) toast('Link di pagamento non creato: la prima scadenza ('+isoFmt(s0.date)+') è già passata. Se è già pagata registrala in Incassi e fatturazione → Rate, poi crea da lì il link della rata da pagare.'); return null; } }
   var smo=stripeModello(P,c,docCreato());
   if(smo==='continuo') return await preparaContinuo(DOC.id,P,c,manuale);
   if(smo==='abbonamento') return await preparaRate(DOC.id,P,c,manuale);
@@ -9698,7 +9732,8 @@ async function preparaPrimaRata(c,manuale){
 }
 function renderShPay(){
   var box=$('shPay'); if(!box) return;
-  var on=usaStripe(P) && DOC.status!=='bozza'; box.classList.toggle('hide',!on); if(!on) return;
+  /* v4.40.2: il pagamento online compare solo dopo la firma del cliente (prima il link si prepara lo stesso, senza mostrarlo) */
+  var on=usaStripe(P) && DOC.status==='firmato'; box.classList.toggle('hide',!on); if(!on) return;
   /* v4.26: con le rate automatiche si manda prima il link dell'anticipo (linkCliente) */
   var lc=linkCliente(DOC.id), x=lc?{token:lc.token, stato:lc.stato}:null, xq=lc&&(lc.tipo==='rata'||lc.tipo==='anticipo')?lc:null;
   setText('shPayStato', x?(PAG_STATI[x.stato]||x.stato)+(xq?' · '+(xq.voce||'prima rata'):lc.tipo==='rate'?' · rate automatiche':''):'Non preparato');
@@ -11422,17 +11457,20 @@ function comOggetto(v,tipo){
   if(COM && COM.q && COM.v===v && (tipo==='avviso'||tipo==='ricevuta'||tipo==='sollecito'))
     return (tipo==='avviso'?'Avviso di scadenza':tipo==='ricevuta'?'Ricevuta di pagamento':'Sollecito di pagamento')+' · '+COM.q.label+' · '+(tipoRec(v.r)==='pagamento'?'richiesta di pagamento ':'ordine ')+num+' · Lotus Pecas Italia';
   if(tipo==='link') return 'Link di pagamento · ordine '+num+' · Lotus Pecas Italia';
-  if(tipo==='promemoria') return 'Promemoria pagamento · ordine '+num+' · Lotus Pecas Italia';
-  return 'Sollecito di pagamento · '+(fl.length===1?'fattura n. '+fl[0].numero:fl.length?'fatture n. '+fl.map(function(f){ return f.numero; }).join(', '):'ordine '+num)+' · Lotus Pecas Italia';
+  /* v4.40.2: nell'oggetto anche la rata da pagare (es. «Rata 2 di 4»), se il piano ne ha più di una e non si cita una fattura */
+  var rq=(!fl.length && v.quota && !v.quotaMan && v.quota.n>1) ? quotaTxt(v.quota)+' · ' : '';
+  if(tipo==='promemoria') return 'Promemoria pagamento · '+rq+'ordine '+num+' · Lotus Pecas Italia';
+  return 'Sollecito di pagamento · '+(fl.length===1?'fattura n. '+fl[0].numero:fl.length?'fatture n. '+fl.map(function(f){ return f.numero; }).join(', '):rq+'ordine '+num)+' · Lotus Pecas Italia';
 }
 function comTesto(v,tipo,canale){
   var pr=ME.profilo||{}, me=((pr.nome||'')+' '+(pr.cognome||'')).trim()||((USER&&USER.email)||'');
+  var meN=(''+(pr.nome||'')).trim()||me;   /* v4.40.2: in apertura solo il nome di chi scrive; in firma nome e cognome */
   var ref=(''+(v.cli.referente||'')).trim().split(/\s+/)[0]||'', b=canale==='whatsapp'?'*':'';
   var num=v.r.numero||'', del=v.r.data?' del '+isoFmt(v.r.data):'', link=comLinkAttivo(v)?payUrl(v.x.token):'';
   var pz=(v.x&&v.x.piano)||{}, r0=(pz.ricorrenti||[])[0], can=(pz.ricorrenti||[]).reduce(function(a,q){ return a+(+q.importoC||0); },0);
   var fl=comFatture(v), dov=comDovuto(v), sca=comScad(v), pay=(v.p&&v.p.pay)||{};
   var nf=fl.map(function(f){ return f.numero; }).join(', ');
-  var t=['Buongiorno'+(ref?' '+ref:'')+', sono '+me+' di '+b+'Lotus Pecas Italia'+b+'.'];
+  var t=['Buongiorno'+(ref?' '+ref:'')+', sono '+meN+' di '+b+'Lotus Pecas Italia'+b+'.'];
   /* v4.19: la rata con il suo link usa quel link nei testi */
   if(COM && COM.q && COM.v===v && rataLinkAttivo(COM.q)) link=payUrl(COM.q.ql.token);
   if(COM && COM.q && COM.v===v && (tipo==='avviso'||tipo==='ricevuta'||tipo==='sollecito'||tipo==='link')) return comTestoRata(v,COM.q,tipo,canale,t,me,b,num,del,link,pay);
@@ -12308,7 +12346,7 @@ function renderList(){
     var date=r.data?isoFmt(r.data):'—';
     var tr=document.createElement('tr'); tr.className='lrow'; tr.tabIndex=0;
     tr.innerHTML=
-      '<td class="c-doc"><b>'+esc(r.numero||(prevL?'—':pgL?'Richiesta':'Ordine'))+'</b><small>'+esc(date)+(!r.numero&&!prevL?(pgL?' · numero all\'invio':' · numero all\'emissione'):'')+'</small>'+(dapv?'<span class="dapv">da '+esc(dapv)+'</span>':'')+(pgInOrd?'<span class="dapv">richiesta di pagamento</span>':'')+(isTeam()&&DC.ok!==false?'<span class="dcslot hide" data-dc="'+esc(r.id)+'" data-dcb="1"></span>':'')+'</td>'+
+      '<td class="c-doc"><b>'+esc(r.numero||(prevL?'—':pgL?'Richiesta':'Ordine'))+'</b><span class="ldocd"><small>'+esc(date)+(!r.numero&&!prevL?(pgL?' · numero all\'invio':' · numero all\'emissione'):'')+'</small>'+(isTeam()&&DC.ok!==false?'<span class="dcslot hide" data-dc="'+esc(r.id)+'" data-dcb="1"></span>':'')+'</span>'+(dapv?'<span class="dapv">da '+esc(dapv)+'</span>':'')+(pgInOrd?'<span class="dapv">richiesta di pagamento</span>':'')+'</td>'+   /* v4.40.2: commenti accanto alla data */
       '<td class="c-cli"><b>'+esc(r.cliente||'Cliente non indicato')+'</b><small>'+esc((p.cli&&p.cli.piva)||'')+'</small></td>'+
       '<td class="c-who"><span>'+esc(who)+'</span><small>'+esc(whoSub)+(isMine(r)?'':' <em class="shared">'+(roleOf(USER)==='team'?'altro mittente':mm&&mm.partner_id?'rete':'condiviso')+'</em>')+'</small>'+
         (pl?'<span class="livtag '+(mm.team?'team':'lv-'+esc(mm.livello||''))+'">'+esc(pl)+'</span>':'')+'</td>'+
@@ -12465,19 +12503,31 @@ async function openShare(afterEmit, tab){
   var info=null; try{ var r=await SB.rpc('share_info',{p_id:DOC.id}); if(!r.error) info=r.data; }catch(e){}
   SHARE_ESISTE=!!info;
   var cosa={bozza:'Il cliente vede la bozza in anteprima: non può firmarla finché non la emetti.',
-    emesso:'Il cliente apre il documento e lo firma online.',
+    emesso:'Il cliente apre il documento e lo firma online, anche dal suo Portale cliente.',
     firmato:'Il cliente consulta e scarica il documento firmato.'}[DOC.status]||'';
   setText('shCosa',cosa);
+  setText('shOnT', {emesso:'Firma online con link e PIN', firmato:'Link e PIN per la copia firmata'}[DOC.status]||'Anteprima con link e PIN');
   setText('shState', info ? (info.blocked?'Link attivo ma bloccato per troppi PIN errati.':info.expired?'Link scaduto.':'Link attivo fino al '+new Date(info.expires).toLocaleDateString('it-IT')+'. Il PIN non è recuperabile: generane uno nuovo se serve.') : 'Nessun link attivo per questo documento.');
   $('shResult').classList.add('hide'); $('shRevoke').classList.toggle('hide',!info);
   setText('shTitle', afterEmit ? 'Documento emesso · come vuoi procedere?' : 'Condividi e invia · '+(P.head.numero||'documento'));
   $('shEmitted').classList.toggle('hide',!afterEmit);
   $('shPdfOnly').classList.toggle('hide',DOC.status!=='emesso');
-  $('shGen').textContent = DOC.status==='emesso'?'Genera link e PIN per la firma':DOC.status==='firmato'?'Genera link e PIN per la copia firmata':'Genera link e PIN per l\'anteprima';
+  shGenUi(!!info && !info.expired);
   $('shareModal').classList.remove('hide'); document.documentElement.classList.add('modal-open');
   renderShPay();
   shTab(tab||'cliente');
+  /* v4.40.2: all'emissione il link con PIN nasce da solo (così compare anche nel Portale cliente); il PIN si vede solo adesso */
+  if(afterEmit && DOC.status==='emesso' && !info) await generateShare(true);
 }
+/* v4.40.2: «Genera…» è l'azione principale solo se non c'è già un link attivo */
+function shGenUi(attivo){
+  var b=$('shGen'); if(!b) return;
+  b.className='tb '+(attivo?'ghost dark':'solid');
+  b.textContent = attivo ? 'Genera un nuovo link e PIN'
+    : DOC.status==='emesso'?'Genera link e PIN per la firma':DOC.status==='firmato'?'Genera link e PIN per la copia firmata':'Genera link e PIN per l\'anteprima';
+}
+/* v4.40.2: la copia firmata si carica anche da qui */
+function shCaricaFirmata(){ closeShare(); openUpload(); }
 function shTab(t){
   SH.tab=t;
   document.querySelectorAll('#shareModal .shtab').forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-t')===t); });
@@ -12487,11 +12537,12 @@ function shTab(t){
   if(t==='storico') caricaStorico();
 }
 function closeShare(){ $('shareModal').classList.add('hide'); document.documentElement.classList.remove('modal-open'); }
-async function generateShare(){
+async function generateShare(auto){
+  auto=auto===true;
   var c=computeAll(clone(P));
   var days=DOC.status==='emesso' && c.validUntil ? Math.max(1,isoDiff(isoToday(),c.validUntil)) : 30;
   var token=randHex(32), pin=randPin();
-  if(SHARE_ESISTE && !confirm('Per questo documento esiste già un link attivo.\n\nCreandone uno nuovo, quello inviato al cliente smette di funzionare: se lo ha aperto in questo momento, non riuscirà a firmare.\n\nProcedo con un link nuovo?')) return;
+  if(SHARE_ESISTE && !auto && !confirm('Per questo documento esiste già un link attivo.\n\nCreandone uno nuovo, quello inviato al cliente smette di funzionare: se lo ha aperto in questo momento, non riuscirà a firmare.\n\nProcedo con un link nuovo?')) return;
   var r=await SB.rpc('create_share',{p_id:DOC.id,p_token:token,p_pin:pin,p_days:days});
   if(r.error){
     var m=r.error.message||'';
@@ -12500,8 +12551,10 @@ async function generateShare(){
   $('shUrl').value=LAST_SHARE.url; setText('shPin',pin.slice(0,3)+' '+pin.slice(3,6));
   setText('shExp',new Date(r.data).toLocaleDateString('it-IT'));
   $('shResult').classList.remove('hide'); $('shRevoke').classList.remove('hide');
-  SHARE_ESISTE=true;
-  setText('shState','Link creato. Il link precedente, se inviato, non funziona più: manda al cliente questo e il nuovo PIN.');
+  var prima=SHARE_ESISTE; SHARE_ESISTE=true; shGenUi(true);
+  setText('shState', auto ? 'Link creato all\'emissione. Il PIN si vede solo adesso: copialo e mandalo al cliente su un altro canale.'
+    : prima ? 'Link creato. Il link precedente, se inviato, non funziona più: manda al cliente questo e il nuovo PIN.'
+    : 'Link creato. Il PIN si vede solo adesso: copialo e mandalo al cliente su un altro canale.');
 }
 async function copyText(t,okMsg){ try{ await navigator.clipboard.writeText(t); toast(okMsg); }catch(e){ var i=$('shUrl'); i.select(); document.execCommand&&document.execCommand('copy'); toast(okMsg); } }
 function copyShareLink(){ if(LAST_SHARE){ copyText(LAST_SHARE.url,'Link copiato'); logEvento('link_copiato','appunti',''); } }
@@ -22586,9 +22639,9 @@ function portaleRender(){
     (abr?'<span class="ptchip as-'+ast.k+'">'+esc(abr)+'</span>':'');
   $('ptUpd').innerHTML='<span>Aggiornata alle '+esc((PORT.at||new Date()).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}))+'</span>'+
     '<button class="ptbtn ghost" type="button" onclick="portaleAggiorna()">'+ptSvg(PT_IC.agg)+(PORT.stato==='carico'?'Aggiornamento…':'Aggiorna')+'</button>';
-  var n={pagamenti:portaleOra(ap).length, fatture:(FAT||[]).length, documenti:(PORT.docs||[]).length, assistenza:0};
+  var n={pagamenti:portaleOra(ap).length, fatture:(FAT||[]).length, documenti:portaleDaFirmare().length, assistenza:0};   /* v4.40.2: Documenti = ordini da firmare */
   var h='<nav class="pttabs" role="tablist" aria-label="Sezioni">'+PORT_SEZ.map(function(t){
-    var cnt=n[t[0]], badge=t[0]==='pagamenti'&&cnt?'<span class="ptn'+(ko?' ko':'')+'">'+cnt+'</span>':'';
+    var cnt=n[t[0]], badge=(t[0]==='pagamenti'||t[0]==='documenti')&&cnt?'<span class="ptn'+(ko&&t[0]==='pagamenti'?' ko':'')+'">'+cnt+'</span>':'';
     return '<button type="button" role="tab" aria-selected="'+(PORT.sez===t[0])+'" class="'+(PORT.sez===t[0]?'on':'')+'" onclick="portaleSez(\''+t[0]+'\')">'+ptSvg(t[2])+'<span>'+esc(t[1])+'</span>'+badge+'</button>'; }).join('')+'</nav>';
   h+='<section class="ptsec">'+({pagamenti:portalePagamentiHtml, fatture:portaleFattureHtml, documenti:portaleDocumentiHtml, assistenza:portaleAssistenzaHtml}[PORT.sez]||portalePagamentiHtml)()+'</section>';
   b.innerHTML=h;
@@ -22597,8 +22650,8 @@ function portaleRender(){
 function portaleOra(ap){ var lim30=isoAdd(oggiIso(),30);
   return (ap||portaleAperte()).filter(function(q){ return ['scaduta','insoluta','scadenza'].indexOf(q.st)>=0 || !!portaleLinkRata(q) || (q.date&&q.date<=lim30); }); }
 function portalePagamentiHtml(){
-  var ap=portaleAperte(), pg=portalePagate(), h='';
-  if(!PORT.docs.length) return '<div class="ptcard ptempty"><b>Nessun documento</b>Qui troverai rate, pagamenti e ricevute dei tuoi ordini firmati con Lotus Pecas Italia.</div>';
+  var ap=portaleAperte(), pg=portalePagate(), h=portaleFirmaHtml();   /* v4.40.2: prima gli ordini da firmare */
+  if(!PORT.docs.length) return h+'<div class="ptcard ptempty"><b>Nessun documento</b>Qui troverai rate, pagamenti e ricevute dei tuoi ordini firmati con Lotus Pecas Italia.</div>';
   /* in evidenza: la rata più urgente (scaduta, in scadenza entro 30 giorni o con il link per pagare) */
   var ora=portaleOra(ap);
   h+='<h2>Da pagare adesso'+(ora.length?' <small>'+(ora.length===1?'1 rata':ora.length+' rate')+'</small>':'')+'</h2>';
@@ -22678,7 +22731,7 @@ function portaleFattureHtml(){
 }
 function portaleDocumentiHtml(){
   var dl=PORT.docs.slice().sort(function(a,b){ return (b.data||'').localeCompare(a.data||''); });
-  var h='<h2>Documenti firmati'+(dl.length?' <small>'+dl.length+'</small>':'')+'</h2>';
+  var h=portaleFirmaHtml()+'<h2>Documenti firmati'+(dl.length?' <small>'+dl.length+'</small>':'')+'</h2>';   /* v4.40.2 */
   if(!dl.length) return h+'<div class="ptcard ptempty"><b>Nessun documento</b>Qui troverai gli ordini firmati e le richieste di pagamento.</div>';
   return h+'<div class="ptlist">'+dl.map(function(r){
     var sc=r.payload&&r.payload.meta&&r.payload.meta.signedCopy, fd=dataFirmaDoc(r), pg=tipoRec(r)==='pagamento';
@@ -22757,6 +22810,21 @@ function portaleAssistenzaHtml(){
   return portaleAssHtml()+(h||'<div class="ptcard ptempty"><b>Assistenza</b>Per qualsiasi necessità contatta il tuo referente Lotus Pecas Italia.</div>');
 }
 /* documento in sola lettura, come la pagina del preventivo: niente verifica dell'impronta (IBAN mascherati) */
+/* v4.40.2: ordini da firmare (patch 3r). Stesso link dell'email (?t=…): per aprirlo serve sempre il PIN mandato a parte.
+   Niente importi; con il link bloccato (troppi PIN errati) nessun pulsante: il cliente chiede un link nuovo. */
+function portaleDaFirmare(){ return ((PORT && PORT.dati && PORT.dati.da_firmare) || []).filter(function(x){ return x && x.numero; }); }
+function portaleFirmaHtml(){
+  var L=portaleDaFirmare(); if(!L.length) return '';
+  var blocc=L.some(function(x){ return x.bloccato || !x.token; });
+  return '<h2>Da firmare <small>'+(L.length===1?'1 ordine':L.length+' ordini')+'</small></h2><div class="ptlist">'+L.map(function(x,k){
+    var sc=x.scade?new Date(x.scade).toLocaleDateString('it-IT'):'', ok=!!x.token && !x.bloccato;
+    return '<div class="ptli ptfirma"><div class="ptmain"><div class="ptt">Ordine '+esc(x.numero)+'</div>'+
+      '<div class="ptd">'+(x.data?'del '+esc(isoFmt(x.data)):'')+(ok?(sc?' · da firmare entro il '+esc(sc):''):' · link bloccato per troppi PIN errati')+'</div></div>'+
+      (ok?'<div class="ptend"><div class="ptacts"><a class="ptbtn" href="'+esc(shareUrl(x.token))+'" target="_blank" rel="noopener" onclick="portaleFirma('+k+')">'+ptSvg(PT_IC.scheda)+'Apri e firma</a></div></div>':'')+'</div>'; }).join('')+'</div>'+
+    '<p class="ptnote">Per aprire l\'ordine serve il PIN di 6 cifre che ti abbiamo mandato a parte (a voce, WhatsApp o SMS). '+
+      (blocc?'Se il link è bloccato o non hai il PIN, contatta il tuo referente in Lotus Pecas Italia: ti manderà un link nuovo.':'Se non l\'hai ricevuto, contatta il tuo referente in Lotus Pecas Italia.')+'</p>';
+}
+function portaleFirma(k){ var x=portaleDaFirmare()[k]; if(x) portaleEvento('documento',{numero:x.numero, titolo:'Apri e firma'}); }
 function portaleDoc(id){
   var r=(PORT.docs||[]).filter(function(x){ return x.id===id; })[0]; if(!r) return;
   P=migrate(clone(r.payload));
@@ -24030,7 +24098,7 @@ async function sfIncLink(v,o){
   I18N_FRAG=null;
 })();
 
-var APP_VERSION='v4.40.1';
+var APP_VERSION='v4.40.2';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
@@ -26124,11 +26192,16 @@ async function dcConteggi(ids,forza){
     parte.forEach(function(id){ DCN[id]=(r.data||{})[id]||null; DCN_AT[id]=ora; }); }
 }
 function dcChip(id,btn){
-  var n=DCN[id]; if(!n || !n.n) return '';
+  var n=DCN[id];
+  /* v4.40.2: negli elenchi Ordini e Preventivi l'icona c'è anche senza commenti, chiara, per scriverne uno senza aprire il documento */
+  if((!n || !n.n) && btn && DC.ok===true){ var tv=T('Nessun commento · scrivi un commento o una richiesta');
+    return '<button type="button" class="dccmb" data-a="cm" title="'+esc(tv)+'" aria-label="'+esc(tv)+'"><span class="dccm vuoto">'+tmSvg(TH_IC)+'</span></button>'; }
+  if(!n || !n.n) return '';
   var t=T(n.n===1?'1 commento':n.n+' commenti')+(n.a?' · '+T(n.a===1?'1 richiesta aperta':n.a+' richieste aperte'):'')+(n.m?' · '+T(n.m+' per te'):'');
   var cls='dccm'+(n.m?' mia':n.a?' ap':'');
   var in_=tmSvg(TH_IC)+'<span class="no-i18n">'+n.n+'</span>'+(n.a?'<span class="dccma">'+tmSvg(DC_IC_RQ)+'<span class="no-i18n">'+n.a+'</span></span>':'');
-  return btn ? '<button type="button" class="'+cls+'" data-a="cm" title="'+esc(t)+'" aria-label="'+esc(t)+'">'+in_+'</button>'
+  /* v4.40.2: il pulsante è un'area da 24 px (44 su telefono, senza alzare la riga) con dentro l'etichetta */
+  return btn ? '<button type="button" class="dccmb" data-a="cm" title="'+esc(t)+'" aria-label="'+esc(t)+'"><span class="'+cls+'">'+in_+'</span></button>'
              : '<span class="'+cls+'" title="'+esc(t)+'" role="img" aria-label="'+esc(t)+'">'+in_+'</span>';
 }
 /* riempie i segnaposto [data-dc] della vista (dopo che l'elenco è stato disegnato) */
@@ -26508,6 +26581,22 @@ function contAllegaDaPag(){ var v=PAG_CUR, s=$('pgContRata'); if(!v||!s) return;
     [/^Sostituisci la contabile (\d+)$/, 'Replace bank receipt $1', 'Dekontu değiştir ($1)', 'Bankbeleg $1 ersetzen'],
     [/^1 contabile sostituita: resta nei Documenti aggiuntivi e nell'attività del documento\.$/, '1 bank receipt replaced: it stays in Additional documents and in the document activity.', '1 dekont değiştirildi: ek belgelerde ve belge etkinliğinde kalır.', '1 Bankbeleg ersetzt: Er bleibt in den zusätzlichen Dokumenten und in der Dokumentaktivität.'],
     [/^(\d+) contabili sostituite: restano nei Documenti aggiuntivi e nell'attività del documento\.$/, '$1 bank receipts replaced: they stay in Additional documents and in the document activity.', '$1 dekont değiştirildi: ek belgelerde ve belge etkinliğinde kalır.', '$1 Bankbelege ersetzt: Sie bleiben in den zusätzlichen Dokumenten und in der Dokumentaktivität.']);
+})();
+/* v4.40.2: traduzioni (EN, TR, DE) dei testi nuovi: «Documento emesso · come vuoi procedere?» e icona dei commenti negli elenchi.
+   Il portale del cliente resta solo in italiano. */
+(function(){
+  var N={
+    "Il cliente apre il documento e lo firma online, anche dal suo Portale cliente.":["The customer opens the document and signs it online, also from their customer portal.", "Müşteri belgeyi açar ve çevrim içi imzalar; müşteri portalından da yapabilir.", "Der Kunde öffnet das Dokument und unterschreibt es online, auch über sein Kundenportal."],
+    "Firma online con link e PIN":["Online signature with link and PIN", "Bağlantı ve PIN ile çevrim içi imza", "Online-Unterschrift mit Link und PIN"],
+    "Link e PIN per la copia firmata":["Link and PIN for the signed copy", "İmzalı kopya için bağlantı ve PIN", "Link und PIN für die unterschriebene Kopie"],
+    "Anteprima con link e PIN":["Preview with link and PIN", "Bağlantı ve PIN ile önizleme", "Vorschau mit Link und PIN"],
+    "Genera un nuovo link e PIN":["Generate a new link and PIN", "Yeni bağlantı ve PIN oluştur", "Neuen Link und neue PIN erstellen"],
+    "Link creato all'emissione. Il PIN si vede solo adesso: copialo e mandalo al cliente su un altro canale.":["Link created on issue. The PIN is shown only now: copy it and send it to the customer through another channel.", "Bağlantı düzenleme sırasında oluşturuldu. PIN yalnızca şimdi görünür: kopyalayın ve müşteriye başka bir kanaldan gönderin.", "Link bei der Ausstellung erstellt. Die PIN wird nur jetzt angezeigt: Kopieren Sie sie und senden Sie sie dem Kunden über einen anderen Kanal."],
+    "Link creato. Il PIN si vede solo adesso: copialo e mandalo al cliente su un altro canale.":["Link created. The PIN is shown only now: copy it and send it to the customer through another channel.", "Bağlantı oluşturuldu. PIN yalnızca şimdi görünür: kopyalayın ve müşteriye başka bir kanaldan gönderin.", "Link erstellt. Die PIN wird nur jetzt angezeigt: Kopieren Sie sie und senden Sie sie dem Kunden über einen anderen Kanal."],
+    "Nessun commento · scrivi un commento o una richiesta":["No comments · write a comment or a request", "Yorum yok · yorum veya talep yazın", "Keine Kommentare · Kommentar oder Anfrage schreiben"]
+  };
+  for(var k in N){ var a=I18N[k]; if(!a) I18N[k]=N[k]; else { if(a[0]==null) a[0]=N[k][0]; if(a[1]==null) a[1]=N[k][1]; if(a[2]==null) a[2]=N[k][2]; } }
+  I18N_FRAG=null;
 })();
 </script>
 </body>
