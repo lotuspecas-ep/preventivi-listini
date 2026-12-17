@@ -4768,8 +4768,9 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
               <div class="ff"><span>Canone mensile IVA inclusa</span><div class="ro" id="canoneIva">—</div></div>
               <div class="ff"><span>Totale contratto (IVA incl.)</span><div class="ro" id="nolTot">—</div></div>
             </div>
+            <p class="note hide" id="canoneAnt"></p>
             <p class="note" id="nolNote"></p>
-            <p class="note">Il canone è calcolato dal totale delle righe diviso i mesi di durata. I prezzi di partenza arrivano dal listino e restano modificabili riga per riga.</p>
+            <p class="note" id="nolCalc">Il canone è calcolato dal totale delle righe diviso i mesi di durata. I prezzi di partenza arrivano dal listino e restano modificabili riga per riga.</p>
           </div>
         </div>
       </div>
@@ -4784,7 +4785,23 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
             <label class="ff"><span>Scadenza</span><input class="box" type="date" id="antDate" data-k="pay.ant.date"></label>
           </div>
           <input type="hidden" id="antManual" data-k="pay.ant.manual">
-          <div class="note">Anticipo sempre tramite bonifico sulle coordinate del fornitore.</div>
+          <div class="fgrid two antx">
+            <label class="ff"><span>Metodo dell'anticipo</span><select class="box" id="antMet" aria-label="Metodo di pagamento dell'anticipo"></select></label>
+            <label class="ff"><span>Pagamento dell'anticipo</span><select class="box" id="antN" aria-label="Numero di quote dell'anticipo">
+              <option value="1">In un'unica soluzione</option><option value="2">In 2 quote</option><option value="3">In 3 quote</option>
+              <option value="4">In 4 quote</option><option value="5">In 5 quote</option><option value="6">In 6 quote</option></select></label>
+          </div>
+          <div class="antrate hide" id="antRateW">
+            <div class="tblwrap"><table class="sched" id="antTbl">
+              <thead><tr><th>Quota</th><th>Scadenza</th><th class="num">Imponibile</th><th class="num">Totale (IVA incl.)</th></tr></thead>
+              <tbody id="antBody"></tbody>
+            </table></div>
+            <div class="balance"><span id="antBal" class="bv ok">—</span>
+              <button class="lnk" type="button" onclick="antRipristina(false)">Ripristina quote uguali</button>
+              <button class="lnk" type="button" onclick="antRipristina(true)">Ripristina date automatiche</button></div>
+            <div class="note">Le quote cadono una al mese dalla scadenza dell'anticipo; date e importi si possono scrivere a mano. L'ultima quota prende la differenza.</div>
+          </div>
+          <div class="note" id="antMetNote">Anticipo sempre tramite bonifico sulle coordinate del fornitore.</div>
         </div>
       </div>
 
@@ -5943,9 +5960,41 @@ function tutteFirmeCliente(p){ var s=(p&&p.sign)||{}; return slotCliente(p).ever
 function numeroScadenze(p){
   var pay=p&&p.pay; if(!pay) return 0;
   var n = pay.plan==='unico' ? 1 : pay.plan==='custom' ? (pay.custom||[]).length : rateOffsets(pay).length;
-  if(speseTutti(p) && pay.ant && pay.ant.on) n++;
+  if(speseTutti(p) && pay.ant && pay.ant.on) n+=antN(pay);
   return n;
 }
+/* ---- v4.39: acconto a rate e metodo dell'acconto ----
+   Campi nuovi, presenti solo se usati: pay.ant.n (quote, 2–6) e pay.ant.rate ([{date,amt,mDate,mAmt}], come pay.rate)
+   esistono solo con l'acconto a rate; pay.ant.met solo se il metodo dell'acconto è scelto a mano. I documenti che non li
+   hanno si calcolano come prima: una sola voce «Anticipo», impronta identica. Senza pay.ant.met l'acconto segue la regola
+   di sempre: bonifico, oppure pagamento digitale se lo è il residuo. SDD e Ri.Ba. solo se il residuo usa lo stesso
+   metodo (un solo mandato o modulo da firmare). L'ultima quota prende la differenza: la somma è sempre l'acconto. */
+var ANT_MAX=6;
+function antN(pay){ var a=pay&&pay.ant, n=a&&a.on?parseInt(a.n,10):0; return n>=2?Math.min(ANT_MAX,n):1; }
+function antMetDef(pay){ return pay&&pay.method==='stripe'?'stripe':'bonifico'; }
+function antMetScelte(pay){ var o=['bonifico']; if(pay&&(pay.method==='sdd'||pay.method==='riba')) o.push(pay.method); o.push('stripe'); return o; }
+function antMet(pay){ var m=pay&&pay.ant&&pay.ant.met; return m && antMetScelte(pay).indexOf(m)>=0 ? m : antMetDef(pay); }
+function antManuale(pay){ return !!(pay && pay.ant && pay.ant.met); }
+function antRighe(pay, antC, d0){
+  if(antN(pay)<2) return [{label:'Anticipo', date:d0, amtC:antC, ant:true}];
+  var n=antN(pay), old=pay.ant.rate||[], rows=[], i;
+  for(i=0;i<n;i++){ var o=old[i]||{}; rows.push({date:o.date||'', amt:o.amt, mDate:i>0 && !!o.mDate && isoOk(o.date), mAmt:i<n-1 && !!o.mAmt}); }
+  var anc={date:d0, i:0};
+  rows.forEach(function(r,k){ if(k===0){ r.date=d0; return; } if(r.mDate){ anc={date:r.date, i:k}; return; } r.date=isoAddMonths(anc.date, k-anc.i); });
+  var fisso=0, liberi=[];
+  rows.forEach(function(r){ if(r.mAmt){ r.amtC=cents(r.amt); fisso+=r.amtC; } else liberi.push(r); });
+  var resto=antC-fisso, each=Math.floor(resto/liberi.length), extra=resto-each*liberi.length;
+  liberi.forEach(function(r,k){ r.amtC=each+(k===liberi.length-1?extra:0); });
+  pay.ant.rate=rows.map(function(r){ return {date:r.date, amt:fmtAmtC(r.amtC), mDate:r.mDate, mAmt:r.mAmt}; });
+  return rows.map(function(r,k){ return {label:'Anticipo '+(k+1)+' di '+n, date:r.date, amtC:r.amtC, ant:true, manual:r.mAmt}; });
+}
+/* metodo di una voce del piano (indice in c.sched): l'acconto ha il suo, il resto quello del residuo */
+function metVoce(p, c, i){ var pay=(p&&p.pay)||{}, r=((c&&c.sched)||[])[i]; return r && r.ant ? antMet(pay) : (pay.method||''); }
+/* metodo di una rata delle viste Rate e portale (q.i = indice nel piano del documento) */
+function metRata(q){ var v=q&&q.v; if(!v || !v.r) return ''; var c=rateTot(v.r); return c ? metVoce(v.p||v.r.payload||{}, c, q.i) : ''; }
+var ANT_SOLO_STRIPE={bonifico:'Online solo l\'anticipo: il residuo si paga con bonifico.', sdd:'Online solo l\'anticipo: il residuo si addebita con SDD.', riba:'Online solo l\'anticipo: il residuo si incassa con Ri.Ba.'};
+/* il documento usa il pagamento digitale (residuo, oppure solo l'acconto) */
+function usaStripe(p){ var pay=(p&&p.pay)||{}; return pay.method==='stripe' || !!(pay.ant && pay.ant.on && antManuale(pay) && antMet(pay)==='stripe'); }
 function rateParams(pay){
   if(pay.mode==='noleggio'){ return {n:Math.max(1,parseInt(pay.nol&&pay.nol.mesi,10)||12), every:30, auto:true}; }
   return {n:Math.max(0,parseInt(pay.n,10)||0), every:Math.max(1,parseInt(pay.every,10)||30), auto:false};
@@ -6082,7 +6131,7 @@ function computeAll(p){
     rows=(pay.custom||[]).map(function(r,i){ return {label:r.voce||('Voce '+(i+1)), date:r.date, amtC:cents(r.amt)}; });
   }
   c.rows=rows;
-  c.sched=[]; if(pay.ant.on) c.sched.push({label:'Anticipo', date:c.antDate, amtC:c.antC});
+  c.sched=[]; if(pay.ant.on) c.sched=antRighe(pay, c.antC, c.antDate);   /* v4.39: una voce, o le quote dell'acconto a rate */
   c.sched=c.sched.concat(rows);
   c.planSumC=rows.reduce(function(s,r){return s+(r.amtC||0);},0);
   c.schedSumC=c.antC+c.planSumC;
@@ -6123,9 +6172,13 @@ function calcCheck(p,c,tutte){
     var key2 = p.pay.plan==='custom'?'pay.custom':(p.pay.plan==='rateale'?'pay.rate':'pay.plan');
     e.push({k:key2,msg:'Il piano ('+eurC(c.schedSumC)+') non coincide con il '+c.baseLabel.toLowerCase()+' ('+eurC(c.baseC)+'): differenza '+eurC(c.diffC)+'.'});
   }
-  var prev=null, scadOk=!tutte && !!(p.forced && p.forced[SCAD_KEY]);
+  var prev=null, scadOk=!tutte && !!(p.forced && p.forced[SCAD_KEY]), na=c.sched.filter(function(r){ return r.ant; }).length;
+  /* v4.39: acconto a rate. Le quote si controllano fra loro e le rate ripartono da capo: possono cadere negli stessi
+     mesi delle quote. Con una sola voce di anticipo (na=1) il controllo è quello di prima. */
+  if(na>1 && c.sched.some(function(r){ return r.ant && !(r.amtC>0); })) e.push({k:'pay.ant.rate',msg:'Anticipo a rate: le quote scritte a mano superano l\'anticipo e l\'ultima resterebbe a zero.'});
   c.sched.forEach(function(r,i){
-    var key = r.label==='Anticipo'?'pay.ant.date':(p.pay.plan==='rateale'?'pay.rate.'+(p.pay.ant.on?i-1:i)+'.date':p.pay.plan==='custom'?'pay.custom.'+(p.pay.ant.on?i-1:i)+'.date':'pay.unicoDate');
+    var key = r.ant ? (i===0?'pay.ant.date':'pay.ant.rate.'+i+'.date') : (p.pay.plan==='rateale'?'pay.rate.'+(i-na)+'.date':p.pay.plan==='custom'?'pay.custom.'+(i-na)+'.date':'pay.unicoDate');
+    if(na>1 && i===na) prev=null;
     if(!isoOk(r.date)){ e.push({k:key,msg:r.label+': scadenza mancante.'}); return; }
     if(r.date<c.docDate && !scadOk) e.push({k:key,msg:r.label+': scadenza precedente alla data del documento.',scad:true});
     if(prev && r.date<prev && !scadOk) e.push({k:key,msg:r.label+': scadenza precedente a quella della voce prima.',scad:true});
@@ -6148,8 +6201,8 @@ function validateDoc(p,c){
     if(NUCLEO.indexOf(k)>=0){ e.push({k:k,msg:msg,sec:sec}); return; }
     if(!forced[k]) e.push({k:k,msg:msg,sec:sec,forcible:true});
   }
-  /* v4.4: pagamento digitale */
-  if(p.pay.method==='stripe'){
+  /* v4.4: pagamento digitale (v4.39: anche solo per l'anticipo) */
+  if(usaStripe(p)){
     var spi=stripePianoLink(p,c), smod=stripeModello(p,c,p===P?docCreato():undefined);
     if(!stripeOn()) e.push({k:'pay.method',sec:'Pagamento',msg:'Il modulo Stripe è spento: scegli un altro metodo o fallo attivare da Pagamenti → Impostazioni Stripe.'});
     if(smod==='continuo'){ var sfp=stripePianoSF(p,c); if(sfp.err) e.push({k:'pay.method',sec:'Pagamento',msg:sfp.err});
@@ -6157,7 +6210,7 @@ function validateDoc(p,c){
     else if(smod==='link'){
       if(spi.err) e.push({k:'pay.method',sec:'Pagamento',msg:spi.err});
       if(spi.primoC>SEPA_MAX_C) push('pay.stripe.sepa','Alla firma più di 10.000 €: oltre il limite di un addebito SEPA','Pagamento');
-    } else if(stripeQuote(c).some(function(x){ return x.amtC>SEPA_MAX_C; })) push('pay.stripe.sepa','Una scadenza supera 10.000 €: oltre il limite di un addebito SEPA','Pagamento');
+    } else if(stripeQuote(c,p).some(function(x){ return x.amtC>SEPA_MAX_C; })) push('pay.stripe.sepa','Una scadenza supera 10.000 €: oltre il limite di un addebito SEPA','Pagamento');
   }
   /* v4.36: abbonamento senza scadenza (mai forzabile: decide totale, piano e contratto) */
   if(sfAttivo(p)){ var sfe=sfCalc(p,c).err; if(sfe) e.push({k:'pay.mode',sec:'Pagamento',msg:sfe}); }
@@ -6505,7 +6558,7 @@ function speseNote(c,pay){
   if(!isTeam()){ ni.innerHTML=''; ns.innerHTML=''; return; }
   var K=COSTI_LP, tit='<span class="sbn-t">Nota interna · solo team, non compare nel documento</span>';
   var met=pay.method, sched=(c.sched||[]).filter(function(r){ return (r.amtC||0)>0; });
-  var pagate=sched.filter(function(r){ return met==='stripe' || r.label!=='Anticipo'; });
+  var pagate=sched.filter(function(r){ return !r.ant || (antManuale(pay) ? antMet(pay)===met : met==='stripe'); });   /* v4.39: anticipo con il suo metodo */
   var n=pagate.length, unit=c.incassoUnit||0, addeb=c.incassoC||0, stima='';
   if(met==='stripe'){
     var cartaOk=!(IMP.stripe && IMP.stripe.carta===false), max=+((IMP.stripe||{}).carta_max||2000)*100;
@@ -6577,8 +6630,7 @@ function refresh(){
   if(nol && (P.pay.rate||[]).length!==mesi) P.pay.rate=(P.pay.rate||[]).slice(0,mesi);
   setText('pvMode', nol ? ('Noleggio '+(NOLTIPO[pay.nol.tipo]||'—')+' · '+(mesi||'—')+' mesi') : 'Vendita classica');
   setText('nolNote', nol&&mesi ? 'Il piano genera automaticamente '+mesi+' canoni mensili. Alla scadenza il contratto si rinnova tacitamente di 12 mesi salvo disdetta.' : '');
-  setText('canoneNet', c.canoneC?eurC(c.canoneC):'—');
-  setText('canoneIva', c.canoneIvaC?eurC(c.canoneIvaC):'—');
+  renderCanone(c);
   setText('nolTot', c.totC?eurC(c.totC):'—');
   $('doc').classList.toggle('hidePrices', !!c.hidePrices);
   setText('pvPrezzi', c.hidePrices?'Prezzi di riga nascosti':'Prezzi di riga visibili');
@@ -6595,6 +6647,7 @@ function refresh(){
     else { if($('antAmt')!==act) $('antAmt').value=fmtAmtC(c.antC); }
     if(!pay.ant.date && $('antDate')!==act){ $('antDate').value=c.antDate; pay.ant.date=c.antDate; }
   }
+  renderAnt(c);
   /* piano */
   $('planUnico').classList.toggle('hide',pay.plan!=='unico');
   $('planRate').classList.toggle('hide',pay.plan!=='rateale');
@@ -6624,7 +6677,7 @@ function refresh(){
   $('stepMethod').classList.toggle('off',!needRes && !pay.ant.on);
   setText('pvMethod',{bonifico:'Bonifico',riba:'Ri.Ba.',sdd:'SDD',stripe:'Pagamento digitale'}[pay.method]||'—');
   renderStripeBlock(c);
-  $('blkBonifico').classList.toggle('hide',!(pay.method==='bonifico'||pay.ant.on));
+  $('blkBonifico').classList.toggle('hide',!(pay.method==='bonifico'||(pay.ant.on && (!antManuale(pay) || antMet(pay)==='bonifico'))));   /* v4.39 */
   $('blkRiba').classList.toggle('hide',!(needRes && pay.method==='riba'));
   $('blkSdd').classList.toggle('hide',!(needRes && pay.method==='sdd'));
   /* v4.20: con le spese di gestione e incasso il riquadro vale per ogni metodo, anticipo compreso */
@@ -6744,6 +6797,99 @@ function cliDocSoggAuto(dk){
   return ch;
 }
 var CLI_RAG_AUTO='';
+/* ---- v4.39: canone effettivo del noleggio ----
+   L'anticipo si sottrae dal totale e il piano ripartisce il residuo: il canone che il cliente paga è la rata del piano,
+   non totale ÷ mesi (c.canoneC, che resta il canone «senza anticipo»). computeAll non cambia. I documenti firmati prima
+   della correzione mostrano il canone come al momento della firma. Rate diverse fra loro (modificate a mano): variabile. */
+var CANONE_EFF_DAL='2026-12-18T00:00:00+01:00';
+function firmatoPrimaV439(p){
+  if(p && p.pay && (antManuale(p.pay) || antN(p.pay)>1)) return false;   /* usa campi della v4.39: nato dopo */
+  var sg=(p&&p.sign)||{}, sc=((p&&p.meta)||{}).signedCopy||{};
+  var t=(sg.acc&&sg.acc.tsIso)||(sg.vess&&sg.vess.tsIso)||(sg.mand&&sg.mand.tsIso)||sc.dataFirma||'';
+  var x=Date.parse(t||''); if(!isFinite(x)) return !!(p===P && DOC && DOC.status==='firmato' && !t);
+  return x<Date.parse(CANONE_EFF_DAL);
+}
+function canoneEff(c,p){
+  if(!c || !c.nol || !(c.mesi>0)) return null;
+  var o={netC:c.canoneC, ivaC:c.canoneIvaC, ant:false, varia:false}, pay=(p&&p.pay)||{};
+  if(!(c.antC>0) || pay.plan!=='rateale') return o;
+  var r=(c.rows||[]).filter(function(x){ return (+x.amtC||0)>0; }); if(!r.length) return o;
+  var a=r[0].amtC, n=r.length, ult=r[n-1].amtC-a;
+  o.ant=true; o.ivaC=a; o.netC=netC(a);
+  o.varia=r.slice(0,-1).some(function(x){ return x.amtC!==a; }) || ult<0 || ult>=n;
+  return o;
+}
+function renderCanone(c){
+  var e=canoneEff(c,P), vecchio=firmatoPrimaV439(P), n=$('canoneAnt');
+  if(!e || vecchio){ setText('canoneNet', c.canoneC?eurC(c.canoneC):'—'); setText('canoneIva', c.canoneIvaC?eurC(c.canoneIvaC):'—'); n.classList.add('hide');
+    setText('nolCalc', 'Il canone è calcolato dal totale delle righe diviso i mesi di durata. I prezzi di partenza arrivano dal listino e restano modificabili riga per riga.'); return; }
+  setText('canoneNet', e.varia?'Variabile':eurC(e.netC)); setText('canoneIva', e.varia?'Variabile':eurC(e.ivaC));
+  setText('nolCalc', 'Il canone è il totale delle righe, meno l\'eventuale anticipo, diviso i mesi di durata. I prezzi di partenza arrivano dal listino e restano modificabili riga per riga.');
+  var t='';
+  if(e.ant && e.varia) t='Rate modificate a mano: il canone cambia da rata a rata, vedi il piano. Senza anticipo sarebbe '+eurC(c.canoneC)+' + IVA.';
+  else if(e.ant) t='Con l\'anticipo di '+eurC(c.antC)+' il canone scende da '+eurC(c.canoneC)+' a '+eurC(e.netC)+' + IVA.';
+  n.textContent=t; n.classList.toggle('hide',!t);
+}
+/* riga «Canone mensile» nei totali del documento */
+function canoneTotHtml(c){
+  if(!(c.nol && c.mesi>0)) return '';
+  var e=canoneEff(c,P);
+  if(!e || firmatoPrimaV439(P) || !e.ant) return '<div class="l sub"><span>Canone mensile ('+c.mesi+' mesi)</span><span>'+eurC(c.canoneC)+' <small class="netto">IVA incl. '+eurC(c.canoneIvaC)+'</small></span></div>';
+  if(e.varia) return '<div class="l sub"><span>Canone mensile ('+c.mesi+' mesi)</span><span>Variabile, vedi il piano</span></div>';
+  return '<div class="l sub"><span>Canone mensile dopo l\'anticipo ('+c.mesi+' mesi)</span><span>'+eurC(e.netC)+' <small class="netto">IVA incl. '+eurC(e.ivaC)+'</small></span></div>';
+}
+/* ---- v4.39: metodo e quote dell'anticipo nell'editor ---- */
+var MET_NOME={bonifico:'Bonifico', riba:'Ri.Ba.', sdd:'SEPA Direct Debit (SDD)', stripe:'Pagamento digitale'};
+var ANT_MET_NOTA={bonifico:'Anticipo tramite bonifico sulle coordinate del fornitore.',
+  stripe:'Anticipo pagato online con il link di pagamento, con addebito SEPA o carta.',
+  sdd:'Anticipo addebitato con SDD sul conto del mandato, come le rate.',
+  riba:'Anticipo incassato con Ri.Ba. presso la banca d\'appoggio del cliente, come le rate.'};
+function renderAnt(c){
+  var pay=P.pay, a=pay.ant, on=!!a.on, n=antN(pay), sel=$('antMet'), qn=$('antN'), lk=isLocked(), act=document.activeElement;
+  if(!sel || !qn) return;
+  /* metodo scelto che non vale più (es. SDD e poi il residuo passa a bonifico): si torna alla regola di sempre */
+  if(!lk && a.met && antMetScelte(pay).indexOf(a.met)<0) delete a.met;
+  var predef=!antManuale(pay) && n<2, x=$('stepAnt').querySelector('.antx');
+  if(x) x.classList.toggle('hide', lk && predef);
+  var sc=antMetScelte(pay).filter(function(m){ return m!=='stripe' || pay.method==='stripe' || antMet(pay)==='stripe' || stripeDisponibile(); }), sig=sc.join(',');
+  if(sel.getAttribute('data-sig')!==sig){ sel.innerHTML=sc.map(function(m){ return '<option value="'+m+'">'+esc(MET_NOME[m])+'</option>'; }).join(''); sel.setAttribute('data-sig',sig); }
+  if(sel!==act) sel.value=antMet(pay);
+  if(qn!==act) qn.value=String(n);
+  sel.disabled=lk; qn.disabled=lk;
+  $('antRateW').classList.toggle('hide', !(on && n>1));
+  if(on && n>1) renderAntRows(c, lk);
+  setText('antMetNote', firmatoPrimaV439(P) ? 'Anticipo sempre tramite bonifico sulle coordinate del fornitore.' : ANT_MET_NOTA[antMet(pay)]);
+}
+function renderAntRows(c, lk){
+  var b=$('antBody'), rows=(c.sched||[]).filter(function(r){ return r.ant; }), act=document.activeElement, ar=P.pay.ant.rate||[], n=rows.length;
+  if(b.getAttribute('data-n')!==String(n)){
+    b.setAttribute('data-n',n);
+    b.innerHTML=rows.map(function(r,i){ return '<tr><td class="lab">Quota '+(i+1)+'</td>'+
+      '<td><input class="box" type="date" data-antq="'+i+'" data-f="date"'+(i===0?' data-fixed title="La prima quota scade alla data dell\'anticipo"':'')+'></td>'+
+      '<td class="num netcell" data-antnet="'+i+'">—</td>'+
+      '<td><input class="box amt" inputmode="decimal" data-antq="'+i+'" data-f="amt"'+(i===n-1?' data-fixed title="L\'ultima quota prende la differenza"':'')+'></td></tr>'; }).join('');
+  }
+  rows.forEach(function(r,i){
+    var d=b.querySelector('[data-antq="'+i+'"][data-f="date"]'), m=b.querySelector('[data-antq="'+i+'"][data-f="amt"]');
+    if(d){ if(d!==act) d.value=r.date||''; d.classList.toggle('mand8', !!(ar[i]&&ar[i].mDate)); d.disabled=lk || d.hasAttribute('data-fixed'); }
+    if(m){ if(m!==act) m.value=fmtAmtC(r.amtC); m.closest('tr').classList.toggle('man', !!r.manual); m.disabled=lk || m.hasAttribute('data-fixed'); }
+    var nc=b.querySelector('[data-antnet="'+i+'"]'); if(nc) nc.textContent=eurC(netC(r.amtC));
+  });
+  var ok=rows.every(function(r){ return r.amtC>0; }), bal=$('antBal');
+  bal.className='bv '+(ok?'ok':'ko'); bal.textContent=ok?'Le quote coprono l\'anticipo':'Quote da sistemare: l\'ultima resterebbe a zero';
+}
+function antCambia(t){
+  var a=P.pay.ant;
+  if(t.id==='antMet'){ if(t.value===antMetDef(P.pay) && antN(P.pay)<2) delete a.met; else a.met=t.value; }
+  else if(t.id==='antN'){ var n=parseInt(t.value,10)||1;
+    if(n<2){ delete a.n; delete a.rate; if(a.met===antMetDef(P.pay)) delete a.met; }
+    else { a.n=n; a.rate=[]; if(!a.met) a.met=antMet(P.pay); } }
+  else if(t.hasAttribute('data-antq')){ var i=+t.getAttribute('data-antq'), r=(a.rate||[])[i]; if(!r) return;
+    if(t.getAttribute('data-f')==='amt'){ r.amt=t.value; r.mAmt=true; }
+    else { r.date=t.value; r.mDate=isoOk(t.value); } }
+  refresh();
+}
+function antRipristina(date){ if(isLocked()) return; (P.pay.ant.rate||[]).forEach(function(r){ if(date) r.mDate=false; else r.mAmt=false; }); refresh(); }
 /* v4.16: voci opzionali sotto il totale, con il segno: non entrano nel totale né nel piano */
 function opzTotHtml(c){
   if(!c.opz || !c.opz.length) return '';
@@ -6771,7 +6917,7 @@ function renderTotals(c){
   h+='<div class="l"><span>Totale imponibile</span><span>'+eurC(c.impC)+'</span></div>';
   h+='<div class="l"><span>IVA (22%)</span><span>'+eurC(c.ivaC)+'</span></div>';
   h+='<div class="l grand"><span>'+(isPrev()?'Totale preventivo (IVA incl.)':isPg()?'Totale richiesta (IVA incl.)':'Totale ordine (IVA incl.)')+'</span><span>'+eurC(c.totC)+'</span></div>';
-  if(c.nol && c.mesi>0) h+='<div class="l sub"><span>Canone mensile ('+c.mesi+' mesi)</span><span>'+eurC(c.canoneC)+' <small class="netto">IVA incl. '+eurC(c.canoneIvaC)+'</small></span></div>';
+  h+=canoneTotHtml(c);   /* v4.39: canone dopo l'anticipo */
   h+=opzTotHtml(c);
   h+=sfTotHtml(P);
   if(isPrev() && !prevPayOn()){ $('totBox').innerHTML=h; renderDiff(); return; }
@@ -6809,6 +6955,7 @@ function onDocInput(e){
   if(mm && P.sw[+mm[1]]) delete P.sw[+mm[1]].nomult;
   if(mm && mm[2]==='tipo') sfTipoScelto(t);
   if(t.hasAttribute('data-rate')) return;        /* gestite su change */
+  if(t.id==='antMet' || t.id==='antN' || t.hasAttribute('data-antq')) return;   /* v4.39: gestite su change */
   if(t.id==='antAmt'){ $('antManual').value='1'; }
   if(t.id==='antPct'){ $('antManual').value=''; }
   var dk0=t.getAttribute('data-k');
@@ -6838,6 +6985,7 @@ function onDocInput(e){
 function onDocChange(e){
   var t=e.target;
   if(isLocked()) return;
+  if(t.id==='antMet' || t.id==='antN' || t.hasAttribute('data-antq')){ collect(); antCambia(t); return; }   /* v4.39 */
   if(t.hasAttribute('data-rate')){
     collect();
     var i=+t.getAttribute('data-rate');
@@ -7308,7 +7456,7 @@ async function finishEmit(sig){
   }
   toast(saved.remote?'Emesso e registrato nel database':'Emesso · salvato in locale (database non raggiungibile)');
   logEvento('emesso','firma emittente','',{});
-  if(P.pay.method==='stripe') await preparaPagamento(false);
+  if(usaStripe(P)) await preparaPagamento(false);
   if(typeof openShare==='function') openShare(true);
 }
 async function verifyStored(){
@@ -9104,6 +9252,8 @@ function stripePianoRate(p,c){
   if(!rateMesi(pay)) return ko('Rate a giorni fissi');
   var step=Math.round(rateParams(pay).every/30); if([1,2,3].indexOf(step)<0) return ko('Cadenza oltre i 3 mesi');
   if((pay.rate||[]).some(function(r){ return r && (r.mAmt || r.mDate); })) return ko('Rate modificate a mano');
+  if(antN(pay)>1) return ko('Anticipo a rate');                                                   /* v4.39 */
+  if(pay.ant && pay.ant.on && antMet(pay)!=='stripe') return ko('Anticipo con un altro metodo');   /* v4.39 */
   var rows=(c&&c.rows)||[], n=rows.length; if(n<2) return ko('Una sola rata');
   var each=+rows[0].amtC||0; if(!(each>0)) return ko('Importo della rata nullo');
   if(rows.slice(0,-1).some(function(r){ return r.amtC!==each; })) return ko('Rate di importo diverso');
@@ -9127,7 +9277,7 @@ function ogniT(n){ return n===1?'ogni mese':'ogni '+n+' mesi'; }
    '' = il documento non prevede il pagamento digitale.
    creato: data di creazione del documento (docCreato() nell'editor, r.created_at negli elenchi) */
 function stripeModello(p,c,creato){
-  var pay=(p&&p.pay)||{}; if(pay.method!=='stripe') return '';
+  var pay=(p&&p.pay)||{}; if(pay.method!=='stripe') return usaStripe(p)?'rate':'';   /* v4.39: solo l'anticipo online: un link per quota */
   if(sfAttivo(p)) return 'continuo';   /* v4.36: abbonamento senza data di chiusura */
   if(pay.plan==='rateale' && creato!==undefined && docRateAuto(creato) && !stripePianoRate(p,c).err) return 'abbonamento';
   if(pay.plan!=='custom' || (pay.ant&&pay.ant.on)) return 'rate';
@@ -9136,7 +9286,7 @@ function stripeModello(p,c,creato){
   return stripeVociUguali(pay.custom, stripeRighe(pi,c.docDate)) ? 'link' : 'rate';
 }
 /* quote del piano (anticipo compreso) con importo, per i link per rata e i controlli */
-function stripeQuote(c){ return (c.sched||[]).map(function(q,i){ return {i:i, label:q.label, date:q.date, amtC:+q.amtC||0}; }).filter(function(q){ return q.amtC>0; }); }
+function stripeQuote(c,p){ return (c.sched||[]).map(function(q,i){ return {i:i, label:q.label, date:q.date, amtC:+q.amtC||0, met:p?metVoce(p,c,i):'stripe'}; }).filter(function(q){ if(q.met!=='stripe') return false;   /* v4.39: solo le voci con il pagamento digitale */ return q.amtC>0; }); }
 function stripeSync(){
   if(sfAttivo(P)){ STRIPE_PREV=P.pay.method; STRIPE_AUTO_SIG=null; STRIPE_ATTESA=false; return false; }   /* v4.36: piano a canoni */
   var pay=P.pay, prima=STRIPE_PREV, cur=JSON.stringify(pay.custom||[]);
@@ -9171,6 +9321,7 @@ function stripeHelpAbb(pr){
   return (pr.accontoC>0 ? 'Dopo la firma il Cliente paga online l\'anticipo dal link ricevuto e, subito dopo, autorizza' : 'Dopo la firma il Cliente autorizza online, dal link ricevuto,')+
     ' sulla piattaforma di pagamento Stripe l\'addebito automatico '+w.d+' del piano, con addebito diretto SEPA o con carta. Il mandato SEPA è raccolto da Stripe al momento dell\'autorizzazione. '+w.s+' alle scadenze indicate ('+ogniT(pr.ricorrenti[0].ogni)+'), con lo stesso metodo, fino '+w.ult+'; poi gli addebiti si fermano.';
 }
+var STRIPE_HELP_ANT='Il Cliente paga online l\'anticipo, con l\'importo indicato per ogni quota, dal link di pagamento che riceve, con addebito diretto SEPA o con carta, sulla piattaforma di pagamento Stripe. Ogni pagamento è autorizzato dal Cliente. Il residuo si paga con il metodo indicato qui sotto.';   /* v4.39 */
 var STRIPE_HELP_RATE='Il Cliente paga online ciascuna scadenza del piano, con l\'importo indicato, dal link di pagamento che riceve per quella scadenza, con addebito diretto SEPA o con carta, sulla piattaforma di pagamento Stripe. Ogni pagamento è autorizzato dal Cliente: non ci sono addebiti automatici.';
 /* v4.26: anticipo + rate con addebito automatico */
 function renderStripeAbb(c,pr){
@@ -9189,7 +9340,7 @@ function renderStripeAbb(c,pr){
 }
 /* v4.19: link per ogni rata: elenco delle scadenze come nel piano */
 function renderStripeRate(c){
-  var q=stripeQuote(c), tot=q.reduce(function(a,x){ return a+x.amtC; },0), MAXV=6;
+  var q=stripeQuote(c,P), tot=q.reduce(function(a,x){ return a+x.amtC; },0), MAXV=6;
   var h='<div class="sp-r"><span>Un link per ogni scadenza · '+q.length+(q.length===1?' pagamento':' pagamenti')+' online</span><b>'+eurC(tot)+'</b></div>';
   q.slice(0,MAXV).forEach(function(x){ h+='<div class="sp-r sub"><span>'+esc(x.label)+' · '+(isoOk(x.date)?esc(isoFmt(x.date)):'—')+'</span><b>'+eurC(x.amtC)+'</b></div>'; });
   if(q.length>MAXV){ var resto=q.slice(MAXV); h+='<div class="sp-r sub"><span>altre '+resto.length+' scadenze, fino al '+(isoOk(resto[resto.length-1].date)?esc(isoFmt(resto[resto.length-1].date)):'—')+'</span><b>'+eurC(resto.reduce(function(a,x){ return a+x.amtC; },0))+'</b></div>'; }
@@ -9213,10 +9364,11 @@ function renderStripeBlock(c){
     var why=!(off && ed) ? '' : 'Pagamento digitale: il modulo Stripe è spento. Un amministratore lo attiva da Pagamenti → Impostazioni Stripe.';
     var w=$('pmethStripeWhy'); if(w){ w.textContent=why; w.classList.toggle('hide',!why); }
   }
-  $('blkStripe').classList.toggle('hide',!sel);
+  var solAnt=!sel && usaStripe(P);   /* v4.39: pagamento digitale solo per l'anticipo */
+  $('blkStripe').classList.toggle('hide',!sel && !solAnt);
   /* v4.19: anticipo e piano restano modificabili anche con il pagamento digitale */
   ['stepAnt','stepPlan'].forEach(function(id){ $(id).classList.remove('stripe-lock'); });
-  if(!sel) return;
+  if(!sel && !solAnt) return;
   var mod=stripeModello(P,c,docCreato()), pi=stripePianoLink(P,c), e=$('stripeErr');
   var errs=[]; if(pi.err && mod==='link') errs.push(pi.err);
   if(!isLocked() && !stripeOn()) errs.push(IMP.ok?'Il modulo Stripe è spento: un amministratore lo attiva da Pagamenti → Impostazioni Stripe.':'Modulo Stripe non disponibile su questo database.');
@@ -9224,8 +9376,9 @@ function renderStripeBlock(c){
   e.textContent=errs.join(' '); e.classList.toggle('hide',!errs.length);
   if(mod==='continuo'){ setText('stripeHelp', psf.err?STRIPE_HELP_LINK:stripeHelpSF(psf)); renderStripeSF(c,psf); return; }
   if(mod==='abbonamento'){ var pra=stripePianoRate(P,c); setText('stripeHelp', stripeHelpAbb(pra)); renderStripeAbb(c,pra); return; }
-  setText('stripeHelp', mod==='rate' ? STRIPE_HELP_RATE : STRIPE_HELP_LINK);
+  setText('stripeHelp', mod==='rate' ? (solAnt?STRIPE_HELP_ANT:STRIPE_HELP_RATE) : STRIPE_HELP_LINK);
   if(mod==='rate'){ renderStripeRate(c);
+    if(solAnt) $('stripePlan').insertAdjacentHTML('beforeend','<div class="sp-n">'+esc(ANT_SOLO_STRIPE[P.pay.method]||'')+'</div>');
     /* v4.26: documento nuovo con Piano Rateale che resta con un link per rata: il motivo */
     if(P.pay.plan==='rateale' && docRateAuto(docCreato()) && !isLocked()){ var mo=stripePianoRate(P,c).err;
       if(mo) $('stripePlan').insertAdjacentHTML('beforeend','<div class="sp-n">Rate automatiche non disponibili ('+esc(mo.toLowerCase())+'): un link per ogni scadenza.</div>'); }
@@ -9335,7 +9488,7 @@ function renderPayKpi(){
 }
 /* dopo l'emissione (e dalla condivisione): prepara il link di pagamento */
 async function preparaPagamento(manuale){
-  if(P.pay.method!=='stripe' || !(sbConnected&&SB) || !DOC.id) return null;
+  if(!usaStripe(P) || !(sbConnected&&SB) || !DOC.id) return null;
   var c=computeAll(P);
   /* v4.21: documento caricato con le sue date reali: se la prima scadenza è già passata il link non
      nasce da solo (spesso è già stata pagata, es. con bonifico). Lo si crea da Incassi → Rate. */
@@ -9393,9 +9546,10 @@ function linkCliente(id){
 function primaRataLink(id){ var lq=PAGQ[id]||{}, k=Object.keys(lq).map(Number).sort(function(a,b){ return a-b; });
   for(var i=0;i<k.length;i++){ var x=lq[k[i]]; if(['da_pagare','link_aperto','fallito'].indexOf(x.stato)>=0) return x; } return null; }
 async function preparaPrimaRata(c,manuale){
-  var q=stripeQuote(c)[0]; if(!q){ if(manuale) toast('Nessuna scadenza da pagare'); return null; }
+  var q=stripeQuote(c,P)[0]; if(!q){ if(manuale) toast('Nessuna scadenza da pagare'); return null; }
+  var cop=(c.sched||[]).slice(0,q.i+1).reduce(function(a,x){ return a+(+x.amtC||0); },0);   /* v4.39: coperto fino a questa voce (prima può esserci l'anticipo con un altro metodo) */
   var r=await SB.rpc('pagamento_quota_prepara',{p_doc:DOC.id, p_quota:q.i, p_voce:rateEtichetta(q.label,c.sched,c.nol).slice(0,80), p_scadenza:isoOk(q.date)?q.date:null,
-    p_importo_c:q.amtC, p_coperto_c:q.amtC, p_totale_c:c.totC, p_imp_c:c.impC});
+    p_importo_c:q.amtC, p_coperto_c:cop, p_totale_c:c.totC, p_imp_c:c.impC});
   if(r.error){ toast(/pagamento_quota_prepara|function|schema cache/i.test(r.error.message||'')?'Link della prima rata non preparato: serve la patch 3b sul database':'Link della prima rata non preparato: '+r.error.message); return null; }
   if(r.data && r.data.sessione_da_chiudere){ try{ await SB.functions.invoke('lp-pagamenti',{body:{azione:'chiudi_sessione', doc:DOC.id, sessione:r.data.sessione_da_chiudere}}); }catch(e){} }
   await loadPagamenti(); renderShPay(); if(manuale) toast('Link della prima rata pronto');
@@ -9403,7 +9557,7 @@ async function preparaPrimaRata(c,manuale){
 }
 function renderShPay(){
   var box=$('shPay'); if(!box) return;
-  var on=P.pay.method==='stripe' && DOC.status!=='bozza'; box.classList.toggle('hide',!on); if(!on) return;
+  var on=usaStripe(P) && DOC.status!=='bozza'; box.classList.toggle('hide',!on); if(!on) return;
   /* v4.26: con le rate automatiche si manda prima il link dell'anticipo (linkCliente) */
   var lc=linkCliente(DOC.id), x=lc?{token:lc.token, stato:lc.stato}:null, xq=lc&&(lc.tipo==='rata'||lc.tipo==='anticipo')?lc:null;
   setText('shPayStato', x?(PAG_STATI[x.stato]||x.stato)+(xq?' · '+(xq.voce||'prima rata'):lc.tipo==='rate'?' · rate automatiche':''):'Non preparato');
@@ -9428,7 +9582,7 @@ function inviaLinkPagamento(via){
 }
 /* ---- cliente (link + PIN) ---- */
 async function sharePayLoad(){
-  SHARE.pay=null; if(P.pay.method!=='stripe') return;
+  SHARE.pay=null; if(!usaStripe(P)) return;
   try{ var r=await SB.rpc('pagamento_link',{p_token:SHARE.token,p_pin:SHARE.pin}); if(!r.error && r.data && r.data.token && r.data.stato!=='annullato') SHARE.pay=r.data; }catch(e){}
   /* v4.19: pagamento per rata: la prima rata ancora da pagare (patch 3b).
      v4.26: con le rate automatiche si paga prima l'anticipo (rata 0), se è ancora da pagare */
@@ -9732,7 +9886,7 @@ function rataPrimaria(q){
   if(q.st==='pagata') return (q.msg||[]).some(function(m){ return m.tipo==='ricevuta'; }) ? '' : 'ricevuta';
   /* v4.19: link della rata pronto e mai inviato; documento con pagamento digitale per rata senza link */
   if(q.resC>0 && rataLinkAttivo(q) && !rataInviataLink(q)) return 'invr';
-  if(q.resC>0 && !q.ql && rataPuoLink(q) && ((q.v.p||{}).pay||{}).method==='stripe' && (q.st==='scaduta'||q.st==='scadenza'||(q.date && q.date<=isoAdd(oggiIso(),30)))) return 'linkr';
+  if(q.resC>0 && !q.ql && rataPuoLink(q) && metRata(q)==='stripe' && (q.st==='scaduta'||q.st==='scadenza'||(q.date && q.date<=isoAdd(oggiIso(),30)))) return 'linkr';
   if(q.st==='scaduta'||q.st==='insoluta') return 'sollecita';
   if(q.st==='scadenza') return 'avvisa';
   if(q.st==='futura' && q.date && q.date<=isoAdd(oggiIso(),30)) return 'avvisa';
@@ -9951,7 +10105,8 @@ if(typeof document!=='undefined') document.addEventListener('click',function(e){
 function rateScaduteDaSegnare(v,rate){
   var m=((v.p&&v.p.pay)||{}).method;
   if(v.x || !INC_OK || v.stato!=='aperto' || !regPuo(v) || ['sdd','riba'].indexOf(m)<0) return [];
-  return rate.filter(function(q){ return !q.stripe && q.resC>0 && q.st==='scaduta'; });
+  var pay=(v.p&&v.p.pay)||{};
+  return rate.filter(function(q){ return !q.stripe && q.resC>0 && q.st==='scaduta' && (!antManuale(pay) || metRata(q)===m); });   /* v4.39: solo le voci con questo metodo */
 }
 async function rateSegnaScadute(id){
   var v=incVoci().filter(function(x){ return x.r.id===id; })[0]; if(!v) return;
@@ -9976,7 +10131,7 @@ function rataMetEst(v){ var m=((v.p&&v.p.pay)||{}).method; return MET_EST[m]?m:'
 function metEst(m){ return m==='stripe'?'Stripe (online)':(MET_EST[m]||m||''); }
 async function rataPaga(q){
   var v=q.v, oggi=oggiIso(), id=v.r.id, j=q.j;
-  var ok=await incRegistra(v,{importoC:q.resC, rata:q, met:rataMetEst(v), data:q.date&&q.date<oggi?q.date:oggi});
+  var mq=metRata(q), ok=await incRegistra(v,{importoC:q.resC, rata:q, met:MET_EST[mq]?mq:rataMetEst(v), data:q.date&&q.date<oggi?q.date:oggi});   /* v4.39: metodo della voce */
   if(!ok) return;
   var q2=rataTrova(id,j);
   if(q2 && q2.pagC>0) comApri(q2.v,'ricevuta',null,null,q2);
@@ -10074,7 +10229,8 @@ function abbVoci(voci){
     if(pay.mode==='noleggio' && c.mesi>0){
       var rr=rateDi(v), sc=rr.some(function(q){ return q.st==='scaduta'; }), al=isoAdd(isoAddMonths(dal,c.mesi),-1);
       var kk=st(dal,al); if(sc && kk!=='scaduto') kk='insoluto'; if(kk==='scaduto' && !rr.some(function(q){ return q.resC>0; })) kk='concluso';
-      out.push({v:v, tipo:'noleggio', nome:'Noleggio '+(((pay.nol||{}).tipo)||'')+' · '+c.mesi+' mesi', dal:dal, al:al, meseC:c.canoneIvaC, canC:c.canoneIvaC, per:'mese',
+      var ce=canoneEff(c,p)||{}, cm=ce.ivaC||c.canoneIvaC;   /* v4.39: canone che il cliente paga (dopo l'anticipo) */
+      out.push({v:v, tipo:'noleggio', nome:'Noleggio '+(((pay.nol||{}).tipo)||'')+' · '+c.mesi+' mesi', dal:dal, al:al, meseC:cm, canC:cm, per:'mese',
         pagati:rr.filter(function(q){ return q.st==='pagata' && /^Canone|^Rata/.test(q.label); }).length, periodi:c.mesi, k:kk, rate:rr,
         servizi:(p.sw||[]).filter(function(r){ return (r.tipo==='Abbonamento'||r.tipo==='Annuale') && (r.nome||'').trim(); }).map(function(r){ return r.nome.trim(); })});
       return;
@@ -11140,14 +11296,14 @@ function comTesto(v,tipo,canale){
   } else {
     if(v.insoluto && !(COM&&COM.f)) t.push('Le scrivo per l\'ordine '+b+num+b+del+': l\'addebito automatico del canone di '+b+eurC(v.dovuto)+b+' non è andato a buon fine.');
     else if(!fl.length && v.quota && !v.quotaMan && v.quota.n>1 && v.quota.restoC<dov)
-      t.push('Dalle nostre verifiche, per l\'ordine '+b+num+b+del+' risulta ancora da pagare '+(v.quota.label==='Anticipo'?'l\'anticipo':v.quota.label==='Saldo'?'il saldo':'la '+quotaTxt(v.quota).toLowerCase())+' di '+b+eurC(v.quota.restoC)+b+(sca?', con scadenza il '+isoFmt(sca):'')+' (totale ancora da saldare '+eurC(dov)+').');
+      t.push('Dalle nostre verifiche, per l\'ordine '+b+num+b+del+' risulta ancora da pagare '+(/^Anticipo/.test(v.quota.label)?artRata(v.quota.label):v.quota.label==='Saldo'?'il saldo':'la '+quotaTxt(v.quota).toLowerCase())+' di '+b+eurC(v.quota.restoC)+b+(sca?', con scadenza il '+isoFmt(sca):'')+' (totale ancora da saldare '+eurC(dov)+').');
     else t.push('Dalle nostre verifiche '+(fl.length===1 ? 'la fattura '+b+'n. '+fl[0].numero+b+(fl[0].data?' del '+isoFmt(fl[0].data):'')+', relativa all\'ordine '+num+','
       : fl.length ? 'le fatture '+b+'n. '+nf+b+', relative all\'ordine '+num+','
       : 'l\'ordine '+b+num+b+del)+(fl.length>1?' risultano':' risulta')+' ancora da saldare per '+b+eurC(dov)+b+(sca?', con scadenza il '+isoFmt(sca):'')+'.');
     if(link) t.push('Può saldare online, con addebito SEPA o carta, da questo link:\n'+link);
-    else { var bk=pay.bank||{};
-      if(pay.method==='bonifico' && bk.iban) t.push('Coordinate per il bonifico: IBAN '+bk.iban+(bk.banca?' ('+bk.banca+')':'')+', intestato a Lotus Pecas Italia Srl, causale "'+(fl.length?'Saldo fattur'+(fl.length>1?'e':'a')+' n. '+nf:'Saldo ordine '+num)+'".');
-      else if(METODI_T[pay.method] && pay.method!=='stripe') t.push('Metodo di pagamento concordato: '+METODI_T[pay.method]+'.'); }
+    else { var bk=pay.bank||{}, mq=(v.quota && v.r && metVoce(v.p||{}, rateTot(v.r), v.quota.i)) || pay.method;   /* v4.39: metodo della quota */
+      if(mq==='bonifico' && bk.iban) t.push('Coordinate per il bonifico: IBAN '+bk.iban+(bk.banca?' ('+bk.banca+')':'')+', intestato a Lotus Pecas Italia Srl, causale "'+(fl.length?'Saldo fattur'+(fl.length>1?'e':'a')+' n. '+nf:'Saldo ordine '+num)+'".');
+      else if(METODI_T[mq] && mq!=='stripe') t.push('Metodo di pagamento concordato: '+METODI_T[mq]+'.'); }
     t.push('Se ha già provveduto, ignori pure questo messaggio.');
   }
   t.push('Per qualsiasi dubbio sono a disposizione.');
@@ -11195,12 +11351,13 @@ async function comRegistra(v,canale,a,tipo,q){
 
 /* v4.18: testi per una rata (avviso prima della scadenza, sollecito, ricevuta) */
 function artRata(l){ var x=(''+l); var lo=x.charAt(0).toLowerCase()+x.slice(1);
+  var qa=/^anticipo (\d+ di \d+)$/i.exec(x); if(qa) return 'la quota '+qa[1]+' dell\'anticipo';   /* v4.39 */
   if(/^anticipo/i.test(x)) return 'l\'anticipo';
   if(/^(canone|saldo|primo|pagamento)/i.test(x)) return 'il '+lo;
   if(/^rata/i.test(x)) return 'la '+lo;
   return 'la voce "'+x+'"'; }
 function comTestoRata(v,q,tipo,canale,t,me,b,num,del,link,pay){
-  var dn=tipoRec(v.r)==='pagamento'?'della richiesta di pagamento ':'dell\'ordine ', ar=artRata(q.label), bk=pay.bank||LP_BANK, m=pay.method;
+  var dn=tipoRec(v.r)==='pagamento'?'della richiesta di pagamento ':'dell\'ordine ', ar=artRata(q.label), bk=pay.bank||LP_BANK, m=metRata(q)||pay.method;
   var iban=function(caus){ return bk.iban ? 'Può pagare con bonifico: IBAN '+bk.iban+(bk.banca?' ('+bk.banca+')':'')+', intestato a Lotus Pecas Italia Srl, causale "'+caus+'".' : ''; };
   var caus=q.label+' '+(tipoRec(v.r)==='pagamento'?'richiesta ':'ordine ')+num;
   if(tipo==='link'){
@@ -22170,7 +22327,7 @@ function portaleLinkRata(q){
 }
 function portaleAzioneLabel(q){ var v=q.v; return (q.stripe && v.x && v.x.piano && v.x.piano.modello==='abbonamento') ? 'Attiva l\'addebito automatico' : 'Paga ora'; }
 function portaleMetodo(q){
-  var v=q.v, pay=(v.p&&v.p.pay)||{}, m=pay.method;
+  var v=q.v, pay=(v.p&&v.p.pay)||{}, m=metRata(q)||pay.method;
   if(q.st==='automatica') return 'Addebito automatico alla scadenza';
   if(q.st==='elaborazione') return 'Pagamento in corso di accredito';
   if(q.stripe) return 'Pagamento online con addebito SEPA o carta';
@@ -22188,7 +22345,7 @@ function portaleRataHtml(q,next){
     (portaleMetodo(q)?'<div class="ptd">'+esc(portaleMetodo(q))+'</div>':'')+'</div>'+
     '<div class="ptend"><span class="ptamt">'+esc(eurC(q.resC))+'</span>'+
     (link?'<div class="ptacts"><a class="ptbtn" href="'+esc(link)+'" onclick="portalePaga('+k+')">'+ptSvg(PT_IC.paga)+esc(portaleAzioneLabel(q))+'</a></div>':'')+'</div></div>';
-  if(!link && !q.stripe && pay.method==='bonifico' && bk.iban && q.st!=='elaborazione')
+  if(!link && !q.stripe && (metRata(q)||pay.method)==='bonifico' && bk.iban && q.st!=='elaborazione')
     h+='<details class="pthow"><summary>Coordinate per il bonifico</summary><dl>'+
       '<dt>Intestatario</dt><dd>Lotus Pecas Italia Srl</dd><dt>IBAN</dt><dd>'+esc(bk.iban)+' <button class="ptp-lnk" type="button" onclick="portaleCopia(\''+esc(bk.iban)+'\')">Copia</button></dd>'+
       (bk.banca?'<dt>Banca</dt><dd>'+esc(bk.banca)+'</dd>':'')+'<dt>Importo</dt><dd>'+esc(eurC(q.resC))+'</dd><dt>Causale</dt><dd>'+esc(portaleCausale(q))+'</dd></dl></details>';
@@ -22287,7 +22444,7 @@ function portalePianoHtml(x){
         '<div class="ptend"><span class="ptamt">'+esc(eurC(q.resC>0?q.resC:q.amtC))+'</span>'+((l||q.pagC>0)?'<div class="ptacts">'+
         (l?'<a class="ptbtn" href="'+esc(l)+'" onclick="portalePaga('+k+')">'+ptSvg(PT_IC.paga)+'Paga</a>':'')+
         (q.pagC>0?'<button class="ptbtn soft" type="button" onclick="portaleRicevuta('+k+')">'+ptSvg(PT_IC.ric)+'Ricevuta</button>':'')+'</div>':'')+'</div></div>'; }).join('');
-    if(nx && !nx.stripe && pay.method==='bonifico' && bk.iban)
+    if(nx && !nx.stripe && (metRata(nx)||pay.method)==='bonifico' && bk.iban)
       h+='<details class="pthow"><summary>Coordinate per il bonifico</summary><dl>'+
         '<dt>Intestatario</dt><dd>Lotus Pecas Italia Srl</dd><dt>IBAN</dt><dd>'+esc(bk.iban)+' <button class="ptp-lnk" type="button" onclick="portaleCopia(\''+esc(bk.iban)+'\')">Copia</button></dd>'+
         (bk.banca?'<dt>Banca</dt><dd>'+esc(bk.banca)+'</dd>':'')+'<dt>Importo</dt><dd>'+esc(eurC(nx.resC))+'</dd><dt>Causale</dt><dd>'+esc(portaleCausale(nx))+'</dd></dl></details>';
@@ -23633,7 +23790,7 @@ async function sfIncLink(v,o){
   I18N_FRAG=null;
 })();
 
-var APP_VERSION='v4.38.0';
+var APP_VERSION='v4.39.0';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
@@ -25574,6 +25731,46 @@ function tmGruppoRifiuta(g){
   setTimeout(function(){ var e=$('tmvMotivo'); if(e) e.focus(); },40);
 }
 
+/* ================= v4.39: traduzioni (anticipo a rate, metodo dell'anticipo, canone dopo l'anticipo) ================= */
+(function(){
+  var N={
+    "Metodo dell'anticipo":["Down payment method", "Peşinat ödeme yöntemi", "Zahlungsart der Anzahlung"],
+    "Pagamento dell'anticipo":["Down payment schedule", "Peşinat ödemesi", "Zahlung der Anzahlung"],
+    "In un'unica soluzione":["In a single payment", "Tek seferde", "In einer Zahlung"],
+    "Quota":["Instalment", "Taksit", "Rate"],
+    "Ripristina quote uguali":["Reset equal instalments", "Eşit taksitlere dön", "Gleiche Raten wiederherstellen"],
+    "Le quote cadono una al mese dalla scadenza dell'anticipo; date e importi si possono scrivere a mano. L'ultima quota prende la differenza.":["Instalments fall one per month from the down payment due date; dates and amounts can be typed by hand. The last instalment takes the difference.", "Taksitler peşinat vadesinden itibaren ayda bir düşer; tarihler ve tutarlar elle yazılabilir. Son taksit farkı alır.", "Die Raten fallen monatlich ab dem Fälligkeitsdatum der Anzahlung; Daten und Beträge können von Hand eingegeben werden. Die letzte Rate übernimmt die Differenz."],
+    "Metodo di pagamento dell'anticipo":["Payment method for the down payment", "Peşinatın ödeme yöntemi", "Zahlungsart für die Anzahlung"],
+    "Numero di quote dell'anticipo":["Number of down payment instalments", "Peşinat taksit sayısı", "Anzahl der Raten der Anzahlung"],
+    "Le quote coprono l'anticipo":["The instalments cover the down payment", "Taksitler peşinatı karşılıyor", "Die Raten decken die Anzahlung"],
+    "Quote da sistemare: l'ultima resterebbe a zero":["Instalments to fix: the last one would be zero", "Düzeltilecek taksitler: sonuncusu sıfır kalır", "Raten korrigieren: Die letzte wäre null"],
+    "La prima quota scade alla data dell'anticipo":["The first instalment is due on the down payment date", "İlk taksidin vadesi peşinat tarihidir", "Die erste Rate ist am Datum der Anzahlung fällig"],
+    "L'ultima quota prende la differenza":["The last instalment takes the difference", "Son taksit farkı alır", "Die letzte Rate übernimmt die Differenz"],
+    "Anticipo tramite bonifico sulle coordinate del fornitore.":["Down payment by bank transfer to the supplier's account.", "Peşinat tedarikçinin hesabına havale ile.", "Anzahlung per Überweisung auf das Konto des Lieferanten."],
+    "Anticipo pagato online con il link di pagamento, con addebito SEPA o carta.":["Down payment paid online with the payment link, by SEPA debit or card.", "Peşinat ödeme bağlantısıyla çevrimiçi, SEPA borçlandırması veya kartla ödenir.", "Anzahlung online über den Zahlungslink, per SEPA-Lastschrift oder Karte."],
+    "Anticipo addebitato con SDD sul conto del mandato, come le rate.":["Down payment debited by SDD to the mandate account, like the instalments.", "Peşinat, taksitler gibi, talimat hesabından SDD ile tahsil edilir.", "Anzahlung per SDD vom Mandatskonto eingezogen, wie die Raten."],
+    "Anticipo incassato con Ri.Ba. presso la banca d'appoggio del cliente, come le rate.":["Down payment collected by Ri.Ba. through the customer's bank, like the instalments.", "Peşinat, taksitler gibi, müşterinin bankası üzerinden Ri.Ba. ile tahsil edilir.", "Anzahlung per Ri.Ba. über die Bank des Kunden eingezogen, wie die Raten."],
+    "Online solo l'anticipo: il residuo si paga con bonifico.":["Only the down payment online: the balance is paid by bank transfer.", "Çevrimiçi yalnızca peşinat: kalan tutar havale ile ödenir.", "Online nur die Anzahlung: Der Rest wird per Überweisung bezahlt."],
+    "Online solo l'anticipo: il residuo si addebita con SDD.":["Only the down payment online: the balance is debited by SDD.", "Çevrimiçi yalnızca peşinat: kalan tutar SDD ile tahsil edilir.", "Online nur die Anzahlung: Der Rest wird per SDD eingezogen."],
+    "Online solo l'anticipo: il residuo si incassa con Ri.Ba.":["Only the down payment online: the balance is collected by Ri.Ba.", "Çevrimiçi yalnızca peşinat: kalan tutar Ri.Ba. ile tahsil edilir.", "Online nur die Anzahlung: Der Rest wird per Ri.Ba. eingezogen."],
+    "Variabile":["Variable", "Değişken", "Variabel"],
+    "Variabile, vedi il piano":["Variable, see the plan", "Değişken, plana bakın", "Variabel, siehe Plan"],
+    "Il canone è il totale delle righe, meno l'eventuale anticipo, diviso i mesi di durata. I prezzi di partenza arrivano dal listino e restano modificabili riga per riga.":["The fee is the total of the lines, minus any down payment, divided by the months of the term. Starting prices come from the price list and can still be changed line by line.", "Ücret, satırların toplamından varsa peşinat düşülerek süre aylarına bölünür. Başlangıç fiyatları fiyat listesinden gelir ve satır satır değiştirilebilir.", "Die Gebühr ist die Summe der Zeilen abzüglich einer eventuellen Anzahlung, geteilt durch die Monate der Laufzeit. Die Ausgangspreise stammen aus der Preisliste und bleiben zeilenweise änderbar."],
+    "Anticipo a rate: le quote scritte a mano superano l'anticipo e l'ultima resterebbe a zero.":["Down payment in instalments: the instalments typed by hand exceed the down payment and the last one would be zero.", "Taksitli peşinat: elle yazılan taksitler peşinatı aşıyor ve sonuncusu sıfır kalır.", "Anzahlung in Raten: Die von Hand eingegebenen Raten übersteigen die Anzahlung und die letzte wäre null."],
+    "Anticipo a rate":["Down payment in instalments", "Taksitli peşinat", "Anzahlung in Raten"],
+    "Anticipo con un altro metodo":["Down payment with another method", "Peşinat başka bir yöntemle", "Anzahlung mit einer anderen Zahlungsart"],
+    "Il Cliente paga online l'anticipo, con l'importo indicato per ogni quota, dal link di pagamento che riceve, con addebito diretto SEPA o con carta, sulla piattaforma di pagamento Stripe. Ogni pagamento è autorizzato dal Cliente. Il residuo si paga con il metodo indicato qui sotto.":["The Customer pays the down payment online, with the amount shown for each instalment, from the payment link received, by SEPA direct debit or card, on the Stripe payment platform. Each payment is authorised by the Customer. The balance is paid with the method shown below.", "Müşteri peşinatı, her taksit için belirtilen tutarla, aldığı ödeme bağlantısından SEPA otomatik ödeme veya kartla Stripe ödeme platformunda çevrimiçi öder. Her ödemeyi Müşteri onaylar. Kalan tutar aşağıda belirtilen yöntemle ödenir.", "Der Kunde zahlt die Anzahlung online, mit dem für jede Rate angegebenen Betrag, über den erhaltenen Zahlungslink per SEPA-Lastschrift oder Karte auf der Zahlungsplattform Stripe. Jede Zahlung wird vom Kunden autorisiert. Der Rest wird mit der unten angegebenen Zahlungsart bezahlt."]
+  };
+  for(var k in N){ var a=I18N[k]; if(!a) I18N[k]=N[k]; else { if(a[0]==null) a[0]=N[k][0]; if(a[1]==null) a[1]=N[k][1]; if(a[2]==null) a[2]=N[k][2]; } }
+  I18N_FRAG=null;
+  if(typeof I18N_RX!=='undefined') I18N_RX.push(
+    [/^In (\d) quote$/, 'In $1 instalments', '$1 taksitte', 'In $1 Raten'],
+    [/^Quota (\d+)$/, 'Instalment $1', 'Taksit $1', 'Rate $1'],
+    [/^Anticipo (\d+) di (\d+)$/, 'Down payment $1 of $2', 'Peşinat $1/$2', 'Anzahlung $1 von $2'],
+    [/^Canone mensile dopo l'anticipo \((\d+) mesi\)$/, 'Monthly fee after down payment ($1 months)', 'Peşinat sonrası aylık ücret ($1 ay)', 'Monatliche Rate nach Anzahlung ($1 Monate)'],
+    [/^Con l'anticipo di (.+) il canone scende da (.+) a (.+) \+ IVA\.$/, 'With the down payment of $1 the fee goes down from $2 to $3 + VAT.', '$1 peşinatla ücret $2 tutarından $3 + KDV\'ye düşer.', 'Mit der Anzahlung von $1 sinkt die Gebühr von $2 auf $3 + MwSt.'],
+    [/^Rate modificate a mano: il canone cambia da rata a rata, vedi il piano\. Senza anticipo sarebbe (.+) \+ IVA\.$/, 'Instalments changed by hand: the fee changes from instalment to instalment, see the plan. Without down payment it would be $1 + VAT.', 'Taksitler elle değiştirildi: ücret taksitten taksite değişir, plana bakın. Peşinatsız $1 + KDV olurdu.', 'Raten von Hand geändert: Die Gebühr ändert sich von Rate zu Rate, siehe Plan. Ohne Anzahlung wären es $1 + MwSt.']);
+})();
 </script>
 </body>
 </html>
