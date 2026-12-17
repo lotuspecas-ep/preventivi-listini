@@ -3821,6 +3821,131 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
     .trpo{min-height:44px}
     .sfgrid{grid-template-columns:minmax(0,1fr)}
   }
+  /* v4.40: traduzione sopra il testo dell'autore; riquadro «Traduzione in corso…» */
+  .tmcap > .tmtrs{margin:0 0 8px}
+  .trbw{display:inline-flex;align-items:center;gap:8px;min-height:32px;font-size:13px;font-weight:600;line-height:1.35;color:#0A5A80}
+  .trbw svg{width:18px;height:18px;flex:none;animation:trbwp 1.2s ease-in-out infinite}
+  @keyframes trbwp{0%,100%{opacity:1}50%{opacity:.35}}
+  @media (prefers-reduced-motion:reduce){ .trbw svg{animation:none} }
+  .tmtrno{min-height:120px;resize:vertical;font-size:14px;line-height:1.45}
+  /* v4.40: pannello «Commenti e attività» del documento */
+  .dcp{position:fixed;top:0;right:0;bottom:0;z-index:90;display:flex;flex-direction:column;box-sizing:border-box;width:min(480px,100vw);background:#fff;border-left:1px solid #DCE6E4;box-shadow:-16px 0 40px rgba(22,34,31,.16);font-family:var(--font);color:var(--ink)}
+  .dcph{display:flex;align-items:center;gap:12px;padding:16px 16px 12px 20px;border-bottom:1px solid #E4ECEA}
+  .dcphi{display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border-radius:12px;background:var(--tint);color:var(--teal-deep)}
+  .dcphi svg{width:20px;height:20px}
+  .dcpht{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+  .dcpht b{font-size:16px;font-weight:700;line-height:1.2}
+  .dcpht small{font-size:13px;line-height:1.35;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dcptabs{display:flex;gap:4px;padding:8px 20px 0;border-bottom:1px solid #E4ECEA}
+  .dcptab{display:inline-flex;align-items:center;gap:8px;min-height:var(--ctl);margin:0 0 -1px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}
+  .dcptab svg{width:18px;height:18px}
+  .dcptab.on{color:var(--teal-deep);border-bottom-color:var(--teal)}
+  .dcptab:focus-visible{outline:3px solid rgba(21,138,136,.45);outline-offset:-3px;border-radius:8px}
+  .dcptn{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;box-sizing:border-box;padding:0 4px;border-radius:999px;background:#E3ECEA;color:var(--teal-deep);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+  .dcptn:empty{display:none}
+  .dcpb{flex:1;min-height:0;overflow:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:12px}
+  .dcpf{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+  .dcpseg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:12px;background:#E3ECEA}
+  .dcpseg button{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 12px;border:0;border-radius:8px;background:transparent;font:inherit;font-size:13px;font-weight:600;color:#40514D;cursor:pointer;white-space:nowrap}
+  .dcpseg button span{font-variant-numeric:tabular-nums}
+  .dcpseg button.on{background:#fff;color:var(--teal-deep);box-shadow:0 1px 3px rgba(22,34,31,.14)}
+  .dcpseg button:focus-visible{outline:3px solid rgba(21,138,136,.45);outline-offset:1px}
+  .dcmie{display:inline-flex;align-items:center;gap:4px;min-height:24px;padding:0 8px;border-radius:999px;background:#FFF1D6;color:#7A4E00;font-size:12px;font-weight:600}
+  .dcmie svg{width:14px;height:14px}
+  .dcth .tmth-p{margin-top:0}
+  .dcth .tmthc{padding:12px}
+  .dcnota{margin:0;font-size:12px;line-height:1.4;color:var(--muted)}
+  .dcvuoto{margin:8px 0;font-size:14px;line-height:1.45;color:var(--muted)}
+  .dcper{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .dcper > span{font-size:13px;font-weight:600;color:var(--ink)}
+  .dcper select.box{flex:1;min-width:200px;max-width:100%}
+  .dcrq{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 12px;margin:4px 0;padding:8px 12px;border-radius:12px;background:#FFF6E6;border:1px solid #F1DDB4}
+  .dcrq1{display:block}
+  .dcrq.fatta{background:#EEF7F1;border-color:#CDE6D6}
+  .dcrqi{display:inline-flex;color:#7A4E00}
+  .dcrq.fatta .dcrqi{color:#1E6B3A}
+  .dcrqi svg{width:18px;height:18px}
+  .dcrqt{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:14px;line-height:1.35}
+  .dcrqt small{font-size:12px;font-weight:600;color:#7A4E00}
+  .dcrq.fatta .dcrqt small{color:#1E6B3A}
+  .tmcm.dcflash{animation:dcflash 2.4s ease-out}
+  @keyframes dcflash{0%,40%{background:#FFF1D6;border-radius:12px}100%{background:transparent}}
+  .dcday{margin:8px 0 0;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .dcevs{display:flex;flex-direction:column;gap:0;margin:0;padding:0;list-style:none}
+  .dcev{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid #EEF3F2}
+  .dcev time{font-size:13px;font-weight:600;line-height:1.4;color:var(--muted);font-variant-numeric:tabular-nums}
+  .dcevb{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:14px;line-height:1.4}
+  .dcevb b{font-weight:600}
+  .dcevb small{font-size:13px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
+  .dcevb .tmtagx{align-self:flex-start}
+  .dcev.k-com time{color:#7A4E00}
+  .dcev.k-pag time{color:#1E6B3A}
+  /* chip dei commenti negli elenchi */
+  .dcslot{display:flex;margin:4px 0 0}
+  .dccm{display:inline-flex;align-items:center;gap:4px;min-height:24px;box-sizing:border-box;margin:0;padding:0 8px;border:1px solid #DCE6E4;border-radius:999px;background:#fff;font:inherit;font-size:12px;font-weight:600;color:var(--teal-deep);font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
+  button.dccm{cursor:pointer;min-height:32px}
+  button.dccm:hover{background:var(--tint)}
+  .dccm svg{width:14px;height:14px;flex:none}
+  .dccma{display:inline-flex;align-items:center;gap:4px;margin-left:4px;padding-left:8px;border-left:1px solid #DCE6E4;color:#7A4E00}
+  .dccm.mia{background:#FFF1D6;border-color:#F1DDB4;color:#7A4E00}
+  .rdst .dcslot{margin:0 8px 0 0}
+  .toolbar .tbn{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;box-sizing:border-box;padding:0 4px;border-radius:999px;background:#fff;color:var(--teal-deep);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+  .toolbar .tb.dcmia .tbn{background:#FFE2A8;color:#7A4E00}
+  .tb.ghost .tbn{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;box-sizing:border-box;padding:0 4px;border-radius:999px;background:#E3ECEA;color:var(--teal-deep);font-size:12px;font-weight:700}
+  .tbn.hide{display:none}
+  .tb .dcic{width:18px;height:18px;flex:none}
+  .tb.dcbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .tb.dcbtn.hide{display:none}
+  .ntvuoto svg{width:26px;height:26px}
+  /* scheda cliente */
+  .dccli{margin:0 0 16px;padding:16px;border:1px solid #DCE6E4;border-radius:16px;background:#fff}
+  .dccli-h{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .dccli-ic{display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;border-radius:12px;background:var(--tint);color:var(--teal-deep)}
+  .dccli-ic svg{width:20px;height:20px}
+  .dccli-t{display:flex;flex-direction:column;gap:4px}
+  .dccli-t b{font-size:15px;font-weight:700}
+  .dccli-t small{font-size:13px;color:var(--muted)}
+  .dccli-l{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px 12px}
+  .dccli-r{display:contents}
+  .dccli-n{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .dccli-n b{font-size:14px;font-weight:600}
+  .dccli-n small{font-size:12px;color:var(--muted)}
+  /* campanella: Notifiche e Richieste */
+  .ndtabs{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:#E3ECEA}
+  .ndtabs.hide{display:none}
+  .ndtabs button{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 12px;border:0;border-radius:8px;background:transparent;font:inherit;font-size:13px;font-weight:600;color:#40514D;cursor:pointer}
+  .ndtabs button.on{background:#fff;color:var(--teal-deep);box-shadow:0 1px 3px rgba(22,34,31,.14)}
+  .ndtabs .nrn{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;box-sizing:border-box;padding:0 4px;border-radius:999px;background:#C8432B;color:#fff;font-size:12px;font-weight:700}
+  .ndtabs .nrn.hide{display:none}
+  .ntr.t-richiesta .ntic{background:#FFF1D6;color:#7A4E00}
+  .ntr.t-richiesta .ntic svg{width:16px;height:16px}
+  .ntr.rqfatta .ntic{background:#E6F2EA;color:#1E6B3A}
+  /* contabili */
+  #extraList li.sost .an b{color:var(--muted)}
+  .allsost{display:block;font-size:12px;font-weight:600;color:#7A4E00}
+  .pgcont{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+  .pgcont li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px}
+  .pgcn{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .pgcn b{font-size:14px;font-weight:600}
+  .pgcn small{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+  .pgcadd{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-top:12px}
+  .pgcadd .plsel{flex:1;min-width:220px}
+  .pgfact .note{margin-top:0;margin-bottom:0}   /* v4.40: la nota resta centrata sui pulsanti (era 4 px più in basso) */
+  @media (max-width:600px){
+    button.dccm{min-height:44px}
+    .dcrq{grid-template-columns:auto minmax(0,1fr)}
+    .dcrq > .tmb{grid-column:1 / -1;justify-self:start}
+    .dcp{width:100vw;border-left:0}
+    .dcph{padding:12px 12px 8px 16px}
+    .dcptabs{padding:8px 16px 0}
+    .dcpb{padding:12px 16px 24px}
+    .dcptab{min-height:44px}
+    .dcpseg button,.ndtabs button{min-height:40px}
+    .dccli-l{grid-template-columns:minmax(0,1fr) auto}
+    .dccli-l .tb{grid-column:1 / -1}
+    .pgcont li{grid-template-columns:minmax(0,1fr) auto}
+    .pgcont li .tb:last-child{grid-column:1 / -1}
+  }
 </style>
 </head>
 <body class="locked">
@@ -3897,9 +4022,9 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
             <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="nbadge hide no-i18n" id="notifBadge">0</span>
           </button>
           <div class="ndrop hide" id="notifDrop" role="dialog" aria-label="Notifiche">
-            <div class="ndh"><b>Notifiche</b><button class="lnk" type="button" onclick="openNotifiche()">Vedi tutte</button></div>
+            <div class="ndh"><b id="ndLab">Notifiche</b><div class="ndtabs hide" id="ndTabs" role="tablist" aria-label="Notifiche e richieste"><button type="button" role="tab" data-t="n" class="on" aria-selected="true" onclick="rqTab('n')">Notifiche</button><button type="button" role="tab" data-t="r" aria-selected="false" onclick="rqTab('r')">Richieste <span class="nrn hide no-i18n"></span></button></div><button class="lnk" type="button" onclick="openNotifiche()">Vedi tutte</button></div>
             <div class="ndl" id="notifList"></div>
-            <button class="ndf" type="button" onclick="openNotifiche()">Apri la schermata Notifiche</button>
+            <button class="ndf" type="button" id="ndFoot" onclick="openNotifiche()">Apri la schermata Notifiche</button>
           </div>
         </div>
         <div class="umenu" id="userMenuBox">
@@ -4581,6 +4706,8 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
       <button class="tb util hide" type="button" id="btnPrevLog" onclick="prevStoricoOpen()" title="Storico" aria-label="Storico"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span>Storico</span></button>
       <button class="tb util hide" type="button" id="btnCopy" onclick="openSignedCopy()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 15l2 2 4-4"/></svg><span>Apri copia firmata</span></button>
       <button class="tb util hide" type="button" id="btnMembers" onclick="openMembers()">Operatori</button>
+      <button class="tb util hide" type="button" id="btnDocCm" onclick="dcApri(DOC.id,'commenti')" title="Commenti e richieste" aria-label="Commenti e richieste"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.2-4.6A8 8 0 1 1 21 12z"/></svg><span>Commenti</span><b class="tbn hide no-i18n" id="btnDocCmN"></b></button>
+      <button class="tb util hide" type="button" id="btnDocAtt" onclick="dcApri(DOC.id,'attivita')" title="Attività del documento" aria-label="Attività del documento"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg><span>Attività</span></button>
     </span>
     <span class="tbg">
       <button class="tb ghost" type="button" id="btnSave" onclick="saveDraft()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3"/><path d="M7 21v-7h10v7"/></svg><span>Salva bozza</span></button>
@@ -5563,6 +5690,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
     <div class="mbody">
       <div class="asspanel hide" id="ceAss"></div>
       <div class="ptpanel hide" id="cePortale"></div>
+      <div class="dccli hide" id="ceCm"></div>
       <div class="cesec">Anagrafica</div>
       <div class="tipopick" id="ceTipo" role="radiogroup" aria-label="Tipo di scheda">
         <label class="on"><input type="radio" name="cetipo" value="finale" checked onchange="cliTipoChanged()">
@@ -6801,7 +6929,7 @@ var CLI_RAG_AUTO='';
    L'anticipo si sottrae dal totale e il piano ripartisce il residuo: il canone che il cliente paga è la rata del piano,
    non totale ÷ mesi (c.canoneC, che resta il canone «senza anticipo»). computeAll non cambia. I documenti firmati prima
    della correzione mostrano il canone come al momento della firma. Rate diverse fra loro (modificate a mano): variabile. */
-var CANONE_EFF_DAL='2026-12-18T00:00:00+01:00';
+var CANONE_EFF_DAL='2026-12-17T10:36:01+01:00';
 function firmatoPrimaV439(p){
   if(p && p.pay && (antManuale(p.pay) || antN(p.pay)>1)) return false;   /* usa campi della v4.39: nato dopo */
   var sg=(p&&p.sign)||{}, sc=((p&&p.meta)||{}).signedCopy||{};
@@ -9950,6 +10078,9 @@ function rataMenu(q){
   if(q.pagC>0){ m.push(['ricevuta','Invia la ricevuta di pagamento']); m.push(['pdf','Scarica la ricevuta (PDF)']); }
   /* v4.20: contabili allegate con "Segna pagata…" */
   var cont=rataContabili(v,q.i); cont.forEach(function(a,k){ m.push(['cont'+k, cont.length>1?'Apri la contabile '+(k+1):'Apri la contabile']); });
+  /* v4.40: contabile sostituibile (la vecchia resta nello storico) o da allegare a una rata già pagata */
+  if(contPuo()){ cont.forEach(function(a,k){ m.push(['csost'+k, cont.length>1?'Sostituisci la contabile '+(k+1):'Sostituisci la contabile']); });
+    if(!cont.length && q.pagC>0) m.push(['call','Allega la contabile']); }
   m.push(['det','Dettagli del pagamento']); m.push(['open','Apri documento']);
   return m;
 }
@@ -9971,6 +10102,8 @@ function rataEsegui(q,az){
   else if(az==='det') pagApri(v);
   else if(az==='open') openDoc(v.r.id);
   else if(/^cont\d+$/.test(az)){ var a=rataContabili(v,q.i)[+az.slice(4)]; if(a) apriContabile(a.path); }
+  else if(/^csost\d+$/.test(az)){ var a2=rataContabili(v,q.i)[+az.slice(5)]; if(a2) contSostituisci(v.r.id,a2.path); }   /* v4.40 */
+  else if(az==='call') contAllegaRata(q);
 }
 /* v4.26: recesso: lp-pagamenti chiude l'abbonamento delle rate su Stripe (nessun altro addebito) */
 async function rateRecesso(v){
@@ -10032,7 +10165,7 @@ function rateDocCard(v,rate,f){
       '<span class="rdcli"><b class="no-i18n">'+esc(v.r.cliente||'—')+'</b><small><span class="no-i18n">'+esc(v.r.numero||'')+'</span> · <span>'+esc(rateMetodo(v))+'</span></small></span>'+
       '<span class="rdbar"><span class="rtl">'+sq+'</span><small><b class="no-i18n">'+np+'/'+rate.length+'</b> <span>pagate</span> · <span class="no-i18n">'+eurC(pag)+'</span> <span>di</span> <span class="no-i18n">'+eurC(tot)+'</span></small></span>'+
       '<span class="rdnext">'+(nx?'<small>'+(nx.st==='scaduta'||nx.st==='insoluta'?'Prima rata scaduta':'Prossima rata')+'</small><b>'+esc(nx.label)+'</b><span class="no-i18n">'+esc(isoFmt(nx.date))+' · '+eurC(nx.resC)+'</span>':'<small>Piano</small><b>Tutto pagato</b>')+'</span>'+
-      '<span class="rdst">'+(sc.length?'<span class="rbadge rs-scaduta">'+esc(sc.length===1?'1 rata scaduta':sc.length+' rate scadute')+'</span>':nx&&nx.st==='scadenza'?'<span class="rbadge rs-scadenza">'+esc(RATA_T.scadenza)+'</span>':'')+'</span>'+
+      '<span class="rdst">'+(isTeam()&&DC.ok!==false?'<span class="dcslot hide" data-dc="'+esc(id)+'"></span>':'')+(sc.length?'<span class="rbadge rs-scaduta">'+esc(sc.length===1?'1 rata scaduta':sc.length+' rate scadute')+'</span>':nx&&nx.st==='scadenza'?'<span class="rbadge rs-scadenza">'+esc(RATA_T.scadenza)+'</span>':'')+'</span>'+
       svgI('<path d="m6 9 6 6 6-6"/>','rdchev')+
     '</button>';
   if(aperto){
@@ -10041,6 +10174,7 @@ function rateDocCard(v,rate,f){
     h+=linkBtnDi(v,false);
     h+=sfAzioni(v);
     if(scPag.length) h+='<button type="button" class="tb ghost dark" onclick="rateSegnaScadute(\''+esc(id)+'\')">'+esc(T('Segna pagate le rate scadute'))+' ('+scPag.length+')</button>';
+    if(isTeam() && DC.ok!==false) h+='<button type="button" class="tb ghost dark dcbtn'+(DC.ok?'':' hide')+'" data-dcn="'+esc(id)+'" onclick="dcApri(\''+esc(id)+'\',\'commenti\')">'+svgI(TH_IC,'dcic')+'<span>'+esc(T('Commenti'))+'</span><b class="tbn hide no-i18n"></b></button>';   /* v4.40 */
     h+='<button type="button" class="tb ghost dark" onclick="openDoc(\''+esc(id)+'\')">'+esc(T('Apri documento'))+'</button></div>'+
       '<div class="rtab">'+rateTesta(false)+rate.map(function(q){ return rataRiga(q,false); }).join('')+'</div></div>';
   }
@@ -10091,6 +10225,7 @@ function renderRate(){
       (piu?'<p class="note">'+esc(T('Sono mostrate le prime 400 rate: usa i filtri o la ricerca per vedere le altre.'))+'</p>':'');
   }
   box.innerHTML=h;
+  dcSegnaposto(box);   /* v4.40 */
 }
 /* clic su azioni e menu delle righe delle rate (delegato) */
 if(typeof document!=='undefined') document.addEventListener('click',function(e){
@@ -10534,13 +10669,14 @@ function cashCard(st, x){
    del browser (v4.22), ora senza doppioni fra schede, con uno storico sul dispositivo. */
 var NOTIF={srv:null, nonLette:0, letto:0, drop:[], lista:[], f:'', fine:false, busy:false};
 var NT_T={pagamento:'Pagamento ricevuto', sepa:'Addebito SEPA avviato', pagamento_ko:'Pagamento non riuscito',
-  firmato:'Ordine firmato', accettato:'Preventivo accettato', rifiutato:'Preventivo rifiutato', menzione:'Ti ha menzionato', commento:'Nuovo commento', sospensione:'Sospensione dell\'assistenza'};
-var NT_IC={pagamento:'€', sepa:'€', pagamento_ko:'!', firmato:'✓', accettato:'✓', rifiutato:'✕', menzione:'@', commento:'…', sospensione:'!'};
+  firmato:'Ordine firmato', accettato:'Preventivo accettato', rifiutato:'Preventivo rifiutato', menzione:'Ti ha menzionato', commento:'Nuovo commento', sospensione:'Sospensione dell\'assistenza',
+  richiesta:'Nuova richiesta per te', richiesta_fatta:'Richiesta fatta'};
+var NT_IC={pagamento:'€', sepa:'€', pagamento_ko:'!', firmato:'✓', accettato:'✓', rifiutato:'✕', menzione:'@', commento:'…', sospensione:'!', richiesta:'?', richiesta_fatta:'✓'};
 var NT_PAG=['pagamento','sepa','pagamento_ko'];
 function notifPuo(){ return !!(USER && sbConnected && SB && !SHARE && !PW_OBBLIGO); }
 function notifRpcManca(e){ var m=(e&&(e.message||''))+' '+(e&&e.code||''); return /PGRST202|schema cache|Could not find the function|does not exist/i.test(m); }
 /* dal formato del database a quello degli avvisi a comparsa */
-function notifEv(n){ return {tipo:n.tipo==='pagamento'?'pagato':n.tipo, doc:n.doc_id, q:n.quota, voce:n.voce||'', c:+n.importo_c||0, m:n.metodo, cli:n.cliente, num:n.numero, nid:n.id}; }
+function notifEv(n){ return {tipo:n.tipo==='pagamento'?'pagato':n.tipo, doc:n.doc_id, q:n.quota, voce:n.voce||'', c:+n.importo_c||0, m:n.metodo, cli:n.cliente, num:n.numero, nid:n.id, rif:n.rif}; }
 function notifDaServer(d){
   d=d||{}; NOTIF.nonLette=+d.non_lette||0; notifBadge();
   var nuove=d.nuove||[];
@@ -10594,7 +10730,9 @@ function notifQuando(at){
   return g<=0?hm : g===1?'ieri '+hm : d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})+' '+hm;
 }
 function notifRiga(n){
-  var met=cashMetodo(n.metodo), riga=[n.numero, n.quota!=null&&!n.voce?'rata '+n.quota:n.voce, met].filter(Boolean).join(' · ');
+  /* v4.40: commenti, menzioni e richieste: niente riferimento tecnico (es. «documento|…») né metodo */
+  var conv=/^(report|nota|segnalazione|documento)\|/.test(''+(n.numero||''));
+  var met=conv?'':cashMetodo(n.metodo), riga=[conv?'':n.numero, n.quota!=null&&!n.voce?'rata '+n.quota:n.voce, met].filter(Boolean).join(' · ');
   return '<button type="button" class="ntr t-'+esc(n.tipo)+(n.letta?'':' nuova')+'" data-nid="'+esc(n.id)+'">'+
     '<span class="ntic" aria-hidden="true">'+(NT_IC[n.tipo]||'•')+'</span>'+
     '<span class="ntt"><span class="ntt1"><b>'+esc(NT_T[n.tipo]||'Notifica')+'</b>'+(n.importo_c?'<span class="ntimp no-i18n">'+esc(eurC(+n.importo_c))+'</span>':'')+'</span>'+
@@ -10611,17 +10749,19 @@ async function notifToggle(forza){
   if(typeof toggleUserMenu==='function') toggleUserMenu(false);
   /* telefono: l'anteprima occupa la larghezza dello schermo, subito sotto la campanella */
   d.style.top=window.innerWidth<=760 && b ? Math.round(b.getBoundingClientRect().bottom+8)+'px' : '';
-  var l=$('notifList'); if(!NOTIF.drop.length) l.innerHTML='<p class="note ntcar">Caricamento…</p>'; else notifDropRender();
+  var l=$('notifList'); if(!NOTIF.drop.length && RQ.tab!=='r') l.innerHTML='<p class="note ntcar">Caricamento…</p>'; else notifDropRender();
+  dcOk().then(function(ok){ rqTabsRender(); if(ok) rqCarica(); });   /* v4.40: scheda Richieste */
   try{ NOTIF.drop=await notifElenco('', null, 8); notifDropRender(); notifSegnaLette(NOTIF.drop); }
   catch(e){ l.innerHTML='<p class="note ntcar">Notifiche non disponibili. Riprova tra poco.</p>'; }
 }
-function notifDropRender(){ var l=$('notifList'); if(l) l.innerHTML=NOTIF.drop.length?NOTIF.drop.map(notifRiga).join(''):notifVuoto(); }
+function notifDropRender(){ if(RQ.tab==='r'){ rqRender(); return; } var l=$('notifList'); if(l) l.innerHTML=NOTIF.drop.length?NOTIF.drop.map(notifRiga).join(''):notifVuoto(); }
 function notifTrova(id){ id=String(id); return NOTIF.drop.concat(NOTIF.lista).filter(function(n){ return String(n.id)===id; })[0]; }
 function notifApri(id){
   var n=notifTrova(id); if(!n) return;
   notifToggle(false); n.letta=true;
   var e=notifEv(n);
   if(n.tipo==='menzione'){ tmReportApri(null,null,'menz'); return; }
+  if((n.tipo==='commento'||n.tipo==='richiesta'||n.tipo==='richiesta_fatta') && dcDaAvviso(n.numero, n.voce, n.rif)) return;   /* v4.40: documento */
   if(n.tipo==='commento'){ thModale(n.numero, n.voce); return; }   /* v4.37 */
   if(n.tipo==='sospensione'){ if(n.doc_id) rateDiDoc(n.doc_id); return; }   /* v4.38 */
   if(NT_PAG.indexOf(n.tipo)<0){ if(n.doc_id) openDoc(n.doc_id); return; }
@@ -10673,6 +10813,7 @@ async function cashApri(x){
   var e=x.ev;
   if(!e || x.riepilogo){ await openNotifiche(); return; }
   if(e.tipo==='menzione'){ tmReportApri(null,null,'menz'); return; }
+  if((e.tipo==='commento'||e.tipo==='richiesta'||e.tipo==='richiesta_fatta') && dcDaAvviso(e.num, e.voce, e.rif)) return;   /* v4.40 */
   if(e.tipo==='commento'){ thModale(e.num, e.voce); return; }   /* v4.37 */
   if(e.tipo==='sospensione'){ if(e.doc) rateDiDoc(e.doc); return; }   /* v4.38 */
   if(['firmato','accettato','rifiutato'].indexOf(e.tipo)>=0){ if(e.doc) await openDoc(e.doc); return; }
@@ -11012,6 +11153,7 @@ async function pagApri(v,focus){
     if(!(v.inc>0) && v.stato==='aperto') h+='<p class="note">Nessun incasso registrato. Quando arriva il pagamento usa "Registra pagamento ricevuto"'+(incPuoLink(v)?', oppure crea un link di pagamento Stripe':'')+'.</p>';
   }
   h+='</section>';
+  h+=contPagHtml(v);   /* v4.40: contabili, con Sostituisci e Allega */
   if(x) h+='<section class="pgsec"><h4>Movimenti su Stripe</h4><div id="pgMov"><p class="pgload">Carico i dati da Stripe…</p></div></section>';
   /* fatture del documento (v4.10): riferimenti; al cliente arrivano dallo SDI (cassetto fiscale o PEC) */
   var fl=v.fatture||[], pg=fatPag(v), fatt=fatturatoC(v), daf=daFatturareC(v);
@@ -12118,7 +12260,7 @@ function renderList(){
     var date=r.data?isoFmt(r.data):'—';
     var tr=document.createElement('tr'); tr.className='lrow'; tr.tabIndex=0;
     tr.innerHTML=
-      '<td class="c-doc"><b>'+esc(r.numero||(prevL?'—':pgL?'Richiesta':'Ordine'))+'</b><small>'+esc(date)+(!r.numero&&!prevL?(pgL?' · numero all\'invio':' · numero all\'emissione'):'')+'</small>'+(dapv?'<span class="dapv">da '+esc(dapv)+'</span>':'')+(pgInOrd?'<span class="dapv">richiesta di pagamento</span>':'')+'</td>'+
+      '<td class="c-doc"><b>'+esc(r.numero||(prevL?'—':pgL?'Richiesta':'Ordine'))+'</b><small>'+esc(date)+(!r.numero&&!prevL?(pgL?' · numero all\'invio':' · numero all\'emissione'):'')+'</small>'+(dapv?'<span class="dapv">da '+esc(dapv)+'</span>':'')+(pgInOrd?'<span class="dapv">richiesta di pagamento</span>':'')+(isTeam()&&DC.ok!==false?'<span class="dcslot hide" data-dc="'+esc(r.id)+'" data-dcb="1"></span>':'')+'</td>'+
       '<td class="c-cli"><b>'+esc(r.cliente||'Cliente non indicato')+'</b><small>'+esc((p.cli&&p.cli.piva)||'')+'</small></td>'+
       '<td class="c-who"><span>'+esc(who)+'</span><small>'+esc(whoSub)+(isMine(r)?'':' <em class="shared">'+(roleOf(USER)==='team'?'altro mittente':mm&&mm.partner_id?'rete':'condiviso')+'</em>')+'</small>'+
         (pl?'<span class="livtag '+(mm.team?'team':'lv-'+esc(mm.livello||''))+'">'+esc(pl)+'</span>':'')+'</td>'+
@@ -12129,10 +12271,11 @@ function renderList(){
         (isMine(r)||roleOf(USER)==='team'?'<button type="button" class="abtn icon del" data-a="del" title="Elimina" aria-label="Elimina"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button>':'')+
       '</td>';
     tr.addEventListener('click',function(ev){ var b=ev.target.closest('button[data-a]'); var a=b?b.getAttribute('data-a'):'open';
-      if(a==='open') openDoc(r.id); else if(a==='dup') dupDoc(r.id); else if(a==='del') delDoc(r.id); });
+      if(a==='open') openDoc(r.id); else if(a==='dup') dupDoc(r.id); else if(a==='del') delDoc(r.id); else if(a==='cm') dcApri(r.id,'commenti'); });
     tr.addEventListener('keydown',function(ev){ if(ev.key==='Enter' && ev.target===tr) openDoc(r.id); });
     body.appendChild(tr);
   });
+  dcSegnaposto(body);   /* v4.40: commenti e richieste aperte */
   var empty=$('listEmpty'); if(empty){ empty.classList.toggle('hide', recs.length>0); empty.textContent = q?'Nessun documento corrisponde alla ricerca.':(prevL?'Nessun preventivo in questa vista.':'Nessun ordine in questa vista.'); }
 }
 /* ---- Backup (v4) ----
@@ -15491,12 +15634,15 @@ function allMime(f){ return ALL_TIPI[allExt(f.name)] || f.type || 'application/o
 function allAccept(){ return Object.keys(ALL_TIPI).map(function(e){ return '.'+e; }).join(','); }
 function allIcon(n){ var e=allExt(n); return e==='pdf'?'PDF':/^(jpe?g|png|webp|heic)$/.test(e)?'IMG':/^(docx?|odt)$/.test(e)?'DOC':/^(xlsx?|ods|csv)$/.test(e)?'XLS':/^(pptx?)$/.test(e)?'PPT':(e||'FILE').toUpperCase().slice(0,4); }
 function allItemHtml(a,i,ed,kind){
-  return '<li><span class="ai">'+allIcon(a.name)+'</span><span class="an"><b'+(kind==='cont'&&a.label?'':' class="no-i18n"')+'>'+esc(a.label||a.name)+'</b>'+
+  var sost=kind==='cont' && a.sostituita;   /* v4.40: contabile sostituita: resta, senza azioni */
+  return '<li'+(sost?' class="sost"':'')+'><span class="ai">'+allIcon(a.name)+'</span><span class="an"><b'+(kind==='cont'&&a.label?'':' class="no-i18n"')+'>'+esc(a.label||a.name)+'</b>'+
     '<small><span class="no-i18n">'+esc(a.name)+' · '+fmtSize(a.size)+(a.hash?' · SHA-256 '+esc(a.hash.slice(0,10)):'')+((kind==='extra'||kind==='cont')&&a.ts?' · '+new Date(a.ts).toLocaleDateString('it-IT')+(a.by?' · '+esc(a.by):''):'')+'</span>'+(kind==='cont'?' · <span>non visibile al cliente</span>':'')+'</small>'+
+    (sost?'<small class="allsost"><span>'+esc(T('Sostituita il'))+'</span> <span class="no-i18n">'+esc(new Date(a.sostituita.il).toLocaleDateString('it-IT')+(a.sostituita.da?' · '+a.sostituita.da:''))+'</span></small>':'')+
     (ed&&kind==='all'?'<input class="box" data-k="allegati.'+i+'.label" placeholder="Descrizione (es. Contratto noleggio hardware)" value="'+esc(a.label||'')+'">':'')+
     '</span><span class="aact">'+
     '<button type="button" class="abtn" onclick="openAllegato('+i+',\''+kind+'\')">Apri</button>'+
-    (ed?'<button type="button" class="abtn icon del" onclick="'+(kind==='extra'?'delExtra':kind==='cont'?'delContabile':'delAllegato')+'('+i+')" aria-label="Rimuovi">×</button>':'')+
+    (kind==='cont' && !sost && contPuo() && DOC && DOC.id?'<button type="button" class="abtn" onclick="contSostituisci(DOC.id,\''+esc(a.path)+'\')">'+esc(T('Sostituisci'))+'</button>':'')+
+    (ed && !sost?'<button type="button" class="abtn icon del" onclick="'+(kind==='extra'?'delExtra':kind==='cont'?'delContabile':'delAllegato')+'('+i+')" aria-label="Rimuovi">×</button>':'')+
     '</span></li>';
 }
 function renderAllegati(){
@@ -15716,7 +15862,8 @@ function applyTipo(){
   show('btnPrevAcc', puoEsito && aperto);
   show('btnPrevRif', puoEsito && aperto);
   show('btnPrevRev', owner && prev && !!USER && st!=='bozza');
-  show('btnPrevLog', owner && (prev||pg) && !!USER && !!DOC.id && st!=='inviato');
+  show('btnPrevLog', owner && (prev||pg) && !!USER && !!DOC.id && st!=='inviato' && !dcAttBase());
+  dcToolbar();   /* v4.40: Commenti e Attività */
   show('btnPrevOrd', prev && st==='accettato' && !!DOC.ordineId && !SHARE);
   show('btnOrdAnn', owner && !!USER && !!DOC.id && ((!prev && !pg && st==='bozza' && !!DOC.preventivoId) || (pg && (st==='bozza'||st==='inviato') && !pgAvviata(DOC.id))));
  var oal=$('btnOrdAnn') && $('btnOrdAnn').querySelector('span'); if(oal) oal.textContent = pg?'Annulla richiesta':'Annulla ordine';
@@ -16526,7 +16673,7 @@ async function contabileAllega(v,o,val,impC){
 /* contabili collegate a una rata (payload.meta.contabili): la rata è la stessa quota dei messaggi (q.i) */
 function rataContabili(v,i){
   var d=(((v.r||{}).payload||{}).meta||{}).contabili||[];
-  return d.filter(function(a){ return a && a.contabile && a.contabile.rata!=null && a.contabile.rata===i; });
+  return d.filter(function(a){ return a && !a.sostituita && a.contabile && a.contabile.rata!=null && a.contabile.rata===i; });   /* v4.40: non le sostituite */
 }
 async function apriContabile(path){
   var w=null; try{ w=window.open('about:blank','_blank'); if(w) w.opener=null; }catch(e){}
@@ -21070,6 +21217,8 @@ function tmcHtml(ctx){
     if(o3){
       /* v4.38: Link e File nella barra del testo, Traduci a destra; l'icona dei commenti sta dentro il riquadro (solo attività salvate) */
       var thk=TMR.rid && (TMR.salvati||{})[c.id] ? TMR.rid+':'+c.id : '';
+      /* v4.40: la traduzione sta sopra il testo originale: chi la chiede la legge per prima */
+      h+='<div class="tmtrs'+(c._trv&&c.tr&&c.tr[c._trv]?'':' hide')+'">'+trBoxHtml(c,ctx,i)+'</div>';
       h+=rtEditor(c.xh||rtDaTesto(c.x),{mz:TM.l3, edCls:'tmcaped', ph:'Descrizione: che cosa, con chi, con quale risultato. Scrivi @ per taggare un collega', label:'Descrizione dell\'attività', attr:' '+a,
         extra:rtTb(TM_IC_LINK,'Aggiungi un link','tmcLinkForm('+q+')')+rtTb(TM_IC.file,'Allega un file (anche immagini)','tmcFileScegli('+q+')'),
         destra:trMenuBtn(), dopo:thk?thIcona('report',thk):''});
@@ -21078,7 +21227,6 @@ function tmcHtml(ctx){
         '<button class="tmb" type="button" onclick="tmcLinkAggiungi('+q+')">'+esc(T('Aggiungi'))+'</button><button class="tmb ghost" type="button" onclick="var c=tmcLista(\''+ctx+'\')['+i+']; if(c) delete c._lf; tmrRender()">'+esc(T('Annulla'))+'</button><span class="tmerr" role="alert"></span></div>';
       if((c.l||[]).length) h+='<div class="tmlks">'+c.l.map(function(l,k){ return tmLinkCard(l,'tmcLinkVia('+q+','+k+')'); }).join('')+'</div>';
       if((c.f||[]).length||c._up) h+='<div class="tmfiles">'+(c.f||[]).map(function(f,k){ return tmFileBtn(f,null,'tmcFileVia('+q+','+k+')'); }).join('')+(c._up?'<span class="tmup">'+esc(T('Caricamento…'))+'</span>':'')+'</div>';
-      h+='<div class="tmtrs'+(c._trv&&c.tr&&c.tr[c._trv]?'':' hide')+'">'+trBoxHtml(c,ctx,i)+'</div>';
       h+=thk ? thHtml('report',thk,{icona:true}) : '<div class="tmthw" data-cid="'+esc(c.id)+'"></div>';
     } else {
       h+='<textarea class="tmin tmcapd" rows="2" '+(TM.l3?'data-mz="1" ':'')+'placeholder="'+esc(T(TM.l3?'Descrizione: che cosa, con chi, con quale risultato. Scrivi @ per taggare un collega':'Descrizione: che cosa, con chi, con quale risultato'))+'" aria-label="'+esc(T('Descrizione dell\'attività'))+'" '+a+' data-f="x" oninput="tmcInput(this)">'+esc(c.x||'')+'</textarea>'+
@@ -21206,6 +21354,21 @@ async function tmTagSalva(){
   var v=Object.assign({},tmImp(),{tag:L}), r; try{ r=await SB.from('impostazioni').upsert({chiave:'team', valore:v, updated_at:new Date().toISOString(), updated_by:USER.email}); }catch(e){ r={error:e}; }
   if(r.error){ tmErr('tmgTagErr','Salvataggio non riuscito: '+(r.error.message||r.error)); return; }
   IMP.team=v; TMG.tag=null; toast('Tag salvati'); tmgRender();
+}
+/* ---- v4.40: impostazioni (amministratori): termini che il traduttore non deve tradurre ---- */
+function tmgTerminiHtml(){
+  var L=trTermini();
+  return '<div class="tmh2"><span>Termini da non tradurre</span></div><div class="tmcard" id="tmgTrnoBox"><p class="tmhint">Nomi di prodotti, servizi e aziende che la traduzione di report, note e commenti lascia come sono. Uno per riga; maiuscole e minuscole non contano.</p>'+
+    '<label class="tmf" style="margin-top:12px"><span>Termini</span><textarea class="tmin tmtrno no-i18n" id="tmiTrno" rows="6" maxlength="3000" spellcheck="false">'+esc(L.join('\n'))+'</textarea></label>'+
+    '<div class="tmfoot" style="margin-top:12px"><span class="tmerr" id="tmiTrnoErr" role="alert"></span><button class="tmb ghost" type="button" onclick="$(\'tmiTrno\').value=TR_NO_DEF.join(\'\\n\')">Ripristina l\'elenco iniziale</button>'+
+    '<button class="tmb" type="button" onclick="tmTerminiSalva()">Salva i termini</button></div></div>';
+}
+async function tmTerminiSalva(){
+  var visti={}, L=tmVal('tmiTrno').split(/\n+/).map(function(x){ return x.replace(/\s+/g,' ').trim().slice(0,60); }).filter(function(x){ var k=x.toLowerCase(); if(!x || visti[k]) return false; visti[k]=1; return true; });
+  if(L.length>80){ tmErr('tmiTrnoErr','Al massimo 80 termini.'); return; }
+  var v=Object.assign({},tmImp(),{trno:L}), r; try{ r=await SB.from('impostazioni').upsert({chiave:'team', valore:v, updated_at:new Date().toISOString(), updated_by:USER.email}); }catch(e){ r={error:e}; }
+  if(r.error){ tmErr('tmiTrnoErr','Salvataggio non riuscito: '+(r.error.message||r.error)); return; }
+  IMP.team=v; tmErr('tmiTrnoErr',''); toast('Termini salvati'); tmgRender();
 }
 /* ---- v4.35: impostazioni (amministratori): l'elenco delle aree ---- */
 function tmgAreeHtml(){
@@ -21702,6 +21865,7 @@ function tmgImpHtml(){
     '<div class="tmfoot" style="margin-top:12px"><span class="tmerr" id="tmiErr" role="alert"></span><button class="tmb" type="button" onclick="tmImpSalva()">Salva le impostazioni</button></div></div>';
   h+=tmgAreeHtml();
   h+=tmgTagHtml();
+  h+=tmgTerminiHtml();
   h+='<div class="tmh2"><span>Chiusure, smartworking e festività locali</span></div><div class="tmcard" id="tmgChiusBox"><p class="tmhint">La chiusura aziendale vale come ferie per tutti. Lo smartworking è un giorno di lavoro da remoto per tutti: non è un\'assenza. Il festivo locale (es. il patrono) è un giorno in cui non si lavora e non conta come ferie.</p>'+
     '<div class="tmgrid" style="margin-top:12px"><label class="tmf full"><span>Titolo</span><input class="tmin" id="tmcTitolo" maxlength="120" placeholder="es. Chiusura estiva"></label>'+
     '<label class="tmf"><span>Dal</span><input class="tmin" type="date" id="tmcDal"></label><label class="tmf"><span>Al</span><input class="tmin" type="date" id="tmcAl"></label>'+
@@ -23790,11 +23954,11 @@ async function sfIncLink(v,o){
   I18N_FRAG=null;
 })();
 
-var APP_VERSION='v4.39.0';
+var APP_VERSION='v4.40.0';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
-var APP_BUILD='2026-12-16';
+var APP_BUILD='2026-12-17';
 var APP_PUBBLICATA='';
 /* Regole di calcolo con cui viene sigillato il documento. Si incrementa
    ogni volta che cambiano struttura o calcoli: i documenti emessi con una
@@ -24541,6 +24705,7 @@ function openCliEdit(c){
   ceReteRender();
   assPanel(c);
   portPanel(c);
+  dcCliPanel(c);   /* v4.40: commenti sui documenti del cliente */
   $('cliEditModal').classList.remove('hide'); document.documentElement.classList.add('modal-open');
   setTimeout(function(){ var r=$('ceRagione'); if(r) r.focus(); },60);
 }
@@ -25293,19 +25458,23 @@ document.addEventListener('input',function(e){ var ed=e.target&&e.target.closest
 var TH={}, TH_N={};   /* TH[chiave] = {aperto, righe, carico, err, bozza, edit}; TH_N[ambito] = {rif: numero} */
 function thKey(a,r){ return a+'|'+r; }
 function thStato(a,r){ var k=thKey(a,r); return TH[k]||(TH[k]={aperto:false, righe:null, carico:false, err:'', link:[], file:[], up:0, edit:null, lf:false}); }
-function thEtichetta(a){ return a==='report'?'Commenti':'Risposte'; }
+function thEtichetta(a){ return a==='report'||a==='documento'?'Commenti':'Risposte'; }
 /* blocco della conversazione sotto un elemento: pulsante con il numero e, se aperto, elenco e risposta */
 function thHtml(a,r,o){
   o=o||{}; if(!TM.l3 || !TM.l3o || !r) return '';
   var s=thStato(a,r), n=thN(a,r), k=thKey(a,r);
+  if(o.pannello) s.aperto=true;   /* v4.40: pannello del documento, sempre aperto e senza intestazione */
   /* v4.38: con o.icona il pulsante è l'icona dentro il riquadro del testo (thIcona); qui resta solo la conversazione aperta */
-  var h='<div class="tmth'+(s.aperto?' open':'')+(o.icona?' tmth-i':'')+'" data-th="'+esc(k)+'"'+(o.icona?' data-thm="i"':'')+'>'+(o.icona?'':'<button class="tmb ghost tmthb" type="button" aria-expanded="'+s.aperto+'" onclick="thApri(\''+esc(a)+'\',\''+esc(r)+'\')">'+
+  var h='<div class="tmth'+(s.aperto?' open':'')+(o.icona?' tmth-i':'')+(o.pannello?' tmth-p':'')+'" data-th="'+esc(k)+'"'+(o.icona?' data-thm="i"':o.pannello?' data-thm="p"':'')+'>'+(o.icona||o.pannello?'':'<button class="tmb ghost tmthb" type="button" aria-expanded="'+s.aperto+'" onclick="thApri(\''+esc(a)+'\',\''+esc(r)+'\')">'+
     tmSvg(TH_IC)+'<span>'+esc(T(thEtichetta(a)))+'</span>'+(n?'<span class="tmn no-i18n">'+n+'</span>':'')+tmSvg(s.aperto?'<path d="m6 15 6-6 6 6"/>':TM_IC_GIU)+'</button>');
   if(s.aperto){
     h+='<div class="tmthc">'+(o.icona?'<div class="tmthh"><b>'+esc(T(thEtichetta(a)))+'</b>'+(n?'<span class="tmn no-i18n">'+n+'</span>':'')+'<span class="tmgrow"></span><button class="tmb ghost ico" type="button" onclick="thApri(\''+esc(a)+'\',\''+esc(r)+'\')" aria-label="'+esc(T('Chiudi i commenti'))+'" title="'+esc(T('Chiudi i commenti'))+'">'+tmSvg(TM_IC_X)+'</button></div>':'');
     if(s.carico && !s.righe) h+='<div class="tmthv">'+esc(T('Caricamento…'))+'</div>';
     else if(s.err) h+='<div class="tmthv">'+esc(s.err)+'</div>';
-    else { var L=s.righe||[]; if(!L.length) h+='<div class="tmthv">'+esc(T(a==='report'?'Ancora nessun commento: scrivi il primo.':'Ancora nessuna risposta: scrivi la prima.'))+'</div>';
+    else { var L=s.righe||[];
+      if(o.pannello && DC.fC==='aperte'){ L=L.filter(function(c){ return !c.eliminato && c.richiesta && c.richiesta.stato==='aperta'; });
+        if(!L.length) h+='<div class="tmthv">'+esc(T('Nessuna richiesta aperta su questo documento.'))+'</div>'; }
+      else if(!L.length) h+='<div class="tmthv">'+esc(T(a==='report'||a==='documento'?'Ancora nessun commento: scrivi il primo.':'Ancora nessuna risposta: scrivi la prima.'))+'</div>';
       h+=L.map(function(c){ return thRiga(a,r,c); }).join('');
       h+=thComposer(a,r,s); }
     h+='</div>';
@@ -25320,16 +25489,25 @@ function thRiga(a,r,c){
     '<div class="tmthf"><span class="tmerr" role="alert"></span><button class="tmb ghost" type="button" onclick="thModAnnulla(\''+esc(a)+'\',\''+esc(r)+'\')">'+esc(T('Annulla'))+'</button><button class="tmb" type="button" onclick="thModSalva(\''+esc(a)+'\',\''+esc(r)+'\',\''+c.id+'\',this)">'+esc(T('Salva'))+'</button></div></div></div>';
   var puo=c.mio||TM.admin;
   return '<div class="tmcm" data-cm="'+c.id+'"><span class="avatar mza no-i18n" aria-hidden="true">'+esc(iniziali(c.autore||'?',''))+'</span><div class="tmcmb"><div class="tmcmh"><b class="no-i18n">'+esc(c.autore||'')+'</b><span class="no-i18n">'+esc(tmQuando(c.at))+'</span>'+
-    (c.modificato?'<span>'+esc(T('modificato'))+'</span>':'')+'</div>'+
+    (c.modificato?'<span>'+esc(T('modificato'))+'</span>':'')+'</div>'+thRichiesta(a,r,c)+
     ((c.testo||c.testo_h)?'<div class="tmcmt rtv no-i18n" data-trad="1">'+rtVista(c.testo_h,c.testo)+'</div>':'')+
     ((c.link||[]).length?'<div class="tmlks">'+c.link.map(function(l){ return tmLinkCard(l); }).join('')+'</div>':'')+
     ((c.allegati||[]).length?'<div class="tmfiles">'+c.allegati.map(function(f){ return tmFileBtn(f); }).join('')+'</div>':'')+
     '<div class="tmcma">'+trBottone()+(c.mio?'<button class="tmb ghost" type="button" onclick="thMod(\''+esc(a)+'\',\''+esc(r)+'\',\''+c.id+'\')">'+esc(T('Modifica'))+'</button>':'')+
       (puo?'<button class="tmb ghost red" type="button" onclick="tmConferma(this,function(){ thElimina(\''+esc(a)+'\',\''+esc(r)+'\',\''+c.id+'\'); })">'+esc(T('Elimina'))+'</button>':'')+'</div></div></div>';
 }
+/* v4.40: richiesta (destinatario e stato) su un commento del documento */
+function thRichiesta(a,r,c){
+  var q=c.richiesta; if(!q) return '';
+  var fatta=q.stato==='fatta', puo=c.mio||q.mia;
+  return '<div class="dcrq'+(fatta?' fatta':'')+'"><span class="dcrqi" aria-hidden="true">'+tmSvg(DC_IC_RQ)+'</span><span class="dcrqt"><span class="dcrq1"><span>'+esc(T('Richiesta a'))+'</span> <b class="no-i18n">'+esc(q.per_nome||'')+'</b></span>'+
+    '<small>'+(fatta?'<span>'+esc(T('Fatta'))+'</span> <span class="no-i18n">'+esc(dtFmt(q.chiusa_il,true)+(q.chiusa_da?' · '+q.chiusa_da:''))+'</span>':'<span>'+esc(T(q.mia?'Aperta: tocca a te':'Aperta'))+'</span>')+'</small></span>'+
+    (puo?'<button class="tmb '+(fatta?'ghost':'soft')+'" type="button" onclick="dcRqStato(\''+esc(a)+'\',\''+esc(r)+'\',\''+c.id+'\',\''+(fatta?'aperta':'fatta')+'\',this)">'+(fatta?'':tmSvg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'))+'<span>'+esc(T(fatta?'Riapri':'Segna fatta'))+'</span></button>':'')+'</div>';
+}
 function thComposer(a,r,s){
   var k=esc(a)+'\',\''+esc(r);
-  return '<div class="tmthn">'+rtEditor('',{mz:true, cls:'tmthed', id:'thNew_'+thId(a,r), ph:a==='report'?'Scrivi un commento. Con @ tagghi un collega':'Scrivi una risposta. Con @ tagghi un collega'})+
+  return '<div class="tmthn">'+rtEditor('',{mz:true, cls:'tmthed', id:'thNew_'+thId(a,r), ph:a==='documento'?'Scrivi un commento o una richiesta. Con @ tagghi un collega':a==='report'?'Scrivi un commento. Con @ tagghi un collega':'Scrivi una risposta. Con @ tagghi un collega'})+
+    (a==='documento'?'<label class="dcper"><span>'+esc(T('Richiesta a'))+'</span><select class="box" id="thPer_'+thId(a,r)+'" data-noi18n onchange="dcPerCambia(this)">'+dcPerOpz()+'</select></label>':'')+
     ((s.link||[]).length?'<div class="tmlks">'+s.link.map(function(l,j){ return tmLinkCard(l,'thLinkVia(\''+k+'\','+j+')'); }).join('')+'</div>':'')+
     ((s.file||[]).length||s.up?'<div class="tmfiles">'+s.file.map(function(f,j){ return tmFileBtn(f,null,'thFileVia(\''+k+'\','+j+')'); }).join('')+(s.up?'<span class="tmup">'+esc(T('Caricamento…'))+'</span>':'')+'</div>':'')+
     (s.lf?'<div class="tmlkf"><input class="tmin" type="url" inputmode="url" placeholder="https://…" aria-label="'+esc(T('Indirizzo del link'))+'" onkeydown="if(event.key===\'Enter\'){ event.preventDefault(); thLinkAggiungi(\''+k+'\',this); }">'+
@@ -25341,6 +25519,7 @@ function thComposer(a,r,s){
 /* dall'avviso «Nuovo commento»: la conversazione in una finestra */
 function thModale(k,titolo){
   var p=(''+(k||'')).split('|'), a=p[0], r=p.slice(1).join('|'); if(!a||!r){ tmReportApri(null,null,'menz'); return; }
+  if(a==='documento'){ dcApri(r,'commenti',{titolo:titolo}); return; }   /* v4.40 */
   var s=thStato(a,r); s.aperto=true;
   tmModalApri(a==='report'?'Commenti all\'attività':'Risposte','<div class="tmtrhost"><div class="tmt"><b class="no-i18n">'+esc(titolo||'')+'</b></div>'+thHtml(a,r)+'</div>');
   thCarica(a,r);
@@ -25354,11 +25533,15 @@ function thRender(a,r){
   if(r===undefined){ var p=a.split('|'); a=p[0]; r=p.slice(1).join('|'); }
   [].slice.call(document.querySelectorAll(thSel(thKey(a,r)))).forEach(function(el){
     var ed=el.querySelector('.tmthn .rted'), bozza=ed?ed.innerHTML:'';
-    var t=document.createElement('template'); t.innerHTML=thHtml(a,r,{icona:el.getAttribute('data-thm')==='i'}); var nuovo=t.content.firstElementChild; el.replaceWith(nuovo);
+    var ps=el.querySelector('select[id^="thPer_"]'), per=ps?ps.value:'';
+    var t=document.createElement('template'); t.innerHTML=thHtml(a,r,{icona:el.getAttribute('data-thm')==='i', pannello:el.getAttribute('data-thm')==='p'}); var nuovo=t.content.firstElementChild; el.replaceWith(nuovo);
     var ed2=nuovo.querySelector('.tmthn .rted'); if(ed2 && bozza){ ed2.innerHTML=bozza; rtVuoto(ed2); }
+    var ps2=nuovo.querySelector('select[id^="thPer_"]'); if(ps2 && per){ ps2.value=per; dcPerCambia(ps2); }   /* v4.40: destinatario scelto */
     spCarica(nuovo); trAuto(nuovo);
   });
   thIconeAgg(a,r);
+  if(a==='documento' && $('dcPanel') && DC.id===r){ var tb=document.querySelector('#dcPanel .dcptab .dcptn'), n=thN(a,r); if(tb) tb.textContent=n||'';
+    var fc=document.querySelector('#dcPanel .dcpf'); if(fc && DC.tab==='commenti') fc.outerHTML=dcFiltriC(); }
 }
 async function thApri(a,r){
   var s=thStato(a,r); s.aperto=!s.aperto; thRender(a,r);
@@ -25401,14 +25584,18 @@ async function thInvia(a,r,btn){
   var h=rtPulisci(ed.innerHTML), t=rtTesto(h);
   if(!t.trim() && !s.link.length && !s.file.length){ tmErr(er,T('Scrivi il commento.')); ed.focus(); return; }
   s.busy=true; btn.disabled=true; await mzCarica();
-  var c=await tmRpc('team_commento_salva',{p:{ambito:a, rif:r, testo:t, testo_h:h, link:s.link, allegati:s.file, m:mzIds(t)}},true);
+  var psel=a==='documento'?el.querySelector('select[id^="thPer_"]'):null, per=psel?psel.value:'';   /* v4.40: richiesta */
+  var c=await tmRpc('team_commento_salva',{p:Object.assign({ambito:a, rif:r, testo:t, testo_h:h, link:s.link, allegati:s.file, m:mzIds(t)}, per?{richiesta_per:per}:{})},true);
   s.busy=false; btn.disabled=false;
   if(!c){ tmErr(er,TM.err); return; }
+  if(psel){ psel.value=''; dcPerCambia(psel); }
   s.link=[]; s.file=[]; ed.innerHTML=''; rtVuoto(ed);
   (s.righe=s.righe||[]).push(c); (TH_N[a]=TH_N[a]||{})[r]=s.righe.filter(function(x){ return !x.eliminato; }).length;
   var el2=thTrova(thKey(a,r)); if(el2){ var e2=el2.querySelector('.tmthn .rted'); if(e2) e2.innerHTML=''; }
   thRender(a,r); var e3=thTrova(thKey(a,r)); if(e3){ var e4=e3.querySelector('.tmthn .rted'); if(e4){ e4.innerHTML=''; rtVuoto(e4); } }
-  toast(T(a==='report'?'Commento inviato':'Risposta inviata'));
+  toast(T(per?'Richiesta inviata':a==='report'||a==='documento'?'Commento inviato':'Risposta inviata'));
+  if(a==='documento'){ var e5=thTrova(thKey(a,r)); if(e5){ var p5=e5.querySelector('select[id^="thPer_"]'); if(p5){ p5.value=''; dcPerCambia(p5); } }
+    if($('dcPanel')) dcBody(); dcConteggi([r],true).then(function(){ dcSegnaposto(document); dcBtnN(); }); }
 }
 function thMod(a,r,id){ thStato(a,r).edit=id; thRender(a,r); var e=document.getElementById('thEd_'+id); if(e) try{ e.focus(); }catch(x){} }
 function thModAnnulla(a,r){ thStato(a,r).edit=null; thRender(a,r); }
@@ -25485,20 +25672,65 @@ async function trRileva(t){
     var r=await TR.det.detect(t.slice(0,800)); var b=(r||[]).filter(function(x){ return /^(it|en|tr|de|fr|es)$/.test(x.detectedLanguage); })[0]; return b&&b.confidence>0.4?b.detectedLanguage:null; }catch(e){ return null; }
 }
 async function trTraduttore(da,a){
+  /* v4.40: si tiene la promessa, così la preparazione all'apertura del menu e il clic non creano due traduttori */
   var k=da+'>'+a; if(TR.tr[k]) return TR.tr[k];
-  var o={sourceLanguage:da, targetLanguage:a}, av=await Translator.availability(o); if(av==='unavailable') throw new Error(T('Coppia di lingue non disponibile'));
-  TR.tr[k]=await Translator.create(o); return TR.tr[k];
+  TR.tr[k]=(async function(){ var o={sourceLanguage:da, targetLanguage:a}, av=await Translator.availability(o); if(av==='unavailable') throw new Error(T('Coppia di lingue non disponibile'));
+    return Translator.create(o); })();
+  TR.tr[k].catch(function(){ delete TR.tr[k]; });
+  return TR.tr[k];
 }
 /* traduce i nodi di testo del blocco (la formattazione resta); le menzioni (.mzt) no */
 async function trNodo(el,a,forza){
   var testi=[], tw=document.createTreeWalker(el,4,{acceptNode:function(n){ return n.nodeValue.trim() && !(n.parentElement&&n.parentElement.closest('.mzt'))?1:3; }}), n;
   while((n=tw.nextNode())) testi.push(n);
-  var tutto=testi.map(function(x){ return x.nodeValue; }).join(' '), da=forza||await trRileva(tutto)||'it';
+  var tutto=testi.map(function(x){ return x.nodeValue; }).join(' '), da=forza||await trDa(tutto)||'it';
   if(da===a) return {stessa:true, da:da};
-  var t=await trTraduttore(da,a);
-  for(var i=0;i<testi.length;i++){ var v=testi[i].nodeValue, ck=da+'>'+a+'|'+v; if(!TR.cache[ck]){ var lead=v.match(/^\s*/)[0], trail=v.match(/\s*$/)[0]; TR.cache[ck]=lead+(await t.translate(v.trim()))+trail; } testi[i].nodeValue=TR.cache[ck]; }
+  var t=await trTraduttore(da,a); trRx();
+  /* v4.40: le frasi partono tutte insieme e il testo si sostituisce solo alla fine (prima cambiava un pezzo alla volta) */
+  var out=await Promise.all(testi.map(function(x){ var v=x.nodeValue, ck=da+'>'+a+'|'+v;
+    if(TR.cache[ck]) return TR.cache[ck];
+    var lead=v.match(/^\s*/)[0], trail=v.match(/\s*$/)[0];
+    return trTesto(t,v.trim()).then(function(r){ return (TR.cache[ck]=lead+r+trail); }); }));
+  for(var i=0;i<testi.length;i++) testi[i].nodeValue=out[i];
   return {da:da};
 }
+/* ---- v4.40: termini da non tradurre (nomi di prodotti e aziende). Il traduttore di Chrome non ha un glossario:
+   ogni termine diventa un segnaposto ZQ0X (il traduttore lo lascia com'è, al più cambia maiuscole e minuscole),
+   poi torna il termine originale. Prova del 17/12 su 7 frasi: 21/21 in inglese, turco e tedesco.
+   Se un segnaposto si perde, si traducono a parte i pezzi fra un termine e l'altro. Elenco: Gestionale → Impostazioni. */
+var TR_NO_DEF=['Copia Commissioni','Lotus Pecas','Lp.Novax','LP.Pay','LP.Andro','Fiskaly','Nexi Partner Hub','SuperBill','Stripe','Supsis'];
+function trTermini(){ var l=(typeof tmImp==='function'?tmImp():{}).trno; return Array.isArray(l)?l.filter(function(x){ return typeof x==='string' && x.trim(); }):TR_NO_DEF; }
+function trRx(){
+  var L=trTermini(), k=L.join('\u0001');
+  if(TR.rxk!==k){ TR.rxk=k; TR.cache={};
+    var q=L.map(function(x){ return x.trim(); }).filter(Boolean).sort(function(a,b){ return b.length-a.length; }).map(function(x){ return x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+'); });
+    try{ TR.rx=q.length?new RegExp('(?<![\\p{L}\\p{N}])('+q.join('|')+')(?![\\p{L}\\p{N}])','giu'):null; }catch(e){ TR.rx=null; } }
+  return TR.rx;
+}
+function trHaTermini(s){ var rx=trRx(); if(!rx||!s) return false; rx.lastIndex=0; var r=rx.test(s); rx.lastIndex=0; return r; }
+async function trTesto(t,v){
+  var rx=trRx(), k=[]; if(!rx) return t.translate(v);
+  var p=v.replace(rx,function(m){ k.push(m); return 'ZQ'+(k.length-1)+'X'; });
+  if(!k.length) return t.translate(v);
+  if(!p.replace(/ZQ\d+X/g,'').replace(/[\s\p{P}\p{S}]/gu,'')) return v;   /* solo termini e punteggiatura */
+  var visti={}, r=(await t.translate(p)).replace(/z\s*q\s*(\d+)\s*x/gi,function(m,d){ d=+d; if(k[d]==null) return m; visti[d]=1; return k[d]; });
+  if(Object.keys(visti).length===k.length) return r;
+  var parti=v.split(rx), o=await Promise.all(parti.map(function(x,i){ return i%2||!x.trim()?x:t.translate(x.trim()).then(function(y){ return x.match(/^\s*/)[0]+y+x.match(/\s*$/)[0]; }); }));
+  return o.join('');
+}
+/* lingua di partenza: rilevata una volta per testo (la preparazione all'apertura del menu la trova già pronta) */
+function trDa(src){ var k=(src||'').slice(0,800); TR.da=TR.da||{}; if(!TR.da[k]) TR.da[k]=trRileva(k); return TR.da[k]; }
+/* preparazione: all'apertura del menu Traduci si rileva la lingua e si carica il modello dell'ultima lingua usata;
+   passando sopra una lingua del menu si carica anche quella. Il modello si scalda con una frase breve. */
+function trUltima(){ try{ var x=localStorage.getItem('lp_tr_ultima'); return TR_LINGUE.indexOf(x)>=0?x:''; }catch(e){ return ''; } }
+function trPrepara(src,L){
+  if(!trOk() || !src) return; TR.warm=TR.warm||{};
+  trDa(src).then(function(da){ da=da||'it'; var k=da+'>'+L; if(!L || L===da || TR.warm[k]) return; TR.warm[k]=1;
+    trTraduttore(da,L).then(function(t){ return t.translate('ok'); }).catch(function(){ delete TR.warm[k]; }); }).catch(function(){});
+}
+function trSrcCtx(o){ if(!o) return ''; if(o.ed) return o.c?trSrc(o.c):'';
+  var el=o.host.querySelector('[data-trad]'), tt=o.host.querySelector('[data-trad-t]'); return ((tt&&tt.textContent)||'')+'. '+((el&&el.textContent)||''); }
+function trSrc(c){ return (c.t||'').trim()+'. '+(c.xh?rtTesto(c.xh):(c.x||'')); }
 function trNota(host,t){ if(!host) return; var n=host.querySelector(':scope .tmtrn'); if(!t){ if(n) n.remove(); return; }
   if(!n){ n=document.createElement('div'); n.className='tmtrn'; var b=host.querySelector('[data-trad]'); if(b) b.after(n); else return; } n.textContent=t; }
 /* cambio di lingua dall'alto: i testi in sola lettura si traducono da soli (se il traduttore c'è) */
@@ -25574,8 +25806,12 @@ var TRS={};   /* sola lettura: TRS[id attività] = {tr: traduzioni salvate, h: i
 /* impronta di titolo e descrizione (testo semplice: piccole differenze dell'HTML ripulito non contano) */
 function trSig(c){ var t=(c.t||'').trim()+'\u0001'+(c.xh?rtTesto(c.xh):(c.x||'')).trim(), h=2166136261;
   for(var i=0;i<t.length;i++){ h^=t.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return h.toString(36); }
-function trRegistra(c){ if(c && c.id) TRS[c.id]={tr:(c.tr && typeof c.tr==='object')?c.tr:null, h:trSig(c)}; }
-function trFresca(S,L){ var v=S&&S.tr&&S.tr[L]; return v && v.h===S.h ? v : null; }
+/* v4.40: le traduzioni fatte con i termini protetti hanno l'impronta «pp…». Quelle di prima valgono ancora,
+   salvo che il testo contenga un termine protetto (es. «Copia Commissioni» diventato «COPY COMMISSIONS»): allora si rifanno. */
+function trS(c){ return {tr:(c && c.tr && typeof c.tr==='object')?c.tr:null, h:trSig(c), k:trHaTermini(trSrc(c))}; }
+function trRegistra(c){ if(c && c.id) TRS[c.id]=trS(c); }
+function trVale(v,S){ return !!v && !!S && (v.h==='pp'+S.h || (v.h===S.h && !S.k)); }
+function trFresca(S,L){ var v=S&&S.tr&&S.tr[L]; return trVale(v,S) ? v : null; }
 function trMenuBtn(){ return '<button class="tmb ghost tmtrb" type="button" aria-haspopup="listbox" aria-expanded="false" onclick="trMenuApri(this)" aria-label="'+esc(T('Traduci'))+'" title="'+esc(T('Traduci in un\'altra lingua'))+'">'+tmSvg(TR_IC)+'<span>'+esc(T('Traduci'))+'</span>'+tmSvg(TM_IC_GIU)+'</button>'; }
 var TRP=null;
 function trMenuChiudi(fuoco){ var p=$('trP'); if(p) p.remove(); var o=TRP; TRP=null; if(o && o.btn){ o.btn.setAttribute('aria-expanded','false'); if(fuoco) try{ o.btn.focus(); }catch(e){} } }
@@ -25587,10 +25823,11 @@ function trCtx(btn){
 function trMenuApri(btn){
   var era=TRP && TRP.btn===btn; trMenuChiudi(); if(era) return;
   var o=trCtx(btn); if(!o) return;
-  var cur=o.ed?(o.c&&o.c._trv)||'':(o.host.getAttribute('data-trl')||''), S=o.ed?(o.c?{tr:o.c.tr, h:trSig(o.c)}:null):TRS[o.host.getAttribute('data-cid')||''];
+  var cur=o.ed?(o.c&&o.c._trv)||'':(o.host.getAttribute('data-trl')||''), S=o.ed?(o.c?trS(o.c):null):TRS[o.host.getAttribute('data-cid')||''];
+  var src=trSrcCtx(o); o.src=src; trPrepara(src,trUltima()||(trLingua()!=='it'?trLingua():'en'));
   var h='<div class="trp" id="trP" role="listbox" aria-label="'+esc(T('Traduci in'))+'"><div class="trph">'+esc(T('Traduci in'))+'</div>'+
     TR_LINGUE.map(function(L){ var sv=!!trFresca(S,L);
-      return '<button type="button" role="option" class="trpo'+(cur===L?' on':'')+'" aria-selected="'+(cur===L)+'" onclick="trScegli(\''+L+'\')"><span class="no-i18n">'+TR_ENDO[L]+'</span>'+(sv?'<span class="trps">'+esc(T('Traduzione salvata'))+'</span>':'')+'</button>'; }).join('')+
+      return '<button type="button" role="option" class="trpo'+(cur===L?' on':'')+'" aria-selected="'+(cur===L)+'" onpointerenter="trPrepara(TRP&&TRP.src,\''+L+'\')" onfocus="trPrepara(TRP&&TRP.src,\''+L+'\')" onclick="trScegli(\''+L+'\')"><span class="no-i18n">'+TR_ENDO[L]+'</span>'+(sv?'<span class="trps">'+esc(T('Traduzione salvata'))+'</span>':'')+'</button>'; }).join('')+
     (cur?'<button type="button" class="tmtagx" onclick="trScegli(\'\')">'+esc(T(o.ed?'Nascondi la traduzione':'Mostra originale'))+'</button>':'')+
     (!trOk()?'<p class="trpn">'+esc(T(o.ed?'La traduzione funziona su Chrome o Edge per computer.':'Qui vedi le traduzioni salvate: le altre funzionano su Chrome o Edge per computer.'))+'</p>':'')+'</div>';
   document.body.insertAdjacentHTML('beforeend',h);
@@ -25605,32 +25842,36 @@ window.addEventListener('scroll',function(){ if($('trP')) trMenuChiudi(); },true
 window.addEventListener('resize',function(){ if($('trP')) trMenuChiudi(); });
 async function trScegli(L){
   var o=TRP; trMenuChiudi(true); if(!o) return;
-  if(o.ed){ if(!L){ trBoxChiudi(o.ctx,o.i); return; } var c=o.c; if(c && trFresca({tr:c.tr, h:trSig(c)},L)){ c._trv=L; trBoxAgg(o.ctx,o.i); return; } await trSalva(o.ctx,o.i,L,o.btn); return; }
+  if(L) try{ localStorage.setItem('lp_tr_ultima',L); }catch(e){}
+  if(o.ed){ if(!L){ trBoxChiudi(o.ctx,o.i); return; } var c=o.c; if(c && trFresca(trS(c),L)){ c._trv=L; trBoxAgg(o.ctx,o.i); return; } await trSalva(o.ctx,o.i,L,o.btn); return; }
   if(!L){ trOriginale(o.host); return; } await trMostra(o.host,L,o.btn);
 }
 function trBusy(btn,on){ if(!btn) return; btn.disabled=!!on; var s=btn.querySelector('span'); if(s) s.textContent=T(on?'Traduzione…':'Traduci'); }
 /* traduzione di titolo e descrizione di un'attività nella lingua L (stessa lingua di partenza per tutti e due) */
 async function trFai(c,L){
-  var src=(c.t||'').trim()+'. '+(c.xh?rtTesto(c.xh):(c.x||'')), da=await trRileva(src)||'it';
+  var da=await trDa(trSrc(c))||'it';
   if(da===L) return {stessa:true, da:da};
-  var d=document.createElement('div'); d.innerHTML=rtVista(c.xh,c.x); await trNodo(d,L,da);
-  var tt=document.createElement('div'); tt.textContent=(c.t||'').trim(); if(tt.textContent) await trNodo(tt,L,da);
-  return {v:{t:tt.textContent.slice(0,160), xh:rtPulisci(d.innerHTML), h:trSig(c), da:da}};
+  /* v4.40: titolo e testo partono insieme (prima il titolo aspettava il testo) */
+  var d=document.createElement('div'); d.innerHTML=rtVista(c.xh,c.x);
+  var tt=document.createElement('div'); tt.textContent=(c.t||'').trim();
+  await Promise.all([trNodo(d,L,da), tt.textContent?trNodo(tt,L,da):null]);
+  return {v:{t:tt.textContent.slice(0,160), xh:rtPulisci(d.innerHTML), h:'pp'+trSig(c), da:da}};
 }
 /* attività propria: traduce e salva nell'attività (si salva con il report) */
 async function trSalva(ctx,i,L,btn){
   var c=tmcLista(ctx)[i]; if(!c) return;
   if(!trOk()){ toast(T('La traduzione funziona su Chrome o Edge per computer (versione 138 o successiva).')); return; }
   if(!((c.t||'').trim() || (c.x||'').trim())){ toast(T('Scrivi prima il titolo o la descrizione')); return; }
-  trBusy(btn,true);
+  trBusy(btn,true); c._trw=L; trBoxAgg(ctx,i);
   try{ var r=await trFai(c,L); if(r.stessa){ toast(T('Il testo è già in')+' '+TR_ENDO[L]+'.'); return; }
-    c.tr=c.tr||{}; c.tr[L]=r.v; c._trv=L; tmrSporca(); trBoxAgg(ctx,i); }
+    c.tr=c.tr||{}; c.tr[L]=r.v; c._trv=L; tmrSporca(); }
   catch(e){ toast(T('Traduzione non riuscita')+': '+((e&&e.message)||e)); }
-  finally{ trBusy(btn,false); }
+  finally{ delete c._trw; trBusy(btn,false); trBoxAgg(ctx,i); }
 }
 function trBoxHtml(c,ctx,i){
+  if(c && c._trw) return '<div class="trbh"><span class="trbw" role="status">'+tmSvg(TR_IC)+'<span>'+esc(T('Traduzione in corso…'))+'</span><span class="no-i18n">'+TR_ENDO[c._trw]+'</span></span></div>';
   var v=c&&c._trv&&c.tr&&c.tr[c._trv]; if(!v) return '';
-  var L=TR_LINGUE.filter(function(k){ return c.tr[k]; }), vecchia=v.h!==trSig(c), q='\''+ctx+'\','+i;
+  var L=TR_LINGUE.filter(function(k){ return c.tr[k]; }), vecchia=!trVale(v,trS(c)), q='\''+ctx+'\','+i;
   return '<div class="trbh"><div class="trtabs" role="tablist" aria-label="'+esc(T('Traduzioni salvate'))+'">'+L.map(function(k){ return '<button type="button" role="tab" aria-selected="'+(k===c._trv)+'" class="trtab'+(k===c._trv?' on':'')+'" onclick="trBoxVedi('+q+',\''+k+'\')"><span class="no-i18n">'+TR_ENDO[k]+'</span></button>'; }).join('')+'</div><span class="tmgrow"></span>'+
     '<button class="tmb ghost ico" type="button" onclick="trTogli('+q+',\''+c._trv+'\')" aria-label="'+esc(T('Togli questa traduzione'))+'" title="'+esc(T('Togli questa traduzione'))+'">'+tmSvg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')+'</button>'+
     '<button class="tmb ghost ico" type="button" onclick="trBoxChiudi('+q+')" aria-label="'+esc(T('Nascondi la traduzione'))+'" title="'+esc(T('Nascondi la traduzione'))+'">'+tmSvg(TM_IC_X)+'</button></div>'+
@@ -25638,7 +25879,7 @@ function trBoxHtml(c,ctx,i){
     (v.t?'<b class="trbt no-i18n">'+esc(v.t)+'</b>':'')+'<div class="rtv no-i18n">'+rtVista(v.xh)+'</div>';
 }
 function trBoxEl(ctx,i){ var ed=document.querySelector('#tmrBody .rted.tmcaped[data-c="'+ctx+'"][data-i="'+i+'"]'), card=ed&&ed.closest('.tmcap'); return card&&card.querySelector('.tmtrs'); }
-function trBoxAgg(ctx,i){ var c=tmcLista(ctx)[i], b=trBoxEl(ctx,i); if(!b) return; var h=trBoxHtml(c,ctx,i); b.innerHTML=h; b.classList.toggle('hide',!h); }
+function trBoxAgg(ctx,i){ var c=tmcLista(ctx)[i], b=trBoxEl(ctx,i); if(!b) return; var h=trBoxHtml(c,ctx,i); b.innerHTML=h; b.classList.toggle('hide',!h); b.classList.toggle('trw',!!(c&&c._trw)); }
 function trBoxVedi(ctx,i,L){ var c=tmcLista(ctx)[i]; if(c){ c._trv=L; trBoxAgg(ctx,i); } }
 function trBoxChiudi(ctx,i){ var c=tmcLista(ctx)[i]; if(c){ delete c._trv; trBoxAgg(ctx,i); } }
 function trTogli(ctx,i,L){ var c=tmcLista(ctx)[i]; if(!c||!c.tr) return; delete c.tr[L]; var k=TR_LINGUE.filter(function(x){ return c.tr[x]; });
@@ -25647,8 +25888,8 @@ function trTogli(ctx,i,L){ var c=tmcLista(ctx)[i]; if(!c||!c.tr) return; delete 
 function trAggiornaPresto(ctx,i){ var c=tmcLista(ctx)[i]; if(!c || !c.tr) return; trBoxAgg(ctx,i); if(!trOk()) return;
   clearTimeout(c._trt); c._trt=setTimeout(function(){ trAggiorna(ctx,i); },2500); }
 async function trAggiorna(ctx,i){
-  var c=tmcLista(ctx)[i]; if(!c || !c.tr) return; var h=trSig(c), cambiato=false;
-  for(var k=0;k<TR_LINGUE.length;k++){ var L=TR_LINGUE[k]; if(!c.tr[L] || c.tr[L].h===h) continue;
+  var c=tmcLista(ctx)[i]; if(!c || !c.tr) return; var S=trS(c), cambiato=false;
+  for(var k=0;k<TR_LINGUE.length;k++){ var L=TR_LINGUE[k]; if(!c.tr[L] || trVale(c.tr[L],S)) continue;
     try{ var r=await trFai(c,L); if(r.stessa) delete c.tr[L]; else c.tr[L]=r.v; cambiato=true; }catch(e){} }
   if(!TR_LINGUE.some(function(x){ return c.tr[x]; })){ delete c.tr; delete c._trv; } else if(c._trv && !c.tr[c._trv]) c._trv=TR_LINGUE.filter(function(x){ return c.tr[x]; })[0];
   if(cambiato) tmrSporca(); trBoxAgg(ctx,i);
@@ -25662,10 +25903,13 @@ async function trMostra(host,L,btn,auto){
   var v=trFresca(TRS[host.getAttribute('data-cid')||''],L);
   if(v){ trOrigSalva(host); if(el) el.innerHTML=rtVista(v.xh); if(tt && v.t) tt.textContent=v.t; host.setAttribute('data-trl',L); trNota(host,T('Traduzione salvata dall\'autore')+' · '+TR_ENDO[L]); return; }
   if(!trOk()){ if(!auto) toast(T('La traduzione funziona su Chrome o Edge per computer (versione 138 o successiva).')); return; }
-  trBusy(btn,true);
-  try{ var src=((tt&&tt.textContent)||'')+'. '+((el&&el.textContent)||''), da=await trRileva(src)||'it';
-    if(da===L){ if(!auto) trNota(host,T('Il testo è già in')+' '+TR_ENDO[L]+'.'); return; }
-    trOrigSalva(host); if(el) await trNodo(el,L,da); if(tt) await trNodo(tt,L,da);
+  trBusy(btn,true); if(!auto) trNota(host,T('Traduzione in corso…')+' · '+TR_ENDO[L]);
+  try{ var src=((tt&&tt.textContent)||'')+'. '+((el&&el.textContent)||''), da=await trDa(src)||'it';
+    if(da===L){ trNota(host,auto?'':T('Il testo è già in')+' '+TR_ENDO[L]+'.'); return; }
+    /* v4.40: si traducono due copie e si sostituiscono titolo e testo insieme */
+    var ce=el&&el.cloneNode(true), ct=tt&&tt.cloneNode(true);
+    await Promise.all([ce?trNodo(ce,L,da):null, ct?trNodo(ct,L,da):null]);
+    trOrigSalva(host); if(el) el.innerHTML=ce.innerHTML; if(tt) tt.innerHTML=ct.innerHTML;
     host.setAttribute('data-trl',L); trNota(host,T('Tradotto da')+' '+(trNomeLingua(da))+' '+T('con il traduttore di Chrome')); }
   catch(e){ trOriginale(host); if(!auto) toast(T('Traduzione non riuscita')+': '+((e&&e.message)||e)); }
   finally{ trBusy(btn,false); }
@@ -25770,6 +26014,415 @@ function tmGruppoRifiuta(g){
     [/^Canone mensile dopo l'anticipo \((\d+) mesi\)$/, 'Monthly fee after down payment ($1 months)', 'Peşinat sonrası aylık ücret ($1 ay)', 'Monatliche Rate nach Anzahlung ($1 Monate)'],
     [/^Con l'anticipo di (.+) il canone scende da (.+) a (.+) \+ IVA\.$/, 'With the down payment of $1 the fee goes down from $2 to $3 + VAT.', '$1 peşinatla ücret $2 tutarından $3 + KDV\'ye düşer.', 'Mit der Anzahlung von $1 sinkt die Gebühr von $2 auf $3 + MwSt.'],
     [/^Rate modificate a mano: il canone cambia da rata a rata, vedi il piano\. Senza anticipo sarebbe (.+) \+ IVA\.$/, 'Instalments changed by hand: the fee changes from instalment to instalment, see the plan. Without down payment it would be $1 + VAT.', 'Taksitler elle değiştirildi: ücret taksitten taksite değişir, plana bakın. Peşinatsız $1 + KDV olurdu.', 'Raten von Hand geändert: Die Gebühr ändert sich von Rate zu Rate, siehe Plan. Ohne Anzahlung wären es $1 + MwSt.']);
+})();
+/* ================= v4.40: COMMENTI E RICHIESTE SUI DOCUMENTI, ATTIVITÀ, CONTABILE SOSTITUIBILE =================
+   Patch 3q. Sul documento (preventivo, ordine, richiesta di pagamento) il team commenta e chiede chiarimenti o azioni ai
+   colleghi: stesso impianto dei commenti del Report (@menzioni, link, file, traduzione, avvisi). Una «richiesta» è un
+   commento con un destinatario e uno stato (aperta → fatta). Un tecnico taggato vede solo la conversazione.
+   I commenti stanno fuori dal documento: non entrano nel PDF né nell'impronta.
+   Il pannello «Commenti e attività» si apre dall'editor, dall'elenco dei documenti, dalle Rate, dalla scheda cliente e
+   dalla campanella. L'attività legge lo storico scritto dal database (doc_events): chi ha fatto cosa e quando. */
+var DC={ok:null, id:null, tab:'commenti', tit:'', puoC:false, puoA:false, att:null, err:'', fA:'tutto', fC:'tutto', cid:null, da:null};
+var DCN={}, DCN_AT={};   /* DCN[id documento] = {n: commenti, a: richieste aperte, m: aperte per me} */
+var DC_IC_ATT='<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>';
+var DC_IC_RQ='<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>';
+async function dcOk(){ if(DC.ok===null && USER && sbConnected && SB){ DC.ok=isStaff() && await dbPatch('3q'); } return !!DC.ok; }
+function dcTitolo(rec){
+  if(!rec) return '';
+  var tp=tipoRec(rec), num=rec.numero||(tp==='preventivo'?'Preventivo':tp==='pagamento'?'Richiesta di pagamento':'Ordine')+' in bozza';
+  return [num, rec.cliente||((rec.payload||{}).cli||{}).ragione||''].filter(Boolean).join(' · ');
+}
+function nomeDaEmail(em){
+  em=(''+(em||'')).trim(); if(!em) return '';
+  if(em.indexOf('@')<0) return T(em);
+  var m=Object.keys(MITT||{}).map(function(k){ return MITT[k]; }).filter(function(x){ return x && (''+x.email).toLowerCase()===em.toLowerCase(); })[0];
+  return nomeUtente(m?m.user_id:null, em);
+}
+/* ---- conteggi per gli elenchi (team) ---- */
+async function dcConteggi(ids,forza){
+  if(!isTeam() || !(await dcOk())) return;
+  var ora=Date.now(), da=(ids||[]).filter(function(id){ return id && (forza || !DCN_AT[id] || ora-DCN_AT[id]>60000); });
+  for(var i=0;i<da.length;i+=900){ var parte=da.slice(i,i+900), r;
+    try{ r=await SB.rpc('doc_commenti_conteggi',{p_ids:parte}); }catch(e){ r={error:e}; }
+    if(r.error) return;
+    parte.forEach(function(id){ DCN[id]=(r.data||{})[id]||null; DCN_AT[id]=ora; }); }
+}
+function dcChip(id,btn){
+  var n=DCN[id]; if(!n || !n.n) return '';
+  var t=T(n.n===1?'1 commento':n.n+' commenti')+(n.a?' · '+T(n.a===1?'1 richiesta aperta':n.a+' richieste aperte'):'')+(n.m?' · '+T(n.m+' per te'):'');
+  var cls='dccm'+(n.m?' mia':n.a?' ap':'');
+  var in_=tmSvg(TH_IC)+'<span class="no-i18n">'+n.n+'</span>'+(n.a?'<span class="dccma">'+tmSvg(DC_IC_RQ)+'<span class="no-i18n">'+n.a+'</span></span>':'');
+  return btn ? '<button type="button" class="'+cls+'" data-a="cm" title="'+esc(t)+'" aria-label="'+esc(t)+'">'+in_+'</button>'
+             : '<span class="'+cls+'" title="'+esc(t)+'" role="img" aria-label="'+esc(t)+'">'+in_+'</span>';
+}
+/* riempie i segnaposto [data-dc] della vista (dopo che l'elenco è stato disegnato) */
+var DC_LT=0;
+function dcSegnaposto(root){
+  if(!isTeam() || DC.ok===false) return;
+  clearTimeout(DC_LT); DC_LT=setTimeout(async function(){
+    var L=[].slice.call((root||document).querySelectorAll('[data-dc]')), ids=L.map(function(e){ return e.getAttribute('data-dc'); });
+    [].slice.call((root||document).querySelectorAll('[data-dcn]')).forEach(function(b){ ids.push(b.getAttribute('data-dcn')); });
+    if(!ids.length) return; await dcConteggi(ids);
+    L.forEach(function(e){ if(!e.isConnected) return; var h=dcChip(e.getAttribute('data-dc'), e.getAttribute('data-dcb')==='1'); e.innerHTML=h; e.classList.toggle('hide',!h); });
+    var cb=document.querySelectorAll('[data-dcn]'); cb.forEach(function(b){ var n=DCN[b.getAttribute('data-dcn')]; var x=b.querySelector('.tbn'); b.classList.toggle('hide',!DC.ok); if(x){ x.textContent=n&&n.n?n.n:''; x.classList.toggle('hide',!(n&&n.n)); } });
+  },120);
+}
+/* ---- pannello «Commenti e attività» ---- */
+async function dcApri(id,tab,o){
+  o=o||{}; if(!id) return;
+  var rec=Store.getLocal(id);
+  await dcOk();
+  var puoC=!!DC.ok && isStaff(), puoA=!!rec && !!USER && !SHARE;
+  if(puoC && !(TM.l3 && TM.l3o)){ try{ await tmHome(); }catch(e){} puoC=!!(TM.l3 && TM.l3o); }
+  if(!puoC && !puoA){ toast(T('Documento non disponibile')); return; }
+  if(!$('dcPanel')) DC.da=document.activeElement;
+  DC.id=id; DC.puoC=puoC; DC.puoA=puoA; DC.cid=o.cid||null; DC.att=null; DC.err=''; DC.fA='tutto'; DC.fC=o.aperte?'aperte':'tutto';
+  DC.tab=(tab==='attivita' && puoA) || !puoC ? 'attivita' : 'commenti';
+  DC.tit=o.titolo || dcTitolo(rec) || id;
+  if(puoC){ thStato('documento',id).aperto=true; mzCarica(); }
+  dcRender();
+  var x=document.querySelector('#dcPanel .dcpx'); if(x) try{ x.focus(); }catch(e){}
+  if(DC.tab==='commenti') await thCarica('documento',id); else await dcAttCarica();
+  dcVaiCommento();
+}
+function dcChiudi(){
+  var p=$('dcPanel'); if(!p) return; p.remove(); document.documentElement.classList.remove('dc-open');
+  var id=DC.id; DC.id=null;
+  if(DC.da && DC.da.isConnected) try{ DC.da.focus(); }catch(e){}
+  DC.da=null;
+  if(id){ dcConteggi([id],true).then(function(){ dcSegnaposto(document); dcBtnN(); }); }
+}
+function dcTab(t){ if(t===DC.tab) return; DC.tab=t; dcRender(); if(t==='commenti') thCarica('documento',DC.id); else if(!DC.att) dcAttCarica(); }
+function dcRender(){
+  var p=$('dcPanel');
+  if(!p){ p=document.createElement('aside'); p.id='dcPanel'; p.className='dcp'; p.setAttribute('role','dialog'); p.setAttribute('aria-modal','false'); p.setAttribute('aria-labelledby','dcpT');
+    document.body.appendChild(p); document.documentElement.classList.add('dc-open'); }
+  var rec=Store.getLocal(DC.id), n=DCN[DC.id]||{}, inEd=editorAttivo&&editorAttivo()&&DOC&&DOC.id===DC.id;
+  var h='<div class="dcph"><span class="dcphi" aria-hidden="true">'+tmSvg(DC.tab==='attivita'?DC_IC_ATT:TH_IC)+'</span><div class="dcpht"><b id="dcpT">'+esc(T(DC.puoC?'Commenti e attività':'Attività del documento'))+'</b><small class="no-i18n">'+esc(DC.tit)+'</small></div>'+
+    (rec && !inEd && isTeam()?'<button class="tmb ghost" type="button" onclick="dcApriDoc()">'+esc(T('Apri il documento'))+'</button>':'')+
+    '<button class="tmb ghost ico dcpx" type="button" onclick="dcChiudi()" aria-label="'+esc(T('Chiudi'))+'" title="'+esc(T('Chiudi'))+'">'+tmSvg(TM_IC_X)+'</button></div>';
+  if(DC.puoC && DC.puoA) h+='<div class="dcptabs" role="tablist" aria-label="'+esc(T('Sezioni del pannello'))+'">'+
+    '<button type="button" role="tab" class="dcptab'+(DC.tab==='commenti'?' on':'')+'" aria-selected="'+(DC.tab==='commenti')+'" onclick="dcTab(\'commenti\')">'+tmSvg(TH_IC)+'<span>'+esc(T('Commenti'))+'</span><span class="dcptn no-i18n">'+(n.n||'')+'</span></button>'+
+    '<button type="button" role="tab" class="dcptab'+(DC.tab==='attivita'?' on':'')+'" aria-selected="'+(DC.tab==='attivita')+'" onclick="dcTab(\'attivita\')">'+tmSvg(DC_IC_ATT)+'<span>'+esc(T('Attività'))+'</span></button></div>';
+  h+='<div class="dcpb" id="dcpB" role="tabpanel"></div>';
+  p.innerHTML=h; dcBody();
+}
+function dcBody(){
+  var b=$('dcpB'); if(!b) return;
+  if(DC.tab==='commenti'){
+    var h=dcFiltriC();
+    h+='<div class="tmtrhost dcth">'+thHtml('documento',DC.id,{pannello:true})+'</div>';
+    h+='<p class="dcnota">'+esc(T('Commenti e richieste restano fuori dal documento: non vanno nel PDF né al cliente. Li vede solo il team.'))+'</p>';
+    b.innerHTML=h; spCarica(b); trAuto(b);
+  } else {
+    b.innerHTML=dcAttHtml();
+  }
+}
+/* filtri dei commenti (si aggiornano da soli quando arriva la conversazione, senza toccare quello che si sta scrivendo) */
+function dcFiltriC(){
+    var s=thStato('documento',DC.id), L=(s.righe||[]).filter(function(c){ return !c.eliminato && c.richiesta && c.richiesta.stato==='aperta'; });
+    var mie=L.filter(function(c){ return c.richiesta.mia; }).length;
+    return '<div class="dcpf"><div class="pseg dcpseg" role="group" aria-label="'+esc(T('Mostra'))+'">'+
+      '<button type="button" class="'+(DC.fC==='tutto'?'on':'')+'" aria-pressed="'+(DC.fC==='tutto')+'" onclick="dcFiltroC(\'tutto\')">'+esc(T('Tutte'))+'</button>'+
+      '<button type="button" class="'+(DC.fC==='aperte'?'on':'')+'" aria-pressed="'+(DC.fC==='aperte')+'" onclick="dcFiltroC(\'aperte\')">'+esc(T('Richieste aperte'))+(L.length?' <span class="no-i18n">'+L.length+'</span>':'')+'</button></div>'+
+      (mie?'<span class="dcmie">'+tmSvg(DC_IC_RQ)+'<span>'+esc(T(mie+' per te'))+'</span></span>':'')+'</div>';
+}
+function dcFiltroC(f){ DC.fC=f; dcBody(); }
+function dcApriDoc(){ var id=DC.id; dcChiudi(); if(id) openDoc(id); }
+function dcVaiCommento(){
+  if(!DC.cid || DC.tab!=='commenti') return; var el=document.querySelector('#dcPanel [data-cm="'+DC.cid+'"]'); if(!el) return;
+  el.classList.add('dcflash'); try{ el.scrollIntoView({block:'center'}); }catch(e){} setTimeout(function(){ el.classList.remove('dcflash'); },2400); DC.cid=null;
+}
+document.addEventListener('keydown',function(e){ if(e.key==='Escape' && $('dcPanel') && !document.querySelector('.modal:not(.hide)') && !$('trP') && !$('imgV')){ e.stopPropagation(); dcChiudi(); } });
+/* destinatari possibili delle richieste: i colleghi (anche i tecnici) */
+function dcPerOpz(){
+  var L=(MZ.lista||[]).filter(function(u){ return !u.io; }).slice().sort(function(a,b){ return a.n.localeCompare(b.n,'it'); });
+  return '<option value="">'+esc(T('Nessuno: è un commento'))+'</option>'+L.map(function(u){ return '<option value="'+esc(u.id)+'">'+esc(u.n)+'</option>'; }).join('');
+}
+function dcPerCambia(sel){ var f=sel.closest('.tmthn'), b=f&&f.querySelector('.tmthf .tmb:last-child span'); if(b) b.textContent=T(sel.value?'Invia la richiesta':'Invia'); }
+async function dcRqStato(a,r,id,stato,btn){
+  if(btn) btn.disabled=true;
+  var n=await tmRpc('team_richiesta_stato',{p_id:id, p_stato:stato},true);
+  if(btn) btn.disabled=false;
+  if(!n){ toast(TM.err); return; }
+  var s=thStato(a,r); s.righe=(s.righe||[]).map(function(x){ return x.id===id?n:x; });
+  thRender(a,r); if($('dcPanel')) dcBody();
+  if(a==='documento'){ await dcConteggi([r],true); dcSegnaposto(document); dcBtnN(); }
+  if(RQ.lista) rqCarica();
+  toast(T(stato==='fatta'?'Richiesta segnata fatta':'Richiesta riaperta'));
+}
+/* ---- attività (storico del documento) ---- */
+async function dcAttCarica(){
+  DC.att=null; DC.err=''; dcBody(); var id=DC.id, r;
+  try{ r=await SB.rpc('list_doc_events',{p_id:id}); }catch(e){ r={error:e}; }
+  if(DC.id!==id) return;
+  if(r.error) DC.err=T('Attività non disponibile')+': '+(r.error.message||r.error); else DC.att=r.data||[];
+  if(DC.tab==='attivita') dcBody();
+}
+/* nomi brevi fuori dal dizionario (parole come «Cliente» o «Sconti» diventerebbero frammenti di altre frasi): it, en, tr, de */
+var DC_SEZ={head:['Intestazione','Header','Başlık','Kopfzeile'], creator:['Compilato da','Filled in by','Dolduran','Ausgefüllt von'], cli:['Cliente','Customer','Müşteri','Kunde'],
+  sw:['Software e servizi','Software and services','Yazılım ve hizmetler','Software und Dienste'], hw:['Hardware','Hardware','Donanım','Hardware'],
+  cons:['Consulenza e spese','Consulting and expenses','Danışmanlık ve masraflar','Beratung und Spesen'], allegati:['Allegati','Attachments','Ekler','Anhänge'],
+  view:['Visualizzazione','Display','Görünüm','Anzeige'], pay:['Pagamento','Payment','Ödeme','Zahlung'], forced:['Controlli forzati','Overridden checks','Geçilen kontroller','Übergangene Prüfungen'],
+  sc:['Sconti','Discounts','İndirimler','Rabatte'], opz:['Voci opzionali','Optional items','İsteğe bağlı kalemler','Optionale Posten'], abb:['Abbonamento','Subscription','Abonelik','Abonnement'],
+  v:['Versione','Version','Sürüm','Version']};
+var DC_CANALE={whatsapp:['WhatsApp','WhatsApp','WhatsApp','WhatsApp'], email:['email','email','e-posta','E-Mail'], altro:['altro canale','other channel','başka kanal','anderer Kanal']};
+var DC_INC={da_incassare:['da incassare','to collect','tahsil edilecek','offen'], incassato:['incassato','collected','tahsil edildi','eingezogen'], parziale:['incassato in parte','partly collected','kısmen tahsil edildi','teilweise eingezogen'],
+  annullato:['annullato','cancelled','iptal edildi','storniert'], scaduto:['scaduto','overdue','vadesi geçti','überfällig']};
+function dcL(m,k){ var x=m[k]; if(!x) return k||''; var ix=['it','en','tr','de'].indexOf(trLingua()); return x[ix<0?0:ix]; }
+var DC_CAT={commento:'com', commento_eliminato:'com', richiesta:'com', richiesta_fatta:'com', richiesta_riaperta:'com',
+  email:'inv', email_inviata:'inv', email_eml:'inv', condivisione:'inv', pdf:'inv', link_creato:'inv', link_revocato:'inv', link_aperto:'inv', pin_errato:'inv', link_copiato:'inv',
+  pin_copiato:'inv', prev_inviato:'inv', pg_inviato:'inv', prev_link_creato:'inv', prev_link_revocato:'inv', prev_aperto:'inv', messaggio:'inv', allegato_aperto:'inv'};
+function dcCat(a){ return DC_CAT[a] || (/^(pagamento|canone|abbonamento|rata|contabile|incasso|condizioni|assistenza|stripe)/.test(a)?'pag':'mod'); }
+if(typeof EVT_LAB!=='undefined') Object.assign(EVT_LAB,{creato:'Documento creato', salvato:'Documento modificato', stato:'Stato cambiato', eliminato:'Documento eliminato',
+  messaggio:'Messaggio al cliente', incasso_stato:'Stato dell\'incasso cambiato a mano', contabile_allegata:'Contabile allegata', contabile_sostituita:'Contabile sostituita',
+  contabile_rimossa:'Contabile rimossa', commento:'Nuovo commento', commento_eliminato:'Commento eliminato', richiesta:'Richiesta a un collega',
+  richiesta_fatta:'Richiesta segnata fatta', richiesta_riaperta:'Richiesta riaperta'});
+function dcStatoNome(st){ var rec=Store.getLocal(DC.id), tp=tipoRec(rec||{}); var m=tp==='preventivo'?PREV_STATI:tp==='pagamento'?PG_STATI:ORD_STATI; return T(m[st]||st||''); }
+/* «stato» scritto dal database accanto a un evento che dice già la stessa cosa (emissione, firma, invio): non si ripete */
+var DC_GEMELLI={emesso:['emesso'], firmato:['firma','firma_cartacea'], inviato:['prev_inviato','pg_inviato'], accettato:['prev_accettato'], rifiutato:['prev_rifiutato'], annullato:['ordine_annullato','pg_annullata']};
+function dcGemello(e,L){
+  if(e.action!=='stato') return false; var g=DC_GEMELLI[(e.detail||{}).a]; if(!g) return false; var t=Date.parse(e.at);
+  return L.some(function(x){ return x!==e && g.indexOf(x.action)>=0 && Math.abs(Date.parse(x.at)-t)<180000; });
+}
+function dcEvDettaglio(e){
+  var d=e.detail||{}, a=e.action, out=[];
+  if(a==='salvato'){ var s=(d.sez||[]).map(function(k){ return dcL(DC_SEZ,k); }); if(s.length) out.push(s.join(', ')); if(+d.n>1) out.push(T(d.n+' salvataggi')); }
+  else if(a==='stato'){ out.push(dcStatoNome(d.da)+' → '+dcStatoNome(d.a)); }
+  else if(a==='incasso_stato'){ out.push(dcL(DC_INC,d.da)+' → '+dcL(DC_INC,d.a)); }
+  else if(a==='messaggio'){ out.push(T(COM_TIPO_T[d.tipo]||d.tipo||'')); if(DC_CANALE[e.channel]) out.push(dcL(DC_CANALE,e.channel)); if(d.rata) out.push(d.rata); }
+  else if(/^contabile_/.test(a)){ if(d.prima) out.push(d.prima+' → '+(d.nome||'')); else if(d.nome) out.push(d.nome); if(d.voce) out.push(d.voce); if(d.importo_c) out.push(eurC(+d.importo_c)); }
+  else if(a==='richiesta' || a==='richiesta_fatta' || a==='richiesta_riaperta'){ if(d.per) out.push(d.per); }
+  else if(a==='commento' && d.testo){ out.push('“'+d.testo+'”'); }
+  else { if(d.slot) out.push({acc:'accettazione',vess:'clausole',mand:'mandato / autorizzazione'}[d.slot]||d.slot); if(d.scade) out.push(new Date(d.scade).toLocaleDateString('it-IT'));
+    if(d.stato) out.push(d.stato); if(d.n) out.push(d.n+' file'); }
+  if(e.ip) out.push('IP '+e.ip);
+  return out.filter(Boolean);
+}
+function dcAttHtml(){
+  if(DC.err) return '<p class="dcvuoto">'+esc(DC.err)+'</p>';
+  if(!DC.att) return '<p class="dcvuoto">'+esc(T('Caricamento…'))+'</p>';
+  var tutti=DC.att.filter(function(e){ return !dcGemello(e,DC.att); }), cnt={tutto:tutti.length, mod:0, inv:0, pag:0, com:0};
+  tutti.forEach(function(e){ cnt[dcCat(e.action)]++; });
+  var F=[['tutto','Tutte'],['mod','Documento'],['inv','Invii'],['pag','Pagamenti']]; if(DC.puoC) F.push(['com','Commenti']);
+  var h='<div class="dcpf"><div class="pseg dcpseg" role="group" aria-label="'+esc(T('Mostra'))+'">'+F.map(function(f){ return '<button type="button" class="'+(DC.fA===f[0]?'on':'')+'" aria-pressed="'+(DC.fA===f[0])+'" onclick="dcFiltroA(\''+f[0]+'\')">'+esc(T(f[1]))+(cnt[f[0]]?' <span class="no-i18n">'+cnt[f[0]]+'</span>':'')+'</button>'; }).join('')+'</div></div>';
+  var L=tutti.filter(function(e){ return DC.fA==='tutto' || dcCat(e.action)===DC.fA; });
+  if(!L.length) return h+'<p class="dcvuoto">'+esc(T(DC.att.length?'Nessuna attività in questa sezione.':'Nessuna attività registrata finora.'))+'</p>';
+  var g0=null;
+  L.forEach(function(e){ var g=notifGiorno(e.at); if(g!==g0){ if(g0!==null) h+='</ol>'; h+='<h3 class="dcday">'+esc(T(g))+'</h3><ol class="dcevs">'; g0=g; }
+    var det=dcEvDettaglio(e), chi=nomeDaEmail(e.actor), cat=dcCat(e.action), vai=cat==='com' && DC.puoC && (e.detail||{}).cid && e.action!=='commento_eliminato';
+    h+='<li class="dcev k-'+cat+'"><time class="no-i18n" datetime="'+esc(e.at)+'">'+esc(new Date(e.at).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}))+'</time>'+
+      '<span class="dcevb"><b>'+esc(T(EVT_LAB[e.action]||e.action))+'</b>'+(e.recipient?'<span class="no-i18n"> → '+esc(e.recipient)+'</span>':'')+
+      '<small><span class="no-i18n">'+esc(chi)+'</span>'+(det.length?' · <span class="no-i18n">'+esc(det.join(' · '))+'</span>':'')+'</small>'+
+      (vai?'<button type="button" class="tmtagx" onclick="dcVaiA(\''+esc(e.detail.cid)+'\')">'+esc(T('Vedi il commento'))+'</button>':'')+'</span></li>'; });
+  return h+'</ol>';
+}
+function dcFiltroA(f){ DC.fA=f; dcBody(); }
+async function dcVaiA(cid){ DC.cid=cid; DC.tab='commenti'; dcRender(); await thCarica('documento',DC.id); dcVaiCommento(); }
+/* ---- editor: pulsanti nella barra ---- */
+function dcAttBase(){ return !!(DOC && DOC.id && USER && !SHARE && Store.getLocal(DOC.id)); }
+function dcBtnN(){ var b=$('btnDocCm'); if(!b || !DOC) return; var n=DCN[DOC.id], x=$('btnDocCmN'); if(x){ x.textContent=n&&n.n?n.n:''; x.classList.toggle('hide',!(n&&n.n)); }
+  b.classList.toggle('dcmia',!!(n&&n.m)); var t=T('Commenti e richieste')+(n&&n.n?' · '+n.n:''); b.title=t; b.setAttribute('aria-label',t); }
+async function dcToolbar(){
+  var c=$('btnDocCm'), a=$('btnDocAtt'); if(!c || !a) return;
+  var base=dcAttBase(); a.classList.toggle('hide',!base);
+  var pl=$('btnPrevLog'); if(pl && base) pl.classList.add('hide');
+  var ok=base && isTeam() && await dcOk(); c.classList.toggle('hide',!ok);
+  if(ok){ await dcConteggi([DOC.id]); dcBtnN(); }
+}
+/* ---- scheda cliente: conversazioni sui documenti del cliente ---- */
+async function dcCliPanel(c){
+  var el=$('ceCm'); if(!el) return; el.classList.add('hide'); el.innerHTML='';
+  if(!c || !isTeam() || !(await dcOk())) return;
+  var docs=Store.list().filter(function(r){ return docDelCliente(r,c); });
+  await dcConteggi(docs.map(function(r){ return r.id; }));
+  if(CLI.editing!==c) return;
+  var L=docs.filter(function(r){ return DCN[r.id] && DCN[r.id].n; }).sort(function(a,b){ return (DCN[b.id].a-DCN[a.id].a) || (''+(b.data||'')).localeCompare(''+(a.data||'')); });
+  if(!L.length) return;
+  var ap=L.reduce(function(s,r){ return s+DCN[r.id].a; },0);
+  el.innerHTML='<div class="dccli-h"><span class="dccli-ic" aria-hidden="true">'+tmSvg(TH_IC)+'</span><span class="dccli-t"><b>'+esc(T('Commenti sui documenti'))+'</b><small>'+
+      esc(T(docN(L.length))+(ap?' · '+T(ap===1?'1 richiesta aperta':ap+' richieste aperte'):''))+'</small></span></div>'+
+    '<div class="dccli-l">'+L.map(function(r){ return '<div class="dccli-r"><span class="dccli-n"><b class="no-i18n">'+esc(r.numero||dcTitolo(r))+'</b><small>'+esc(T({preventivo:'Preventivo',pagamento:'Richiesta di pagamento'}[tipoRec(r)]||'Ordine'))+
+        (r.data?' · <span class="no-i18n">'+esc(isoFmt(r.data))+'</span>':'')+'</small></span>'+dcChip(r.id,false)+
+      '<button type="button" class="tb ghost dark" onclick="dcApri(\''+esc(r.id)+'\',\'commenti\')">'+esc(T('Apri i commenti'))+'</button></div>'; }).join('')+'</div>';
+  el.classList.remove('hide');
+}
+/* ---- campanella: scheda «Richieste» ---- */
+var RQ={tab:'n', lista:null, tutte:false, aperte:0, at:0};
+async function rqCarica(){
+  if(!(await dcOk())) return;
+  var r; try{ r=await SB.rpc('team_richieste',{p_tutte:RQ.tutte}); }catch(e){ r={error:e}; }
+  if(r.error){ RQ.lista=[]; RQ.err=T('Richieste non disponibili'); } else { RQ.lista=r.data.righe||[]; RQ.aperte=+r.data.aperte_a_me||0; RQ.err=''; }
+  RQ.at=Date.now(); rqTabsRender(); if(RQ.tab==='r') rqRender();
+}
+function rqTabsRender(){
+  var t=$('ndTabs'); if(!t) return; t.classList.toggle('hide',!DC.ok);
+  var n=t.querySelector('[data-t="r"] .nrn'); if(n){ n.textContent=RQ.aperte||''; n.classList.toggle('hide',!RQ.aperte); }
+  t.querySelectorAll('button[data-t]').forEach(function(b){ var on=b.getAttribute('data-t')===RQ.tab; b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false'); });
+  var lab=$('ndLab'); if(lab) lab.classList.toggle('hide',!!DC.ok);
+}
+function rqTab(t){ RQ.tab=t; rqTabsRender(); if(t==='r'){ rqRender(); if(!RQ.lista || Date.now()-RQ.at>20000) rqCarica(); } else notifDropRender(); var f=$('ndFoot'); if(f) f.classList.toggle('hide',t==='r'); }
+function rqRiga(x){
+  var fatta=x.stato==='fatta', tit=fatta?'Richiesta fatta':x.a_me?'Richiesta per te':'Richiesta a';
+  return '<button type="button" class="ntr t-richiesta'+(!fatta&&x.a_me?' nuova':'')+(fatta?' rqfatta':'')+'" data-rq="'+esc(x.id)+'">'+
+    '<span class="ntic" aria-hidden="true">'+tmSvg(DC_IC_RQ)+'</span>'+
+    '<span class="ntt"><span class="ntt1"><b>'+esc(T(tit))+'</b>'+(!fatta&&!x.a_me?'<b class="no-i18n">'+esc(x.per_nome)+'</b>':'')+'</span>'+
+    '<span class="ntcli no-i18n">'+esc(x.titolo||'')+'</span><small class="no-i18n">'+esc((x.a_me?x.autore+': ':'')+(x.testo||''))+'</small></span>'+
+    '<span class="ntq no-i18n">'+esc(notifQuando(x.at))+'</span></button>';
+}
+function rqRender(){
+  var l=$('notifList'); if(!l) return;
+  if(!RQ.lista){ l.innerHTML='<p class="note ntcar">'+esc(T('Caricamento…'))+'</p>'; return; }
+  var h=RQ.lista.length?RQ.lista.map(rqRiga).join(''):'<div class="ntvuoto"><span aria-hidden="true">'+tmSvg(DC_IC_RQ)+'</span><b>'+esc(T(RQ.tutte?'Nessuna richiesta':'Nessuna richiesta aperta'))+'</b><small>'+esc(T('Qui trovi le richieste fatte a te e da te sui documenti.'))+'</small></div>';
+  h+='<button type="button" class="ndf" onclick="RQ.tutte=!RQ.tutte; RQ.lista=null; rqRender(); rqCarica()">'+esc(T(RQ.tutte?'Solo le richieste aperte':'Mostra anche le richieste fatte'))+'</button>';
+  l.innerHTML=h;
+}
+function rqApri(id){
+  var x=(RQ.lista||[]).filter(function(r){ return String(r.id)===String(id); })[0]; if(!x) return;
+  notifToggle(false); dcApri(x.rif,'commenti',{titolo:x.titolo, cid:x.id});
+}
+document.addEventListener('click',function(e){ var r=e.target && e.target.closest ? e.target.closest('.ntr[data-rq]') : null; if(r){ e.stopPropagation(); rqApri(r.getAttribute('data-rq')); } },true);
+/* avvisi «Nuovo commento» e «richiesta» su un documento: il pannello (anche per il tecnico, che non apre il documento) */
+function dcDaAvviso(num,voce,rif){
+  var p=(''+(num||'')).split('|'); if(p[0]!=='documento' || !p[1]) return false;
+  dcApri(p.slice(1).join('|'),'commenti',{titolo:voce||'', cid:rif||null}); return true;
+}
+/* ================= v4.40: CONTABILE SOSTITUIBILE =================
+   La contabile nuova prende il posto della vecchia sulla stessa rata; la vecchia resta (nel bucket e nel documento),
+   segnata «sostituita il … da …», e lo storico del documento lo registra. Solo il team: sui documenti firmati cambia solo
+   payload.meta, che è fuori dall'impronta. */
+function contPuo(){ return !!(USER && isTeam() && sbConnected && SB && !SHARE); }
+function contScegli(){ return new Promise(function(res){ var inp=document.createElement('input'); inp.type='file'; inp.accept=allAccept();
+  inp.onchange=function(){ res(inp.files&&inp.files[0]||null); }; inp.addEventListener('cancel',function(){ res(null); }); inp.click(); }); }
+async function contCarica(docId,base,vecchiaPath){
+  if(!contPuo()){ toast(T('Serve la connessione al database')); return false; }
+  var f=await contScegli(); if(!f) return false;
+  var e=controllaFile(f); if(e){ toast(e); return false; }
+  var path=docId+'/'+randHex(8)+'/'+f.name.replace(/[^A-Za-z0-9._ -]/g,'_'), up;
+  try{ up=await SB.storage.from('allegati').upload(path,f,{contentType:allMime(f),upsert:false}); }catch(x){ up={error:x}; }
+  if(up.error){ toast(T('Contabile non caricata')+': '+allErrText(up.error.message||String(up.error)).t); return false; }
+  var hash=''; try{ var d=await crypto.subtle.digest('SHA-256',await f.arrayBuffer()); hash=Array.prototype.map.call(new Uint8Array(d),function(b){ return ('0'+b.toString(16)).slice(-2); }).join(''); }catch(x){}
+  try{
+    var r=await Store.fetch(docId); if(!r || !r.payload) throw new Error(T('documento non disponibile'));
+    r.payload.meta=r.payload.meta||{}; var L=r.payload.meta.contabili=r.payload.meta.contabili||[], ora=new Date().toISOString();
+    var b=Object.assign({},base||{}), voce=b.voce||'Pagamento';
+    var rec={name:f.name, path:path, size:f.size, hash:hash, ts:ora, by:USER?USER.email:'',
+      label:'Contabile · '+voce+(b.data?' · '+isoFmt(b.data):'')+(b.importo_c>0?' · '+eurC(b.importo_c):''), contabile:b};
+    if(vecchiaPath){ var j=-1; L.forEach(function(a,k){ if(a && a.path===vecchiaPath) j=k; });
+      if(j<0) throw new Error(T('contabile non trovata: ricarica la pagina'));
+      L[j].sostituita={il:ora, da:USER?USER.email:'', con:path}; rec.sostituisce=vecchiaPath; }
+    L.push(rec);
+    var sv=await Store.save(r);
+    if(!sv.remote) throw (sv.error||new Error(T('documento non salvato')));
+    if(DOC && DOC.id===docId && P){ P.meta=P.meta||{}; P.meta.contabili=clone(L); if(editorAttivo()){ renderAllegati(); } }
+    toast(T(vecchiaPath?'Contabile sostituita: la precedente resta nello storico':'Contabile allegata'));
+    try{ if(typeof renderSezione==='function' && vistaAttiva()==='incassi') renderSezione(); }catch(x){}
+    if(PAG_CUR && PAG_CUR.r && PAG_CUR.r.id===docId){ var v=vocePerId(docId); if(v) pagApri(v); }
+    return true;
+  }catch(x){ try{ await SB.storage.from('allegati').remove([path]); }catch(y){} toast(T('Contabile non salvata')+': '+(x.message||x)); return false; }
+}
+function contDi(rec){ return ((((rec||{}).payload||{}).meta||{}).contabili||[]); }
+async function contSostituisci(docId,path){
+  var a=contDi(Store.getLocal(docId)).filter(function(x){ return x && x.path===path; })[0]; if(!a){ toast(T('contabile non trovata: ricarica la pagina')); return; }
+  await contCarica(docId, clone(a.contabile||{voce:'Pagamento'}), path);
+}
+async function contAllegaRata(q){
+  var v=q.v; await contCarica(v.r.id, {rata:q.i, voce:q.label, data:q.il||q.date||'', importo_c:q.pagC>0?q.pagC:null, metodo:metRata(q)}, null);
+}
+/* dettaglio del pagamento: contabili attuali, con Sostituisci; Allega per una rata pagata */
+function contPagHtml(v){
+  var L=contDi(v.r).map(function(a,k){ return {a:a,k:k}; }).filter(function(x){ return x.a && !x.a.sostituita; }), sost=contDi(v.r).filter(function(a){ return a && a.sostituita; }).length;
+  var rate=[]; try{ rate=rateDi(v).filter(function(q){ return q.pagC>0 && !rataContabili(v,q.i).length; }); }catch(e){}
+  if(!L.length && !rate.length) return '';
+  var h='<section class="pgsec"><h4>'+esc(T('Contabili'))+' <small>'+esc(T('non visibili al cliente'))+'</small></h4>';
+  if(L.length) h+='<ul class="pgcont">'+L.map(function(x){ var a=x.a; return '<li><span class="pgcn"><b>'+esc(a.label||a.name)+'</b><small class="no-i18n">'+esc(a.name+(a.ts?' · '+new Date(a.ts).toLocaleDateString('it-IT'):'')+(a.by?' · '+nomeDaEmail(a.by):''))+'</small></span>'+
+      '<button type="button" class="tb ghost dark" onclick="apriContabile(\''+esc(a.path)+'\')">'+esc(T('Apri'))+'</button>'+
+      (contPuo()?'<button type="button" class="tb ghost dark" onclick="contSostituisci(\''+esc(v.r.id)+'\',\''+esc(a.path)+'\')">'+esc(T('Sostituisci'))+'</button>':'')+'</li>'; }).join('')+'</ul>';
+  if(sost) h+='<p class="note">'+esc(T(sost===1?'1 contabile sostituita: resta nei Documenti aggiuntivi e nell\'attività del documento.':sost+' contabili sostituite: restano nei Documenti aggiuntivi e nell\'attività del documento.'))+'</p>';
+  if(rate.length && contPuo()) h+='<div class="pgcadd"><label class="plsel"><span>'+esc(T('Allega la contabile di'))+'</span><select class="box" id="pgContRata">'+rate.map(function(q){ return '<option value="'+q.j+'">'+esc(q.label+' · '+isoFmt(q.il||q.date)+' · '+eurC(q.pagC))+'</option>'; }).join('')+'</select></label>'+
+    '<button type="button" class="tb ghost dark" onclick="contAllegaDaPag()">'+esc(T('Allega la contabile'))+'</button></div>';
+  return h+'</section>';
+}
+function contAllegaDaPag(){ var v=PAG_CUR, s=$('pgContRata'); if(!v||!s) return; var q=rateDi(v).filter(function(x){ return String(x.j)===s.value; })[0]; if(q) contAllegaRata(q); }
+
+/* v4.40: traduzioni (EN, TR, DE) dei testi nuovi: commenti e richieste sui documenti, attività, contabile, termini protetti */
+(function(){
+  var N={
+    "Traduzione in corso…":["Translating…", "Çevriliyor…", "Übersetzung läuft…"],
+    "Termini da non tradurre":["Terms not to translate", "Çevrilmeyecek terimler", "Nicht zu übersetzende Begriffe"],
+    "Nomi di prodotti, servizi e aziende che la traduzione di report, note e commenti lascia come sono. Uno per riga; maiuscole e minuscole non contano.":["Names of products, services and companies that the translation of reports, notes and comments leaves as they are. One per line; upper and lower case do not matter.", "Rapor, not ve yorum çevirisinin olduğu gibi bıraktığı ürün, hizmet ve şirket adları. Her satıra bir tane; büyük ve küçük harf fark etmez.", "Namen von Produkten, Diensten und Unternehmen, die die Übersetzung von Berichten, Notizen und Kommentaren unverändert lässt. Einer pro Zeile; Groß- und Kleinschreibung spielt keine Rolle."],
+    "Termini":["Terms", "Terimler", "Begriffe"],
+    "Ripristina l'elenco iniziale":["Restore the initial list", "İlk listeyi geri yükle", "Ausgangsliste wiederherstellen"],
+    "Salva i termini":["Save terms", "Terimleri kaydet", "Begriffe speichern"],
+    "Al massimo 80 termini.":["At most 80 terms.", "En fazla 80 terim.", "Höchstens 80 Begriffe."],
+    "Termini salvati":["Terms saved", "Terimler kaydedildi", "Begriffe gespeichert"],
+    "Commenti e attività":["Comments and activity", "Yorumlar ve etkinlik", "Kommentare und Aktivität"],
+    "Attività del documento":["Document activity", "Belge etkinliği", "Dokumentaktivität"],
+    "Sezioni del pannello":["Panel sections", "Panel bölümleri", "Bereiche des Panels"],
+    "Mostra":["Show", "Göster", "Anzeigen"],
+    "Richieste aperte":["Open requests", "Açık talepler", "Offene Anfragen"],
+    "Commenti e richieste restano fuori dal documento: non vanno nel PDF né al cliente. Li vede solo il team.":["Comments and requests stay outside the document: they do not go into the PDF or to the customer. Only the team sees them.", "Yorumlar ve talepler belgenin dışında kalır: PDF'e girmez ve müşteriye gitmez. Yalnızca ekip görür.", "Kommentare und Anfragen bleiben außerhalb des Dokuments: Sie kommen weder ins PDF noch zum Kunden. Nur das Team sieht sie."],
+    "Documento non disponibile":["Document not available", "Belge mevcut değil", "Dokument nicht verfügbar"],
+    "Nessuno: è un commento":["Nobody: it is a comment", "Kimse: bu bir yorum", "Niemand: Es ist ein Kommentar"],
+    "Richiesta segnata fatta":["Request marked as done", "Talep yapıldı olarak işaretlendi", "Anfrage als erledigt markiert"],
+    "Richiesta riaperta":["Request reopened", "Talep yeniden açıldı", "Anfrage wieder geöffnet"],
+    "Attività non disponibile":["Activity not available", "Etkinlik mevcut değil", "Aktivität nicht verfügbar"],
+    "Invii":["Sending", "Gönderimler", "Versand"],
+    "Nessuna attività in questa sezione.":["No activity in this section.", "Bu bölümde etkinlik yok.", "Keine Aktivität in diesem Bereich."],
+    "Nessuna attività registrata finora.":["No activity recorded so far.", "Şu ana kadar kayıtlı etkinlik yok.", "Bisher keine Aktivität erfasst."],
+    "Vedi il commento":["See the comment", "Yorumu gör", "Kommentar ansehen"],
+    "Commenti e richieste":["Comments and requests", "Yorumlar ve talepler", "Kommentare und Anfragen"],
+    "Commenti sui documenti":["Comments on documents", "Belgelerdeki yorumlar", "Kommentare zu Dokumenten"],
+    "Apri i commenti":["Open comments", "Yorumları aç", "Kommentare öffnen"],
+    "Richieste non disponibili":["Requests not available", "Talepler mevcut değil", "Anfragen nicht verfügbar"],
+    "Richiesta fatta":["Request done", "Talep yapıldı", "Anfrage erledigt"],
+    "Richiesta per te":["Request for you", "Sana talep", "Anfrage an dich"],
+    "Richiesta a":["Request to", "Talep alıcısı", "Anfrage an"],
+    "Nessuna richiesta":["No requests", "Talep yok", "Keine Anfragen"],
+    "Nessuna richiesta aperta":["No open requests", "Açık talep yok", "Keine offenen Anfragen"],
+    "Qui trovi le richieste fatte a te e da te sui documenti.":["Here you find the requests made to you and by you on documents.", "Belgelerde sana ve senin yaptığın talepler burada.", "Hier findest du die Anfragen an dich und von dir zu Dokumenten."],
+    "Solo le richieste aperte":["Only open requests", "Yalnızca açık talepler", "Nur offene Anfragen"],
+    "Mostra anche le richieste fatte":["Also show completed requests", "Yapılan talepleri de göster", "Auch erledigte Anfragen anzeigen"],
+    "Contabile non caricata":["Bank receipt not uploaded", "Dekont yüklenmedi", "Bankbeleg nicht hochgeladen"],
+    "contabile non trovata: ricarica la pagina":["bank receipt not found: reload the page", "dekont bulunamadı: sayfayı yenileyin", "Bankbeleg nicht gefunden: Seite neu laden"],
+    "Contabile sostituita: la precedente resta nello storico":["Bank receipt replaced: the previous one stays in the history", "Dekont değiştirildi: öncekisi geçmişte kalır", "Bankbeleg ersetzt: Der vorherige bleibt im Verlauf"],
+    "Contabile non salvata":["Bank receipt not saved", "Dekont kaydedilmedi", "Bankbeleg nicht gespeichert"],
+    "Contabili":["Bank receipts", "Dekontlar", "Bankbelege"],
+    "non visibili al cliente":["not visible to the customer", "müşteriye görünmez", "für den Kunden nicht sichtbar"],
+    "Sostituisci":["Replace", "Değiştir", "Ersetzen"],
+    "Allega la contabile di":["Attach the bank receipt for", "Dekontun ekleneceği taksit", "Bankbeleg anhängen für"],
+    "Allega la contabile":["Attach the bank receipt", "Dekontu ekle", "Bankbeleg anhängen"],
+    "Sostituisci la contabile":["Replace the bank receipt", "Dekontu değiştir", "Bankbeleg ersetzen"],
+    "Sostituita il":["Replaced on", "Değiştirilme tarihi", "Ersetzt am"],
+    "Nessuna richiesta aperta su questo documento.":["No open requests on this document.", "Bu belgede açık talep yok.", "Keine offenen Anfragen zu diesem Dokument."],
+    "Scrivi un commento o una richiesta. Con @ tagghi un collega":["Write a comment or a request. Use @ to tag a colleague", "Bir yorum veya talep yaz. @ ile bir iş arkadaşını etiketle", "Schreib einen Kommentar oder eine Anfrage. Mit @ markierst du jemanden aus dem Team"],
+    "Aperta: tocca a te":["Open: your turn", "Açık: sıra sende", "Offen: du bist dran"],
+    "Aperta":["Open", "Açık", "Offen"],
+    "Segna fatta":["Mark as done", "Yapıldı olarak işaretle", "Als erledigt markieren"],
+    "Richiesta inviata":["Request sent", "Talep gönderildi", "Anfrage gesendet"],
+    "Stato cambiato":["Status changed", "Durum değişti", "Status geändert"],
+    "Stato dell'incasso cambiato a mano":["Collection status changed by hand", "Tahsilat durumu elle değiştirildi", "Einzugsstatus von Hand geändert"],
+    "Contabile sostituita":["Bank receipt replaced", "Dekont değiştirildi", "Bankbeleg ersetzt"],
+    "Richiesta a un collega":["Request to a colleague", "İş arkadaşına talep", "Anfrage an jemanden aus dem Team"],
+    "Nuova richiesta per te":["New request for you", "Sana yeni talep", "Neue Anfrage an dich"],
+    "Notifiche e richieste":["Notifications and requests", "Bildirimler ve talepler", "Benachrichtigungen und Anfragen"],
+    "Documento creato":["Document created", "Belge oluşturuldu", "Dokument erstellt"],
+    "Documento modificato":["Document edited", "Belge düzenlendi", "Dokument bearbeitet"],
+    "Documento eliminato":["Document deleted", "Belge silindi", "Dokument gelöscht"],
+    "Messaggio al cliente":["Message to the customer", "Müşteriye mesaj", "Nachricht an den Kunden"]
+  };
+  for(var k in N){ var a=I18N[k]; if(!a) I18N[k]=N[k]; else { if(a[0]==null) a[0]=N[k][0]; if(a[1]==null) a[1]=N[k][1]; if(a[2]==null) a[2]=N[k][2]; } }
+  I18N_FRAG=null;
+  if(typeof I18N_RX!=='undefined') I18N_RX.push(
+    [/^1 commento$/, '1 comment', '1 yorum', '1 Kommentar'],
+    [/^(\d+) commenti$/, '$1 comments', '$1 yorum', '$1 Kommentare'],
+    [/^1 richiesta aperta$/, '1 open request', '1 açık talep', '1 offene Anfrage'],
+    [/^(\d+) richieste aperte$/, '$1 open requests', '$1 açık talep', '$1 offene Anfragen'],
+    [/^(\d+) per te$/, '$1 for you', '$1 sana', '$1 an dich'],
+    [/^(\d+) salvataggi$/, '$1 saves', '$1 kayıt', '$1 Speicherungen'],
+    [/^Sostituisci la contabile (\d+)$/, 'Replace bank receipt $1', 'Dekontu değiştir ($1)', 'Bankbeleg $1 ersetzen'],
+    [/^1 contabile sostituita: resta nei Documenti aggiuntivi e nell'attività del documento\.$/, '1 bank receipt replaced: it stays in Additional documents and in the document activity.', '1 dekont değiştirildi: ek belgelerde ve belge etkinliğinde kalır.', '1 Bankbeleg ersetzt: Er bleibt in den zusätzlichen Dokumenten und in der Dokumentaktivität.'],
+    [/^(\d+) contabili sostituite: restano nei Documenti aggiuntivi e nell'attività del documento\.$/, '$1 bank receipts replaced: they stay in Additional documents and in the document activity.', '$1 dekont değiştirildi: ek belgelerde ve belge etkinliğinde kalır.', '$1 Bankbelege ersetzt: Sie bleiben in den zusätzlichen Dokumenten und in der Dokumentaktivität.']);
 })();
 </script>
 </body>
