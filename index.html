@@ -1610,7 +1610,7 @@
   .pk-t svg{width:20px;height:20px;color:var(--teal-deep)}
   .pk-c b{display:block;font-size:16px;font-variant-numeric:tabular-nums}.pk-c small{font-size:11px;color:var(--muted)}
   .pk-c.warn b{color:#B4462E}
-  .paybadge{display:inline-block;margin-top:5px;font-size:10.5px;font-weight:600;border-radius:999px;padding:2px 8px;background:#EEF2F1;color:#3E5552;white-space:nowrap}
+  .paybadge{display:inline-block;margin-top:5px;font-size:11px;font-weight:600;border-radius:999px;padding:2px 8px;background:#EEF2F1;color:#3E5552;white-space:nowrap}
   .paybadge.ps-da_pagare,.paybadge.ps-link_aperto{background:#FFF4DD;color:#8A5A12}
   .paybadge.ps-in_elaborazione{background:#E8F0F7;color:#1F5F8B}
   .paybadge.ps-pagato{background:#E5F5EC;color:#1F7A48}
@@ -1996,7 +1996,7 @@
   .inctbl tr.lrow{cursor:pointer}
   .inctbl tr.lrow:hover td{background:#F8FBFA}
   .incact{display:flex;gap:6px;flex-wrap:nowrap;justify-content:flex-end;align-items:center}
-  .azb{display:inline-flex;align-items:center;gap:6px;border:1px solid;border-radius:9px;min-height:36px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:filter .12s,box-shadow .12s}
+  .azb{display:inline-flex;align-items:center;gap:6px;border:1px solid;border-radius:9px;min-height:36px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:filter .12s,box-shadow .12s}   /* v4.40: 13 px (scala) */
   .azb svg{width:15px;height:15px;flex:0 0 auto}
   .azb:hover{box-shadow:0 2px 8px rgba(22,34,31,.12)}
   .az-invia{background:var(--teal-deep);border-color:var(--teal-deep);color:#fff}
@@ -3931,6 +3931,19 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
   .pgcadd{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-top:12px}
   .pgcadd .plsel{flex:1;min-width:220px}
   .pgfact .note{margin-top:0;margin-bottom:0}   /* v4.40: la nota resta centrata sui pulsanti (era 4 px più in basso) */
+  /* v4.40: portale del cliente in Pagamenti e Rate */
+  .ptinc{display:flex;margin-top:8px}
+  .ptinc .abtn.ptb{font-size:13px;margin-left:0}
+  .rdtools .azb,.rdtools .abtn.ptb{min-height:44px;padding:0 14px;font-size:13px;margin-left:0}
+  @media (max-width:760px){
+    .inctbl .incact .azb,.inctbl .incact .azmenu,.ptinc .abtn.ptb{min-height:44px}
+    .inctbl .incact .azmenu{min-width:44px}
+  }
+  @media (max-width:560px){
+    .inctbl tr.incgrp .ig{flex-wrap:wrap;row-gap:6px}
+    .inctbl tr.incgrp .ign small{overflow-wrap:anywhere}
+    .inctbl tr.incgrp .igt{margin-left:0;text-align:left;width:100%}
+  }
   @media (max-width:600px){
     button.dccm{min-height:44px}
     .dcrq{grid-template-columns:auto minmax(0,1fr)}
@@ -9702,11 +9715,12 @@ function inviaLinkPagamento(via){
   var lc=linkCliente(DOC.id); if(!lc) return; var url=payUrl(lc.token), num=P.head.numero||'';
   var testo='Buongiorno, per completare l\'ordine '+num+' di Lotus Pecas Italia può pagare online (addebito SEPA o carta) da questo link: '+url+
     (lc.tipo==='anticipo'?' (anticipo; subito dopo attiverà l\'addebito automatico delle rate)':lc.tipo==='rate'?' (attivazione dell\'addebito automatico delle rate)':'');
-  if(via==='wa'){ var tel=((P.cli.telefoni||[])[0]||P.cli.tel||'').replace(/[^\d+]/g,''); window.open('https://wa.me/'+tel.replace(/^\+/,'')+'?text='+encodeURIComponent(testo),'_blank'); }
-  else if(emdOk()) mlApri({titolo:'Invia il link di pagamento', a:P.cli.email||'', oggetto:'Pagamento ordine '+num+' · Lotus Pecas Italia', testo:testo, doc:DOC&&DOC.id, scopo:'link',
-    app:function(){ location.href='mailto:'+encodeURIComponent(P.cli.email||'')+'?subject='+encodeURIComponent('Pagamento ordine '+num+' · Lotus Pecas Italia')+'&body='+encodeURIComponent(testo); },
+  var emL=(''+(P.cli.email||'')).trim()||cliAnaEmail(P.cli);   /* v4.40: anche i recapiti dell'anagrafica */
+  if(via==='wa'){ var tel=incTel(P.cli||{})||cliAnaTel(P.cli); window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(testo),'_blank'); }
+  else if(emdOk()) mlApri({titolo:'Invia il link di pagamento', a:emL, oggetto:'Pagamento ordine '+num+' · Lotus Pecas Italia', testo:testo, doc:DOC&&DOC.id, scopo:'link',
+    app:function(){ location.href='mailto:'+encodeURIComponent(emL)+'?subject='+encodeURIComponent('Pagamento ordine '+num+' · Lotus Pecas Italia')+'&body='+encodeURIComponent(testo); },
     fatto:function(to,d){ return logEvento('email_inviata','info@lotuspecas.it',to.join(', '),{scopo:'link',id:d.id}); }});
-  else location.href='mailto:'+encodeURIComponent(P.cli.email||'')+'?subject='+encodeURIComponent('Pagamento ordine '+num+' · Lotus Pecas Italia')+'&body='+encodeURIComponent(testo);
+  else location.href='mailto:'+encodeURIComponent(emL)+'?subject='+encodeURIComponent('Pagamento ordine '+num+' · Lotus Pecas Italia')+'&body='+encodeURIComponent(testo);
 }
 /* ---- cliente (link + PIN) ---- */
 async function sharePayLoad(){
@@ -10041,7 +10055,7 @@ function rataInviataLink(q){ return (q.msg||[]).some(function(m){ return m.tipo=
 async function rataLink(q){
   var v=q.v; if(!rataPuoLink(q)){ toast('Link non disponibile per questa rata'); return; }
   var c=rateTot(v.r); if(!c){ toast('Documento non leggibile'); return; }
-  var unico=v.x && v.x.stato!=='annullato' && !q.abbAnt;
+  var unico=(v.x && v.x.stato!=='annullato' && !q.abbAnt) || !!q._unico;   /* v4.40: anche dal link per l'intero importo */
   var h='<p class="pltxt"><b class="no-i18n">'+esc((v.r.numero||'')+' · '+(v.r.cliente||''))+'</b><span>'+esc(q.label)+'</span></p><div class="plrows">'+
     '<div><span>Da pagare con questo link</span><b class="no-i18n">'+eurC(q.resC)+'</b><small>'+(isoOk(q.date)?'scadenza <span class="no-i18n">'+esc(isoFmt(q.date))+'</span>':'senza scadenza')+(q.pagC>0?' · già pagati <span class="no-i18n">'+eurC(q.pagC)+'</span>':'')+'</small></div>'+
     '<div class="tot"><span>Totale documento</span><b class="no-i18n">'+eurC(v.tot)+'</b><small>le altre rate hanno il loro link</small></div></div>'+
@@ -10172,6 +10186,9 @@ function rateDocCard(v,rate,f){
     h+='<div class="rdbody"><div class="rdtools"><span class="note">'+esc(rateN(rate.length))+' · '+esc(rateMetodo(v))+'</span>';
     var scPag=rateScaduteDaSegnare(v,rate);
     h+=linkBtnDi(v,false);
+    var qu=v.x && linkRataDi(v);   /* v4.40: link per l'intero importo non avviato: si passa alle rate */
+    if(qu) h+='<button type="button" class="azb az-crea" onclick="rateUnicoARate(\''+esc(id)+'\')" title="'+esc(T('Chiude il link per l\'intero importo e crea quello della prossima rata'))+'">'+svgI(AZ.crear.ic)+esc(T('Passa ai link per rata'))+'</button>';
+    var pc=cliAna(v.cli), pb=pc?portRigaBtn(pc):''; if(pb) h+=pb.replace('class="abtn ptb','onclick="portRigaDa(this)" class="abtn ptb');   /* v4.40: portale del cliente */
     h+=sfAzioni(v);
     if(scPag.length) h+='<button type="button" class="tb ghost dark" onclick="rateSegnaScadute(\''+esc(id)+'\')">'+esc(T('Segna pagate le rate scadute'))+' ('+scPag.length+')</button>';
     if(isTeam() && DC.ok!==false) h+='<button type="button" class="tb ghost dark dcbtn'+(DC.ok?'':' hide')+'" data-dcn="'+esc(id)+'" onclick="dcApri(\''+esc(id)+'\',\'commenti\')">'+svgI(TH_IC,'dcic')+'<span>'+esc(T('Commenti'))+'</span><b class="tbn hide no-i18n"></b></button>';   /* v4.40 */
@@ -11064,22 +11081,23 @@ function incRiga(v){
   var r=v.r, tr=document.createElement('tr'); tr.className='lrow'+(v.scaduto?' late':'');
   /* v4.16: ogni recapito resta intero; va a capo fra un recapito e l'altro (l'email lunga si spezza) */
   var ref=[v.cli.referente, v.cli.contatti, v.cli.email].filter(Boolean).map(function(x,i,a){ return '<span class="'+(x===v.cli.email?'rem':'rnw')+'">'+esc(x)+'</span>'; }).join(' · ');
-  var amt = v.stato==='aperto'
+  var amt = v.stato==='aperto' || v.elabQ
     ? '<b>'+eurC(v.dovuto)+'</b>'+(v.dovuto!==v.tot?'<small><span>su</span> '+eurC(v.tot)+'</small>':'')+(v.inc?'<small><span>Incassato</span> '+eurC(v.inc)+'</small>':'')
     : '<b class="'+(v.stato==='incassato'?'paid':'')+'">'+eurC(v.stato==='incassato'?v.inc||v.tot:v.tot)+'</b>'+(v.stato==='incassato'&&v.inc&&v.inc!==v.tot?'<small><span>su</span> '+eurC(v.tot)+'</small>':'');
   /* quando: scadenza modificabile finché è da incassare, poi la data reale dell'incasso */
   var quando = v.stato==='incassato' || (v.inc>0 && v.stato!=='aperto')
     ? '<span class="incil"><small>Incassato il</small><b class="no-i18n">'+esc(dtFmt(v.incIl, !!v.x))+'</b></span>'
     : v.stato==='elaborazione' ? '<span class="incil"><small>Addebito in corso</small><b class="no-i18n">'+esc(dtFmt(v.x&&v.x.updated_at,true))+'</b></span>'
+    : v.elabQ ? '<span class="incil"><small>'+esc(quotaTxt(v.quota))+' · <span class="rnw">'+eurC(v.quota.restoC)+'</span></small><b>'+esc(T('Addebito in corso'))+'</b></span>'   /* v4.40 */
     : (v.quota && !v.quotaMan && v.quota.n>1 ? '<small class="qlab'+(v.scaduto?' late':'')+'">'+esc(quotaTxt(v.quota))+' · <span class="rnw">'+eurC(v.quota.restoC)+'</span></small>' : '')+
       '<input type="date" class="incdate'+(v.scaduto?' late':'')+'" data-a="scad" value="'+esc(v.scad||'')+'"'+(INC_OK?'':' disabled')+' aria-label="Scadenza">';
   var sol = v.sol ? '<small class="solc">'+esc(COM_TIPO_T[solTipo(v.sol,v.x)])+' · '+(v.sol.canale==='whatsapp'?'WhatsApp':v.sol.canale==='email'?'Email':'altro')+' · '+esc(new Date(v.sol.at).toLocaleDateString('it-IT'))+'</small>' : '';
   tr.innerHTML=
     '<td class="c-doc"><button type="button" class="doclink" data-a="open" title="Apri il documento"><b>'+esc(r.numero||'—')+'</b></button><small>'+esc(r.data?isoFmt(r.data):'—')+'</small>'+(tipoRec(r)==='pagamento'?'<span class="pgtag">Richiesta diretta</span>':'')+'</td>'+
-    '<td class="c-cli"><b class="no-i18n">'+esc(r.cliente||'—')+'</b><small class="no-i18n">'+(ref||'—')+'</small></td>'+
+    '<td class="c-cli"><b class="no-i18n">'+esc(r.cliente||'—')+'</b><small class="no-i18n">'+(ref||'—')+'</small>'+portBtnDi(v)+'</td>'+
     '<td class="c-fat">'+fatCella(v)+'</td>'+
     '<td class="c-amt">'+amt+'<small class="met">'+esc(v.metodo)+'</small></td>'+
-    '<td class="c-st"><span class="paybadge ps-'+esc(v.k)+'">'+esc(v.lab)+'</span>'+(v.scaduto?' <span class="paybadge ps-scaduto">Scaduto</span>':'')+sol+'</td>'+
+    '<td class="c-st"><span class="paybadge ps-'+esc(v.k)+'">'+esc(v.lab)+'</span>'+(v.scaduto?' <span class="paybadge ps-scaduto">Scaduto</span>':'')+(v.elabQ?' <span class="paybadge ps-in_elaborazione">'+esc(T('Addebito in corso'))+'</span>':'')+sol+'</td>'+
     '<td class="c-when">'+quando+'</td>'+
     '<td class="c-act"><div class="incact">'+incAzioni(v).map(azBtn).join('')+
       '<button type="button" class="azmenu" data-a="menu" aria-haspopup="menu" aria-expanded="false" aria-label="Altre azioni" title="Altre azioni">'+
@@ -11091,6 +11109,7 @@ function incRiga(v){
     if(!b){ pagApri(v); return; }
     var a=b.getAttribute('data-a');
     if(a==='menu'){ ev.stopPropagation(); rowMenu(v,b); return; }
+    if(a==='portale'){ ev.stopPropagation(); portRigaDa(b); return; }   /* v4.40 */
     incEsegui(v,a); });
   tr.addEventListener('change',function(ev){ if(ev.target.getAttribute('data-a')==='scad') incSalva(r.id,{scadenza:ev.target.value||null}); });
   return tr;
@@ -11669,11 +11688,15 @@ var AZ={
   canone:{t:'Sollecita canone', tit:'Il canone automatico non è andato a buon fine: avvisa il cliente', cls:'az-sol', ic:'<path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>'},
   crea:{t:'Crea link', tit:'Crea un link di pagamento Stripe (SEPA o carta)', cls:'az-crea', ic:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>'},
   invia:{t:'Invia link', tit:'Primo invio del link di pagamento al cliente', cls:'az-invia', ic:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>'},
+  crear:{t:'Link rata', tit:'Crea il link Stripe della prossima rata (SEPA o carta)', cls:'az-crea', ic:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>'},
+  inviar:{t:'Invia link rata', tit:'Invia al cliente il link della prossima rata', cls:'az-invia', ic:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>'},
   ricorda:{t:'Ricorda link', tit:'Promemoria del link di pagamento già inviato', cls:'az-ricorda', ic:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>'}
 };
 function incAzioni(v){
   var f=incFase(v), a=[];
-  if(f==='aperto'){ a.push('sollecita'); if(incPuoLink(v) && linkUnicoOk(v)) a.push('crea'); }
+  if(v.elabQ) return a;   /* v4.40: la rata è in addebito: niente da sollecitare */
+  var qr=f==='aperto'?linkRataDi(v):null, qa=f==='aperto'?rataLinkDi(v):null;
+  if(f==='aperto'){ a.push('sollecita'); if(qa) a.push('inviar'); else if(qr) a.push('crear'); else if(incPuoLink(v) && linkUnicoOk(v)) a.push('crea'); }
   else if(f==='link_pronto') a.push('invia');
   else if(f==='link_inviato') a.push('ricorda');
   else if(f==='insoluto') a.push('canone');
@@ -11681,6 +11704,9 @@ function incAzioni(v){
 }
 function incEsegui(v,az){
   if(az==='sollecita'||az==='canone') comApri(v,'sollecito');
+  else if(az==='crear'){ var qr=linkRataDi(v); if(qr) rataLink(qr); }   /* v4.40: link della prossima rata */
+  else if(az==='inviar'){ var qa=rataLinkDi(v); if(qa) comApri(v,'link',null,null,qa); }
+  else if(az==='creatot') incLink(v);
   else if(az==='crea') incLink(v);
   else if(az==='invia') comApri(v,'link');
   else if(az==='ricorda') comApri(v,'promemoria');
@@ -11698,10 +11724,14 @@ function incEsegui(v,az){
 function incMenuVoci(v){
   var f=incFase(v), vis=incAzioni(v), m=[['det','Dettagli del pagamento']];
   if(rateDi(v).length>1) m.push(['rate', !linkUnicoOk(v) && rateDi(v).some(rataPuoLink) ? 'Rate, messaggi e link per rata' : 'Rate e messaggi per rata']);
-  if(['aperto','link_pronto','link_inviato','insoluto'].indexOf(f)>=0 && vis.indexOf('sollecita')<0 && vis.indexOf('canone')<0) m.push(['sollecita','Sollecita pagamento']);
+  if(!v.elabQ && ['aperto','link_pronto','link_inviato','insoluto'].indexOf(f)>=0 && vis.indexOf('sollecita')<0 && vis.indexOf('canone')<0) m.push(['sollecita','Sollecita pagamento']);
+  /* v4.40: documento a rate con date diverse: link della prossima rata; quello per l'intero importo resta qui, con la sua conferma */
+  var qr=linkRataDi(v);
+  if(qr && vis.indexOf('crear')<0) m.push(['crear', v.x?'Passa ai link per rata':'Crea il link della prossima rata']);
+  if(qr && !v.x && incPuoLink(v) && linkUnicoOk(v)) m.push(['creatot','Crea link per l\'intero importo']);
   if(f==='link_inviato') m.push(['invia','Invia di nuovo il link']);
   if(comLinkAttivo(v)) m.push(['copia','Copia link di pagamento']);
-  if(!v.x && incPuoLink(v) && vis.indexOf('crea')<0 && linkUnicoOk(v)) m.push(['crea','Crea link di pagamento']);
+  if(!v.x && !qr && incPuoLink(v) && vis.indexOf('crea')<0 && linkUnicoOk(v)) m.push(['crea','Crea link di pagamento']);
   if(INC_OK && v.stato==='aperto' && regPuo(v)) m.push(['reg', v.x?'Pagato fuori da Stripe…':'Registra pagamento ricevuto…','ok']);
   if(INC_OK && v.x && v.insoluto && v.x.stripe_sub && isTeam()) m.push(['regcan','Canone pagato fuori da Stripe…','ok']);
   if(!v.x && INC_OK && v.stato==='incassato') m.push(['riapri','Riapri: non ancora incassato']);
@@ -11836,10 +11866,28 @@ function abbDi(v){
 }
 /* link unico ammesso: niente link per rata e piano rispettato dal link unico */
 function linkUnicoOk(v){ return !linkPerRata(v) && !pianoNonUniforme(v); }
+/* v4.40: vendita a rate con scadenze in date diverse (es. due rate a bonifico): «Crea link» crea il link della prossima rata,
+   come in Rate, invece di chiedere subito l'intero importo. Il link del totale, non ancora pagato, si chiude da solo. */
+function linkRataDi(v){
+  if(!v || abbDi(v) || v._sf || v.stato!=='aperto' || ((v.p||{}).pay||{}).mode==='noleggio') return null;
+  var vp=v;
+  /* link per l'intero importo creato ma non avviato (nessun pagamento, niente canoni): le rate del piano del documento */
+  if(v.x){ if(v.x.stripe_sub || ['da_pagare','link_aperto','fallito'].indexOf(v.x.stato)<0 || (+v.x.incassato_c||0)>0 || ((v.x.piano||{}).ricorrenti||[]).length) return null;
+    vp=Object.assign({},v,{x:null,_rate:null}); }
+  var R=rateDi(vp), date=R.map(function(q){ return q.date; }).filter(function(d,i,a){ return d && a.indexOf(d)===i; });
+  if(R.length<2 || date.length<2) return null;
+  var q=R.filter(function(x){ return x.resC>0; })[0];
+  if(!q || !rataPuoLink(q)) return null;
+  if(v.x) q._unico=true;   /* creando il link della rata, il server chiude quello per l'intero importo */
+  return q;
+}
+function rateUnicoARate(id){ var v=vocePerId(id), q=v&&linkRataDi(v); if(q) rataLink(q); else toast('Link non disponibile per questa rata'); }
+/* la prossima rata ha già il suo link attivo: si invia quello */
+function rataLinkDi(v){ if(!v || v.x) return null; var q=rateDi(v).filter(function(x){ return x.resC>0; })[0]; return q && rataLinkAttivo(q) ? q : null; }
 function linkBtnDi(v,breve){
   var id=esc(v.r.id);
   if(!linkUnicoOk(v)) return '';
-  if(!v.x && incPuoLink(v)) return '<button type="button" class="azb az-crea" onclick="rateCreaLink(\''+id+'\')" title="'+esc(AZ.crea.tit)+'">'+svgI(AZ.crea.ic)+esc(T(breve?'Crea link':'Crea link di pagamento'))+'</button>';
+  if(!v.x && incPuoLink(v)) return '<button type="button" class="azb az-crea" onclick="rateCreaLink(\''+id+'\')" title="'+esc(AZ.crea.tit)+'">'+svgI(AZ.crea.ic)+esc(T(linkRataDi(v)?'Link per l\'intero importo':breve?'Crea link':'Crea link di pagamento'))+'</button>';   /* v4.40: con le rate, ogni rata ha il suo */
   if(comLinkAttivo(v)) return '<button type="button" class="azb az-invia" onclick="rateInviaLink(\''+id+'\')" title="'+esc(AZ.invia.tit)+'">'+svgI(AZ.invia.ic)+esc(T(breve?'Invia link':'Invia il link di pagamento'))+'</button>';
   return '';
 }
@@ -15976,7 +16024,7 @@ function prevSendOpen(url){
   $('psUrl').value=url;
   setText('psNum', P.head.numero||'');
   setText('psVal', DOC.validoFino?giornoIt(DOC.validoFino):'—');
-  var tel=incTel(P.cli||{}), em=(''+(P.cli.email||'')).trim() || (typeof emailFrom==='function'?emailFrom(P.cli.contatti)||'':'');
+  var tel=incTel(P.cli||{})||cliAnaTel(P.cli), em=(''+(P.cli.email||'')).trim() || (typeof emailFrom==='function'?emailFrom(P.cli.contatti)||'':'') || cliAnaEmail(P.cli);
   $('psWa').disabled=false; $('psWa').title=tel?'+'+tel:'Scegli il contatto in WhatsApp';
   $('psMail').title=em||'Scrivi l\'indirizzo nel programma di posta';
   $('prevSendModal').classList.remove('hide'); document.documentElement.classList.add('modal-open');
@@ -15993,11 +16041,11 @@ function prevSendTesto(){
 }
 function prevSendCopia(){ copiaTesto(PREV_SEND.url); logEvento('link_copiato','link','',{preventivo:true}); }
 function prevSendWa(){
-  var tel=incTel(P.cli||{});
+  var tel=incTel(P.cli||{})||cliAnaTel(P.cli);
   window.open('https://wa.me/'+(tel||'')+'?text='+encodeURIComponent(prevSendTesto()),'_blank','noopener');
   logEvento(isPg()?'pg_inviato':'prev_inviato','whatsapp',tel?'+'+tel:'',{}); }
 function prevSendMail(){
-  var em=(''+(P.cli.email||'')).trim() || (typeof emailFrom==='function'?emailFrom(P.cli.contatti)||'':'');
+  var em=(''+(P.cli.email||'')).trim() || (typeof emailFrom==='function'?emailFrom(P.cli.contatti)||'':'') || cliAnaEmail(P.cli);
   if(emdOk()){ var pg=isPg();
     mlApri({titolo:pg?'Invia la richiesta di pagamento':'Invia il preventivo', a:em, oggetto:(pg?'Richiesta di pagamento ':'Preventivo ')+(P.head.numero||'')+' · '+(P.creator.societa||'Lotus Pecas Italia Srl'),
       testo:prevSendTesto(), doc:DOC&&DOC.id, scopo:pg?'richiesta':'preventivo', app:prevSendMailApp,
@@ -16006,7 +16054,7 @@ function prevSendMail(){
   prevSendMailApp();
 }
 function prevSendMailApp(){
-  var em=(''+(P.cli.email||'')).trim() || (typeof emailFrom==='function'?emailFrom(P.cli.contatti)||'':'');
+  var em=(''+(P.cli.email||'')).trim() || (typeof emailFrom==='function'?emailFrom(P.cli.contatti)||'':'') || cliAnaEmail(P.cli);
   var a=document.createElement('a');
   a.href='mailto:'+encodeURIComponent(em)+'?subject='+encodeURIComponent((isPg()?'Richiesta di pagamento ':'Preventivo ')+(P.head.numero||'')+' · '+(P.creator.societa||'Lotus Pecas Italia Srl'))+'&body='+encodeURIComponent(prevSendTesto());
  document.body.appendChild(a); a.click(); a.remove();
@@ -16110,7 +16158,7 @@ function pgSendOpen(url){
      return lc.tipo==='rata' ? ' Questo link è per <b>'+esc(lc.voce||'la prima rata')+'</b> ('+eurC(lc.importo_c)+'): le altre rate hanno il loro link, da Incassi e fatturazione → Rate.' : ''; })()
  : 'La richiesta <b class="no-i18n">'+esc(P.head.numero||'')+'</b> è bloccata. Metodo: <b>'+esc(met)+'</b>. Manda al cliente il PDF: con le coordinate per il pagamento.'+
  (pgPuoLink() ? ' Oppure crea il link Stripe: il cliente paga online con carta o addebito SEPA'+(P.pay.mode==='noleggio'?', poi i canoni si addebitano da soli':'')+'.<span class="pslink"><button type="button" class="azb az-crea" id="psCreaLink" onclick="pgCreaLink()">'+svgI(AZ.crea.ic)+'Crea link di pagamento</button></span>' : '');
- var tel=incTel(P.cli||{}), em=(''+(P.cli.email||'')).trim() || (typeof emailFrom==='function'?emailFrom(P.cli.contatti)||'':'');
+ var tel=incTel(P.cli||{})||cliAnaTel(P.cli), em=(''+(P.cli.email||'')).trim() || (typeof emailFrom==='function'?emailFrom(P.cli.contatti)||'':'') || cliAnaEmail(P.cli);
  $('psWa').title=tel?'+'+tel:'Scegli il contatto in WhatsApp'; $('psMail').title=em||'Scrivi l\'indirizzo nel programma di posta';
  $('prevSendModal').classList.remove('hide'); document.documentElement.classList.add('modal-open');
  caricaStorico('psLog');
@@ -22754,6 +22802,7 @@ async function portRiga(c, btn){
     if(btn) btn.disabled=false;
     if(!d || !d.token) return;
     PORT_LINK[c.id]=d.token; renderClienti(); toast('Link del portale creato: ora invialo al cliente');
+    if(typeof vistaAttiva==='function' && vistaAttiva()==='incassi' && typeof renderSezione==='function') renderSezione();   /* v4.40: anche da Pagamenti e Rate */
     btn=document.querySelector('.abtn.ptb[data-cli="'+(window.CSS&&CSS.escape?CSS.escape(c.id):c.id)+'"]');
   }
   portMenuApri(c, btn);
@@ -22789,6 +22838,10 @@ if(typeof document!=='undefined'){
   window.addEventListener('resize',function(){ portMenuChiudi(); });
 }
 function portaleLinkDi(cli){ if(!cli) return ''; var c=cliFind(cli.ragione,cli.piva); return c&&PORT_LINK[c.id] ? portaleUrl(PORT_LINK[c.id]) : ''; }
+/* v4.40: pulsante «Portale» anche nelle righe di Pagamenti e nelle schede di Rate (stesso menu dell'Anagrafica:
+   copia, WhatsApp, email, apri; senza link lo crea). Recapiti dalla scheda d'anagrafica. */
+function portBtnDi(v){ var c=v && cliAna(v.cli); if(!c) return ''; var b=portRigaBtn(c); return b ? '<span class="ptinc">'+b+'</span>' : ''; }
+function portRigaDa(btn){ var id=btn && btn.getAttribute('data-cli'), c=(CLI.rows||[]).filter(function(x){ return x.id===id; })[0]; if(c) portRiga(c,btn); }
 function portaleNelTesto(t,v){
   var u=portaleLinkDi(v&&v.cli); if(!u || !t || t.indexOf(u)>=0) return t;
   var riga='Nella Sua Area Cliente trova rate, ricevute, fatture e documenti firmati:\n'+u, k='\n\nPer qualsiasi dubbio';
@@ -22869,8 +22922,16 @@ function portTesto(c,url){
   return 'Buongiorno'+(ref?' '+ref:'')+',\n\nda oggi trova in un\'unica pagina la Sua Area Cliente Lotus Pecas Italia: rate e link per pagare, ricevute, fatture, documenti firmati e i contatti dell\'assistenza.\n\n'+
     url+'\n\nIl link è personale: lo conservi e non lo inoltri ad altri.\n\nGrazie e buona giornata,\nLotus Pecas Italia';
 }
+/* v4.40: recapiti attuali per l'invio del portale: scheda appena salvata e, con la scheda aperta, quelli scritti nel modulo */
+function portCliFresco(x){
+  var c=(CLI.rows||[]).filter(function(r){ return r.id===x.c.id; })[0]||x.c;
+  if(!x.riga && CLI.editing && CLI.editing.id===c.id && $('ceEmail')){
+    c=Object.assign({},c); var em=($('ceEmail').value||'').trim(), tel=(($('ceContatti')||{}).value||'').trim(), ref=(($('ceReferente')||{}).value||'').trim();
+    if(em) c.email=em; if(tel) c.contatti=tel; if(ref) c.referente=ref; }
+  return c;
+}
 async function portInvia(canale){
-  var x=PORT_CE; if(!x||!x.info.token) return; var c=x.c, url=portaleUrl(x.info.token), testo=portTesto(c,url), a='';
+  var x=PORT_CE; if(!x||!x.info.token) return; var c=portCliFresco(x), url=portaleUrl(x.info.token), testo=portTesto(c,url), a='';
   if(canale==='whatsapp'){ a=incTel(c); window.open('https://wa.me/'+a+'?text='+encodeURIComponent(testo),'_blank','noopener'); }
   else if(canale==='email'){ a=(''+(c.email||multiList(c.emails)[0]||c.pec||'')).trim().replace(/[^\w.@+\-]/g,'');
     location.href='mailto:'+a+'?subject='+encodeURIComponent('La Sua Area Cliente Lotus Pecas Italia')+'&body='+encodeURIComponent(testo); }
@@ -23474,7 +23535,22 @@ function sfRinnovi(R){
 }
 /* voce di Incassi con i rinnovi maturati: incVoce (funzione protetta) resta com'è, si corregge qui */
 function incVoceX(r){
-  var v=incVoce(r); try{ sfVoce(v); }catch(e){ console.warn('rinnovi',r.numero,e); } return v;
+  var v=incVoce(r); try{ sfVoce(v); }catch(e){ console.warn('rinnovi',r.numero,e); }
+  /* v4.40: recapiti aggiornati dall'anagrafica (email o telefono aggiunti dopo la firma) */
+  try{ v.cli=cliAggiornato(v.cli); }catch(e){}
+  /* v4.40: la quota da incassare ha il suo link Stripe in addebito (SEPA in corso): come in Rate non è scaduta e non si sollecita */
+  if(!v.x && v.stato==='aperto' && v.quota){ var lq=(PAGQ[r.id]||{})[v.quota.i]; if(lq && lq.stato==='in_elaborazione'){ v.elabQ=lq; v.scaduto=false; } }
+  return v;
+}
+/* v4.40: scheda d'anagrafica del cliente di un documento; recapiti per i messaggi sui pagamenti (prima l'anagrafica, poi il documento) */
+function cliAna(cd){ cd=cd||{}; try{ return (typeof CLI!=='undefined' && CLI.rows && CLI.rows.length) ? cliFind(cd.ragione,cd.piva) : null; }catch(e){ return null; } }
+function cliAnaEmail(cd){ var c=cliAna(cd); return c ? (''+(c.email||multiList(c.emails)[0]||'')).trim() : ''; }
+function cliAnaTel(cd){ var c=cliAna(cd); return c ? incTel(c) : ''; }
+function cliAggiornato(cd){
+  cd=cd||{}; var c=cliAna(cd); if(!c) return cd;
+  var o=Object.assign({},cd), em=(''+(c.email||multiList(c.emails)[0]||'')).trim(), tel=(''+(c.contatti||multiList(c.telefoni)[0]||'')).trim();
+  if(em) o.email=em; if(tel) o.contatti=tel; if((''+(c.referente||'')).trim()) o.referente=c.referente; if(!(''+(o.pec||'')).trim() && c.pec) o.pec=c.pec;
+  o._ana=c.id; return o;
 }
 function sfVoce(v){
   if(v.stato==='chiuso') return;
@@ -26409,7 +26485,16 @@ function contAllegaDaPag(){ var v=PAG_CUR, s=$('pgContRata'); if(!v||!s) return;
     "Documento creato":["Document created", "Belge oluşturuldu", "Dokument erstellt"],
     "Documento modificato":["Document edited", "Belge düzenlendi", "Dokument bearbeitet"],
     "Documento eliminato":["Document deleted", "Belge silindi", "Dokument gelöscht"],
-    "Messaggio al cliente":["Message to the customer", "Müşteriye mesaj", "Nachricht an den Kunden"]
+    "Messaggio al cliente":["Message to the customer", "Müşteriye mesaj", "Nachricht an den Kunden"],
+    "Link rata":["Instalment link", "Taksit bağlantısı", "Ratenlink"],
+    "Crea il link Stripe della prossima rata (SEPA o carta)":["Create the Stripe link for the next instalment (SEPA or card)", "Sonraki taksit için Stripe bağlantısı oluştur (SEPA veya kart)", "Stripe-Link für die nächste Rate erstellen (SEPA oder Karte)"],
+    "Invia link rata":["Send instalment link", "Taksit bağlantısını gönder", "Ratenlink senden"],
+    "Invia al cliente il link della prossima rata":["Send the customer the link for the next instalment", "Sonraki taksidin bağlantısını müşteriye gönder", "Dem Kunden den Link der nächsten Rate senden"],
+    "Passa ai link per rata":["Switch to instalment links", "Taksit bağlantılarına geç", "Zu Ratenlinks wechseln"],
+    "Crea il link della prossima rata":["Create the link for the next instalment", "Sonraki taksidin bağlantısını oluştur", "Link für die nächste Rate erstellen"],
+    "Crea link per l'intero importo":["Create link for the full amount", "Tüm tutar için bağlantı oluştur", "Link für den Gesamtbetrag erstellen"],
+    "Link per l'intero importo":["Link for the full amount", "Tüm tutar için bağlantı", "Link für den Gesamtbetrag"],
+    "Chiude il link per l'intero importo e crea quello della prossima rata":["Closes the full-amount link and creates the one for the next instalment", "Tüm tutar bağlantısını kapatır ve sonraki taksidin bağlantısını oluşturur", "Schließt den Link für den Gesamtbetrag und erstellt den der nächsten Rate"]
   };
   for(var k in N){ var a=I18N[k]; if(!a) I18N[k]=N[k]; else { if(a[0]==null) a[0]=N[k][0]; if(a[1]==null) a[1]=N[k][1]; if(a[2]==null) a[2]=N[k][2]; } }
   I18N_FRAG=null;
