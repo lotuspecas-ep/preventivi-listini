@@ -3988,6 +3988,89 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
   @media (max-width:760px){
     .ldocd .dccmb{min-width:44px;min-height:44px;margin:-10px 0}
   }
+  /* v4.40.3: colleghi sulla stessa bozza, conflitto al salvataggio, «Collegati adesso» del SuperAdmin */
+  .presw{max-width:980px;margin:12px auto 0;padding:0 16px;box-sizing:border-box}
+  .presw.hide{display:none}
+  .presin{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border:1px solid #EAD3A0;border-radius:12px;background:#FFF8E6;color:var(--ink);font-size:14px;line-height:1.45}
+  .presdot{flex:none;width:8px;height:8px;margin-top:7px;border-radius:50%;background:#B7791F}
+  .prest{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .presn{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+  .presn b{font-weight:600}
+  .presn small{font-size:13px;color:#7A4E00}
+  .rvchi{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:0 0 8px;font-size:15px;line-height:1.35}
+  .rvchi b{font-weight:600;color:var(--ink)}
+  .rvchi span{font-size:13px;color:var(--muted)}
+  .rvtxt{margin:0;font-size:14px;line-height:1.45;color:var(--ink)}
+  .rvopts{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+  .rvopt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;box-sizing:border-box;min-height:var(--ctl);padding:12px 16px;border:1px solid #DCE6E4;border-radius:12px;background:#fff;font:inherit;text-align:left;cursor:pointer}
+  .rvopt b{font-size:14px;font-weight:600;color:var(--teal-deep)}
+  .rvopt small{font-size:13px;line-height:1.4;color:var(--muted)}
+  .rvopt.ko b{color:var(--danger)}
+  .rvopt:hover,.rvopt:focus-visible{border-color:var(--teal);background:var(--tint)}
+  .rvopt.ko:hover,.rvopt.ko:focus-visible{border-color:var(--danger);background:#FDF2F2}
+  .live.livebtn{cursor:pointer;border-radius:999px}
+  .live.livebtn:focus-visible{outline:3px solid rgba(21,138,136,.5);outline-offset:4px}
+  .presdrop{position:fixed;z-index:9000;box-sizing:border-box;padding:16px;border:1px solid #DCE6E4;border-radius:12px;background:#fff;box-shadow:0 12px 32px rgba(15,45,44,.18);color:var(--ink);font-size:14px;line-height:1.4}
+  .presdrop.hide{display:none}
+  .presh{font-size:15px;font-weight:600;margin:0 0 12px}
+  .presnum{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .presnum span{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:12px;background:var(--tint);font-size:13px;color:var(--muted)}
+  .presnum b{font-size:24px;line-height:1.2;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+  .pressub{margin:16px 0 8px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .presver{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .presver li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;font-size:14px}
+  .presver .presv{font-size:12px;color:var(--muted)}
+  .presver .presv.ok{color:#1E6B3A}
+  .presver .presv.ko{color:#7A4E00}
+  .presver b{font-weight:700;font-variant-numeric:tabular-nums}
+  .presnote{margin:12px 0 0;font-size:13px;color:var(--muted)}
+  .presdrop .presagg{width:100%;margin-top:12px;min-height:var(--ctl);border-radius:10px;font-size:14px;font-weight:600}
+  /* v4.40.3: elenco Ordini, link a Pagamenti e Rate sotto lo stato */
+  .ldlnk{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px}
+  .ldl{display:inline-flex;align-items:center;min-height:24px;margin:0;padding:0;border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--teal-deep);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .ldl:hover,.ldl:focus-visible{color:var(--teal)}
+  @media (max-width:760px){ .ldl{min-height:44px} .ldlnk{gap:0 16px;margin-top:0} }
+  /* v4.40.3: report settimanale, attività in elenco richiudibile */
+  .tmcsum{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px;width:100%;box-sizing:border-box;min-height:var(--ctl);margin:0;padding:4px 0;border:0;background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+  .tmcap.tmcfold:not(.chiusa) > .tmcsum{display:none}
+  .tmcap.tmcfold.chiusa > :not(.tmcsum){display:none}
+  .tmcsum-l{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .tmcsum-t{font-size:15px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+  .tmcsum-c{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+  .tmcsum-r{display:flex;align-items:center;gap:8px}
+  .tmcsum-c .mzt{display:inline-flex;align-items:center;min-height:24px;padding:0 8px;border-radius:999px;font-size:13px;font-weight:600;line-height:1.2}
+  .tmcsum-i{display:inline-flex;width:24px;height:24px;align-items:center;justify-content:center;border-radius:999px;color:var(--muted)}
+  .tmcsum-i svg{width:18px;height:18px}
+  .tmcsum:hover .tmcsum-i,.tmcsum:focus-visible .tmcsum-i{background:var(--tint);color:var(--teal-deep)}
+  .tmcsum:focus-visible{outline:3px solid rgba(21,138,136,.5);outline-offset:4px;border-radius:8px}
+  .tmcap.tmcfold.chiusa{padding-top:12px;padding-bottom:12px}
+  @media (max-width:600px){ .tmcsum{grid-template-columns:minmax(0,1fr)} .tmcsum-r{justify-content:space-between} }
+
+  /* v4.40.3: documento a fogli e prima pagina ordinata */
+  #doc .pgsep{height:18px;margin:38px -32px 30px;background:#DCE4E3;
+    box-shadow:inset 0 6px 7px -6px rgba(22,34,31,.28),inset 0 -6px 7px -6px rgba(22,34,31,.28)}
+  #doc .pgsep.off,#doc.exporting .pgsep{display:none}
+  #doc .pgsep + .sec{margin-top:0}
+  @media print{ #doc .pgsep{display:none !important} #doc .pgsep:not(.off) + .sec{break-before:page;margin-top:0} }
+  #doc .creline{display:none}
+  #doc.docLocked .creator,#doc.exporting .creator,body.printing #doc .creator{border:0;background:transparent;padding:0 2px;margin:0 0 12px;gap:10px}
+  #doc.docLocked .creator .cf,#doc.exporting .creator .cf,body.printing #doc .creator .cf{display:none}
+  #doc.docLocked .creline,#doc.exporting .creline,body.printing #doc .creline{display:inline;font-size:12.5px;color:var(--ink)}
+  #doc.docLocked .creator.crevuoto,#doc.exporting .creator.crevuoto,body.printing #doc .creator.crevuoto{display:none}
+  #doc.docLocked .two .fld.fvuoto,#doc.exporting .two .fld.fvuoto,body.printing #doc .two .fld.fvuoto{display:none}
+  #doc.docLocked .two .card,#doc.exporting .two .card,body.printing #doc .two .card{border-color:var(--line);box-shadow:none;background:#fff}
+  #doc.docLocked .two .card .ct,#doc.exporting .two .card .ct,body.printing #doc .two .card .ct{background:var(--tint);color:var(--teal-deep);font-weight:700}
+  #doc.docLocked .two .card .cb,#doc.exporting .two .card .cb,body.printing #doc .two .card .cb{padding:12px 14px}
+  #doc.docLocked .two .fld,#doc.exporting .two .fld,body.printing #doc .two .fld{margin:3px 0;align-items:baseline}
+  #doc.docLocked .two .fld label,#doc.exporting .two .fld label,body.printing #doc .two .fld label{flex:0 0 122px;color:var(--muted)}
+  #doc .card.supplier .v{line-height:1.45}
+  #doc.docLocked .card.supplier .v,#doc.exporting .card.supplier .v,body.printing #doc .card.supplier .v{color:var(--ink);font-size:13px}
+  #doc.docLocked .card.supplier > .cb > .v:first-child,#doc.exporting .card.supplier > .cb > .v:first-child{font-size:14px}
+  #doc.docLocked #cliRagione,#doc.docLocked #cliRagione + .frz{font-weight:700;font-size:14px}
+  #doc.docLocked .two .fld .in{padding:1px 2px;border-bottom-color:transparent}
+  #doc.docLocked .two .in::placeholder{color:transparent}
+  #doc.docLocked .two .adr input{display:none}
+  #doc.docLocked .two .adrline{display:inline;padding:1px 2px}
 </style>
 </head>
 <body class="locked">
@@ -4774,6 +4857,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
 </div>
 
 <div class="prevcli hide" id="prevCli" aria-live="polite"></div>
+<div class="presw hide" id="presBox" role="status" aria-live="polite"><div class="presin" id="presIn"></div></div>
 <div class="page">
 <div id="doc">
 
@@ -4795,6 +4879,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
       <label class="cf">Nome <input class="in" id="creNome" data-k="creator.nome"></label>
       <label class="cf">Cognome <input class="in" id="creCognome" data-k="creator.cognome"></label>
       <label class="cf grow">Società di riferimento <input class="in" id="creSocieta" data-k="creator.societa"></label>
+      <span class="creline" id="creLine"></span>
     </div>
 
     <div class="two">
@@ -4802,11 +4887,13 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
         <div class="ct">Fornitore</div>
         <div class="cb">
           <div class="v" style="font-weight:700;margin-bottom:6px">Lotus Pecas Italia Srl</div>
-          <div class="fld"><label>Sede legale</label><span class="v">Viale Sabotino 19/2 — 20135 Milano (MI)</span></div>
-          <div class="fld"><label>Sede operativa</label><span class="v">C. Dir. Assago Milanofiori Forum, Strada 4 Pal. Q5 — 20057 Assago (MI)</span></div>
-          <div class="fld"><label>P.IVA / C.F.</label><span class="v">IT14273320961 &nbsp;·&nbsp; SDI T9K4ZHO</span></div>
-          <div class="fld"><label>Contatti</label><span class="v">+39 02 6184616 · info@lotuspecas.it</span></div>
+          <div class="fld"><label>Sede legale</label><span class="v">Viale Sabotino 19/2<br>20135 Milano (MI)</span></div>
+          <div class="fld"><label>Sede operativa</label><span class="v">C. Dir. Assago Milanofiori Forum, Strada 4 Pal. Q5<br>20057 Assago (MI)</span></div>
+          <div class="fld"><label>P.IVA / C.F.</label><span class="v">IT14273320961</span></div>
+          <div class="fld"><label>Codice SDI</label><span class="v">T9K4ZHO</span></div>
           <div class="fld"><label>PEC</label><span class="v">lotuspecasitalia@legalmail.it</span></div>
+          <div class="fld"><label>Telefono</label><span class="v">+39 02 6184616</span></div>
+          <div class="fld"><label>Email</label><span class="v">info@lotuspecas.it</span></div>
         </div>
       </div>
       <datalist id="cliNomi"></datalist><datalist id="cliPive"></datalist>
@@ -4848,6 +4935,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
       <span class="vbnote hide" id="opzNote">Colonna Opzionale: + Aggiuntivo si aggiunge se il cliente lo attiva, − Decurtato si toglie se lo attiva. Restano fuori dal totale.</span>
     </div>
 
+    <div class="pgsep" aria-hidden="true"></div>
     <div class="sec" id="secSw">
       <div class="h"><span class="num">1</span> Software &amp; Licenze — Infrastruttura, SaaS, Cloud<small class="vuotanote">Vuota: non comparirà nell'offerta</small></div>
       <div class="tblwrap"><table id="tblSw">
@@ -4882,6 +4970,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
       </div>
     </div>
 
+    <div class="pgsep" aria-hidden="true"></div>
     <div class="sec" id="secHw">
       <div class="h"><span class="num">2</span> Hardware &amp; Dispositivi<small class="vuotanote">Vuota: non comparirà nell'offerta</small></div>
       <div class="tblwrap"><table id="tblHw">
@@ -4903,6 +4992,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
     </div>
 
     <!-- PAYMENT -->
+    <div class="pgsep" aria-hidden="true"></div>
     <div class="sec" id="paySec">
       <div class="h"><span class="num">3</span> Condizioni di pagamento<label class="prevpaysw hide" id="prevPayBox"><input type="checkbox" id="prevPayOn" onchange="prevPayToggle(this.checked)"><span>Mostra nel preventivo</span></label></div>
       <p class="prevpayoff">Non incluse: il cliente vede solo voci e totali. Attiva l'interruttore per mostrargli formula, piano e metodo di incasso.</p>
@@ -5150,6 +5240,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
       </div>
     </div>
 
+    <div class="pgsep" aria-hidden="true"></div>
     <div class="sec" id="allSec">
       <div class="h"><span class="num">4</span> Allegati</div>
       <p class="phelp" id="allHelp">File che formano parte integrante di questa Copia Commissioni (contratti, condizioni specifiche, preventivi, foto, schede tecniche). Allegali prima di emettere: dopo l'emissione l'elenco è bloccato e sigillato nell'impronta. Più tardi potrai aggiungere documenti in "Documenti aggiuntivi".</p>
@@ -5449,6 +5540,15 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
     </div>
   </div>
 </div>
+<div class="modal hide" id="rvModal" role="dialog" aria-modal="true" aria-labelledby="rvTitle">
+  <div class="mbackdrop" onclick="rvRisposta('annulla')"></div>
+  <div class="mcard plcard">
+    <div class="mhead"><span id="rvTitle">Modificato nel frattempo</span><button class="mx" type="button" onclick="rvRisposta('annulla')" aria-label="Chiudi">&times;</button></div>
+    <div class="mbody" id="rvBody"></div>
+    <div class="mfoot"><button class="tb ghost dark" type="button" onclick="rvRisposta('annulla')">Annulla</button></div>
+  </div>
+</div>
+<div class="presdrop hide" id="presDrop" role="dialog" aria-label="Collegati adesso"></div>
 <div class="modal hide" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shTitle">
   <div class="mbackdrop" onclick="closeShare()"></div>
   <div class="mcard wide">
@@ -6785,7 +6885,7 @@ function refresh(){
   sfSync();
   stripeSync();
   var c=computeAll(P); LAST.c=c;
-  secVuote(); cliDocSoggRender();
+  secVuote(); cliDocSoggRender(); if(typeof docParti==='function') docParti();
   var pay=P.pay, nol=pay.mode==='noleggio';
   c.lines.forEach(function(l){ var td=document.querySelector('[data-tot="'+l.k+'.'+l.i+'"]');
     if(!td) return;
@@ -7586,6 +7686,7 @@ async function emitDoc(){
  if(isPrev()) return prevInvia();
  if(isPg()) return pgInvia();
   if(isLocked()) return;
+  if(!(await rvPrima())) return;   /* v4.40.3: prima di controllare e firmare, la bozza non deve essere cambiata da un collega */
   if(UPDATE_PENDING){
     showErrors('Aggiorna prima di emettere',
       'Questa pagina esegue la versione '+APP_VERSION+', mentre è pubblicata la '+UPDATE_PENDING+'. Un documento emesso con una versione non aggiornata risulta poi non verificabile agli altri. Premi "Aggiorna ora" in alto e riprova.',
@@ -7847,10 +7948,10 @@ async function pdfFette0(el, scala){
     var larghezza=el.id==='modDoc' ? 794 : Math.max(760, Math.min(1100, el.scrollWidth||980));
     el.style.width=larghezza+'px';
     void el.offsetWidth;
-    var tagli=puntiDiTaglio(el);
+    var tagli=puntiDiTaglio(el), fogli=(typeof fogliPdf==='function')?fogliPdf(el):[];
     var canvas=await html2canvas(el,{scale:scala,backgroundColor:'#ffffff',useCORS:true,
       windowWidth:larghezza+40,width:larghezza});
-    return {canvas:canvas, tagli:tagli.map(function(y){ return Math.round(y*scala); })};
+    return {canvas:canvas, tagli:tagli.map(function(y){ return Math.round(y*scala); }), fogli:fogli.map(function(y){ return Math.round(y*scala); })};
   } finally { el.style.width=prevW; el.classList.remove('exporting'); unfreeze(swaps); secNum(); }
 }
 /* PDF del documento e, se attivo, del modulo di incasso su pagine proprie */
@@ -7864,7 +7965,7 @@ async function creaPdf(opts){
   for(var k=0;k<parti.length;k++){
     var r=await pdfFette(parti[k], scala);
     var pxPerMM=r.canvas.width/larghMM, utilePX=Math.floor(utileMM*pxPerMM);
-    affettaPagine(r.canvas.height, utilePX, r.tagli).forEach(function(f){ pagine.push({canvas:r.canvas, da:f[0], alt:f[1], pxPerMM:pxPerMM}); });
+    affettaPagine(r.canvas.height, utilePX, r.tagli, r.fogli).forEach(function(f){ pagine.push({canvas:r.canvas, da:f[0], alt:f[1], pxPerMM:pxPerMM}); });
   }
   var pdf=new window.jspdf.jsPDF('p','mm','a4');
   var intestazione=(isPrev()?(P.head.numero?'Preventivo n. '+P.head.numero:'Preventivo'):isPg()?(P.head.numero?'Richiesta di pagamento n. '+P.head.numero:'Richiesta di pagamento'):(P.head.numero?('Ordine n. '+P.head.numero):'Copia Commissioni'))
@@ -7940,10 +8041,14 @@ function puntiDiTaglio(doc){
 }
 /* Divide l'altezza totale in pagine, chiudendo ciascuna sull'ultimo punto
    sicuro disponibile invece che al millimetro esatto. */
-function affettaPagine(totale, utile, tagli){
-  var fette=[], da=0, guardia=0;
+function affettaPagine(totale, utile, tagli, fogli){
+  var fette=[], da=0, guardia=0; fogli=fogli||[];
   while(da<totale-1 && guardia++<200){
     var resto=totale-da;
+    /* v4.40.3: una sezione principale comincia sempre su una pagina nuova */
+    var nuova=0;
+    for(var j=0;j<fogli.length;j++){ if(fogli[j]>da+2 && fogli[j]<=da+utile && (!nuova || fogli[j]<nuova)) nuova=fogli[j]; }
+    if(nuova && nuova<totale-1){ fette.push([da, nuova-da]); da=nuova; continue; }
     if(resto<=utile){ fette.push([da,resto]); break; }
     var limite=da+utile, scelto=0;
     for(var i=0;i<tagli.length;i++){
@@ -7974,6 +8079,7 @@ function showView(name){
   ['viewHub','viewList','viewEditor','viewShare','viewListino','viewClienti','viewProfilo','viewUtenti','viewImpostazioni','viewPagamento','viewIncassi','viewPortale','viewNotifiche','viewReport','viewTeam','viewTec'].forEach(function(v){ var el=$(v); if(el) el.classList.toggle('active', v==='view'+name.charAt(0).toUpperCase()+name.slice(1)); });
   try{ window.scrollTo(0,0); }catch(e){}
   navEtichette();
+  if(typeof presBanner==='function'){ presBanner(); if(name!=='editor') presSegnala(false); }   /* v4.40.3 */
 }
 /* ===== v4.22: il tasto ← torna alla pagina precedente =====
    Prima ogni ← portava alla Home. Ora ogni cambio di pagina lascia una traccia con lo stato per
@@ -8074,10 +8180,12 @@ function sbRow(r){ var o={ id:r.id,status:r.status,created_at:r.created_at,updat
   /* v4.15 (patch 2x): tipo sempre presente (l'upsert altrimenti propone quello predefinito); validità solo nei preventivi.
      Dati di accettazione e collegamenti li scrivono solo le funzioni del database. */
   if(!NO_2X){ o.tipo=r.tipo||'ordine'; if(o.tipo==='preventivo') o.valido_fino=r.validoFino||null; }
+  /* v4.40.3 (patch 3s): il numero di versione che si aveva all'apertura; se nel frattempo qualcuno ha salvato il database ferma la scrittura */
+  if(RV_ON && typeof r.rev==='number') o.rev=r.rev;
   return o; }
 function fromSbRow(row){ return { id:row.id,status:row.status,created_at:row.created_at,updated_at:row.updated_at,numero:row.numero,data:row.data,
   cliente:row.cliente,importo:row.importo,payMode:row.pay_mode,plan:row.plan,signed:row.signed,hash:row.hash,hashVer:row.hash_ver||'',role:row.role,creator:row.creator,payload:row.payload,owner:row.owner,owner_email:row.owner_email,
-  tipo:row.tipo||'ordine',validoFino:row.valido_fino||'',preventivoId:row.preventivo_id||'',ordineId:row.ordine_id||'',
+  tipo:row.tipo||'ordine',validoFino:row.valido_fino||'',preventivoId:row.preventivo_id||'',ordineId:row.ordine_id||'',rev:(typeof row.rev==='number'?row.rev:undefined),
   accettato:row.accettato_at?{at:row.accettato_at,da:row.accettato_da||'',per:row.accettato_per||'',come:row.accettato_come||'',prova:row.accettato_prova||null}:null,
   rifiutato:row.rifiutato_at?{at:row.rifiutato_at,da:row.rifiutato_da||'',come:row.rifiutato_come||'',motivo:row.rifiuto_motivo||''}:null }; }
 
@@ -8096,10 +8204,14 @@ var Store={
     rec.pending=true; Store.putLocal(rec);
     if(!(sbConnected&&SB)) return {remote:false};
     try{ var clean=Object.assign({},rec); delete clean.pending;
-      var res=await SB.from('documenti').upsert(sbRow(clean)); if(res.error) throw res.error;
+      var res=RV_ON ? await SB.from('documenti').upsert(sbRow(clean)).select('rev').maybeSingle() : await SB.from('documenti').upsert(sbRow(clean)); if(res.error) throw res.error;
+      if(RV_ON && res.data && typeof res.data.rev==='number') rec.rev=res.data.rev;
       rec.pending=false; Store.putLocal(rec); setSync(); return {remote:true}; }
     catch(e){ console.warn('sb upsert',e);
       var msg=e.message||''+e;
+      /* v4.40.3: qualcuno ha salvato dopo l'apertura: nulla è stato scritto, la copia locale torna com'era */
+      var cf=rvInfo(e);
+      if(cf){ if(prec) Store.putLocal(prec); else lsSaveAll(lsLoad().filter(function(r){ return r.id!==rec.id; })); setSync(); return {remote:false,error:e,rifiutato:true,conflitto:cf}; }
       /* v4.15: database senza la patch 2x (colonna tipo assente): gli ordini si salvano come prima */
       if(/'(tipo|valido_fino)' column/.test(msg) && (rec.tipo||'ordine')==='ordine' && !NO_2X){ NO_2X=true; return Store.save(rec); }
       /* Rifiuto esplicito del database: non è una mancanza di rete, quindi
@@ -8890,8 +9002,9 @@ async function onSignedIn(session){
   if(await mfaGate()===false) return;
   await loadProfilo();
   if(await verificaAccount()===false) return;
+  try{ await rvInit(); }catch(e){}   /* v4.40.3: patch 3s (modifiche in contemporanea e presenza) */
   document.body.classList.remove('locked'); var ls=$('loginScreen'); if(ls) ls.style.display='none';
-  applyRuoloUI();
+  applyRuoloUI(); presLiveUi(); presSegnala(true);
   refreshCounts(); if(!$('viewEditor').classList.contains('active')) showView('hub');
   /* lingua del profilo: la stessa su ogni dispositivo */
   if(ME.v42 && ME.profilo.lingua && ME.profilo.lingua!==LANG) setLang(ME.profilo.lingua,true);
@@ -8905,6 +9018,7 @@ async function onSignedIn(session){
     loadImpostazioni().then(function(){ tmHome(); });
     setTimeout(function(){ runHealth(false); },400);
     setSync('');
+    vistaRipristina();   /* v4.40.3 */
     return;
   }
   loadMittenti();
@@ -8916,9 +9030,10 @@ async function onSignedIn(session){
   if(APRI_DOPO) apriDaLink();
   setSync('Sincronizzazione…');
   try{ await syncDown(); }catch(e){ setSync('Errore di sincronizzazione: '+(e.message||e)); }
+  await vistaRipristina();   /* v4.40.3: dopo un ricaricamento si torna nella pagina in cui si era */
 }
 function onSignedOut(){
-  EMD=null; tmHomeReset();
+  EMD=null; tmHomeReset(); RV_ON=false; if(typeof PRES!=='undefined'){ PRES.doc=null; PRES.altri=[]; PRES.at=0; }
   USER=null; sbConnected=false; if(typeof DBV!=='undefined') DBV=null; CURRENT_ROLE=''; ME={team:false,partner:null,rete:[],v41:false,v42:false,profilo:null,admin:false}; MITT={}; PW_OBBLIGO=false; PW_RECUPERO=false;
   if(typeof UT!=='undefined'){ UT.rows=[]; UT.loaded=false; } ['tileUtenti','payKpi','finBox','tileFatt'].forEach(function(id){ var el=$(id); if(el) el.classList.add('hide'); }); PAG={}; IMP={stripe:null,ok:false}; PAY_AT=0; toggleUserMenu(false);
   L.items=[]; L.sconti=[]; L.partnerLiv=null; CLI.rows=[]; CLI.loaded=false;
@@ -8966,6 +9081,7 @@ function contenutoDaSalvare(remote,status){
 }
 async function persist(status, opts){
   collect();
+  var stPrima=DOC.status;
   if(!DOC.id) DOC.id='doc_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
   var remote=null;
   if(DOC.id && sbConnected && SB && status!=='bozza'){
@@ -8984,9 +9100,13 @@ async function persist(status, opts){
     hash:DOC.hash||'', hashVer:DOC.hashVer||'',
     role:CURRENT_ROLE, creator:P.creator, payload:contenutoDaSalvare(remote,status),
     tipo:DOC.tipo||'ordine', validoFino:DOC.tipo==='preventivo'?(c.validUntil||''):'', preventivoId:DOC.preventivoId||'', ordineId:DOC.ordineId||'',
-    accettato:DOC.accettato||null, rifiutato:DOC.rifiutato||null, owner:DOC.owner||(USER?USER.id:''), owner_email:DOC.ownerEmail||(USER?USER.email:'') };
+    accettato:DOC.accettato||null, rifiutato:DOC.rifiutato||null, owner:DOC.owner||(USER?USER.id:''), owner_email:DOC.ownerEmail||(USER?USER.email:''),
+    rev:(typeof DOC.rev==='number'?DOC.rev:undefined) };
   if(DOC.tipo==='preventivo') DOC.validoFino=rec.validoFino;
   var r=await Store.save(rec); refreshCounts();
+  if(r.remote && typeof rec.rev==='number') DOC.rev=rec.rev;
+  /* v4.40.3: salvato da un collega dopo l'apertura: niente è stato scritto, si sceglie cosa fare */
+  if(r.conflitto){ DOC.status=stPrima; return await rvDocConflitto(r, status, opts); }
   if(r.error && /revisione|non può essere modificato/.test(r.error.message||'')){
     showErrors('Salvataggio rifiutato dal database', r.error.message, [{k:'tot',sec:'Database',msg:r.error.message}]);
   }
@@ -8996,7 +9116,8 @@ async function saveDraft(){
   if(isLocked()) return;
   collect(); var c=computeAll(clone(P)); var calc=calcCheck(P,c);
   var r=await persist('bozza');
-  var base=r.remote?'Bozza salvata':'Bozza salvata in locale (non sincronizzata)';
+  if(r.conflitto) return;   /* v4.40.3: conflitto non risolto (aperta la versione del collega o annullato) */
+  var base=r.copia?'Salvata come nuova bozza: quella del collega resta com\'era':r.remote?'Bozza salvata':'Bozza salvata in locale (non sincronizzata)';
   var a=r.remote?await autoSaveCliente():null;
   if(a && a.nuovo) base+=' · '+(a.cli.ragione||'cliente')+' aggiunto in anagrafica';
   toast(calc.length && c.totC>0 ? base+' · attenzione: '+calc[0].msg : base);
@@ -9045,7 +9166,7 @@ function loadInEditor(rec){
   REDO_PRE={};
   DOC={id:rec.id,created:rec.created_at,status:rec.status||'bozza',hash:rec.hash||'',hashVer:rec.hashVer||'',ownerEmail:rec.owner_email||'',
     tipo:rec.tipo||'ordine', owner:rec.owner||'', validoFino:rec.validoFino||'', preventivoId:rec.preventivoId||'', ordineId:rec.ordineId||'',
-    accettato:rec.accettato||null, rifiutato:rec.rifiutato||null,
+    accettato:rec.accettato||null, rifiutato:rec.rifiutato||null, rev:(typeof rec.rev==='number'?rec.rev:undefined),
     viewer: !!(USER && rec.owner && rec.owner!==USER.id && roleOf(USER)!=='team')};
   FAILS={};
   if(P.meta&&P.meta.migratedFrom&&DOC.status!=='bozza'){ DOC.status='bozza'; DOC.hash=''; P.sign.lp=null; }
@@ -12351,13 +12472,14 @@ function renderList(){
       '<td class="c-who"><span>'+esc(who)+'</span><small>'+esc(whoSub)+(isMine(r)?'':' <em class="shared">'+(roleOf(USER)==='team'?'altro mittente':mm&&mm.partner_id?'rete':'condiviso')+'</em>')+'</small>'+
         (pl?'<span class="livtag '+(mm.team?'team':'lv-'+esc(mm.livello||''))+'">'+esc(pl)+'</span>':'')+'</td>'+
       '<td class="c-amt"><b>'+(c?eurC(c.totC):'€ '+(r.importo||0))+'</b><small>'+esc(plan)+'</small></td>'+
-      '<td class="c-st"><span class="badge '+esc(lab==='Pagata'?'accettato':r.status)+'"'+(prevL?' data-i18n-ctx="prev"':'')+'>'+esc(lab)+'</span>'+((prevL||pgL)?(pvinfo?'<small class="pvinfo">'+esc(pvinfo)+'</small>':''):'<span class="steps">'+steps+(copy?'<small>PDF</small>':'')+'</span>')+(r.pending?'<small class="pend">non sincronizzato</small>':'')+pagBadge(r.id)+'</td>'+
+      '<td class="c-st"><span class="badge '+esc(lab==='Pagata'?'accettato':r.status)+'"'+(prevL?' data-i18n-ctx="prev"':'')+'>'+esc(lab)+'</span>'+((prevL||pgL)?(pvinfo?'<small class="pvinfo">'+esc(pvinfo)+'</small>':''):'<span class="steps">'+steps+(copy?'<small>PDF</small>':'')+'</span>')+(r.pending?'<small class="pend">non sincronizzato</small>':'')+pagBadge(r.id)+ordLinks(r)+'</td>'+
       '<td class="c-act"><button type="button" class="abtn primary" data-a="open">Apri</button>'+
         '<button type="button" class="abtn icon" data-a="dup" title="Duplica" aria-label="Duplica"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>'+
         (isMine(r)||roleOf(USER)==='team'?'<button type="button" class="abtn icon del" data-a="del" title="Elimina" aria-label="Elimina"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button>':'')+
       '</td>';
     tr.addEventListener('click',function(ev){ var b=ev.target.closest('button[data-a]'); var a=b?b.getAttribute('data-a'):'open';
-      if(a==='open') openDoc(r.id); else if(a==='dup') dupDoc(r.id); else if(a==='del') delDoc(r.id); else if(a==='cm') dcApri(r.id,'commenti'); });
+      if(a==='open') openDoc(r.id); else if(a==='dup') dupDoc(r.id); else if(a==='del') delDoc(r.id); else if(a==='cm') dcApri(r.id,'commenti');
+      else if(a==='pag') ordPagamenti(r); else if(a==='rate') rateDiDoc(r.id); });
     tr.addEventListener('keydown',function(ev){ if(ev.key==='Enter' && ev.target===tr) openDoc(r.id); });
     body.appendChild(tr);
   });
@@ -15129,7 +15251,8 @@ function salvaOrdine(blk,focusId,dir){
   if(tr){ tr.classList.add('moved'); var b=dir&&tr.querySelector('.mvbtn[data-mv="'+dir+'"]'); if(b && !b.disabled) b.focus({preventScroll:false}); else if(b) (tr.querySelector('.mvbtn:not(:disabled)')||b).focus(); }
   L.ordQ=(L.ordQ||Promise.resolve()).then(async function(){
     for(var i=0;i<cambi.length;i++){
-      var r=await SB.from('listino_items').update({ord:cambi[i].o}).eq('id',cambi[i].id);
+      var r=RV_ON ? await SB.from('listino_items').update({ord:cambi[i].o}).eq('id',cambi[i].id).select('rev') : await SB.from('listino_items').update({ord:cambi[i].o}).eq('id',cambi[i].id);
+      if(RV_ON && !r.error && r.data && r.data[0]){ var ri=L.items.filter(function(x){ return x.id===cambi[i].id; })[0]; if(ri && typeof r.data[0].rev==='number') ri.rev=r.data[0].rev; }   /* v4.40.3 */
       if(r.error){ toast('Ordine non salvato: '+r.error.message); await loadListino(); return; }
     }
     toast('Ordine salvato');
@@ -15395,10 +15518,17 @@ async function saveListinoItem0(it,quiet){
   if(L.hasGruppo) row.gruppo=(it.gruppo||'').trim();
   if(L.hasCodice) row.codice=(it.codice||'').trim();
   if(L.hasSc){ row.sc_std=pctNum(it.sc_std); row.sc_pro=pctNum(it.sc_pro); row.sc_prem=pctNum(it.sc_prem); }
+  if(RV_ON && typeof it.rev==='number') row.rev=it.rev;   /* v4.40.3 */
   var r=await SB.from('listino_items').upsert(row).select();
+  /* v4.40.3: prodotto salvato da un collega dopo l'apertura */
+  var cf=r.error && rvInfo(r.error);
+  if(cf){ var sc=await rvChiedi(cf,'prodotto');
+    if(sc==='sovrascrivi'){ var rv=await rvAttuale('listino_items',it.id); if(rv!=null){ it.rev=rv; return saveListinoItem0(it,quiet); } }
+    if(sc==='sua'){ await loadListino(); renderListino(); toast('Listino ricaricato con le modifiche del collega'); }
+    return false; }
   if(r.error){ toast('Modifica non salvata: '+r.error.message); return false; }
   /* i prezzi partner li calcola il database dalle %: si riprende la riga salvata */
-  var back=(r.data||[])[0]; if(back){ ['std','pro','prem','sc_std','sc_pro','sc_prem','updated_at','updated_email'].forEach(function(k){ if(k in back) it[k]=back[k]; }); }
+  var back=(r.data||[])[0]; if(back){ ['std','pro','prem','sc_std','sc_pro','sc_prem','updated_at','updated_email','rev'].forEach(function(k){ if(k in back) it[k]=back[k]; }); }
   if(quiet) return true;
   var s=await SB.rpc('listino_stamp'); L.stamp=(!s.error&&s.data)||L.stamp;
   setText('listStamp', L.stamp&&L.stamp.at ? 'Ultima modifica '+new Date(L.stamp.at).toLocaleString('it-IT')+' · '+(L.stamp.by||'—')+' · '+(L.stamp.nome||'') : '');
@@ -16030,6 +16160,7 @@ async function prevInvia(){
         [{k:'tot',sec:'Versione',msg:'Versione in uso non aggiornata'}]);
       return;
     }
+    if(!(await rvPrima())) return;   /* v4.40.3 */
     collect(); var c=computeAll(P); LAST.c=c;
     var errs=validatePrev(P,c);
     errs.forEach(function(x){ if(x.forcible) FAILS[x.k]=(FAILS[x.k]||0)+1; });
@@ -16144,6 +16275,7 @@ async function pgInvia(){
  [{k:'tot',sec:'Versione',msg:'Versione in uso non aggiornata'}]);
  return;
  }
+ if(!(await rvPrima())) return;   /* v4.40.3 */
  collect(); var c=computeAll(P); LAST.c=c;
  var errs=validatePg(P,c);
  errs.forEach(function(x){ if(x.forcible) FAILS[x.k]=(FAILS[x.k]||0)+1; });
@@ -21307,12 +21439,14 @@ function tmcCarica(r,pref){
 function tmcMenzHtml(c){ var n=mzNomi(c.m); return '<div class="tmcapm'+(n.length?'':' hide')+'"><span>Taggati:</span>'+n.map(function(x){ return '<span class="mzt no-i18n">@'+esc(x)+'</span>'; }).join('')+'</div>'; }
 function tmcHtml(ctx){
   var L=tmcLista(ctx), h='<div class="tmcaps">', o3=TM.l3o;
-  L.forEach(function(c,i){ var a='data-c="'+ctx+'" data-i="'+i+'"', q='\''+ctx+'\','+i;
-    h+='<div class="tmcap '+tmTagCls(tmTagsDi(c)[0]||c.k)+(c.s?' st-'+c.s:'')+'"><div class="tmcaph">'+
+  L.forEach(function(c,i){ var a='data-c="'+ctx+'" data-i="'+i+'"', q='\''+ctx+'\','+i, fo=ctx==='w' && TMR.modo==='settimana';
+    h+='<div class="tmcap '+tmTagCls(tmTagsDi(c)[0]||c.k)+(c.s?' st-'+c.s:'')+(fo?' tmcfold'+(tmcChiusa(c,i)?' chiusa':''):'')+'"'+(fo?' data-fold="'+esc(tmcKey(c,i))+'" data-fi="'+i+'"':'')+'>'+
+      (fo?tmcSumBtn(c,i):'')+'<div class="tmcaph">'+
       '<button class="tmtagb" type="button" onclick="tmcTagApri(this,'+q+')" aria-haspopup="listbox" aria-expanded="false" title="'+esc(T(o3?'Scegli i tag':'Scegli il tag'))+'" aria-label="'+esc(T(o3?'Scegli i tag':'Scegli il tag'))+'"><span class="tmtags">'+(o3?tmTagsChip(c,'<span class="tmtag ta-nessuno"><span>Tag</span></span>'):tmTagChip(c.k,'<span>Tag</span>'))+'</span>'+tmSvg(TM_IC_GIU)+'</button>'+
       '<input class="tmcapt" type="text" maxlength="160" placeholder="Titolo dell\'attività" aria-label="Titolo dell\'attività" '+a+' data-f="t" value="'+esc(c.t||'')+'" oninput="tmcInput(this)">'+
       (o3?'<button class="tmstb" type="button" onclick="tmcStatoApri(this,'+q+')" aria-haspopup="listbox" aria-expanded="false" aria-label="'+esc(T('Stato dell\'attività'))+'" title="'+esc(T('Stato dell\'attività'))+'">'+
         tmStatoChip(c.s,'<span class="tmst st-vuoto">'+tmSvg('<circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/>')+'<span>'+esc(T('Stato'))+'</span></span>')+tmSvg(TM_IC_GIU)+'</button>':'')+
+      (fo?tmcPiegaBtn():'')+
       (c._via?'<button class="tmb red tmcapx" type="button" onclick="tmcVia('+q+',true)">Elimina</button><button class="tmb ghost tmcapx" type="button" onclick="tmcVia('+q+',false)">Annulla</button>'
         :'<button class="tmb ghost ico tmcapx" type="button" onclick="tmcVia('+q+')" aria-label="Elimina attività" title="Elimina attività">'+tmSvg(TM_IC_X)+'</button>')+'</div>';
     if(o3){
@@ -21336,21 +21470,50 @@ function tmcHtml(ctx){
     h+='</div>'; });
   return h+'<button class="tmb soft tmcapadd" type="button" onclick="tmcNuova(\''+ctx+'\')">'+tmSvg(TM_IC.piu)+'<span>Attività</span></button></div>';
 }
-function tmcRo(L){
+function tmcRo(L,fo){
   L=tmcPulite(L); if(!L.length) return '<div class="tmro vuoto">—</div>';
   /* v4.38: descrizione nel riquadro con l'icona dei commenti in fondo; Traduci (lingua a scelta) in alto a destra */
-  return '<div class="tmcaps">'+L.map(function(c){ var thk=TM.l3o&&TMR.rid?TMR.rid+':'+c.id:'', desc=!!((c.x||'').trim()||c.xh); trRegistra(c);
-    return '<div class="tmcap tmcapro '+tmTagCls(c.k)+(c.s?' st-'+c.s:'')+'" data-cid="'+esc(c.id)+'"><div class="tmcaph">'+(TM.l3o?tmTagsChip(c):tmTagChip(c.k))+'<b class="tmcapt no-i18n" data-trad-t="1">'+esc(c.t||'')+'</b>'+(c.s?tmStatoChip(c.s):'')+
-      (TM.l3o?'<span class="tmgrow"></span>'+trMenuBtn():'')+(thk&&!desc?thIcona('report',thk,true):'')+'</div>'+
+  return '<div class="tmcaps">'+L.map(function(c,i){ var thk=TM.l3o&&TMR.rid?TMR.rid+':'+c.id:'', desc=!!((c.x||'').trim()||c.xh); trRegistra(c);
+    return '<div class="tmcap tmcapro '+tmTagCls(c.k)+(c.s?' st-'+c.s:'')+(fo?' tmcfold'+(tmcChiusa(c,i)?' chiusa':''):'')+'" data-cid="'+esc(c.id)+'"'+(fo?' data-fold="'+esc(tmcKey(c,i))+'" data-fi="'+i+'"':'')+'>'+(fo?tmcSumBtn(c,i):'')+
+      '<div class="tmcaph">'+(TM.l3o?tmTagsChip(c):tmTagChip(c.k))+'<b class="tmcapt no-i18n" data-trad-t="1">'+esc(c.t||'')+'</b>'+(c.s?tmStatoChip(c.s):'')+
+      (TM.l3o?'<span class="tmgrow"></span>'+trMenuBtn():'')+(thk&&!desc?thIcona('report',thk,true):'')+(fo?tmcPiegaBtn():'')+'</div>'+
     (desc?'<div class="rtvbox'+(thk?' concm':'')+'"><div class="tmcapd rtv no-i18n" data-trad="1">'+rtVista(c.xh,c.x)+'</div>'+(thk?thIcona('report',thk):'')+'</div>':'')+
     ((c.l||[]).length?'<div class="tmlks">'+c.l.map(function(l){ return tmLinkCard(l); }).join('')+'</div>':'')+
     ((c.f||[]).length?'<div class="tmfiles">'+c.f.map(function(f){ return tmFileBtn(f); }).join('')+'</div>':'')+
     (thk?thHtml('report',thk,{icona:true}):'')+'</div>'; }).join('')+'</div>';
 }
 function tmcSettimanaHtml(){
+  /* v4.40.3: le attività si vedono in elenco (titolo, tag, persone, stato); un clic apre il contenuto sotto */
+  var n=TMR.mio ? (TMR.att||[]).length : tmcPulite(TMR.att).length;
   return '<div class="tmday"><div class="tmdayh"><b>Attività della settimana</b><span class="tmgrow"></span>'+
-    (TMR.mio&&TMR.dip?'<button class="tmb ghost" type="button" onclick="tmVoceNuova({origine:\'report\'})">Segna assenza o ore</button>':'')+'</div>'+(TMR.mio?tmcHtml('w'):tmcRo(TMR.att))+'</div>';
+    (n>1?'<button class="tmb ghost" type="button" onclick="tmcTuttePiega(false)">'+esc(T('Apri tutte'))+'</button><button class="tmb ghost" type="button" onclick="tmcTuttePiega(true)">'+esc(T('Chiudi tutte'))+'</button>':'')+
+    (TMR.mio&&TMR.dip?'<button class="tmb ghost" type="button" onclick="tmVoceNuova({origine:\'report\'})">Segna assenza o ore</button>':'')+'</div>'+(TMR.mio?tmcHtml('w'):tmcRo(TMR.att,true))+'</div>';
 }
+var TMC_APERTE={};
+function tmcKey(c,i){ return (TMR.user||'io')+'|'+TMR.sett+'|'+(c.id||('n'+i)); }
+/* chiusa di partenza; restano aperte le attività vuote (appena aggiunte) e quelle con un modulo in corso */
+function tmcChiusa(c,i){ var k=tmcKey(c,i); if(c._lf||c._via||c._up) return false; if(k in TMC_APERTE) return !TMC_APERTE[k];
+  return !!((c.t||'').trim() || (c.x||'').trim() || c.xh || (c.l||[]).length || (c.f||[]).length); }
+function tmcSumHtml(c){
+  var n=mzNomi(c.m||[]), tags=TM.l3o?tmTagsChip(c):tmTagChip(c.k);
+  return '<span class="tmcsum-l"><b class="tmcsum-t no-i18n">'+esc((c.t||'').trim()||T('Attività senza titolo'))+'</b>'+
+    ((tags||n.length)?'<span class="tmcsum-c">'+tags+n.map(function(x){ return '<span class="mzt no-i18n">@'+esc(x)+'</span>'; }).join('')+'</span>':'')+'</span>'+
+    '<span class="tmcsum-r">'+(c.s?tmStatoChip(c.s):'')+'<span class="tmcsum-i" aria-hidden="true">'+tmSvg(TM_IC_GIU)+'</span></span>';
+}
+function tmcSumBtn(c,i){ var ch=tmcChiusa(c,i); return '<button type="button" class="tmcsum" aria-expanded="'+(ch?'false':'true')+'" onclick="tmcPiega(this,false)">'+tmcSumHtml(c)+'</button>'; }
+function tmcPiegaBtn(){ var t=T('Chiudi l\'attività'); return '<button class="tmb ghost ico tmcfoldb" type="button" onclick="tmcPiega(this,true)" aria-label="'+esc(t)+'" title="'+esc(t)+'">'+tmSvg('<path d="m6 15 6-6 6 6"/>')+'</button>'; }
+function tmcDaCard(card){ var i=+card.getAttribute('data-fi'); return card.classList.contains('tmcapro') ? tmcPulite(TMR.att)[i] : tmcLista('w')[i]; }
+function tmcPiega(el,chiudi){
+  var card=el.closest('.tmcap'); if(!card) return;
+  TMC_APERTE[card.getAttribute('data-fold')]=!chiudi;
+  var c=tmcDaCard(card), sb=card.querySelector('.tmcsum');
+  if(chiudi && c && sb) sb.innerHTML=tmcSumHtml(c);
+  card.classList.toggle('chiusa',!!chiudi); if(sb) sb.setAttribute('aria-expanded',chiudi?'false':'true');
+  if(!chiudi){ try{ tmcAutoTutte(); }catch(e){} var f=card.querySelector('.tmcfoldb'); if(f) try{ f.focus({preventScroll:true}); }catch(e){} }
+  else if(sb) try{ sb.focus({preventScroll:true}); }catch(e){}
+}
+function tmcTuttePiega(chiudi){ document.querySelectorAll('#tmrBody .tmcap.tmcfold').forEach(function(card){
+  if(card.classList.contains('chiusa')===!!chiudi) return; var b=card.querySelector(chiudi?'.tmcfoldb':'.tmcsum'); if(b) tmcPiega(b,chiudi); }); }
 function tmcAuto(el){ if(!el) return; el.style.height='auto'; el.style.height=Math.max(44, el.scrollHeight+2)+'px'; }
 function tmcAutoTutte(){ [].forEach.call(document.querySelectorAll('#tmrBody textarea.tmcapd'), tmcAuto); }
 function tmrSporca(){ TMR.sporco=true; tmrStatoTxt(); clearTimeout(TMR.t); TMR.t=setTimeout(function(){ tmrSalva(true); },1500); }
@@ -24098,7 +24261,7 @@ async function sfIncLink(v,o){
   I18N_FRAG=null;
 })();
 
-var APP_VERSION='v4.40.2';
+var APP_VERSION='v4.40.3';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
@@ -24139,7 +24302,12 @@ async function checkAppUpdate(){
     setText('updTxt', UPDATE_PENDING ? ('Stai usando la '+APP_VERSION+', è pubblicata la '+UPDATE_PENDING+'. Aggiorna prima di creare o firmare documenti.') : ''); }
   return UPDATE_PENDING;
 }
-function applyAppUpdate(){ try{ sessionStorage.setItem('lp_upd','1'); }catch(e){} location.reload(); }
+async function applyAppUpdate(){
+  /* v4.40.3: prima si chiede di salvare la bozza aperta, poi si ricarica e si torna nella stessa pagina */
+  if(typeof editEsciOk==='function' && !(await editEsciOk())) return;
+  try{ sessionStorage.setItem('lp_upd','1'); }catch(e){}
+  if(typeof vistaSalva==='function') vistaSalva();
+  ESCI_OK=true; location.reload(); }
 
 var HEALTH={state:'',checks:[],at:null};
 function setHealthChip(state,txt){
@@ -24475,6 +24643,9 @@ async function upsertCliente(rec){
   if(CLI.has2y===false) CLI_2Y.forEach(function(k){ delete row[k]; });
   if(CLI.hasMulti===false){ delete row.emails; delete row.telefoni; }
   if(CLI.hasForz===false) delete row.fisc_forzato;
+  /* v4.40.3: dalla scheda si manda la versione aperta; i salvataggi automatici dai documenti non la mandano (come prima) */
+  delete row.rev; delete row.mod_da; delete row.mod_at; delete row._rv;
+  if(RV_ON && rec._rv && typeof rec.rev==='number') row.rev=rec.rev;
   var r=await SB.from('clienti').upsert(row);
   if(r.error && /fisc_forzato/.test(r.error.message||'')){   /* patch 2u non ancora applicata */
     CLI.hasForz=false; delete row.fisc_forzato; r=await SB.from('clienti').upsert(row);
@@ -24780,7 +24951,7 @@ async function assSalva(){
   var pac=$('afPac').value.trim()||'Assistenza', dal=$('afDal').value, mesi=parseInt($('afMesi').value,10)||12;
   if(!isoOk(dal)){ setText('afErr','Indica la data di attivazione.'); return; }
   var lista=multiList(c.assistenza).concat([{pacchetto:pac,dal:dal,al:isoAdd(isoAddMonths(dal,mesi),-1),note:$('afNota').value.trim(),da:USER?USER.email:'',il:new Date().toISOString()}]);
-  var r=await SB.from('clienti').update({assistenza:lista}).eq('id',c.id);
+  var r=await SB.from('clienti').update({assistenza:lista}).eq('id',c.id).select(RV_ON?'rev':'id'); rvRiga(c,r);
   if(r.error){ setText('afErr',/assistenza/.test(r.error.message)?'Serve l\'aggiornamento del database (patch 2l).':cliErr(r.error.message)); return; }
   c.assistenza=lista; assPanel(c); renderClienti(); toast('Copertura registrata');
 }
@@ -24788,7 +24959,7 @@ async function assElimina(i){
   var c=CLI.editing; if(!c) return; var lista=multiList(c.assistenza).slice(); var a=lista[i]; if(!a) return;
   if(!confirm('Eliminare la copertura "'+a.pacchetto+'" registrata a mano?')) return;
   lista.splice(i,1);
-  var r=await SB.from('clienti').update({assistenza:lista}).eq('id',c.id); if(r.error){ toast(cliErr(r.error.message)); return; }
+  var r=await SB.from('clienti').update({assistenza:lista}).eq('id',c.id).select(RV_ON?'rev':'id'); rvRiga(c,r); if(r.error){ toast(cliErr(r.error.message)); return; }
   c.assistenza=lista; assPanel(c); renderClienti(); toast('Copertura eliminata');
 }
 /* rinnovo: nuovo documento per il cliente con lo stesso pacchetto, prezzo di listino se c'è */
@@ -25165,7 +25336,14 @@ async function saveCliEdit(){
   rec.fisc_forzato=null;   /* v4.29: il "salva comunque" non serve più: il segno viene dai dati stessi */
   setText('ceErr','');
   var nuovaP=!CLI.editing && rec.tipo==='partner' && ME.v41;
+  if(CLI.editing && typeof CLI.editing.rev==='number'){ rec.rev=CLI.editing.rev; rec._rv=true; }
   var r=await upsertCliente(rec);
+  /* v4.40.3: scheda salvata da un collega dopo l'apertura */
+  var cf=r.error && rvInfo(r.error);
+  if(cf){ var sc=await rvChiedi(cf,'cliente');
+    if(sc==='sovrascrivi'){ var rv=await rvAttuale('clienti',rec.id); if(rv!=null){ CLI.editing.rev=rv; return saveCliEdit(); } }
+    if(sc==='sua'){ await loadClienti(true); renderClienti(); var nv=CLI.rows.filter(function(x){ return x.id===rec.id; })[0]; if(nv) openCliEdit(nv); toast('Scheda ricaricata con le modifiche del collega'); }
+    return; }
   if(r.error){ setText('ceErr',cliErr(r.error.message)); return; }
   closeCliEdit(); await loadClienti(true); renderClienti();
   if(isPremium()){ await loadProfilo(); renderHubRete(); }
@@ -26582,6 +26760,236 @@ function contAllegaDaPag(){ var v=PAG_CUR, s=$('pgContRata'); if(!v||!s) return;
     [/^1 contabile sostituita: resta nei Documenti aggiuntivi e nell'attività del documento\.$/, '1 bank receipt replaced: it stays in Additional documents and in the document activity.', '1 dekont değiştirildi: ek belgelerde ve belge etkinliğinde kalır.', '1 Bankbeleg ersetzt: Er bleibt in den zusätzlichen Dokumenten und in der Dokumentaktivität.'],
     [/^(\d+) contabili sostituite: restano nei Documenti aggiuntivi e nell'attività del documento\.$/, '$1 bank receipts replaced: they stay in Additional documents and in the document activity.', '$1 dekont değiştirildi: ek belgelerde ve belge etkinliğinde kalır.', '$1 Bankbelege ersetzt: Sie bleiben in den zusätzlichen Dokumenten und in der Dokumentaktivität.']);
 })();
+/* ================= v4.40.3: lavoro in contemporanea, aggiornamento automatico, ritorno alla pagina, collegati adesso =================
+   Patch 3s: documenti, clienti e listino_items hanno un numero di versione (rev) che scrive solo il database. L'app manda quello
+   che aveva all'apertura: se nel frattempo qualcuno ha salvato, la scrittura si ferma («CONFLITTO») e si sceglie cosa fare.
+   Presenza: un segnale al minuto con la scheda visibile; i colleghi del team sulla stessa bozza si vedono nell'editor.
+   Il SuperAdmin vede solo quante persone sono collegate e con quale versione (nessun nome). Senza la 3s tutto resta come prima. */
+var RV_ON=false, VISTA_DA_LINK=!!APRI_DOPO;
+async function rvInit(){ RV_ON=await dbPatch('3s'); return RV_ON; }
+function rvInfo(e){
+  if(!e || !/CONFLITTO/.test(e.message||'')) return null;
+  var d={}; try{ d=JSON.parse(e.details||'{}')||{}; }catch(x){}
+  return {chi:(''+(d.chi||'')).trim(), at:d.at||'', rev:(typeof d.rev==='number'?d.rev:null)};
+}
+function rvRiga(obj,r){ try{ if(RV_ON && obj && r && !r.error && r.data){ var x=Array.isArray(r.data)?r.data[0]:r.data; if(x && typeof x.rev==='number') obj.rev=x.rev; } }catch(e){} }
+async function rvAttuale(tab,id){
+  try{ var r=await SB.from(tab).select('rev').eq('id',id).maybeSingle(); if(!r.error && r.data && typeof r.data.rev==='number') return r.data.rev; }catch(e){}
+  toast('Versione attuale non letta: riprova'); return null; }
+function rvChi(cf){
+  var pr=(ME&&ME.profilo)||{}, io=((pr.nome||'')+' '+(pr.cognome||'')).trim();
+  if(cf.chi && io && cf.chi===io) return T('Tu, da un\'altra scheda o da un altro dispositivo');
+  return cf.chi || T('Un altro utente o il sistema');
+}
+var RV_RES=null;
+var RV_TXT={doc:'Ha salvato questo documento dopo che lo hai aperto. Per non cancellare il suo lavoro, il tuo salvataggio è stato fermato.',
+  cliente:'Ha salvato questa scheda cliente dopo che l\'hai aperta. Per non cancellare il suo lavoro, il tuo salvataggio è stato fermato.',
+  prodotto:'Ha salvato questo prodotto del listino dopo che l\'hai aperto. Per non cancellare il suo lavoro, il tuo salvataggio è stato fermato.'};
+function rvOpt(k,t,d,ko){ return '<button type="button" class="rvopt'+(ko?' ko':'')+'" onclick="rvRisposta(\''+k+'\')"><b>'+esc(T(t))+'</b><small>'+esc(T(d))+'</small></button>'; }
+function rvChiedi(cf,tipo){
+  return new Promise(function(res){
+    if(RV_RES){ var f0=RV_RES; RV_RES=null; f0('annulla'); }
+    RV_RES=res;
+    var ora=cf.at ? new Date(cf.at).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
+    $('rvBody').innerHTML='<p class="rvchi"><b class="no-i18n">'+esc(rvChi(cf))+'</b>'+(ora?'<span class="no-i18n">'+esc(ora)+'</span>':'')+'</p>'+
+      '<p class="rvtxt">'+esc(T(RV_TXT[tipo]||RV_TXT.doc))+'</p><div class="rvopts">'+
+      rvOpt('sua', tipo==='doc'?'Apri la sua versione':tipo==='cliente'?'Ricarica la scheda':'Ricarica il listino', 'Le tue modifiche non salvate si perdono.')+
+      (tipo==='doc'?rvOpt('copia','Salva la mia come copia','Nuova bozza con le tue modifiche; la sua resta com\'è.'):'')+
+      rvOpt('sovrascrivi','Sovrascrivi con la mia','Le modifiche del collega si perdono.',true)+'</div>';
+    $('rvModal').classList.remove('hide');
+    setTimeout(function(){ var b=document.querySelector('#rvModal .rvopt'); if(b) try{ b.focus(); }catch(e){} },30);
+  });
+}
+function rvRisposta(k){ $('rvModal').classList.add('hide'); if(RV_RES){ var f=RV_RES; RV_RES=null; f(k); } }
+document.addEventListener('keydown',function(e){ var m=$('rvModal'); if(m && !m.classList.contains('hide') && e.key==='Escape'){ e.preventDefault(); rvRisposta('annulla'); } });
+async function rvDocConflitto(r,status,opts){
+  var sc=await rvChiedi(r.conflitto,'doc');
+  if(sc==='sovrascrivi'){ var rv=await rvAttuale('documenti',DOC.id); if(rv!=null){ DOC.rev=rv; return await persist(status,opts); } return r; }
+  if(sc==='sua'){ var id=DOC.id; ESCI_OK=true; NAV_SKIP=true; try{ await openDoc(id); } finally{ ESCI_OK=false; NAV_SKIP=false; } toast('Aperta la versione salvata dal collega'); return r; }
+  if(sc==='copia') return await rvCopia();
+  return r;
+}
+async function rvCopia(){
+  var tp=DOC.tipo||'ordine';
+  P.sign={lp:null,acc:null,vess:null}; P.creator=creatorMio({cr:clone(P.creator||{}), mio:true});
+  if(P.meta){ delete P.meta.revOf; delete P.meta.signedCopy; delete P.meta.daPreventivo; delete P.meta.numeroPrecedente; delete P.meta.annullato; }
+  DOC={id:null,created:null,status:'bozza',hash:'',tipo:tp}; P.head.numero = tp==='preventivo' ? await nextNumeroPv() : '';
+  renderStructure(); applyLock();
+  var r2=await persist('bozza'); r2.copia=true; presSegnala(true); return r2;
+}
+/* prima di emettere o inviare: se un collega ha salvato la bozza nel frattempo, si sceglie prima di firmare */
+async function rvPrima(){
+  if(!RV_ON || !DOC || !DOC.id || typeof DOC.rev!=='number' || DOC.status!=='bozza' || !(sbConnected&&SB)) return true;
+  try{ var r=await SB.from('documenti').select('rev').eq('id',DOC.id).maybeSingle(); if(r.error || !r.data || r.data.rev===DOC.rev) return true; }catch(e){ return true; }
+  var s0=await persist('bozza'); return !!(s0 && s0.remote && !s0.copia);
+}
+
+/* --- v4.40.3: elenco Ordini, link diretti a Pagamenti e Rate del documento (ordini firmati e richieste di pagamento inviate) --- */
+function ordLinks(r){
+  if(typeof isTecnico==='function' && isTecnico()) return '';
+  var tp=tipoRec(r), ok=(tp==='ordine' && r.status==='firmato') || (tp==='pagamento' && r.status==='inviato');
+  if(!ok) return '';
+  return '<span class="ldlnk"><button type="button" class="ldl" data-a="pag">'+esc(T('Pagamenti'))+'</button><button type="button" class="ldl" data-a="rate">'+esc(T('Rate'))+'</button></span>';
+}
+function ordPagamenti(r){
+  var id=r.id;
+  INC_SEZ='pagamenti'; lsSet('lp_inc_sez','pagamenti'); INC_F.stato='tutti';
+  INC_DRILL={t:[r.numero, r.cliente].filter(function(x){ return (''+(x||'')).trim(); }).join(' · ')||T('Documento'), fn:function(v){ return v && v.r && v.r.id===id; }};
+  openIncassi(false);
+}
+/* --- presenza: chi del team ha aperto la stessa bozza --- */
+var PRES={at:0, doc:null, altri:[], busy:false};
+function presDocCorrente(){ try{ return (editorAttivo() && DOC && DOC.id && DOC.status==='bozza' && !DOC.viewer && !SHARE && !isLocked()) ? DOC.id : null; }catch(e){ return null; } }
+async function presSegnala(forza){
+  if(PRES.busy || !USER || SHARE || PW_OBBLIGO || !(sbConnected&&SB) || !RV_ON) return;
+  if(document.visibilityState==='hidden') return;
+  var doc=presDocCorrente();
+  if(!forza && doc===PRES.doc && Date.now()-PRES.at<60000){ presBanner(); return; }
+  PRES.busy=true;
+  try{ var r=await SB.rpc('presenza_segnala',{p_doc:doc, p_versione:APP_VERSION}); PRES.at=Date.now();
+    if(!r.error){ PRES.doc=doc; PRES.altri=(r.data&&r.data.altri)||[]; } }
+  catch(e){} finally{ PRES.busy=false; presBanner(); }
+}
+function presBanner(){
+  var b=$('presBox'); if(!b) return;
+  var cur=presDocCorrente(), L=(cur && PRES.doc===cur) ? (PRES.altri||[]) : [];
+  if(!L.length){ b.classList.add('hide'); setHtml('presIn',''); return; }
+  var dal=L[0].dal ? new Date(L[0].dal).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}) : '';
+  setHtml('presIn','<span class="presdot" aria-hidden="true"></span><span class="prest"><span class="presn"><b class="no-i18n">'+esc(L.map(function(x){ return x.nome||T('un collega'); }).join(', '))+'</b>'+
+    (dal?'<small class="no-i18n">'+esc(dal)+'</small>':'')+'</span><span>'+esc(T(L.length===1?'Sta lavorando su questo documento. Se salvate entrambi, il secondo salvataggio si ferma e potrai scegliere cosa fare.'
+      :'Stanno lavorando su questo documento. Se salvate entrambi, il secondo salvataggio si ferma e potrai scegliere cosa fare.'))+'</span></span>');
+  b.classList.remove('hide');
+}
+function setHtml(id,h){ var e=$(id); if(e) e.innerHTML=h; }
+if(typeof document!=='undefined'){
+  setInterval(function(){ if(USER && RV_ON) presSegnala(false); },15000);
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible' && USER && RV_ON) presSegnala(true); });
+}
+
+/* --- «Aggiornato alle…» in Home: per il SuperAdmin apre «Collegati adesso» (solo numeri e versioni, nessun nome) --- */
+function presLiveUi(){
+  var l=document.querySelector('#finBox .live'); if(!l) return;
+  var on=!!(RV_ON && typeof isSuper==='function' && isSuper());
+  l.classList.toggle('livebtn',on);
+  if(on){ l.setAttribute('role','button'); l.setAttribute('tabindex','0'); l.setAttribute('aria-haspopup','dialog'); l.title=T('Collegati adesso'); }
+  else { l.removeAttribute('role'); l.removeAttribute('tabindex'); l.removeAttribute('aria-haspopup'); l.title=T('I numeri si aggiornano da soli'); }
+}
+function presChiudi(){ var d=$('presDrop'); if(d) d.classList.add('hide'); }
+async function presApri(anchor){
+  var d=$('presDrop'); if(!d || !anchor) return;
+  if(!d.classList.contains('hide')){ presChiudi(); return; }
+  var rc=anchor.getBoundingClientRect(), w=Math.min(300, window.innerWidth-32);
+  d.style.width=w+'px'; d.style.top=Math.round(rc.bottom+8)+'px'; d.style.left=Math.round(Math.max(16, Math.min(rc.left, window.innerWidth-w-16)))+'px';
+  d.innerHTML='<div class="presh">'+esc(T('Collegati adesso'))+'</div><p class="presnote">'+esc(T('Lettura in corso…'))+'</p>';
+  d.classList.remove('hide');
+  var r=null; try{ r=await SB.rpc('presenza_riepilogo'); }catch(e){ r={error:e}; }
+  if(d.classList.contains('hide')) return;
+  if(!r || r.error || !r.data){ d.innerHTML='<div class="presh">'+esc(T('Collegati adesso'))+'</div><p class="presnote">'+esc(T('Dato non disponibile in questo momento.'))+'</p>'; return; }
+  var x=r.data, ult=UPDATE_PENDING||APP_VERSION, vv=x.versioni||{};
+  var righe=Object.keys(vv).sort(function(a,b){ return b.localeCompare(a,'it',{numeric:true}); }).map(function(v){
+    var ok=v===ult; return '<li><span class="no-i18n">'+esc(v)+'</span><span class="presv'+(ok?' ok':' ko')+'">'+esc(TC('pres',ok?'aggiornata':'da aggiornare con Ctrl+F5'))+'</span><b>'+(+vv[v]||0)+'</b></li>'; }).join('');
+  d.innerHTML='<div class="presh">'+esc(T('Collegati adesso'))+'</div>'+
+    '<div class="presnum"><span><b>'+(+x.team||0)+'</b>'+esc(T('Team'))+'</span><span><b>'+(+x.partner||0)+'</b>'+esc(T('Partner'))+'</span></div>'+
+    (righe?'<div class="pressub">'+esc(T('Versioni in uso'))+'</div><ul class="presver">'+righe+'</ul>':'')+
+    '<p class="presnote">'+esc(T('Solo numeri, nessun nome: chi ha l\'app aperta negli ultimi 3 minuti.'))+'</p>'+
+    '<button type="button" class="tb ghost dark presagg" onclick="presChiudi(); autoAggiorna(true)">'+esc(T('Aggiorna adesso'))+'</button>';
+}
+document.addEventListener('click',function(e){
+  var l=e.target && e.target.closest ? e.target.closest('#finBox .live.livebtn') : null;
+  if(l){ presApri(l); return; }
+  var d=$('presDrop'); if(d && !d.classList.contains('hide') && !(e.target.closest && e.target.closest('#presDrop'))) presChiudi();
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){ presChiudi(); return; }
+  var l=e.target && e.target.closest ? e.target.closest('#finBox .live.livebtn') : null;
+  if(l && (e.key==='Enter' || e.key===' ')){ e.preventDefault(); presApri(l); }
+});
+window.addEventListener('scroll',presChiudi,{passive:true});
+
+/* --- aggiornamento automatico ogni 5 minuti (subito al ritorno sulla scheda), mai mentre si scrive o con una finestra aperta --- */
+var AUTO_OGNI=300000, AUTO_INPUT=0, AUTO_BUSY=false;
+['input','keydown','pointerdown'].forEach(function(ev){ document.addEventListener(ev,function(){ AUTO_INPUT=Date.now(); },{passive:true,capture:true}); });
+function autoLibero(){
+  if(!USER || SHARE || PW_OBBLIGO || !(sbConnected&&SB)) return false;
+  if(typeof isTecnico==='function' && isTecnico()) return false;
+  if(document.visibilityState==='hidden') return false;
+  if(document.querySelector('.modal:not(.hide)')) return false;
+  var a=document.activeElement; if(a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return false;
+  if(document.querySelector('[aria-expanded="true"]')) return false;
+  var d=$('presDrop'); if(d && !d.classList.contains('hide')) return false;
+  return Date.now()-AUTO_INPUT>=20000;
+}
+async function autoAggiorna(forza){
+  if(AUTO_BUSY || !USER) return; if(!forza && !autoLibero()) return;
+  AUTO_BUSY=true;
+  try{ await aggiornaPagamenti(true); refreshCounts(); if($('viewList').classList.contains('active')) renderList(); }
+  catch(e){ console.warn('aggiornamento automatico',e); } finally{ AUTO_BUSY=false; }
+}
+if(typeof document!=='undefined'){
+  setInterval(function(){ if(USER && PAY_AT && Date.now()-PAY_AT>=AUTO_OGNI) autoAggiorna(false); },30000);
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible' && USER && PAY_AT && Date.now()-PAY_AT>=AUTO_OGNI) autoAggiorna(false); });
+}
+
+/* --- dopo un ricaricamento (F5, Ctrl+F5, «Aggiorna ora») si torna nella pagina in cui si era --- */
+function vistaKey(){ return USER ? 'lp_vista_'+USER.id : ''; }
+function vistaSalva(){
+  try{ if(!USER || SHARE) return; var v=vistaAttiva(); if(!v || !navTraccia(v)) return;
+    var x={v:v, s:navStato(v)}; if(v==='editor' && !x.s.id) x={v:'hub', s:{}};
+    sessionStorage.setItem(vistaKey(), JSON.stringify({x:x, nav:NAV.slice(-15), at:Date.now()})); }catch(e){}
+}
+async function vistaRipristina(){
+  var k=vistaKey(), d=null; if(!k) return false;
+  try{ d=JSON.parse(sessionStorage.getItem(k)||'null'); sessionStorage.removeItem(k); }catch(e){}
+  if(VISTA_DA_LINK || !d || !d.x || d.x.v==='hub' || Date.now()-(+d.at||0)>12*3600000) return false;
+  if(vistaAttiva()!=='hub') return false;
+  /* i filtri con una funzione (es. «Stai vedendo» dei Pagamenti) non si possono salvare: si riparte senza */
+  function pulisci(x){ var t=x&&x.s; if(t){ if(t.drill && typeof t.drill.fn!=='function') t.drill=null; if(t.fdrill && typeof t.fdrill.fn!=='function') t.fdrill=null; } return x; }
+  pulisci(d.x);
+  NAV=(Array.isArray(d.nav)?d.nav.slice(-15):[]).map(pulisci);
+  var ok=false; NAV_SKIP=true;
+  try{ ok=(await navApri(d.x))!==false; }catch(e){ console.warn('ritorno alla pagina',e); }
+  finally{ NAV_SKIP=false; navEtichette(); }
+  if(ok){ try{ history.pushState({lpNav:true},''); }catch(e){} presSegnala(true); }
+  return ok;
+}
+if(typeof window!=='undefined') window.addEventListener('pagehide',vistaSalva);
+/* v4.40.3: documento a fogli. La prima pagina tiene solo le parti (fornitore e committente);
+   Software, Hardware, Condizioni di pagamento e Allegati con riepilogo e firme cominciano
+   ciascuno su un foglio suo: a schermo li separa una fascia, nel PDF e in stampa una pagina nuova.
+   Le sezioni nascoste (vuote, o le condizioni non incluse in un preventivo) non aprono fogli.
+   La richiesta di pagamento resta compatta. Solo aspetto: l'impronta non cambia. */
+function docParti(){
+  var d=$('doc'); if(!d) return;
+  d.querySelectorAll('.two .card:not(.supplier) .fld').forEach(function(f){
+    var vals=[].map.call(f.querySelectorAll('[data-k]'),function(x){ return (''+(x.value||'')).trim(); });
+    f.classList.toggle('fvuoto', !vals.some(Boolean));
+  });
+  var v=function(id){ var e=$(id); return e ? (''+(e.value||'')).trim() : ''; };
+  var t=[[v('creNome'),v('creCognome')].filter(Boolean).join(' '), v('creSocieta')].filter(Boolean).join(' · ');
+  var l=$('creLine'); if(l) l.textContent=t;
+  var cr=d.querySelector('.creator'); if(cr) cr.classList.toggle('crevuoto', !t);
+  pgsepSync();
+}
+function pgsepSync(){
+  var pg=(typeof isPg==='function') && isPg();
+  document.querySelectorAll('#doc .pgsep').forEach(function(s){
+    var n=s.nextElementSibling;
+    s.classList.toggle('off', !!pg || !n || getComputedStyle(n).display==='none');
+  });
+}
+/* altezze (dall'inizio del documento) a cui il PDF va a pagina nuova */
+function fogliPdf(el){
+  if(!el || el.id!=='doc') return [];
+  var base=el.getBoundingClientRect().top + window.pageYOffset, ys=[];
+  el.querySelectorAll('.pgsep:not(.off)').forEach(function(s){
+    var n=s.nextElementSibling; if(!n || !n.offsetHeight) return;
+    var y=Math.round(n.getBoundingClientRect().top + window.pageYOffset - base); if(y>0) ys.push(y);
+  });
+  return ys.sort(function(a,b){ return a-b; });
+}
+/* secNum gira dopo ogni cambio di stato che nasconde sezioni (blocco, esportazione, stampa) */
+(function(){ var sn0=secNum; secNum=function(){ sn0(); try{ pgsepSync(); }catch(e){} }; })();
+
 /* v4.40.2: traduzioni (EN, TR, DE) dei testi nuovi: «Documento emesso · come vuoi procedere?» e icona dei commenti negli elenchi.
    Il portale del cliente resta solo in italiano. */
 (function(){
@@ -26596,6 +27004,53 @@ function contAllegaDaPag(){ var v=PAG_CUR, s=$('pgContRata'); if(!v||!s) return;
     "Nessun commento · scrivi un commento o una richiesta":["No comments · write a comment or a request", "Yorum yok · yorum veya talep yazın", "Keine Kommentare · Kommentar oder Anfrage schreiben"]
   };
   for(var k in N){ var a=I18N[k]; if(!a) I18N[k]=N[k]; else { if(a[0]==null) a[0]=N[k][0]; if(a[1]==null) a[1]=N[k][1]; if(a[2]==null) a[2]=N[k][2]; } }
+  I18N_FRAG=null;
+})();
+/* v4.40.3: traduzioni (EN, TR, DE) di: modifiche in contemporanea, chi lavora sul documento,
+   «Collegati adesso» del SuperAdmin, attività del report settimanale chiudibili.
+   Il documento, il PDF e il portale del cliente restano in italiano. */
+(function(){
+  var C=' Per non cancellare il suo lavoro, il tuo salvataggio è stato fermato.';
+  var CE=' To avoid erasing their work, your save was stopped.', CT=' Onun çalışmasını silmemek için kaydetme işleminiz durduruldu.', CD=' Damit diese Arbeit nicht verloren geht, wurde Ihr Speichern gestoppt.';
+  var N={
+    "Modificato nel frattempo":["Changed in the meantime","Bu arada değiştirildi","Inzwischen geändert"],
+    "Ha salvato questo documento dopo che lo hai aperto.":["They saved this document after you opened it.","Bu belgeyi siz açtıktan sonra kaydetti.","Hat dieses Dokument gespeichert, nachdem Sie es geöffnet haben."],
+    "Ha salvato questa scheda cliente dopo che l'hai aperta.":["They saved this customer record after you opened it.","Bu müşteri kartını siz açtıktan sonra kaydetti.","Hat diese Kundenkarte gespeichert, nachdem Sie sie geöffnet haben."],
+    "Ha salvato questo prodotto del listino dopo che l'hai aperto.":["They saved this price list product after you opened it.","Bu fiyat listesi ürününü siz açtıktan sonra kaydetti.","Hat dieses Preislistenprodukt gespeichert, nachdem Sie es geöffnet haben."],
+    "Apri la sua versione":["Open their version","Onun sürümünü aç","Deren Version öffnen"],
+    "Ricarica la scheda":["Reload the record","Kartı yeniden yükle","Karte neu laden"],
+    "Ricarica il listino":["Reload the price list","Fiyat listesini yeniden yükle","Preisliste neu laden"],
+    "Le tue modifiche non salvate si perdono.":["Your unsaved changes are lost.","Kaydedilmemiş değişiklikleriniz kaybolur.","Ihre nicht gespeicherten Änderungen gehen verloren."],
+    "Salva la mia come copia":["Save mine as a copy","Benimkini kopya olarak kaydet","Meine als Kopie speichern"],
+    "Nuova bozza con le tue modifiche; la sua resta com'è.":["New draft with your changes; theirs stays as it is.","Değişikliklerinizle yeni taslak; onunki olduğu gibi kalır.","Neuer Entwurf mit Ihren Änderungen; der andere bleibt unverändert."],
+    "Sovrascrivi con la mia":["Overwrite with mine","Benimkiyle üzerine yaz","Mit meiner überschreiben"],
+    "Le modifiche del collega si perdono.":["Your colleague's changes are lost.","Meslektaşınızın değişiklikleri kaybolur.","Die Änderungen des Kollegen gehen verloren."],
+    "Tu, da un'altra scheda o da un altro dispositivo":["You, from another tab or device","Siz, başka bir sekmeden veya cihazdan","Sie, aus einem anderen Tab oder Gerät"],
+    "Un altro utente o il sistema":["Another user or the system","Başka bir kullanıcı veya sistem","Ein anderer Benutzer oder das System"],
+    "un collega":["a colleague","bir meslektaş","ein Kollege"],
+    "Sta lavorando su questo documento. Se salvate entrambi, il secondo salvataggio si ferma e potrai scegliere cosa fare.":["Is working on this document. If you both save, the second save stops and you can choose what to do.","Bu belge üzerinde çalışıyor. İkiniz de kaydederseniz ikinci kayıt durur ve ne yapacağınızı seçebilirsiniz.","Arbeitet an diesem Dokument. Wenn Sie beide speichern, wird das zweite Speichern gestoppt und Sie können wählen, wie es weitergeht."],
+    "Stanno lavorando su questo documento. Se salvate entrambi, il secondo salvataggio si ferma e potrai scegliere cosa fare.":["Are working on this document. If more than one of you saves, the second save stops and you can choose what to do.","Bu belge üzerinde çalışıyorlar. Birden fazla kişi kaydederse ikinci kayıt durur ve ne yapacağınızı seçebilirsiniz.","Arbeiten an diesem Dokument. Wenn mehrere speichern, wird das zweite Speichern gestoppt und Sie können wählen, wie es weitergeht."],
+    "Collegati adesso":["Online now","Şu anda bağlı","Jetzt online"],
+    "Lettura in corso…":["Loading…","Okunuyor…","Wird geladen…"],
+    "Dato non disponibile in questo momento.":["Data not available right now.","Veri şu anda mevcut değil.","Daten derzeit nicht verfügbar."],
+    "Versioni in uso":["Versions in use","Kullanılan sürümler","Verwendete Versionen"],
+    "Solo numeri, nessun nome: chi ha l'app aperta negli ultimi 3 minuti.":["Numbers only, no names: who has had the app open in the last 3 minutes.","Yalnızca sayılar, isim yok: son 3 dakikada uygulamayı açık tutanlar.","Nur Zahlen, keine Namen: wer die App in den letzten 3 Minuten geöffnet hatte."],
+    "Aggiorna adesso":["Refresh now","Şimdi yenile","Jetzt aktualisieren"],
+    "Aperta la versione salvata dal collega":["Opened the version saved by your colleague","Meslektaşınızın kaydettiği sürüm açıldı","Vom Kollegen gespeicherte Version geöffnet"],
+    "Scheda ricaricata con le modifiche del collega":["Record reloaded with your colleague's changes","Kart, meslektaşınızın değişiklikleriyle yeniden yüklendi","Karte mit den Änderungen des Kollegen neu geladen"],
+    "Listino ricaricato con le modifiche del collega":["Price list reloaded with your colleague's changes","Fiyat listesi, meslektaşınızın değişiklikleriyle yeniden yüklendi","Preisliste mit den Änderungen des Kollegen neu geladen"],
+    "Versione attuale non letta: riprova":["Current version not read: try again","Güncel sürüm okunamadı: tekrar deneyin","Aktuelle Version nicht gelesen: erneut versuchen"],
+    "Salvata come nuova bozza: quella del collega resta com'era":["Saved as a new draft: your colleague's stays as it was","Yeni taslak olarak kaydedildi: meslektaşınızınki olduğu gibi kalıyor","Als neuer Entwurf gespeichert: der des Kollegen bleibt unverändert"],
+    "Apri tutte":["Open all","Tümünü aç","Alle öffnen"],
+    "Chiudi tutte":["Close all","Tümünü kapat","Alle schließen"],
+    "Attività senza titolo":["Untitled activity","Başlıksız etkinlik","Aktivität ohne Titel"],
+    "Chiudi l'attività":["Close the activity","Etkinliği kapat","Aktivität schließen"]
+  };
+  N["Ha salvato questo documento dopo che lo hai aperto."+C]=N["Ha salvato questo documento dopo che lo hai aperto."].map(function(x,i){ return x+[CE,CT,CD][i]; });
+  N["Ha salvato questa scheda cliente dopo che l'hai aperta."+C]=N["Ha salvato questa scheda cliente dopo che l'hai aperta."].map(function(x,i){ return x+[CE,CT,CD][i]; });
+  N["Ha salvato questo prodotto del listino dopo che l'hai aperto."+C]=N["Ha salvato questo prodotto del listino dopo che l'hai aperto."].map(function(x,i){ return x+[CE,CT,CD][i]; });
+  for(var k in N){ var a=I18N[k]; if(!a) I18N[k]=N[k]; else { if(a[0]==null) a[0]=N[k][0]; if(a[1]==null) a[1]=N[k][1]; if(a[2]==null) a[2]=N[k][2]; } }
+  I18N_CTX.pres={'aggiornata':['up to date','güncel','aktuell'],'da aggiornare con Ctrl+F5':['update with Ctrl+F5','Ctrl+F5 ile güncelleyin','mit Strg+F5 aktualisieren']};
   I18N_FRAG=null;
 })();
 </script>
