@@ -3733,6 +3733,94 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
     .tmlkf .tmb.ghost{grid-column:2}
     .tmspc{height:44px}
   }
+  /* ================= v4.38: Report — Link e File nella barra del testo, icona dei commenti nel riquadro, anteprima delle immagini, traduzione a scelta ================= */
+  .rtbar{flex-wrap:wrap}
+  .rtgrow{flex:1 1 auto}
+  .rtbar .tmtrb{height:32px;min-height:32px;padding:0 8px;gap:4px;font-size:13px;border-color:transparent;background:transparent}
+  .rtbar .tmtrb:hover{background:var(--tint2)}
+  .rtbar .tmtrb svg{width:16px;height:16px}
+  .tmtrb[aria-expanded="true"]{background:var(--tint2)}
+  .rtbox.concm .rted{padding-right:56px;min-height:52px}
+  .rtcm{position:absolute;right:6px;bottom:6px;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;min-width:40px;height:40px;margin:0;padding:0 8px;border:1px solid #C9DEDB;border-radius:999px;background:#fff;color:var(--teal-deep);font:inherit;font-size:12px;font-weight:700;line-height:1;cursor:pointer;box-shadow:0 1px 2px rgba(22,34,32,.08);font-variant-numeric:tabular-nums}
+  .rtcm svg{width:18px;height:18px;flex:0 0 auto}
+  .rtcmn:empty{display:none}
+  .rtcm::after{content:'';position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;animation:rtcmPulse 2.4s ease-out infinite}
+  .rtcm:hover{border-color:var(--teal)}
+  .rtcm[aria-expanded="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+  .rtcm[aria-expanded="true"]::after{animation:none}
+  .rtcm:focus-visible{outline:3px solid color-mix(in srgb,var(--teal) 40%,transparent);outline-offset:2px}
+  .rtcm.testa{position:relative;right:auto;bottom:auto;flex:0 0 auto}
+  @keyframes rtcmPulse{0%{box-shadow:0 0 0 0 rgba(18,124,122,.45)}70%{box-shadow:0 0 0 10px rgba(18,124,122,0)}100%{box-shadow:0 0 0 0 rgba(18,124,122,0)}}
+  @media (prefers-reduced-motion:reduce){ .rtcm::after{animation:none} }
+  .rtvbox{position:relative;box-sizing:border-box;padding:8px 12px;border:1px solid #E4ECEA;border-radius:12px;background:var(--tint2)}
+  .rtvbox.concm{padding-right:60px;min-height:56px}
+  .tmcapro .tmcaph .tmtrb{flex:0 0 auto}
+  .tmth-i:not(.open){display:none}
+  .tmth-i{margin-top:0}
+  .tmthh{display:flex;align-items:center;gap:8px;font-size:14px}
+  .tmthh b{font-weight:600}
+  /* immagini allegate: miniatura, un clic la apre grande */
+  .tmimg{position:relative;display:inline-flex;flex-direction:column;width:168px;max-width:100%;min-width:0}
+  .tmimgb{display:flex;flex-direction:column;gap:4px;box-sizing:border-box;width:100%;margin:0;padding:4px;border:1px solid #E4ECEA;border-radius:12px;background:#fff;font:inherit;cursor:zoom-in;text-align:left}
+  .tmimgb:hover{border-color:var(--teal)}
+  .tmimgb:focus-visible{outline:3px solid color-mix(in srgb,var(--teal) 40%,transparent);outline-offset:2px}
+  .tmimgt{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:3/2;border-radius:8px;overflow:hidden;background:var(--tint2);color:var(--muted)}
+  .tmimgt img{width:100%;height:100%;object-fit:cover;display:block}
+  .tmimgt>svg{display:none;width:24px;height:24px}
+  .tmimgt.vuota img{display:none}
+  .tmimgt.vuota>svg{display:block}
+  .tmimgn{display:block;padding:0 4px 4px;font-size:12px;line-height:1.35;color:var(--muted);overflow-wrap:anywhere}
+  .tmimg>.tmb.ico{position:absolute;top:8px;right:8px;width:32px;height:32px;min-height:32px;background:#fff;box-shadow:0 1px 3px rgba(22,34,32,.16)}
+  .tmcapro .tmcaph .tmtrb{border-color:transparent;background:transparent}
+  .tmcapro .tmcaph .tmtrb:hover{background:var(--tint2)}
+  .imgv{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:16px;background:rgba(14,22,21,.72)}
+  .imgvb{display:flex;flex-direction:column;gap:8px;box-sizing:border-box;max-width:min(1100px,100%);max-height:100%;padding:12px;border-radius:16px;background:#fff;box-shadow:0 24px 64px rgba(0,0,0,.3)}
+  .imgvh{display:flex;align-items:center;gap:8px;min-width:0}
+  .imgvh b{min-width:0;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .imgvi{display:flex;justify-content:center;min-height:0;overflow:auto}
+  .imgvi img{display:block;max-width:100%;max-height:calc(100vh - 112px);object-fit:contain;border-radius:8px}
+  /* traduzione: menu delle lingue e riquadro della traduzione salvata */
+  .trp{position:fixed;z-index:1001;display:flex;flex-direction:column;gap:4px;box-sizing:border-box;width:248px;max-width:calc(100vw - 16px);padding:8px;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 16px 44px rgba(22,34,32,.18)}
+  .trph{padding:4px 8px;font-size:11px;font-weight:600;line-height:1.35;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .trpo{display:flex;align-items:center;justify-content:space-between;gap:8px;box-sizing:border-box;min-height:40px;margin:0;padding:4px 12px;border:1px solid transparent;border-radius:12px;background:transparent;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;text-align:left}
+  .trpo:hover{background:var(--tint2)}
+  .trpo.on{border-color:var(--teal);background:var(--tint)}
+  .trpo:focus-visible{outline:3px solid color-mix(in srgb,var(--teal) 40%,transparent);outline-offset:1px}
+  .trps{flex:0 0 auto;padding:2px 8px;border-radius:999px;background:#E5F5EC;color:#1E6B3A;font-size:11px;font-weight:600;line-height:1.35;white-space:nowrap}
+  .trpn{margin:4px 8px 0;font-size:12px;line-height:1.4;color:var(--muted)}
+  .trbh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:4px}
+  .trtabs{display:flex;flex-wrap:wrap;gap:4px}
+  .trtab{display:inline-flex;align-items:center;box-sizing:border-box;height:32px;margin:0;padding:0 12px;border:1px solid #D4EAF5;border-radius:999px;background:#fff;font:inherit;font-size:13px;font-weight:600;color:#0A5A80;cursor:pointer}
+  .trtab.on{border-color:#0A5A80;background:#0A5A80;color:#fff}
+  .trtab:focus-visible{outline:3px solid color-mix(in srgb,#0A5A80 40%,transparent);outline-offset:1px}
+  .trbh .tmb.ico{width:32px;height:32px;min-height:32px}
+  .trbt{display:block;margin:4px 0 2px;font-size:14px;font-weight:600;line-height:1.35;color:var(--ink)}
+  /* v4.38: adeguamento ISTAT del canone e sospensione dell'assistenza */
+  .sfstato.ko{background:#FBE9E5;color:#A1321F}
+  .sfgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}
+  .sfgrid .sffld{min-width:0}
+  .sffld textarea.box{min-height:120px;padding:8px 12px;font-size:13px;line-height:1.45;resize:vertical;white-space:pre-wrap}
+  .sfcopia{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}
+  .sfcopia small{font-size:12px;line-height:1.35;color:var(--muted)}
+  .sfmerr{color:var(--danger)}
+  .abadge.sospesa{background:#FBE4E0;color:#A1321F}
+  .asspanel.k-sospesa{border-left-color:#C8432B;background:#FFF6F4}
+  .ptchip.as-sospesa{background:#FBE9E5;color:#A1321F}
+  .ptass.as-sospesa{border-left-color:var(--danger)}
+  .tmchip.s-sosp{background:#FBE9E5;color:#A1321F}
+  @media (max-width:600px){
+    .rtbar .tmtrb{height:40px;min-height:40px}
+    .rtbar .tmtrb>span{display:none}
+    .rtcm{height:44px;min-width:44px}
+    .rtbox.concm .rted{min-height:56px}
+    .rtvbox.concm{min-height:60px}
+    .tmimg{width:calc(50% - 4px)}
+    .tmimg>.tmb.ico{width:40px;height:40px;min-height:40px}
+    .trtab{height:40px}
+    .trbh .tmb.ico{width:40px;height:40px;min-height:40px}
+    .trpo{min-height:44px}
+    .sfgrid{grid-template-columns:minmax(0,1fr)}
+  }
 </style>
 </head>
 <body class="locked">
@@ -8501,7 +8589,7 @@ async function onSignedIn(session){
   emdStato();
   tmHome();   /* v4.32: Report e Gestionale (solo team) */
   loadClienti(true);
-  loadImpostazioni().then(function(){ renderPayKpi(); return loadPagamenti(); }).then(function(){ return loadIncassi(); }).then(function(){ return loadFatture(); }).then(function(){ PAY_AT=Date.now(); renderPayKpi(); });
+  loadImpostazioni().then(function(){ renderPayKpi(); return loadPagamenti(); }).then(function(){ return loadIncassi(); }).then(function(){ return loadRinnovi(); }).then(function(){ return loadFatture(); }).then(function(){ PAY_AT=Date.now(); renderPayKpi(); });   /* v4.38: anche i rinnovi (disdette, ISTAT, sospensioni) all'avvio */
   setTimeout(function(){ runHealth(false); },400);
   if(APRI_DOPO) apriDaLink();
   setSync('Sincronizzazione…');
@@ -8509,7 +8597,7 @@ async function onSignedIn(session){
 }
 function onSignedOut(){
   EMD=null; tmHomeReset();
-  USER=null; sbConnected=false; CURRENT_ROLE=''; ME={team:false,partner:null,rete:[],v41:false,v42:false,profilo:null,admin:false}; MITT={}; PW_OBBLIGO=false; PW_RECUPERO=false;
+  USER=null; sbConnected=false; if(typeof DBV!=='undefined') DBV=null; CURRENT_ROLE=''; ME={team:false,partner:null,rete:[],v41:false,v42:false,profilo:null,admin:false}; MITT={}; PW_OBBLIGO=false; PW_RECUPERO=false;
   if(typeof UT!=='undefined'){ UT.rows=[]; UT.loaded=false; } ['tileUtenti','payKpi','finBox','tileFatt'].forEach(function(id){ var el=$(id); if(el) el.classList.add('hide'); }); PAG={}; IMP={stripe:null,ok:false}; PAY_AT=0; toggleUserMenu(false);
   L.items=[]; L.sconti=[]; L.partnerLiv=null; CLI.rows=[]; CLI.loaded=false;
   document.body.classList.add('locked'); var ls=$('loginScreen'); if(ls) ls.style.display='';
@@ -10290,8 +10378,8 @@ function cashCard(st, x){
    del browser (v4.22), ora senza doppioni fra schede, con uno storico sul dispositivo. */
 var NOTIF={srv:null, nonLette:0, letto:0, drop:[], lista:[], f:'', fine:false, busy:false};
 var NT_T={pagamento:'Pagamento ricevuto', sepa:'Addebito SEPA avviato', pagamento_ko:'Pagamento non riuscito',
-  firmato:'Ordine firmato', accettato:'Preventivo accettato', rifiutato:'Preventivo rifiutato', menzione:'Ti ha menzionato', commento:'Nuovo commento'};
-var NT_IC={pagamento:'€', sepa:'€', pagamento_ko:'!', firmato:'✓', accettato:'✓', rifiutato:'✕', menzione:'@', commento:'…'};
+  firmato:'Ordine firmato', accettato:'Preventivo accettato', rifiutato:'Preventivo rifiutato', menzione:'Ti ha menzionato', commento:'Nuovo commento', sospensione:'Sospensione dell\'assistenza'};
+var NT_IC={pagamento:'€', sepa:'€', pagamento_ko:'!', firmato:'✓', accettato:'✓', rifiutato:'✕', menzione:'@', commento:'…', sospensione:'!'};
 var NT_PAG=['pagamento','sepa','pagamento_ko'];
 function notifPuo(){ return !!(USER && sbConnected && SB && !SHARE && !PW_OBBLIGO); }
 function notifRpcManca(e){ var m=(e&&(e.message||''))+' '+(e&&e.code||''); return /PGRST202|schema cache|Could not find the function|does not exist/i.test(m); }
@@ -10379,6 +10467,7 @@ function notifApri(id){
   var e=notifEv(n);
   if(n.tipo==='menzione'){ tmReportApri(null,null,'menz'); return; }
   if(n.tipo==='commento'){ thModale(n.numero, n.voce); return; }   /* v4.37 */
+  if(n.tipo==='sospensione'){ if(n.doc_id) rateDiDoc(n.doc_id); return; }   /* v4.38 */
   if(NT_PAG.indexOf(n.tipo)<0){ if(n.doc_id) openDoc(n.doc_id); return; }
   cashApri({ev:e});
 }
@@ -10429,6 +10518,7 @@ async function cashApri(x){
   if(!e || x.riepilogo){ await openNotifiche(); return; }
   if(e.tipo==='menzione'){ tmReportApri(null,null,'menz'); return; }
   if(e.tipo==='commento'){ thModale(e.num, e.voce); return; }   /* v4.37 */
+  if(e.tipo==='sospensione'){ if(e.doc) rateDiDoc(e.doc); return; }   /* v4.38 */
   if(['firmato','accettato','rifiutato'].indexOf(e.tipo)>=0){ if(e.doc) await openDoc(e.doc); return; }
   if(e.q!=null){ rateDiDoc(e.doc); return; }
   await openIncassi(false,'pagamenti');
@@ -20302,7 +20392,7 @@ var TMB_IC={ rep:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2
   menz:'<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/>' };
 function tmbSvg(k,cls){ return '<svg'+(cls?' class="'+cls+'"':'')+' viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TMB_IC[k]+'</svg>'; }
 function tmHomeMostra(vis){ var b=$('tmBar'); if(b){ b.classList.toggle('hide',!vis); if(!vis){ b.innerHTML=''; TMB.aperto=''; } } if(!vis){ var r=$('tmRem'); if(r) r.classList.add('hide'); } }
-function tmHomeReset(){ if(typeof TEC!=='undefined' && TEC){ TEC.cli=null; TEC.prod=null; TEC.q=''; } var ht=$('hubTec'); if(ht) ht.classList.add('hide'); document.body.classList.remove('is-tecnico'); TM.ok=null; TM.home=null; TM.io=null; TM.admin=false; TM.l3=false; TM.l3o=false; TM.pref=null; if(typeof MZ!=='undefined'){ MZ.lista=null; MZ.at=0; } TM.dip=[]; TM.voci=[]; TM.chius=[]; TM.dipAt=0; TM.chiusAt=0; clearTimeout(TM.remT); tmHomeMostra(false); }
+function tmHomeReset(){ if(typeof TEC!=='undefined' && TEC){ TEC.cli=null; TEC.prod=null; TEC.q=''; } var ht=$('hubTec'); if(ht) ht.classList.add('hide'); document.body.classList.remove('is-tecnico'); TM.ok=null; TM.home=null; TM.io=null; TM.admin=false; TM.l3=false; TM.l3o=false; TM.l3p=false; TM.pref=null; if(typeof MZ!=='undefined'){ MZ.lista=null; MZ.at=0; } TM.dip=[]; TM.voci=[]; TM.chius=[]; TM.dipAt=0; TM.chiusAt=0; clearTimeout(TM.remT); tmHomeMostra(false); }
 async function tmHome(){
   if(!tmPuo()){ tmHomeMostra(false); return; }
   if(TM.ok===false) return;
@@ -20313,6 +20403,8 @@ async function tmHome(){
   TM.l3=!!pf; TM.pref=pf||{modo:'giorni', area:'', tag_pref:[], menzioni_nuove:0};
   /* v4.37: patch 3o (stati, più tag, testo formattato, link, file, commenti, giorni sparsi) */
   if(TM.l3 && !TM.l3o){ try{ var q3=await SB.rpc('team_commenti_conteggi',{p_ambito:'report', p_rifs:[]}); TM.l3o=!q3.error; }catch(e){ TM.l3o=false; } }
+  /* v4.38: patch 3p (traduzioni salvate nelle attività; ISTAT e sospensione nei rinnovi) */
+  if(TM.l3o && !TM.l3p) TM.l3p=await dbPatch('3p');
   tmHomeRender();
 }
 function tmHomeRender(){ if(!TM.home) return; tmHomeMostra(true); tmBarRender(); tmRemRender(); }
@@ -20445,7 +20537,10 @@ async function tmrCarica(){
 }
 function tmcIdsDa(r){ var o={}; Object.keys((r&&r.giorni)||{}).forEach(function(k){ ((r.giorni[k]||{}).cap||[]).forEach(function(c){ o[c.id]=1; }); }); ((r&&r.attivita)||[]).forEach(function(c){ o[c.id]=1; }); return o; }
 /* dopo un salvataggio: i commenti si attivano sulle attività appena salvate, senza ridisegnare (non si perde il cursore) */
-function tmcThAttiva(){ if(!TM.l3o || !TMR.rid) return; document.querySelectorAll('#tmrBody .tmthw[data-cid]').forEach(function(el){ var id=el.getAttribute('data-cid'); if((TMR.salvati||{})[id]){ var t=document.createElement('template'); t.innerHTML=thHtml('report',TMR.rid+':'+id); el.replaceWith(t.content); } }); }
+function tmcThAttiva(){ if(!TM.l3o || !TMR.rid) return; document.querySelectorAll('#tmrBody .tmthw[data-cid]').forEach(function(el){ var id=el.getAttribute('data-cid'); if((TMR.salvati||{})[id]){ var k=TMR.rid+':'+id, card=el.closest('.tmcap'), box=card&&card.querySelector('.rtbox');
+  /* v4.38: l'icona dei commenti entra nel riquadro del testo senza ridisegnare (il cursore resta dov'è) */
+  if(box && !box.querySelector('.rtcm')){ box.insertAdjacentHTML('beforeend',thIcona('report',k)); box.classList.add('concm'); }
+  var t=document.createElement('template'); t.innerHTML=thHtml('report',k,{icona:true}); el.replaceWith(t.content); } }); }
 function tmrSett(n){ tmReportApri(n===0?isoToday():tmPiu(TMR.sett,7*n), TMR.user, TMR.tab); }
 function tmrTab(t){ if(TMR.sporco) tmrSalva(true); TMR.tab=t; tmrRender(); }
 function tmrNoteDi(tipo){ return TMR.note.filter(function(n){ return n.tipo===tipo; }); }
@@ -20518,7 +20613,7 @@ function tmrPulito(){ var o={}; Object.keys(TMR.giorni).forEach(function(k){ var
 async function tmrSalva(zitto,stato){
   if(!TMR.mio || TMR.busy) return false; clearTimeout(TMR.t);
   var s=TMR.sett; TMR.busy=true; tmrStatoTxt();
-  var r=await tmRpc('team_report_salva',{p:{v:TM.l3o?3:2, settimana:s, modo:TMR.modo||'giorni', giorni:tmrPulito(), attivita:tmcPulite(TMR.att), sintesi:TMR.sintesi, stato:stato||TMR.stato||'bozza', notifica:!zitto}}, zitto);
+  var r=await tmRpc('team_report_salva',{p:{v:TM.l3p?4:TM.l3o?3:2, settimana:s, modo:TMR.modo||'giorni', giorni:tmrPulito(), attivita:tmcPulite(TMR.att), sintesi:TMR.sintesi, stato:stato||TMR.stato||'bozza', notifica:!zitto}}, zitto);
   TMR.busy=false;
   if(r && s===TMR.sett){ TMR.rid=r.id||TMR.rid; TMR.salvati=tmcIdsDa(r); setTimeout(tmcThAttiva,0); var era=TMR.stato; TMR.stato=r.stato; TMR.inviato=r.inviato_il||''; TMR.agg=r.updated_at||''; TMR.sporco=false; TMR.salv=tmOraMin(Date.now()); if(!zitto) TMR.mz=false;
     /* v4.37: col salvataggio automatico cambia solo l'etichetta dello stato (ridisegnare tutto toglieva il cursore dall'editor) */
@@ -20545,7 +20640,7 @@ function tmrNotaHtml(n){
          : (n.chiusa?'<span class="tmchip s-ok">Fatta</span>':''))+'</div>';
   h+='<div class="tmtxt rtv no-i18n" data-trad="1">'+(TM.l3o?rtVista(n.testo_h,n.testo):esc(n.testo))+'</div>';
   if((n.link||[]).length) h+='<div class="tmd">'+n.link.map(function(l){ return '<a class="tmlink no-i18n" href="'+esc(l.url)+'" target="_blank" rel="noopener noreferrer">'+esc(l.titolo||l.url)+'</a>'; }).join(' · ')+'</div>';
-  if((n.allegati||[]).length) h+='<div class="tmfiles">'+n.allegati.map(function(a,k){ return '<button class="tmb ghost" type="button" onclick="tmFileApri('+i+','+k+')">'+tmSvg(TM_IC.file)+'<span class="no-i18n">'+esc(a.nome)+' · '+esc(tmPeso(a.size))+'</span></button>'; }).join('')+'</div>';
+  if((n.allegati||[]).length) h+='<div class="tmfiles">'+n.allegati.map(function(a){ return tmFileBtn(a); }).join('')+'</div>';   /* v4.38: immagini in anteprima */
   h+='</div>';
   if(TMR.mio){ h+='<div class="tmacts">';
     if(seg) h+='<button class="tmb'+(n.supsis_il?' ghost':'')+'" type="button" onclick="tmSupApri('+i+')">'+(n.supsis_il?'Apri di nuovo Supsis':'Registra su Supsis')+'</button>';
@@ -20792,6 +20887,8 @@ function tmcPulite(L){ return (L||[]).filter(function(c){ return (c.t||'').trim(
   var ks=Array.isArray(c.ks)&&c.ks.length?c.ks.slice(0,TM_MAX_TAG):(c.k?[c.k]:[]), o={id:c.id, t:(c.t||'').trim(), k:ks[0]||'', x:c.x||'', m:mzIds(c.x)};
   /* v4.37 (patch 3o): più tag, stato, testo formattato, link, file, origine del riporto */
   if(TM.l3o){ if(ks.length) o.ks=ks; if(c.s) o.s=c.s; if(c.xh) o.xh=c.xh; if((c.l||[]).length) o.l=c.l; if((c.f||[]).length) o.f=c.f; if(c.o) o.o=c.o; }
+  /* v4.38 (patch 3p): traduzioni salvate (solo i campi del database) */
+  if(TM.l3p && c.tr && typeof c.tr==='object'){ var tr={}; TR_LINGUE.forEach(function(L){ var v=c.tr[L]; if(v && (v.t||v.xh)) tr[L]={t:v.t||'', xh:v.xh||'', h:v.h||'', da:v.da||''}; }); if(Object.keys(tr).length) o.tr=tr; }
   return o; }); }
 function tmcTutte(){ var o=[]; if(TMR.modo==='settimana') o=tmcPulite(TMR.att); else Object.keys(tmrPulito()).forEach(function(k){ o=o.concat(tmrPulito()[k].cap); }); return o; }
 /* arrivo dal database: il vecchio testo libero del giorno diventa un'attività senza titolo, così non si perde nulla */
@@ -20814,17 +20911,18 @@ function tmcHtml(ctx){
       (c._via?'<button class="tmb red tmcapx" type="button" onclick="tmcVia('+q+',true)">Elimina</button><button class="tmb ghost tmcapx" type="button" onclick="tmcVia('+q+',false)">Annulla</button>'
         :'<button class="tmb ghost ico tmcapx" type="button" onclick="tmcVia('+q+')" aria-label="Elimina attività" title="Elimina attività">'+tmSvg(TM_IC_X)+'</button>')+'</div>';
     if(o3){
-      h+=rtEditor(c.xh||rtDaTesto(c.x),{mz:TM.l3, edCls:'tmcaped', ph:'Descrizione: che cosa, con chi, con quale risultato. Scrivi @ per taggare un collega', label:'Descrizione dell\'attività', attr:' '+a});
+      /* v4.38: Link e File nella barra del testo, Traduci a destra; l'icona dei commenti sta dentro il riquadro (solo attività salvate) */
+      var thk=TMR.rid && (TMR.salvati||{})[c.id] ? TMR.rid+':'+c.id : '';
+      h+=rtEditor(c.xh||rtDaTesto(c.x),{mz:TM.l3, edCls:'tmcaped', ph:'Descrizione: che cosa, con chi, con quale risultato. Scrivi @ per taggare un collega', label:'Descrizione dell\'attività', attr:' '+a,
+        extra:rtTb(TM_IC_LINK,'Aggiungi un link','tmcLinkForm('+q+')')+rtTb(TM_IC.file,'Allega un file (anche immagini)','tmcFileScegli('+q+')'),
+        destra:trMenuBtn(), dopo:thk?thIcona('report',thk):''});
       h+=tmcMenzHtml(c);
-      if((c.l||[]).length) h+='<div class="tmlks">'+c.l.map(function(l,k){ return tmLinkCard(l,'tmcLinkVia('+q+','+k+')'); }).join('')+'</div>';
-      if((c.f||[]).length||c._up) h+='<div class="tmfiles">'+(c.f||[]).map(function(f,k){ return tmFileBtn(f,null,'tmcFileVia('+q+','+k+')'); }).join('')+(c._up?'<span class="tmup">'+esc(T('Caricamento…'))+'</span>':'')+'</div>';
       if(c._lf) h+='<div class="tmlkf" '+a+'><input class="tmin" type="url" inputmode="url" placeholder="https://…" aria-label="'+esc(T('Indirizzo del link'))+'" onkeydown="if(event.key===\'Enter\'){ event.preventDefault(); tmcLinkAggiungi('+q+'); } else if(event.key===\'Escape\'){ var c=tmcLista(\''+ctx+'\')['+i+']; if(c) delete c._lf; tmrRender(); }">'+
         '<button class="tmb" type="button" onclick="tmcLinkAggiungi('+q+')">'+esc(T('Aggiungi'))+'</button><button class="tmb ghost" type="button" onclick="var c=tmcLista(\''+ctx+'\')['+i+']; if(c) delete c._lf; tmrRender()">'+esc(T('Annulla'))+'</button><span class="tmerr" role="alert"></span></div>';
-      h+='<div class="tmcapf"><button class="tmb ghost" type="button" onclick="tmcLinkForm('+q+')">'+tmSvg('<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>')+'<span>'+esc(T('Link'))+'</span></button>'+
-        '<button class="tmb ghost" type="button" onclick="tmcFileScegli('+q+')">'+tmSvg(TM_IC.file)+'<span>'+esc(T('File'))+'</span></button><span class="tmgrow"></span>'+
-        '<button class="tmb ghost tmtrb" type="button" onclick="trSotto(this)" title="'+esc(T('Vedi la descrizione nella lingua dell\'app'))+'">'+tmSvg('<path d="M4 5h9M8.5 3v2M6 5c1 3 3 5.5 6 7M11 5c-1 3.5-3.5 6.5-7 8M13 21l4.5-10 4.5 10M14.5 17.5h6"/>')+'<span>'+esc(T('Traduci'))+'</span></button></div>'+
-        '<div class="tmtrs hide"></div>';
-      h+=(TMR.rid && (TMR.salvati||{})[c.id]) ? thHtml('report',TMR.rid+':'+c.id) : '<div class="tmthw" data-cid="'+esc(c.id)+'"></div>';
+      if((c.l||[]).length) h+='<div class="tmlks">'+c.l.map(function(l,k){ return tmLinkCard(l,'tmcLinkVia('+q+','+k+')'); }).join('')+'</div>';
+      if((c.f||[]).length||c._up) h+='<div class="tmfiles">'+(c.f||[]).map(function(f,k){ return tmFileBtn(f,null,'tmcFileVia('+q+','+k+')'); }).join('')+(c._up?'<span class="tmup">'+esc(T('Caricamento…'))+'</span>':'')+'</div>';
+      h+='<div class="tmtrs'+(c._trv&&c.tr&&c.tr[c._trv]?'':' hide')+'">'+trBoxHtml(c,ctx,i)+'</div>';
+      h+=thk ? thHtml('report',thk,{icona:true}) : '<div class="tmthw" data-cid="'+esc(c.id)+'"></div>';
     } else {
       h+='<textarea class="tmin tmcapd" rows="2" '+(TM.l3?'data-mz="1" ':'')+'placeholder="'+esc(T(TM.l3?'Descrizione: che cosa, con chi, con quale risultato. Scrivi @ per taggare un collega':'Descrizione: che cosa, con chi, con quale risultato'))+'" aria-label="'+esc(T('Descrizione dell\'attività'))+'" '+a+' data-f="x" oninput="tmcInput(this)">'+esc(c.x||'')+'</textarea>'+
         tmcMenzHtml(c);
@@ -20834,11 +20932,14 @@ function tmcHtml(ctx){
 }
 function tmcRo(L){
   L=tmcPulite(L); if(!L.length) return '<div class="tmro vuoto">—</div>';
-  return '<div class="tmcaps">'+L.map(function(c){ return '<div class="tmcap tmcapro '+tmTagCls(c.k)+(c.s?' st-'+c.s:'')+'"><div class="tmcaph">'+(TM.l3o?tmTagsChip(c):tmTagChip(c.k))+'<b class="tmcapt no-i18n">'+esc(c.t||'')+'</b>'+(c.s?tmStatoChip(c.s):'')+'</div>'+
-    ((c.x||'').trim()||c.xh?'<div class="tmcapd rtv no-i18n" data-trad="1">'+rtVista(c.xh,c.x)+'</div>':'')+
+  /* v4.38: descrizione nel riquadro con l'icona dei commenti in fondo; Traduci (lingua a scelta) in alto a destra */
+  return '<div class="tmcaps">'+L.map(function(c){ var thk=TM.l3o&&TMR.rid?TMR.rid+':'+c.id:'', desc=!!((c.x||'').trim()||c.xh); trRegistra(c);
+    return '<div class="tmcap tmcapro '+tmTagCls(c.k)+(c.s?' st-'+c.s:'')+'" data-cid="'+esc(c.id)+'"><div class="tmcaph">'+(TM.l3o?tmTagsChip(c):tmTagChip(c.k))+'<b class="tmcapt no-i18n" data-trad-t="1">'+esc(c.t||'')+'</b>'+(c.s?tmStatoChip(c.s):'')+
+      (TM.l3o?'<span class="tmgrow"></span>'+trMenuBtn():'')+(thk&&!desc?thIcona('report',thk,true):'')+'</div>'+
+    (desc?'<div class="rtvbox'+(thk?' concm':'')+'"><div class="tmcapd rtv no-i18n" data-trad="1">'+rtVista(c.xh,c.x)+'</div>'+(thk?thIcona('report',thk):'')+'</div>':'')+
     ((c.l||[]).length?'<div class="tmlks">'+c.l.map(function(l){ return tmLinkCard(l); }).join('')+'</div>':'')+
     ((c.f||[]).length?'<div class="tmfiles">'+c.f.map(function(f){ return tmFileBtn(f); }).join('')+'</div>':'')+
-    (TM.l3o?'<div class="tmcapf"><span class="tmgrow"></span>'+trBottone()+'</div>'+(TMR.rid?thHtml('report',TMR.rid+':'+c.id):''):'')+'</div>'; }).join('')+'</div>';
+    (thk?thHtml('report',thk,{icona:true}):'')+'</div>'; }).join('')+'</div>';
 }
 function tmcSettimanaHtml(){
   return '<div class="tmday"><div class="tmdayh"><b>Attività della settimana</b><span class="tmgrow"></span>'+
@@ -20850,7 +20951,7 @@ function tmrSporca(){ TMR.sporco=true; tmrStatoTxt(); clearTimeout(TMR.t); TMR.t
 function tmcInput(el){
   var c=tmcLista(el.getAttribute('data-c'))[+el.getAttribute('data-i')]; if(!c) return; c[el.getAttribute('data-f')]=el.value;
   if(el.tagName==='TEXTAREA'){ tmcAuto(el); var m=mzIds(c.x); if(m.join()!==(c.m||[]).join()){ c.m=m; TMR.mz=true; var box=el.parentNode.querySelector('.tmcapm'); if(box) box.outerHTML=tmcMenzHtml(c); } }
-  tmrSporca();
+  tmrSporca(); if(c.tr && typeof trAggiornaPresto==='function') trAggiornaPresto(el.getAttribute('data-c'),+el.getAttribute('data-i'));
 }
 function tmcNuova(ctx){ var L=tmcLista(ctx); L.push({id:tmcId(), t:'', k:'', x:'', m:[]}); tmrRender();
   var e=document.querySelector('#tmrBody input.tmcapt[data-c="'+ctx+'"][data-i="'+(L.length-1)+'"]'); if(e) try{ e.focus(); }catch(x){} }
@@ -20995,6 +21096,10 @@ function tecAssistenza(c){
   /* v4.36: coperture registrate a mano + coperture dei contratti firmati (clienti_tecnico, patch 3n: solo pacchetto e date) */
   var L=(Array.isArray(c.assistenza)?c.assistenza:[]).concat(Array.isArray(c.coperture_doc)?c.coperture_doc:[]).filter(function(x){ return x && x.al; }).sort(function(a,b){ return (''+b.al).localeCompare(''+a.al); }), x=L[0]; if(!x) return '';
   var oggi=isoToday(), att=(''+x.al)>=oggi;
+  /* v4.38: se tutte le coperture attive sono sospese, il tecnico lo vede prima di andare dal cliente */
+  var attL=L.filter(function(a){ return (''+a.al)>=oggi && (!a.dal || (''+a.dal)<=oggi); }), sosp=attL.length && attL.every(function(a){ return a.sospesa; });
+  if(sosp) return '<span class="tmchip s-sosp">Assistenza sospesa</span> <span class="no-i18n">'+esc((attL[0].pacchetto||'')+(attL[0].pacchetto?' ·':''))+'</span> <span>canone non pagato: chiedi agli amministratori</span>';
+  if(attL.length){ var ok=attL.filter(function(a){ return !a.sospesa; }).sort(function(a,b){ return (''+b.al).localeCompare(''+a.al); })[0]; if(ok){ x=ok; att=true; } }
   if((''+x.al)===SF_SEMPRE) return '<span class="tmchip s-inviato">In assistenza</span> <span class="no-i18n">'+esc((x.pacchetto||'')+(x.pacchetto?' ·':''))+'</span> <span>senza scadenza · fino a disdetta</span>';
   return '<span class="tmchip '+(att?'s-inviato':'s-dafare')+'">'+(att?'In assistenza':'Fuori assistenza')+'</span> <span class="no-i18n">'+esc((x.pacchetto||'')+(x.pacchetto?' · ':'')+tmGM(''+x.al)+'/'+(''+x.al).slice(0,4))+'</span>';
 }
@@ -22224,18 +22329,19 @@ function portaleCoperture(){
     if(!dal) return;
     (p.sw||[]).forEach(function(r){ if(!rigaAssistenza(r) || rigaOpz(p,r)) return;
       var mesi=parseInt(r.mesi,10); if(!(mesi>0)) mesi=nol>0?nol:12;
-      out.push({pacchetto:(''+r.nome).trim(), dal:dal, al:sfAl(rec,r,isoAdd(isoAddMonths(dal,mesi),-1)), mesi:mesi, fonte:'doc', doc:rec.id, numero:rec.numero});
+      out.push({pacchetto:(''+r.nome).trim(), dal:dal, al:sfAl(rec,r,isoAdd(isoAddMonths(dal,mesi),-1)), mesi:mesi, fonte:'doc', doc:rec.id, numero:rec.numero, sosp:sfSospDi(rec.id)});
     });
   });
   ((PORT.dati&&PORT.dati.coperture)||[]).forEach(function(a){ if(a&&isoOk(a.al)) out.push({pacchetto:a.pacchetto||'Assistenza', dal:isoOk(a.dal)?a.dal:'', al:a.al, fonte:'manuale'}); });
   return out;
 }
 function portaleAssStato(){ try{ return statoCoperture(portaleCoperture()); }catch(e){ console.warn('portale: assistenza',e); return {k:'nessuna',tutte:[]}; } }
-var PT_ASS_T={attiva:'Attiva', scadenza:'In scadenza', scaduta:'Scaduta', nessuna:'Non attiva'};
+var PT_ASS_T={attiva:'Attiva', scadenza:'In scadenza', scaduta:'Scaduta', nessuna:'Non attiva', sospesa:'Sospesa'};
 function portaleAssChip(st){ var k=PT_ASS_T[st.k]?st.k:'nessuna'; return '<span class="ptchip as-'+k+'">'+PT_ASS_T[k]+'</span>'; }
 /* una riga per l'intestazione: «In assistenza fino al 12/03/2027» */
 function portaleAssBreve(st){
   if(st.k==='scaduta') return 'Fuori assistenza il '+isoFmt(st.c.al);
+  if(st.k==='sospesa') return 'Assistenza sospesa dal '+isoFmt((''+st.sosp.dal).slice(0,10));
   if(st.k==='attiva'||st.k==='scadenza') return st.daIniziare ? 'Assistenza dal '+isoFmt(st.c.dal) : st.c.al===SF_SEMPRE ? 'In assistenza fino a disdetta' : 'In assistenza fino al '+isoFmt(st.c.al);
   return '';
 }
@@ -22244,7 +22350,8 @@ function portaleAssHtml(){
   if(!x || st.k==='nessuna' || st.k==='firma')
     return h+'<div class="ptcard ptass as-nessuna"><div class="ptasst">'+portaleAssChip({k:'nessuna'})+'<div class="ptt">Nessun pacchetto di assistenza attivo</div></div>'+
       '<div class="ptd">Per attivarlo scrivi o chiama l\'assistenza amministrativa: trovi i contatti qui sotto.</div></div>';
-  var quando = st.k==='scaduta' ? 'Scaduta il <b>'+esc(isoFmt(x.al))+'</b>, '+esc(durataTxt(st.giorni))+' fa'
+  var quando = st.k==='sospesa' ? 'Sospesa dal <b>'+esc(isoFmt((''+st.sosp.dal).slice(0,10)))+'</b>: il canone scaduto il <b>'+esc(isoFmt((''+st.sosp.quota).slice(0,10)))+'</b> non risulta ancora pagato. Riprende appena registriamo il pagamento.'
+             : st.k==='scaduta' ? 'Scaduta il <b>'+esc(isoFmt(x.al))+'</b>, '+esc(durataTxt(st.giorni))+' fa'
              : st.daIniziare ? 'Parte il <b>'+esc(isoFmt(x.dal))+'</b> e copre fino al <b>'+esc(isoFmt(x.al))+'</b>'
              : x.al===SF_SEMPRE ? 'Attiva, senza scadenza: continua fino a disdetta'
              : 'Attiva fino al <b>'+esc(isoFmt(x.al))+'</b> · '+(st.giorni===0?'scade oggi':'ancora '+esc(durataTxt(st.giorni)));
@@ -22997,21 +23104,31 @@ async function preparaContinuo(id,p,c,manuale){
   return r.data;
 }
 
+/* v4.38: patch del database presenti (RPC lp_db_versione, dalla 3p): dbPatch('3p') → true se c'è la 3p o una successiva */
+var DBV=null;
+async function dbPatch(min){
+  if(DBV===null && sbConnected && SB){ try{ var r=await SB.rpc('lp_db_versione'); DBV=(!r.error && r.data && r.data.patch)?''+r.data.patch:''; }catch(e){ DBV=''; } }
+  return !!DBV && DBV>=min;
+}
 /* ---- dopo il vincolo: rinnovi calcolati, disdetta (tabella rinnovi, patch 3n) ---- */
 var RIN={}, RIN_OK=null;
 async function loadRinnovi(){
   if(!(sbConnected&&SB)) return;
   try{ var r=await SB.from('rinnovi').select('*');
     if(r.error){ RIN_OK=false; return; } RIN_OK=true; RIN={}; (r.data||[]).forEach(function(x){ RIN[x.doc_id]=x; }); }catch(e){ RIN_OK=false; }
+  if(RIN_OK) SF_L3P=await dbPatch('3p');
 }
 /* data di fine: la prima scadenza (del vincolo o di un rinnovo) che cade almeno «preavviso» giorni dopo la disdetta.
    Le date si contano dall'inizio, come Stripe: mesi di calendario, ultimo giorno del mese se manca.
    È il primo giorno non più coperto: l'ultimo giorno del contratto è il giorno prima. */
-function sfFine(inizio,vin,cad,preavviso,richiesta){
+function sfFine(inizio,vin,cad,preavviso,richiesta,canoni){
   if(!isoOk(inizio) || !isoOk(richiesta)) return '';
-  var minimo=isoAdd(richiesta,+preavviso||0);
-  for(var k=0;k<600;k++){ var b=isoAddMonths(inizio,vin+k*cad); if(b>=minimo) return b; }
-  return '';
+  var minimo=isoAdd(richiesta,+preavviso||0), f='';
+  for(var k=0;k<600;k++){ var b=isoAddMonths(inizio,vin+k*cad); if(b>=minimo){ f=b; break; } }
+  /* v4.38 (art. 4): disdetta arrivata fra l'avviso di un adeguamento ISTAT e la sua decorrenza: il contratto finisce alla
+     decorrenza, senza preavviso, e il canone nuovo non si applica */
+  (canoni||[]).forEach(function(e){ var av=(''+(e.avviso_il||'')).slice(0,10); if(isoOk(av) && av<=richiesta && richiesta<=e.dal && (!f || e.dal<f)) f=e.dal; });
+  return f;
 }
 function sfCont(v){ var x=v.x; return !!(x && x.piano && x.piano.modello==='continuo' && x.stato!=='annullato'); }
 /* inizio del contratto: Stripe = primo pagamento (ancora dell'abbonamento); altrimenti la data della prima scadenza del piano */
@@ -23024,13 +23141,14 @@ function sfInfo(v){
   else inizio=(s0[0] && isoOk(s0[0].date))?s0[0].date:(''+(v.r.data||'')).slice(0,10);
   var rin=RIN[v.r.id]||null, fine=(rin && isoOk(rin.fine))?rin.fine:'';
   return {cad:cad, cv:cv, vin:vin, n:vin/cv, inizio:inizio, vincFine:isoAddMonths(inizio,vin), fine:fine, rin:rin, preavviso:sfPreavviso(p),
-    canC:(x && x.piano && x.piano.rinnovo && +x.piano.rinnovo.importoC)||(+ab.canC||0), vincC:c.totC, n0:s0.length, x:x};
+    canC:(x && x.piano && x.piano.rinnovo && +x.piano.rinnovo.importoC)||(+ab.canC||0), vincC:c.totC, n0:s0.length, x:x,
+    canoni:sfCanoni(rin), netC:+ab.canNetC||0, speseC:+ab.speseC||0};   /* v4.38: canoni adeguati (ISTAT) */
 }
 /* periodi di rinnovo fino alla disdetta o all'orizzonte (oggi + 12 mesi, sempre almeno il prossimo) */
 function sfRinnovi(R){
   var out=[], lim=isoAddMonths(oggiIso(),SF_ORIZZ);
   for(var k=1;k<=240;k++){ var d=isoAddMonths(R.inizio,R.vin+(k-1)*R.cad);
-    if(R.fine && d>=R.fine) break; if(d>lim && out.length) break; out.push({k:k, date:d, amtC:R.canC}); }
+    if(R.fine && d>=R.fine) break; if(d>lim && out.length) break; out.push({k:k, date:d, amtC:sfCanoneAl(R,d)}); }
   return out;
 }
 /* voce di Incassi con i rinnovi maturati: incVoce (funzione protetta) resta com'è, si corregge qui */
@@ -23112,12 +23230,13 @@ function sfAzioni(v){
   if(!R.fine && sfPuoDisdire(v)) h+='<button type="button" class="tb ghost dark" onclick="sfDisdetta(\''+id+'\')">'+esc(T('Registra disdetta'))+'</button>';
   if(R.fine && isAdmin()) h+='<button type="button" class="tb ghost dark" onclick="sfDisdettaAnnulla(\''+id+'\')">'+esc(T('Annulla disdetta'))+'</button>';
   if(R.fine && R.x && R.rin && !(R.rin.stripe && R.rin.stripe.ok) && isTeam()) h+='<button type="button" class="tb ghost dark" onclick="sfStripeApplica(\''+id+'\')">'+esc(T('Applica su Stripe'))+'</button>';
+  if(SF_L3P) h+=sfIstatHtml(v)+sfSospHtml(v);   /* v4.38 (patch 3p) */
   return h;
 }
 var SF_DIS=null;
 function sfDisPrev(){
   var d=($('sfDisData')||{}).value||'', o=SF_DIS; if(!o) return;
-  var f=sfFine(o.R.inizio,o.R.vin,o.R.cad,o.R.preavviso,d), el=$('sfDisFine');
+  var f=sfFine(o.R.inizio,o.R.vin,o.R.cad,o.R.preavviso,d,o.R.canoni), el=$('sfDisFine');
   if(el) el.innerHTML=f?'<span>Ultimo giorno del contratto:</span> <b class="no-i18n">'+esc(isoFmt(isoAdd(f,-1)))+'</b>. <span>'+(f>o.R.vincFine?'Dopo il vincolo: si rispettano il preavviso di '+o.R.preavviso+' giorni e la fine del periodo.':'È la fine del vincolo minimo.')+'</span>'+(o.R.x?' <span>Su Stripe l\'ultimo addebito è quello del periodo che finisce in quella data.</span>':'')
     :'<span>Indica la data in cui è arrivata la disdetta.</span>';
 }
@@ -23134,7 +23253,7 @@ async function sfDisdetta(id){
   if(!ok){ SF_DIS=null; return; }
   var d=($('sfDisData')||{}).value||'', nota=(($('sfDisNota')||{}).value||'').trim(); SF_DIS=null;
   if(!isoOk(d) || d>oggiIso()){ toast('Data della disdetta non valida'); return; }
-  var fine=sfFine(R.inizio,R.vin,R.cad,R.preavviso,d);
+  var fine=sfFine(R.inizio,R.vin,R.cad,R.preavviso,d,R.canoni);
   var r=await SB.rpc('rinnovo_disdetta',{p_doc:id, p_richiesta:d, p_fine:fine, p_nota:nota});
   if(r.error){ toast(/rinnovo_disdetta|schema cache|function/i.test(r.error.message||'')?'Serve la patch 3n sul database':'Disdetta non registrata: '+r.error.message); return; }
   if(r.data) RIN[id]=r.data;
@@ -23181,10 +23300,206 @@ function sfAbb(v,st){
   else if(!x && (v._rate||[]).some(function(q){ return q.st==='scaduta'; })) k='insoluto';
   else k=R.inizio>oggi?'avvio':(al && isoDiff(oggi,al)<=ASS_SOGLIA)?'rinnovo':'attivo';
   return {v:v, tipo:x?'stripe':'sf', nome:(nomi.join(', ')||'Abbonamento')+' · senza scadenza', dal:R.inizio, al:al||isoAdd(R.vincFine,-1),
-    meseC:Math.round(R.canC/R.cad), canC:R.canC, per:SF_PER_T[R.cad], pagati:+ab.pagati||0, periodi:0, mesi:R.vin, k:k, rate:v._rate,
+    meseC:Math.round(sfCanoneAl(R,oggi)/R.cad), canC:sfCanoneAl(R,oggi), per:SF_PER_T[R.cad], pagati:+ab.pagati||0, periodi:0, mesi:R.vin, k:k, rate:v._rate,
     sf:true, sfq:sfStatoTxt(R), sfp:x?((+ab.pagati||0)+' canoni pagati'):('vincolo '+R.vin+' mesi, poi '+SF_OGNI_T[R.cad])};
 }
 if(typeof ABB_TIPO_T!=='undefined') ABB_TIPO_T.sf='Abbonamento senza scadenza';
+/* ================= v4.38: ADEGUAMENTO ISTAT DEL CANONE E SOSPENSIONE DELL'ASSISTENZA (patch 3p) =================
+   Decisioni del 16/12/2026. ISTAT: a mano, dal primo rinnovo, al massimo una volta l'anno, avviso scritto almeno
+   60 giorni prima (art. 4), aumenti e riduzioni, lo registrano amministratori o autore. Il canone nuovo lo calcola il database
+   (rinnovo_istat): imponibile in vigore × (1 + variazione) al centesimo, più spese di incasso, più IVA per difetto.
+   Sospensione: mai automatica; si propone 30 giorni dopo la scadenza del canone non pagato, si avvisa il cliente, dopo almeno
+   7 giorni la confermano autore E amministratore (se l'autore è amministratore basta lui); riprende da sola al pagamento. */
+var SF_L3P=false, SF_ISTAT_AVV=60, SF_SOSP_GG=30, SF_SOSP_ATTESA=7;
+var SF_SOSP_CANALI={pec:'PEC', email:'Email', raccomandata:'Raccomandata A/R', altro:'Altro'};
+function sfCanoni(rin){
+  return ((rin && Array.isArray(rin.canoni))?rin.canoni:[]).filter(function(e){ return e && isoOk((''+e.dal).slice(0,10)) && +e.importo_c>0; })
+    .map(function(e){ return Object.assign({},e,{dal:(''+e.dal).slice(0,10)}); }).sort(function(a,b){ return a.dal.localeCompare(b.dal); });
+}
+/* canone IVA inclusa in vigore in una data: l'ultimo adeguamento con decorrenza fino a quel giorno, altrimenti quello del documento */
+function sfCanoneAl(R,d){ var c=R.canC; (R.canoni||[]).forEach(function(e){ if(e.dal<=d) c=+e.importo_c; }); return c; }
+function sfPuoIstat(v){ return !!(USER && (isAdmin() || v.r.owner===USER.id)); }
+/* decorrenze possibili: inizio di un periodo di rinnovo, dopo il vincolo, almeno 60 giorni dopo l'avviso, 12 mesi dopo l'ultimo adeguamento */
+function sfIstatDate(R,avviso){
+  var min=isoAdd(avviso,SF_ISTAT_AVV), ult=(R.canoni||[]).slice(-1)[0], out=[];
+  if(ult){ var m=isoAddMonths(ult.dal,12); if(m>min) min=m; }
+  if(R.vincFine>min) min=R.vincFine;
+  for(var k=0;k<600 && out.length<12;k++){ var b=isoAddMonths(R.inizio,R.vin+k*R.cad); if(R.fine && b>=R.fine) break; if(b>=min) out.push(b); }
+  return out;
+}
+/* stesso calcolo del database (rinnovo_istat) */
+function sfIstatCalc(R,perc){
+  var ult=(R.canoni||[]).slice(-1)[0], net=ult?+ult.netto_c:R.netC, sp=ult?+ult.spese_c||0:R.speseC, p100=Math.round(perc*100);
+  var nn=Math.round(net*(10000+p100)/10000);
+  return {net:net, prima:ult?+ult.importo_c:R.canC, nn:nn, sp:sp, nuovo:Math.floor((nn+sp)*122/100)};
+}
+function sfPercLeggi(t){ t=(''+(t||'')).trim().replace(/\s/g,'').replace(',','.'); if(!/^[-+]?\d{1,2}(\.\d{1,2})?$/.test(t)) return null; var n=+t; return (n===0||n<-20||n>20)?null:n; }
+function sfPercTxt(n){ return (n>0?'+':'')+(''+n).replace('.',',')+' %'; }
+function sfIstatHtml(v){
+  var R=v._sf, id=esc(v.r.id), oggi=oggiIso(), h='', fut=(R.canoni||[]).filter(function(e){ return e.dal>oggi; }).slice(-1)[0], cur=(R.canoni||[]).filter(function(e){ return e.dal<=oggi; }).slice(-1)[0];
+  if(cur) h+='<span class="sfstato"><span>'+esc(T('Canone adeguato dal'))+'</span>&nbsp;<span class="no-i18n">'+esc(isoFmt(cur.dal))+' · '+esc(sfPercTxt(+cur.perc))+'</span></span>';
+  if(fut) h+='<span class="sfstato on"><span>'+esc(T('Nuovo canone dal'))+'</span>&nbsp;<span class="no-i18n">'+esc(isoFmt(fut.dal))+' · '+eurC(+fut.importo_c)+'</span></span>';
+  if(!sfPuoIstat(v) || R.fine) return h;
+  if(fut) h+='<button type="button" class="tb ghost dark" onclick="sfIstatAnnulla(\''+id+'\')">'+esc(T('Annulla adeguamento'))+'</button>';
+  else h+='<button type="button" class="tb ghost dark" onclick="sfIstat(\''+id+'\')">'+esc(T('Adegua canone (ISTAT)'))+'</button>';
+  return h;
+}
+var SF_IST=null;
+function sfIstatTesto(o,c,dal,perc){
+  var v=o.v, p=v.p||{}, R=o.R, per=SF_PER_T[R.cad], nomi=sfIdx(p).map(function(i){ return ((p.sw[i]||{}).nome||'').trim(); }).filter(Boolean).join(', ')||'Abbonamento';
+  return 'Oggetto: adeguamento ISTAT del canone · contratto '+(v.r.numero||'')+'\n\n'+
+    'Gentile '+(v.r.cliente||'Cliente')+',\n'+
+    'come previsto dall\'art. 4 del contratto '+(v.r.numero||'')+', dal '+isoFmt(dal)+' il canone di '+nomi+' viene aggiornato in base alla variazione dell\'indice ISTAT dei prezzi al consumo per le famiglie di operai e impiegati (FOI), pari a '+sfPercTxt(perc)+'.\n'+
+    'Il canone passa da '+eurC(c.prima)+' a '+eurC(c.nuovo)+' IVA inclusa per '+per+' ('+eurC(c.nn)+' + IVA'+(c.sp>0?', più '+eurC(c.sp)+' + IVA di spese di incasso':'')+').\n'+
+    'Se non intende proseguire, può inviare disdetta entro il '+isoFmt(dal)+' con raccomandata A/R o PEC a '+SF_PEC+': in questo caso il contratto termina il '+isoFmt(isoAdd(dal,-1))+' e il nuovo canone non si applica.\n\n'+
+    'Cordiali saluti\nLotus Pecas Italia';
+}
+function sfIstatPrev(){
+  var o=SF_IST; if(!o) return;
+  var perc=sfPercLeggi(($('sfIstP')||{}).value), av=($('sfIstA')||{}).value||'', sel=$('sfIstD'), err='', ok=$('plOk');
+  if(!isoOk(av) || av>oggiIso()) err=T('Indica il giorno in cui hai inviato l\'avviso al cliente.');
+  var date=isoOk(av)?sfIstatDate(o.R,av):[], cur=sel?sel.value:'';
+  if(sel){ sel.innerHTML=date.map(function(d){ return '<option value="'+d+'"'+(d===cur?' selected':'')+'>'+esc(isoFmt(d))+'</option>'; }).join(''); if(!date.length) sel.innerHTML='<option value="">—</option>'; }
+  var dal=sel&&sel.value||'';
+  if(!err && !dal) err=T('Nessuna decorrenza possibile: il contratto termina prima.');
+  if(!err && perc===null) err=T('Scrivi la variazione FOI in percentuale, da -20 a +20, con al massimo due decimali (es. 1,2).');
+  var box=$('sfIstR'), txt=$('sfIstT');
+  if(err){ if(box) box.innerHTML='<span class="sfmerr">'+esc(err)+'</span>'; if(txt) txt.value=''; if(ok) ok.disabled=true; return; }
+  var c=sfIstatCalc(o.R,perc);
+  if(box) box.innerHTML='<span>'+esc(T('Nuovo canone'))+':</span> <b class="no-i18n">'+eurC(c.nuovo)+'</b> <span class="no-i18n">('+esc(sfPercTxt(perc))+' · '+eurC(c.nn)+' + IVA'+(c.sp>0?' + '+eurC(c.sp)+' + IVA':'')+')</span> · <span>'+esc(T('Decorrenza'))+':</span> <b class="no-i18n">'+esc(isoFmt(dal))+'</b>. '+
+    '<span>'+esc(T('Entro quella data il cliente può disdire: il contratto termina il giorno prima e il canone nuovo non si applica.'))+'</span>';
+  if(txt) txt.value=sfIstatTesto(o,c,dal,perc);
+  if(ok) ok.disabled=false;
+}
+async function sfIstat(id){
+  var v=vocePerId(id); if(!v || !v._sf){ toast('Documento non trovato'); return; }
+  var R=v._sf; if(!sfPuoIstat(v)){ toast(T('L\'adeguamento lo registrano gli amministratori o l\'autore del documento')); return; }
+  if(R.x && !(await sfStripeIstatOk())){ toast(T('Abbonamento su Stripe: l\'adeguamento si registra con l\'aggiornamento di lp-pagamenti (v4.39). Niente registrato.')); return; }
+  SF_IST={v:v, R:R};
+  var p=v.p||{}, dest=((p.cli||{}).pec||'').trim(), mail=((p.cli||{}).email||'').trim();
+  var h='<p class="pltxt"><b class="no-i18n">'+esc(v.r.numero||'')+' · '+esc(v.r.cliente||'')+'</b><span><span>'+esc(T('Canone in vigore'))+':</span> <span class="no-i18n">'+eurC(sfCanoneAl(R,oggiIso()))+' · '+esc(SF_OGNI_T[R.cad])+'</span></span></p>'+
+    '<div class="sfgrid"><label class="sffld"><span>'+esc(T('Variazione FOI (%)'))+'</span><input class="box" id="sfIstP" inputmode="decimal" placeholder="1,2" oninput="sfIstatPrev()"></label>'+
+    '<label class="sffld"><span>'+esc(T('Avviso al cliente inviato il'))+'</span><input class="box" type="date" id="sfIstA" value="'+oggiIso()+'" max="'+oggiIso()+'" oninput="sfIstatPrev()"></label>'+
+    '<label class="sffld"><span>'+esc(T('Decorrenza'))+'</span><select class="box" id="sfIstD" onchange="sfIstatPrev()"></select></label></div>'+
+    '<p class="sfmnote" id="sfIstR"></p>'+
+    '<label class="sffld"><span>'+esc(T('Testo per il cliente'))+(dest?' · <span class="no-i18n">PEC '+esc(dest)+'</span>':mail?' · <span class="no-i18n">'+esc(mail)+'</span>':'')+'</span><textarea class="box no-i18n" id="sfIstT" rows="9" readonly></textarea></label>'+
+    '<div class="sfcopia"><button type="button" class="tb ghost dark" onclick="copiaTesto(($(\'sfIstT\')||{}).value||\'\')">'+esc(T('Copia il testo'))+'</button><small>'+esc(T('Mandalo prima di registrare: la decorrenza conta dal giorno dell\'avviso.'))+'</small></div>';
+  var attesa=plChiedi(h,{titolo:T('Adeguamento ISTAT del canone'), ok:T('Registra adeguamento')}); sfIstatPrev();
+  var ok=await attesa; var okb=$('plOk'); if(okb) okb.disabled=false;
+  var perc=sfPercLeggi(($('sfIstP')||{}).value), av=($('sfIstA')||{}).value||'', dal=($('sfIstD')||{}).value||''; SF_IST=null;
+  if(!ok) return;
+  if(perc===null || !isoOk(av) || !isoOk(dal)){ toast(T('Dati dell\'adeguamento non validi')); return; }
+  var r=await SB.rpc('rinnovo_istat',{p_doc:id, p_dal:dal, p_perc:perc, p_avviso_il:av, p_nota:''});
+  if(r.error){ toast(/rinnovo_istat|schema cache|function/i.test(r.error.message||'')?T('Serve la patch 3p sul database'):T('Adeguamento non registrato')+': '+r.error.message); return; }
+  if(r.data) RIN[id]=r.data;
+  toast(T('Adeguamento registrato')+': '+isoFmt(dal));
+  if(R.x) await sfStripeIstat(id);
+  await loadRinnovi(); renderSezione(); renderPayKpi();
+}
+async function sfIstatAnnulla(id){
+  var v=vocePerId(id); if(!v || !v._sf) return; var R=v._sf, fut=(R.canoni||[]).filter(function(e){ return e.dal>oggiIso(); }).slice(-1)[0]; if(!fut) return;
+  if(R.x && !(await sfStripeIstatOk())){ toast(T('Abbonamento su Stripe: l\'adeguamento si registra con l\'aggiornamento di lp-pagamenti (v4.39). Niente registrato.')); return; }
+  var h='<p class="pltxt"><b class="no-i18n">'+esc(v.r.numero||'')+' · '+esc(v.r.cliente||'')+'</b><span><span>'+esc(T('Nuovo canone dal'))+'</span> <span class="no-i18n">'+esc(isoFmt(fut.dal))+' · '+eurC(+fut.importo_c)+'</span></span></p>'+
+    '<label class="sffld"><span>'+esc(T('Motivo'))+'</span><input class="box" id="sfIstM" maxlength="300" placeholder="'+esc(T('Es. avviso non inviato, variazione sbagliata'))+'"></label>'+
+    '<p class="sfmnote">'+esc(T('Il canone resta quello di prima. Se il cliente ha ricevuto l\'avviso, informalo.'))+'</p>';
+  if(!(await plChiedi(h,{titolo:T('Annulla adeguamento'), ok:T('Annulla adeguamento')}))) return;
+  var r=await SB.rpc('rinnovo_istat_annulla',{p_doc:id, p_dal:fut.dal, p_motivo:(($('sfIstM')||{}).value||'').trim()});
+  if(r.error){ toast(T('Non annullato')+': '+r.error.message); return; }
+  if(r.data) RIN[id]=r.data; toast(T('Adeguamento annullato'));
+  if(R.x) await sfStripeIstat(id);
+  await loadRinnovi(); renderSezione(); renderPayKpi();
+}
+/* Stripe: l'adeguamento si porta su Stripe solo con lp-pagamenti che risponde istat:true (previsto per la v4.39: fasi della
+   subscription schedule dal periodo della decorrenza). Fino ad allora sui contratti Stripe l'adeguamento non si registra. */
+var STRIPE_ISTAT_OK=null;
+async function sfStripeIstatOk(){
+  if(STRIPE_ISTAT_OK===true) return true;
+  try{ var r=await SB.functions.invoke('lp-pagamenti',{body:{azione:'stato'}}); STRIPE_ISTAT_OK=!!(r && !r.error && r.data && r.data.istat); }catch(e){ STRIPE_ISTAT_OK=false; }
+  return STRIPE_ISTAT_OK;
+}
+async function sfStripeIstat(id){
+  var e='', r=null;
+  try{ r=await SB.functions.invoke('lp-pagamenti',{body:{azione:'istat', doc:id}}); if(r.error) e=r.error.message||'errore'; else if(r.data && r.data.error) e=r.data.error; }catch(x){ e=x.message||String(x); }
+  if(e){ toast(T('Stripe non aggiornato')+' ('+e+')'); return false; }
+  toast(T('Prezzo aggiornato anche su Stripe')); return true;
+}
+
+/* ---- sospensione dell'assistenza ---- */
+/* primo canone non pagato (Stripe: insoluto; altri metodi: scaduto e non coperto dagli incassi) */
+function sfInsoluto(v){
+  var L=(v._rate||[]).filter(function(q){ return (q.st==='insoluta'||q.st==='scaduta') && q.resC>0; }), q=L[0]; if(!q) return null;
+  var gg=isoDiff(q.date,oggiIso()); return {q:q, gg:gg, ok:gg>=SF_SOSP_GG, dal:isoAdd(q.date,SF_SOSP_GG)};
+}
+function sfSospDi(id){ var o=RIN[id]&&RIN[id].sospensione; return o && o.stato==='attiva' ? o : null; }
+function sfSospHtml(v){
+  var R=v._sf, o=R.rin&&R.rin.sospensione, st=o&&o.stato, id=esc(v.r.id), puo=sfPuoDisdire(v), oggi=oggiIso(), h='';
+  if(st==='attiva'){
+    h+='<span class="sfstato ko"><span>'+esc(T('Assistenza sospesa dal'))+'</span>&nbsp;<span class="no-i18n">'+esc(isoFmt(o.dal))+'</span></span>';
+    if(isAdmin()) h+='<button type="button" class="tb ghost dark" onclick="sfSospAnnulla(\''+id+'\')">'+esc(T('Riprendi assistenza'))+'</button>';
+  } else if(st==='richiesta'){
+    var c=o.conferme||{}, serveAdmin=!c.admin, io=USER&&v.r.owner===USER.id;
+    h+='<span class="sfstato on">'+esc(T(serveAdmin?'Sospensione da confermare: serve un amministratore':'Sospensione da confermare: serve l\'autore del documento'))+'</span>';
+    if((serveAdmin && isAdmin()) || (!serveAdmin && io)) h+='<button type="button" class="tb ghost dark" onclick="sfSospPasso(\''+id+'\',\'conferma\')">'+esc(T('Conferma la sospensione'))+'</button>';
+    if(puo) h+='<button type="button" class="tb ghost dark" onclick="sfSospAnnulla(\''+id+'\')">'+esc(T('Annulla la sospensione'))+'</button>';
+  } else if(st==='avviso'){
+    var da=isoAdd((''+o.avviso_il).slice(0,10),SF_SOSP_ATTESA);
+    h+='<span class="sfstato on"><span>'+esc(T('Cliente avvisato il'))+'</span>&nbsp;<span class="no-i18n">'+esc(isoFmt((''+o.avviso_il).slice(0,10)))+'</span>'+(oggi<da?' · <span>'+esc(T('sospendibile dal'))+'</span>&nbsp;<span class="no-i18n">'+esc(isoFmt(da))+'</span>':'')+'</span>';
+    if(puo && oggi>=da) h+='<button type="button" class="tb ghost dark" onclick="sfSospPasso(\''+id+'\',\'richiedi\')">'+esc(T('Sospendi assistenza'))+'</button>';
+    if(puo) h+='<button type="button" class="tb ghost dark" onclick="sfSospAnnulla(\''+id+'\')">'+esc(T('Annulla la sospensione'))+'</button>';
+  } else if(puo){
+    var ins=sfInsoluto(v);
+    if(ins && ins.ok) h+='<button type="button" class="tb ghost dark" onclick="sfSospAvviso(\''+id+'\')">'+esc(T('Sospendi assistenza'))+'</button>';
+  }
+  return h;
+}
+function sfSospTesto(v,q){
+  return 'Oggetto: canone non pagato · contratto '+(v.r.numero||'')+'\n\n'+
+    'Gentile '+(v.r.cliente||'Cliente')+',\n'+
+    'non risulta ancora pagato il canone di '+eurC(q.resC)+' scaduto il '+isoFmt(q.date)+' ('+q.label+').\n'+
+    'La invitiamo a saldarlo entro 7 giorni da questa comunicazione. In mancanza del pagamento l\'assistenza verrà sospesa fino alla regolarizzazione e riprenderà appena il pagamento sarà registrato.\n'+
+    'Se ha già provveduto, ci scusi e ci invii gli estremi del pagamento.\n\n'+
+    'Cordiali saluti\nLotus Pecas Italia';
+}
+async function sfSospAvviso(id){
+  var v=vocePerId(id); if(!v || !v._sf) return; var ins=sfInsoluto(v); if(!ins || !ins.ok){ toast(T('Nessun canone non pagato da almeno 30 giorni')); return; }
+  var p=v.p||{}, dest=((p.cli||{}).pec||'').trim(), mail=((p.cli||{}).email||'').trim(), q=ins.q;
+  var h='<p class="pltxt"><b class="no-i18n">'+esc(v.r.numero||'')+' · '+esc(v.r.cliente||'')+'</b><span><span>'+esc(T('Canone non pagato'))+':</span> <span class="no-i18n">'+esc(q.label)+' · '+esc(isoFmt(q.date))+' · '+eurC(q.resC)+'</span></span></p>'+
+    '<p class="sfmnote">'+esc(T('Prima si avvisa il cliente. Dopo almeno 7 giorni la sospensione la confermano l\'autore del documento e un amministratore. Riprende da sola quando il canone risulta pagato. Su Stripe non cambia nulla.'))+'</p>'+
+    '<div class="sfgrid"><label class="sffld"><span>'+esc(T('Canale'))+'</span><select class="box" id="sfSoC">'+Object.keys(SF_SOSP_CANALI).map(function(k){ return '<option value="'+k+'"'+(k===(dest?'pec':'email')?' selected':'')+'>'+esc(T(SF_SOSP_CANALI[k]))+'</option>'; }).join('')+'</select></label>'+
+    '<label class="sffld"><span>'+esc(T('Avviso inviato il'))+'</span><input class="box" type="date" id="sfSoI" value="'+oggiIso()+'" max="'+oggiIso()+'"></label></div>'+
+    '<label class="sffld"><span>'+esc(T('Testo per il cliente'))+(dest?' · <span class="no-i18n">PEC '+esc(dest)+'</span>':mail?' · <span class="no-i18n">'+esc(mail)+'</span>':'')+'</span><textarea class="box no-i18n" id="sfSoT" rows="8" readonly>'+esc(sfSospTesto(v,q))+'</textarea></label>'+
+    '<div class="sfcopia"><button type="button" class="tb ghost dark" onclick="copiaTesto(($(\'sfSoT\')||{}).value||\'\')">'+esc(T('Copia il testo'))+'</button><small>'+esc(T('Mandalo prima di registrare l\'avviso.'))+'</small></div>';
+  if(!(await plChiedi(h,{titolo:T('Avviso al cliente prima della sospensione'), ok:T('Registra l\'avviso')}))) return;
+  var pr={quota:q.date, canale:($('sfSoC')||{}).value||'pec', il:($('sfSoI')||{}).value||oggiIso(), importo_c:q.resC};
+  if(!v.x) pr.copre_c=q.copC;
+  var r=await SB.rpc('rinnovo_sospensione',{p_doc:id, p_azione:'avviso', p:pr});
+  if(r.error){ toast(T('Avviso non registrato')+': '+r.error.message); return; }
+  if(r.data) RIN[id]=r.data; toast(T('Avviso registrato: la sospensione si può confermare dopo 7 giorni'));
+  await loadRinnovi(); renderSezione();
+}
+async function sfSospPasso(id,azione){
+  var v=vocePerId(id); if(!v || !v._sf) return; var o=(v._sf.rin||{}).sospensione||{};
+  var serve=(isAdmin() && USER && v.r.owner===USER.id) ? T('Sei autore e amministratore: la sospensione parte subito.')
+          : azione==='conferma' ? T('Con la tua conferma la sospensione parte subito.') : T(isAdmin()?'Serve anche la conferma dell\'autore del documento.':'Serve anche la conferma di un amministratore.');
+  var h='<p class="pltxt"><b class="no-i18n">'+esc(v.r.numero||'')+' · '+esc(v.r.cliente||'')+'</b><span><span>'+esc(T('Canone non pagato'))+':</span> <span class="no-i18n">'+esc(isoFmt((''+o.quota).slice(0,10)))+(o.importo_c?' · '+eurC(+o.importo_c):'')+'</span></span></p>'+
+    '<p class="sfmnote">'+esc(T('Anagrafica, Area Cliente e scheda del tecnico mostreranno «Assistenza sospesa». Riprende da sola quando il canone risulta pagato.'))+' '+esc(serve)+'</p>';
+  if(!(await plChiedi(h,{titolo:T('Sospendi assistenza'), ok:T(azione==='conferma'?'Conferma la sospensione':'Sospendi assistenza')}))) return;
+  var r=await SB.rpc('rinnovo_sospensione',{p_doc:id, p_azione:azione, p:{}});
+  if(r.error){ toast(T('Non registrata')+': '+r.error.message); return; }
+  if(r.data) RIN[id]=r.data;
+  toast(T(r.data && r.data.sospensione && r.data.sospensione.stato==='attiva'?'Assistenza sospesa':'Richiesta registrata: serve la seconda conferma'));
+  await loadRinnovi(); renderSezione();
+}
+async function sfSospAnnulla(id){
+  var v=vocePerId(id); if(!v || !v._sf) return; var o=(v._sf.rin||{}).sospensione||{}, att=o.stato==='attiva';
+  var h='<p class="pltxt"><b class="no-i18n">'+esc(v.r.numero||'')+' · '+esc(v.r.cliente||'')+'</b></p>'+
+    '<label class="sffld"><span>'+esc(T('Motivo'))+'</span><input class="box" id="sfSoM" maxlength="300" placeholder="'+esc(T('Es. accordo con il cliente, pagamento in arrivo'))+'"></label>';
+  if(!(await plChiedi(h,{titolo:T(att?'Riprendi assistenza':'Annulla la sospensione'), ok:T(att?'Riprendi assistenza':'Annulla la sospensione')}))) return;
+  var r=await SB.rpc('rinnovo_sospensione',{p_doc:id, p_azione:'annulla', p:{motivo:(($('sfSoM')||{}).value||'').trim()}});
+  if(r.error){ toast(T('Non registrato')+': '+r.error.message); return; }
+  if(r.data) RIN[id]=r.data; toast(T(att?'Assistenza ripresa':'Sospensione annullata'));
+  await loadRinnovi(); renderSezione();
+}
 /* testo del messaggio con il link (WhatsApp, email) */
 function sfLinkTesto(pz,b){
   var r0=(pz.ricorrenti||[])[0]||{}, r=pz.rinnovo||{};
@@ -23318,7 +23633,7 @@ async function sfIncLink(v,o){
   I18N_FRAG=null;
 })();
 
-var APP_VERSION='v4.37.0';
+var APP_VERSION='v4.38.0';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
@@ -23842,12 +24157,12 @@ function renderClienti(){
   var base=CLI.rows.filter(function(c){ return cliTipoOf(c)===CLI.tab && cliMatch(c,q) && (CLI.tab!=='finale' || cliDiMatch(c)); });
   /* stato dell'assistenza: si calcola una volta per scheda */
   var ST={}; base.forEach(function(c){ ST[c.id]=statoAssistenza(c); });
-  ['','attiva','scadenza','scaduta','nessuna'].forEach(function(f){ setText('assn_'+f, base.filter(function(c){ return !f || ST[c.id].k===f || (f==='nessuna'&&ST[c.id].k==='firma'); }).length); });
+  ['','attiva','scadenza','scaduta','nessuna'].forEach(function(f){ setText('assn_'+f, base.filter(function(c){ return !f || ST[c.id].k===f || (f==='nessuna'&&ST[c.id].k==='firma') || (f==='attiva'&&ST[c.id].k==='sospesa'); }).length); });
   $('assTools').classList.toggle('hide',CLI.tab!=='finale');
   setText('cliThDoc', CLI.tab==='partner'?'Offerte create':'Doc.');
   var oa=$('cliOffAll'), nAll=offertePartner('*').length; if(oa){ oa.classList.toggle('hide',!(CLI.tab==='partner' && isTeam())); setText('cliOffAllN',nAll); oa.disabled=!nAll; }
   var af=CLI.tab==='finale'?(CLI.ass||''):'';
-  var rows=base.filter(function(c){ return !af || ST[c.id].k===af || (af==='nessuna'&&ST[c.id].k==='firma'); });
+  var rows=base.filter(function(c){ return !af || ST[c.id].k===af || (af==='nessuna'&&ST[c.id].k==='firma') || (af==='attiva'&&ST[c.id].k==='sospesa'); });
   if(af==='scadenza'||af==='attiva') rows.sort(function(a,b){ return ST[a.id].c.al.localeCompare(ST[b.id].c.al); });
   if(af==='scaduta') rows.sort(function(a,b){ return ST[b.id].c.al.localeCompare(ST[a.id].c.al); });
   var nP=CLI.rows.length-nF;
@@ -23925,7 +24240,7 @@ function coperture(c){
       var mesi=parseInt(r.mesi,10); if(!(mesi>0)) mesi=nol>0?nol:12;
       var firmato=rec.status==='firmato', dal=firmato?dataFirmaDoc(rec):'';
       out.push({pacchetto:r.nome.trim(), dal:dal, al:dal?sfAl(rec,r,isoAdd(isoAddMonths(dal,mesi),-1)):'', mesi:mesi,
-        fonte:'doc', doc:rec.id, numero:rec.numero, inFirma:!firmato});
+        fonte:'doc', doc:rec.id, numero:rec.numero, inFirma:!firmato, sosp:firmato?sfSospDi(rec.id):null});   /* v4.38: assistenza sospesa */
     });
   });
   multiList(c.assistenza).forEach(function(a,i){ if(a&&isoOk(a.al)) out.push({pacchetto:a.pacchetto||'Assistenza', dal:a.dal||'', al:a.al, fonte:'manuale', idx:i, note:a.note||'', da:a.da||''}); });
@@ -23934,7 +24249,9 @@ function coperture(c){
 function statoAssistenza(c){ return statoCoperture(coperture(c)); }
 function statoCoperture(cs){
   var oggi=isoToday(), firme=cs.filter(function(x){ return x.inFirma; });
-  var att=cs.filter(function(x){ return !x.inFirma && x.al>=oggi && (!x.dal || x.dal<=oggi); }).sort(function(a,b){ return b.al.localeCompare(a.al); })[0];
+  var attL=cs.filter(function(x){ return !x.inFirma && x.al>=oggi && (!x.dal || x.dal<=oggi); }).sort(function(a,b){ return b.al.localeCompare(a.al); }), att=attL.filter(function(x){ return !x.sosp; })[0];
+  /* v4.38: assistenza sospesa per un canone non pagato (nessun'altra copertura attiva) */
+  if(!att && attL.length) return {k:'sospesa', c:attL[0], sosp:attL[0].sosp, giorni:isoDiff(oggi,attL[0].al), tutte:cs, inFirma:firme[0]};
   var fut=cs.filter(function(x){ return !x.inFirma && x.dal && x.dal>oggi; }).sort(function(a,b){ return a.dal.localeCompare(b.dal); })[0];
   if(att){ var g=isoDiff(oggi,att.al); return {k:(g<=ASS_SOGLIA && !fut)?'scadenza':'attiva', c:att, giorni:g, tutte:cs, inFirma:firme[0], futuro:fut}; }
   var old=cs.filter(function(x){ return !x.inFirma && x.al<oggi; }).sort(function(a,b){ return b.al.localeCompare(a.al); })[0];
@@ -23948,8 +24265,9 @@ function assBadge(st,compact){
   var c=st.c;
   if(st.k==='nessuna') return '<span class="abadge nessuna">Nessuna assistenza</span>';
   if(st.k==='firma') return '<span class="abadge firma">In attivazione</span><small>'+esc(c.pacchetto)+' · '+esc(c.numero||'')+' da firmare</small>';
-  var lab={attiva:'Attiva',scadenza:'In scadenza',scaduta:'Scaduta'}[st.k];
-  var quando = st.k==='scaduta' ? 'scaduta il '+isoFmt(c.al)+' · '+durataTxt(st.giorni)+' fa'
+  var lab={attiva:'Attiva',scadenza:'In scadenza',scaduta:'Scaduta',sospesa:'Sospesa'}[st.k];
+  var quando = st.k==='sospesa' ? 'sospesa dal '+isoFmt((''+st.sosp.dal).slice(0,10))+' · canone del '+isoFmt((''+st.sosp.quota).slice(0,10))+' non pagato'
+             : st.k==='scaduta' ? 'scaduta il '+isoFmt(c.al)+' · '+durataTxt(st.giorni)+' fa'
              : st.daIniziare ? 'dal '+isoFmt(c.dal)
              : c.al===SF_SEMPRE ? 'senza scadenza · fino a disdetta'
              : 'fino al '+isoFmt(c.al)+' · '+(st.giorni===0?'scade oggi':'restano '+durataTxt(st.giorni));
@@ -24508,6 +24826,102 @@ if(UISEL_ON && typeof MutationObserver!=='undefined' && typeof document!=='undef
   };
   for(var k in N){ var a=I18N[k]; if(!a) I18N[k]=N[k]; else { if(a[0]==null) a[0]=N[k][0]; if(a[1]==null) a[1]=N[k][1]; if(a[2]==null) a[2]=N[k][2]; } }
 })();
+/* v4.38: Report (barra, commenti, immagini, traduzione a scelta) — testi in EN, TR, DE */
+(function(){
+  var N={
+    "Aggiungi un link":["Add a link", "Bağlantı ekle", "Link hinzufügen"],
+    "Allega un file (anche immagini)":["Attach a file (images too)", "Dosya ekle (görseller dahil)", "Datei anhängen (auch Bilder)"],
+    "Commenta o chiedi un parere ai colleghi":["Comment or ask colleagues for their opinion", "Yorum yap veya meslektaşlarının görüşünü sor", "Kommentieren oder Kollegen um ihre Meinung bitten"],
+    "Chiudi i commenti":["Close comments", "Yorumları kapat", "Kommentare schließen"],
+    "Apri originale":["Open original", "Orijinali aç", "Original öffnen"],
+    "Traduci in":["Translate into", "Şu dile çevir", "Übersetzen in"],
+    "Traduci in un'altra lingua":["Translate into another language", "Başka bir dile çevir", "In eine andere Sprache übersetzen"],
+    "Traduzione salvata":["Saved translation", "Kayıtlı çeviri", "Gespeicherte Übersetzung"],
+    "Traduzioni salvate":["Saved translations", "Kayıtlı çeviriler", "Gespeicherte Übersetzungen"],
+    "Nascondi la traduzione":["Hide translation", "Çeviriyi gizle", "Übersetzung ausblenden"],
+    "La traduzione funziona su Chrome o Edge per computer.":["Translation works in Chrome or Edge on a computer.", "Çeviri bilgisayarda Chrome veya Edge ile çalışır.", "Die Übersetzung funktioniert in Chrome oder Edge am Computer."],
+    "Qui vedi le traduzioni salvate: le altre funzionano su Chrome o Edge per computer.":["Here you see saved translations: the others work in Chrome or Edge on a computer.", "Burada kayıtlı çevirileri görürsün: diğerleri bilgisayarda Chrome veya Edge ile çalışır.", "Hier siehst du die gespeicherten Übersetzungen: die anderen funktionieren in Chrome oder Edge am Computer."],
+    "Scrivi prima il titolo o la descrizione":["Write the title or the description first", "Önce başlığı veya açıklamayı yaz", "Schreib zuerst den Titel oder die Beschreibung"],
+    "Togli questa traduzione":["Remove this translation", "Bu çeviriyi kaldır", "Diese Übersetzung entfernen"],
+    "Da aggiornare: il testo è cambiato dopo la traduzione.":["Needs updating: the text changed after the translation.", "Güncellenmeli: metin çeviriden sonra değişti.", "Zu aktualisieren: Der Text hat sich nach der Übersetzung geändert."],
+    "Salvata nel report: chi legge la vede anche da telefono.":["Saved in the report: readers see it on their phone too.", "Rapora kaydedildi: okuyanlar telefondan da görür.", "Im Bericht gespeichert: Leser sehen sie auch am Telefon."],
+    "Anteprima: si salverà dopo l'aggiornamento del database.":["Preview: it will be saved after the database update.", "Önizleme: veritabanı güncellemesinden sonra kaydedilecek.", "Vorschau: wird nach dem Datenbank-Update gespeichert."],
+    "Traduzione salvata dall'autore":["Translation saved by the author", "Yazarın kaydettiği çeviri", "Vom Autor gespeicherte Übersetzung"]
+  };
+  for(var k in N){ var a=I18N[k]; if(!a) I18N[k]=N[k]; else { if(a[0]==null) a[0]=N[k][0]; if(a[1]==null) a[1]=N[k][1]; if(a[2]==null) a[2]=N[k][2]; } }
+})();
+/* v4.38: adeguamento ISTAT e sospensione dell'assistenza — testi in EN, TR, DE (i testi per il cliente restano in italiano) */
+(function(){
+  var N={
+    "Canone adeguato dal":["Fee adjusted from", "Ücret şu tarihten itibaren güncellendi", "Gebühr angepasst ab"],
+    "Nuovo canone dal":["New fee from", "Yeni ücret şu tarihten itibaren", "Neue Gebühr ab"],
+    "Annulla adeguamento":["Cancel adjustment", "Güncellemeyi iptal et", "Anpassung stornieren"],
+    "Adegua canone (ISTAT)":["Adjust fee (ISTAT)", "Ücreti güncelle (ISTAT)", "Gebühr anpassen (ISTAT)"],
+    "Indica il giorno in cui hai inviato l'avviso al cliente.":["Enter the day you sent the notice to the customer.", "Müşteriye bildirimi gönderdiğin günü gir.", "Gib den Tag an, an dem du dem Kunden die Mitteilung geschickt hast."],
+    "Nessuna decorrenza possibile: il contratto termina prima.":["No possible start date: the contract ends earlier.", "Olası başlangıç tarihi yok: sözleşme daha önce bitiyor.", "Kein mögliches Startdatum: Der Vertrag endet vorher."],
+    "Scrivi la variazione FOI in percentuale, da -20 a +20, con al massimo due decimali (es. 1,2).":["Enter the FOI change as a percentage, from -20 to +20, with at most two decimals (e.g. 1.2).", "FOI değişimini yüzde olarak gir, -20 ile +20 arası, en fazla iki ondalık (örn. 1,2).", "Gib die FOI-Änderung in Prozent ein, von -20 bis +20, mit höchstens zwei Dezimalstellen (z. B. 1,2)."],
+    "Nuovo canone":["New fee", "Yeni ücret", "Neue Gebühr"],
+    "Decorrenza":["Start date", "Başlangıç tarihi", "Gültig ab"],
+    "Entro quella data il cliente può disdire: il contratto termina il giorno prima e il canone nuovo non si applica.":["Until that date the customer can cancel: the contract ends the day before and the new fee does not apply.", "Bu tarihe kadar müşteri iptal edebilir: sözleşme bir gün önce biter ve yeni ücret uygulanmaz.", "Bis zu diesem Datum kann der Kunde kündigen: Der Vertrag endet am Vortag und die neue Gebühr gilt nicht."],
+    "L'adeguamento lo registrano gli amministratori o l'autore del documento":["The adjustment is recorded by administrators or the document author", "Güncellemeyi yöneticiler veya belgenin yazarı kaydeder", "Die Anpassung erfassen Administratoren oder der Autor des Dokuments"],
+    "Abbonamento su Stripe: l'adeguamento si registra con l'aggiornamento di lp-pagamenti (v4.39). Niente registrato.":["Stripe subscription: the adjustment can be recorded after the lp-pagamenti update (v4.39). Nothing recorded.", "Stripe aboneliği: güncelleme lp-pagamenti güncellemesinden (v4.39) sonra kaydedilebilir. Hiçbir şey kaydedilmedi.", "Stripe-Abonnement: Die Anpassung kann nach dem lp-pagamenti-Update (v4.39) erfasst werden. Nichts gespeichert."],
+    "Canone in vigore":["Current fee", "Geçerli ücret", "Aktuelle Gebühr"],
+    "Variazione FOI (%)":["FOI change (%)", "FOI değişimi (%)", "FOI-Änderung (%)"],
+    "Avviso al cliente inviato il":["Notice sent to the customer on", "Müşteriye bildirim gönderilme tarihi", "Mitteilung an den Kunden gesendet am"],
+    "Testo per il cliente":["Text for the customer", "Müşteri için metin", "Text für den Kunden"],
+    "Copia il testo":["Copy the text", "Metni kopyala", "Text kopieren"],
+    "Mandalo prima di registrare: la decorrenza conta dal giorno dell'avviso.":["Send it before recording: the start date counts from the day of the notice.", "Kaydetmeden önce gönder: başlangıç tarihi bildirim gününden itibaren sayılır.", "Schick ihn vor dem Erfassen: Das Startdatum zählt ab dem Tag der Mitteilung."],
+    "Adeguamento ISTAT del canone":["ISTAT fee adjustment", "ISTAT ücret güncellemesi", "ISTAT-Gebührenanpassung"],
+    "Registra adeguamento":["Record adjustment", "Güncellemeyi kaydet", "Anpassung erfassen"],
+    "Dati dell'adeguamento non validi":["Invalid adjustment data", "Güncelleme verileri geçersiz", "Ungültige Anpassungsdaten"],
+    "Serve la patch 3p sul database":["Database patch 3p is needed", "Veritabanında 3p yaması gerekli", "Datenbank-Patch 3p erforderlich"],
+    "Adeguamento non registrato":["Adjustment not recorded", "Güncelleme kaydedilmedi", "Anpassung nicht erfasst"],
+    "Adeguamento registrato":["Adjustment recorded", "Güncelleme kaydedildi", "Anpassung erfasst"],
+    "Es. avviso non inviato, variazione sbagliata":["E.g. notice not sent, wrong change", "Örn. bildirim gönderilmedi, yanlış değişim", "Z. B. Mitteilung nicht gesendet, falsche Änderung"],
+    "Il canone resta quello di prima. Se il cliente ha ricevuto l'avviso, informalo.":["The fee stays as before. If the customer received the notice, let them know.", "Ücret eskisi gibi kalır. Müşteri bildirimi aldıysa haber ver.", "Die Gebühr bleibt wie zuvor. Hat der Kunde die Mitteilung erhalten, informiere ihn."],
+    "Adeguamento annullato":["Adjustment cancelled", "Güncelleme iptal edildi", "Anpassung storniert"],
+    "Stripe non aggiornato":["Stripe not updated", "Stripe güncellenmedi", "Stripe nicht aktualisiert"],
+    "Prezzo aggiornato anche su Stripe":["Price updated on Stripe too", "Fiyat Stripe'ta da güncellendi", "Preis auch bei Stripe aktualisiert"],
+    "Assistenza sospesa dal":["Support suspended since", "Destek şu tarihten beri askıda", "Support ausgesetzt seit"],
+    "Riprendi assistenza":["Resume support", "Desteği sürdür", "Support fortsetzen"],
+    "Sospensione da confermare: serve un amministratore":["Suspension to confirm: an administrator is needed", "Onaylanacak askıya alma: bir yönetici gerekli", "Aussetzung zu bestätigen: ein Administrator ist nötig"],
+    "Sospensione da confermare: serve l'autore del documento":["Suspension to confirm: the document author is needed", "Onaylanacak askıya alma: belgenin yazarı gerekli", "Aussetzung zu bestätigen: der Autor des Dokuments ist nötig"],
+    "Conferma la sospensione":["Confirm suspension", "Askıya almayı onayla", "Aussetzung bestätigen"],
+    "Annulla la sospensione":["Cancel suspension", "Askıya almayı iptal et", "Aussetzung stornieren"],
+    "Cliente avvisato il":["Customer notified on", "Müşteriye bildirim tarihi", "Kunde benachrichtigt am"],
+    "sospendibile dal":["can be suspended from", "şu tarihten itibaren askıya alınabilir", "aussetzbar ab"],
+    "Sospendi assistenza":["Suspend support", "Desteği askıya al", "Support aussetzen"],
+    "Nessun canone non pagato da almeno 30 giorni":["No fee unpaid for at least 30 days", "En az 30 gündür ödenmemiş ücret yok", "Keine seit mindestens 30 Tagen unbezahlte Gebühr"],
+    "Prima si avvisa il cliente. Dopo almeno 7 giorni la sospensione la confermano l'autore del documento e un amministratore. Riprende da sola quando il canone risulta pagato. Su Stripe non cambia nulla.":["First the customer is notified. After at least 7 days the suspension is confirmed by the document author and an administrator. It resumes by itself when the fee is paid. Nothing changes on Stripe.", "Önce müşteri bilgilendirilir. En az 7 gün sonra askıya almayı belgenin yazarı ve bir yönetici onaylar. Ücret ödendiğinde kendiliğinden devam eder. Stripe'ta hiçbir şey değişmez.", "Zuerst wird der Kunde benachrichtigt. Nach mindestens 7 Tagen bestätigen der Autor des Dokuments und ein Administrator die Aussetzung. Sie endet von selbst, sobald die Gebühr bezahlt ist. Bei Stripe ändert sich nichts."],
+    "Raccomandata A/R":["Registered letter", "İadeli taahhütlü mektup", "Einschreiben mit Rückschein"],
+    "Avviso inviato il":["Notice sent on", "Bildirim gönderilme tarihi", "Mitteilung gesendet am"],
+    "Mandalo prima di registrare l'avviso.":["Send it before recording the notice.", "Bildirimi kaydetmeden önce gönder.", "Schick ihn, bevor du die Mitteilung erfasst."],
+    "Avviso al cliente prima della sospensione":["Notice to the customer before suspension", "Askıya almadan önce müşteriye bildirim", "Mitteilung an den Kunden vor der Aussetzung"],
+    "Registra l'avviso":["Record the notice", "Bildirimi kaydet", "Mitteilung erfassen"],
+    "Avviso non registrato":["Notice not recorded", "Bildirim kaydedilmedi", "Mitteilung nicht erfasst"],
+    "Avviso registrato: la sospensione si può confermare dopo 7 giorni":["Notice recorded: the suspension can be confirmed after 7 days", "Bildirim kaydedildi: askıya alma 7 gün sonra onaylanabilir", "Mitteilung erfasst: Die Aussetzung kann nach 7 Tagen bestätigt werden"],
+    "Sei autore e amministratore: la sospensione parte subito.":["You are author and administrator: the suspension starts right away.", "Hem yazar hem yöneticisin: askıya alma hemen başlar.", "Du bist Autor und Administrator: Die Aussetzung beginnt sofort."],
+    "Con la tua conferma la sospensione parte subito.":["With your confirmation the suspension starts right away.", "Onayınla askıya alma hemen başlar.", "Mit deiner Bestätigung beginnt die Aussetzung sofort."],
+    "Serve anche la conferma dell'autore del documento.":["The document author must confirm too.", "Belgenin yazarının da onayı gerekli.", "Auch der Autor des Dokuments muss bestätigen."],
+    "Serve anche la conferma di un amministratore.":["An administrator must confirm too.", "Bir yöneticinin de onayı gerekli.", "Auch ein Administrator muss bestätigen."],
+    "Anagrafica, Area Cliente e scheda del tecnico mostreranno «Assistenza sospesa». Riprende da sola quando il canone risulta pagato.":["Registry, Customer Area and the technician's page will show “Support suspended”. It resumes by itself when the fee is paid.", "Kayıtlar, Müşteri Alanı ve teknisyen sayfası «Destek askıda» gösterecek. Ücret ödendiğinde kendiliğinden devam eder.", "Stammdaten, Kundenbereich und Techniker-Seite zeigen „Support ausgesetzt“. Er geht von selbst weiter, sobald die Gebühr bezahlt ist."],
+    "Non registrata":["Not recorded", "Kaydedilmedi", "Nicht erfasst"],
+    "Assistenza sospesa":["Support suspended", "Destek askıda", "Support ausgesetzt"],
+    "Richiesta registrata: serve la seconda conferma":["Request recorded: the second confirmation is needed", "Talep kaydedildi: ikinci onay gerekli", "Anfrage erfasst: Die zweite Bestätigung ist nötig"],
+    "Es. accordo con il cliente, pagamento in arrivo":["E.g. agreement with the customer, payment on its way", "Örn. müşteriyle anlaşma, ödeme yolda", "Z. B. Vereinbarung mit dem Kunden, Zahlung unterwegs"],
+    "Non registrato":["Not recorded", "Kaydedilmedi", "Nicht erfasst"],
+    "Assistenza ripresa":["Support resumed", "Destek yeniden başladı", "Support fortgesetzt"],
+    "Sospensione annullata":["Suspension cancelled", "Askıya alma iptal edildi", "Aussetzung storniert"],
+    "Sospesa":["Suspended", "Askıda", "Ausgesetzt"],
+    "Sospensione dell'assistenza":["Support suspension", "Desteğin askıya alınması", "Aussetzung des Supports"],
+    "canone non pagato: chiedi agli amministratori":["unpaid fee: ask the administrators", "ödenmemiş ücret: yöneticilere sor", "unbezahlte Gebühr: frag die Administratoren"],
+    "Motivo":["Reason", "Neden", "Grund"],
+    "Non annullato":["Not cancelled", "İptal edilmedi", "Nicht storniert"]
+  };
+  for(var k in N){ var a=I18N[k]; if(!a) I18N[k]=N[k]; else { if(a[0]==null) a[0]=N[k][0]; if(a[1]==null) a[1]=N[k][1]; if(a[2]==null) a[2]=N[k][2]; } }
+  if(typeof I18N_RX!=='undefined') I18N_RX.push(
+    [/^sospesa dal (\S+) · canone del (\S+) non pagato$/, 'suspended since $1 · fee of $2 unpaid', '$1 tarihinden beri askıda · $2 tarihli ücret ödenmedi', 'ausgesetzt seit $1 · Gebühr vom $2 unbezahlt']);
+})();
 /* ================= v4.37: TESTO FORMATTATO =================
    Editor con grassetto, corsivo, sottolineato, elenco puntato e numerato (contenteditable + barra).
    Si salvano due versioni: il testo semplice (x, testo) per menzioni, Supsis, ricerca e la v4.36; l'HTML ridotto
@@ -24558,11 +24972,13 @@ var RT_IC={b:'<path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z"/
 function rtEditor(html,o){
   o=o||{};
   var b=function(cmd,ic,lab){ return '<button type="button" class="rtb" data-rt="'+cmd+'" aria-label="'+esc(T(lab))+'" title="'+esc(T(lab))+'" aria-pressed="false" onmousedown="event.preventDefault()" onclick="rtCmd(this)">'+tmSvg(RT_IC[ic])+'</button>'; };
-  return '<div class="rtbox'+(o.cls?' '+o.cls:'')+'"><div class="rtbar" role="toolbar" aria-label="'+esc(T('Formattazione del testo'))+'">'+
+  return '<div class="rtbox'+(o.cls?' '+o.cls:'')+(o.dopo?' concm':'')+'"><div class="rtbar" role="toolbar" aria-label="'+esc(T('Formattazione del testo'))+'">'+
     b('bold','b','Grassetto (Ctrl+B)')+b('italic','i','Corsivo (Ctrl+I)')+b('underline','u','Sottolineato (Ctrl+U)')+'<span class="rtsep" aria-hidden="true"></span>'+
-    b('insertUnorderedList','ul','Elenco puntato')+b('insertOrderedList','ol','Elenco numerato')+'</div>'+
+    b('insertUnorderedList','ul','Elenco puntato')+b('insertOrderedList','ol','Elenco numerato')+
+    /* v4.38: link e file nella barra, traduzione a destra; icona dei commenti dentro il riquadro */
+    (o.extra?'<span class="rtsep" aria-hidden="true"></span>'+o.extra:'')+(o.destra?'<span class="rtgrow"></span>'+o.destra:'')+'</div>'+
     '<div class="rted'+(o.edCls?' '+o.edCls:'')+(html?'':' vuoto')+'" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="true"'+(o.mz?' data-mz="1"':'')+(o.id?' id="'+o.id+'"':'')+
-      ' data-ph="'+esc(T(o.ph||''))+'" aria-label="'+esc(T(o.label||o.ph||'Testo'))+'"'+(o.attr||'')+'>'+rtPulisci(html)+'</div></div>';
+      ' data-ph="'+esc(T(o.ph||''))+'" aria-label="'+esc(T(o.label||o.ph||'Testo'))+'"'+(o.attr||'')+'>'+rtPulisci(html)+'</div>'+(o.dopo||'')+'</div>';
 }
 function rtCmd(btn){
   var box=btn.closest('.rtbox'), ed=box&&box.querySelector('.rted'); if(!ed) return;
@@ -24592,7 +25008,7 @@ function rtSelSet(ed,pos){
 /* pulsanti accesi secondo la selezione */
 function rtStato(){
   var s=document.getSelection(), n=s&&s.anchorNode, ed=n&&(n.nodeType===1?n:n.parentElement); ed=ed&&ed.closest?ed.closest('.rted'):null; if(!ed) return;
-  ed.parentNode.querySelectorAll('.rtb').forEach(function(b){ var on=false; try{ on=document.queryCommandState(b.getAttribute('data-rt')); }catch(e){} b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); });
+  ed.parentNode.querySelectorAll('.rtb[data-rt]').forEach(function(b){ var on=false; try{ on=document.queryCommandState(b.getAttribute('data-rt')); }catch(e){} b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); });
 }
 function rtVuoto(ed){ ed.classList.toggle('vuoto',!(ed.textContent||'').trim() && !ed.querySelector('li')); }
 if(typeof document!=='undefined'){
@@ -24673,11 +25089,7 @@ async function spCarica(root){
   var im=[].slice.call((root||document).querySelectorAll('img[data-sp]')); if(!im.length || !SB) return;
   var serve=im.map(function(i){ return i.getAttribute('data-sp'); }).filter(function(p,k,a){ return a.indexOf(p)===k && !(SP_URL[p] && SP_URL[p].at>Date.now()-3000000); });
   if(serve.length){ try{ var r=await SB.storage.from('team').createSignedUrls(serve,3600); (r.data||[]).forEach(function(x){ if(x.signedUrl) SP_URL[x.path]={u:x.signedUrl, at:Date.now()}; }); }catch(e){} }
-  im.forEach(function(i){ var x=SP_URL[i.getAttribute('data-sp')]; if(x && i.getAttribute('src')!==x.u){ i.src=x.u; } else if(!x){ var s=i.closest('.tmlki'); if(s) s.classList.add('vuota'); } });
-}
-function tmFileBtn(a,azione,tolto){
-  return '<span class="tmfch"><button class="tmb ghost" type="button" onclick="tmFileApriPath(\''+esc(a.path)+'\')">'+tmSvg(TM_IC.file)+'<span class="no-i18n">'+esc(a.nome)+' · '+esc(tmPeso(a.size))+'</span></button>'+
-    (tolto?'<button class="tmb ghost ico" type="button" onclick="'+tolto+'" aria-label="'+esc(T('Togli il file'))+'" title="'+esc(T('Togli il file'))+'">'+tmSvg(TM_IC_X)+'</button>':'')+'</span>';
+  im.forEach(function(i){ var x=SP_URL[i.getAttribute('data-sp')]; if(x && i.getAttribute('src')!==x.u){ i.src=x.u; } else if(!x){ var s=i.closest('.tmlki,.tmimgt'); if(s) s.classList.add('vuota'); } });
 }
 async function tmFileApriPath(path){
   try{ var s=await SB.storage.from('team').createSignedUrl(path,600); if(s.error||!s.data) throw (s.error||new Error('file non trovato')); window.open(s.data.signedUrl,'_blank','noopener'); }
@@ -24716,7 +25128,7 @@ function tmcEdInput(ed){
   var c=tmcLista(ed.getAttribute('data-c'))[+ed.getAttribute('data-i')]; if(!c) return;
   var h=rtPulisci(ed.innerHTML); c.xh=h; c.x=rtTesto(h); if(!c.xh) delete c.xh;
   var m=mzIds(c.x); if(m.join()!==(c.m||[]).join()){ c.m=m; TMR.mz=true; var box=ed.closest('.tmcap').querySelector('.tmcapm'); if(box) box.outerHTML=tmcMenzHtml(c); }
-  tmrSporca();
+  tmrSporca(); if(c.tr) trAggiornaPresto(ed.getAttribute('data-c'),+ed.getAttribute('data-i'));
 }
 document.addEventListener('input',function(e){ var ed=e.target&&e.target.closest?e.target.closest('#tmrBody .rted.tmcaped'):null; if(ed) tmcEdInput(ed); });
 
@@ -24728,11 +25140,12 @@ function thEtichetta(a){ return a==='report'?'Commenti':'Risposte'; }
 /* blocco della conversazione sotto un elemento: pulsante con il numero e, se aperto, elenco e risposta */
 function thHtml(a,r,o){
   o=o||{}; if(!TM.l3 || !TM.l3o || !r) return '';
-  var s=thStato(a,r), n=s.righe?s.righe.filter(function(x){ return !x.eliminato; }).length:((TH_N[a]||{})[r]||0), k=thKey(a,r);
-  var h='<div class="tmth'+(s.aperto?' open':'')+'" data-th="'+esc(k)+'"><button class="tmb ghost tmthb" type="button" aria-expanded="'+s.aperto+'" onclick="thApri(\''+esc(a)+'\',\''+esc(r)+'\')">'+
-    tmSvg('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.2-4.6A8 8 0 1 1 21 12z"/>')+'<span>'+esc(T(thEtichetta(a)))+'</span>'+(n?'<span class="tmn no-i18n">'+n+'</span>':'')+tmSvg(s.aperto?'<path d="m6 15 6-6 6 6"/>':TM_IC_GIU)+'</button>';
+  var s=thStato(a,r), n=thN(a,r), k=thKey(a,r);
+  /* v4.38: con o.icona il pulsante è l'icona dentro il riquadro del testo (thIcona); qui resta solo la conversazione aperta */
+  var h='<div class="tmth'+(s.aperto?' open':'')+(o.icona?' tmth-i':'')+'" data-th="'+esc(k)+'"'+(o.icona?' data-thm="i"':'')+'>'+(o.icona?'':'<button class="tmb ghost tmthb" type="button" aria-expanded="'+s.aperto+'" onclick="thApri(\''+esc(a)+'\',\''+esc(r)+'\')">'+
+    tmSvg(TH_IC)+'<span>'+esc(T(thEtichetta(a)))+'</span>'+(n?'<span class="tmn no-i18n">'+n+'</span>':'')+tmSvg(s.aperto?'<path d="m6 15 6-6 6 6"/>':TM_IC_GIU)+'</button>');
   if(s.aperto){
-    h+='<div class="tmthc">';
+    h+='<div class="tmthc">'+(o.icona?'<div class="tmthh"><b>'+esc(T(thEtichetta(a)))+'</b>'+(n?'<span class="tmn no-i18n">'+n+'</span>':'')+'<span class="tmgrow"></span><button class="tmb ghost ico" type="button" onclick="thApri(\''+esc(a)+'\',\''+esc(r)+'\')" aria-label="'+esc(T('Chiudi i commenti'))+'" title="'+esc(T('Chiudi i commenti'))+'">'+tmSvg(TM_IC_X)+'</button></div>':'');
     if(s.carico && !s.righe) h+='<div class="tmthv">'+esc(T('Caricamento…'))+'</div>';
     else if(s.err) h+='<div class="tmthv">'+esc(s.err)+'</div>';
     else { var L=s.righe||[]; if(!L.length) h+='<div class="tmthv">'+esc(T(a==='report'?'Ancora nessun commento: scrivi il primo.':'Ancora nessuna risposta: scrivi la prima.'))+'</div>';
@@ -24784,10 +25197,11 @@ function thRender(a,r){
   if(r===undefined){ var p=a.split('|'); a=p[0]; r=p.slice(1).join('|'); }
   [].slice.call(document.querySelectorAll(thSel(thKey(a,r)))).forEach(function(el){
     var ed=el.querySelector('.tmthn .rted'), bozza=ed?ed.innerHTML:'';
-    var t=document.createElement('template'); t.innerHTML=thHtml(a,r); var nuovo=t.content.firstElementChild; el.replaceWith(nuovo);
+    var t=document.createElement('template'); t.innerHTML=thHtml(a,r,{icona:el.getAttribute('data-thm')==='i'}); var nuovo=t.content.firstElementChild; el.replaceWith(nuovo);
     var ed2=nuovo.querySelector('.tmthn .rted'); if(ed2 && bozza){ ed2.innerHTML=bozza; rtVuoto(ed2); }
     spCarica(nuovo); trAuto(nuovo);
   });
+  thIconeAgg(a,r);
 }
 async function thApri(a,r){
   var s=thStato(a,r); s.aperto=!s.aperto; thRender(a,r);
@@ -24908,8 +25322,7 @@ function trLingua(){ return (typeof LANG==='string' && /^(it|en|tr|de)$/.test(LA
 var TR_NOMI={it:['italiano','Italian','İtalyanca','Italienisch'], en:['inglese','English','İngilizce','Englisch'], tr:['turco','Turkish','Türkçe','Türkisch'], de:['tedesco','German','Almanca','Deutsch'],
   fr:['francese','French','Fransızca','Französisch'], es:['spagnolo','Spanish','İspanyolca','Spanisch']};
 function trNomeLingua(l){ var x=TR_NOMI[l]; if(!x) return l; var ix=['it','en','tr','de'].indexOf(trLingua()); return x[ix<0?0:ix]; }
-function trBottone(){ return '<button class="tmb ghost tmtrb" type="button" onclick="trBlocco(this)" title="'+esc(T(trOk()?'Traduci nella lingua dell\'app':'La traduzione funziona su Chrome o Edge per computer'))+'">'+
-  tmSvg('<path d="M4 5h9M8.5 3v2M6 5c1 3 3 5.5 6 7M11 5c-1 3.5-3.5 6.5-7 8M13 21l4.5-10 4.5 10M14.5 17.5h6"/>')+'<span>'+esc(T('Traduci'))+'</span></button>'; }
+function trBottone(){ return trMenuBtn(); }   /* v4.38: lingua a scelta */
 async function trRileva(t){
   try{ if(!('LanguageDetector' in self)) return null; if(!TR.det) TR.det=await LanguageDetector.create();
     var r=await TR.det.detect(t.slice(0,800)); var b=(r||[]).filter(function(x){ return /^(it|en|tr|de|fr|es)$/.test(x.detectedLanguage); })[0]; return b&&b.confidence>0.4?b.detectedLanguage:null; }catch(e){ return null; }
@@ -24920,58 +25333,185 @@ async function trTraduttore(da,a){
   TR.tr[k]=await Translator.create(o); return TR.tr[k];
 }
 /* traduce i nodi di testo del blocco (la formattazione resta); le menzioni (.mzt) no */
-async function trNodo(el,a){
+async function trNodo(el,a,forza){
   var testi=[], tw=document.createTreeWalker(el,4,{acceptNode:function(n){ return n.nodeValue.trim() && !(n.parentElement&&n.parentElement.closest('.mzt'))?1:3; }}), n;
   while((n=tw.nextNode())) testi.push(n);
-  var tutto=testi.map(function(x){ return x.nodeValue; }).join(' '), da=await trRileva(tutto)||'it';
+  var tutto=testi.map(function(x){ return x.nodeValue; }).join(' '), da=forza||await trRileva(tutto)||'it';
   if(da===a) return {stessa:true, da:da};
   var t=await trTraduttore(da,a);
   for(var i=0;i<testi.length;i++){ var v=testi[i].nodeValue, ck=da+'>'+a+'|'+v; if(!TR.cache[ck]){ var lead=v.match(/^\s*/)[0], trail=v.match(/\s*$/)[0]; TR.cache[ck]=lead+(await t.translate(v.trim()))+trail; } testi[i].nodeValue=TR.cache[ck]; }
   return {da:da};
 }
-/* pulsante «Traduci» di un blocco: cerca il blocco [data-trad] vicino */
-async function trBlocco(btn){
-  var host=btn.closest('.tmcm,.tmcap,.tmrow,.tmtrhost'), el=host&&host.querySelector('[data-trad]'); if(!el) return;
-  if(!trOk()){ toast(T('La traduzione funziona su Chrome o Edge per computer (versione 138 o successiva).')); return; }
-  if(el.hasAttribute('data-orig')){ el.innerHTML=el.getAttribute('data-orig'); el.removeAttribute('data-orig'); btn.querySelector('span').textContent=T('Traduci'); trNota(host,''); return; }
-  await trSu(el,btn,host);
-}
-async function trSu(el,btn,host){
-  var a=trLingua(), orig=el.innerHTML;
-  if(btn){ btn.disabled=true; btn.querySelector('span').textContent=T('Traduzione…'); }
-  try{ var r=await trNodo(el,a);
-    if(r.stessa){ if(btn) btn.querySelector('span').textContent=T('Traduci'); if(btn) trNota(host,T('Il testo è già in')+' '+(trNomeLingua(a))+'.'); return; }
-    el.setAttribute('data-orig',orig); if(btn) btn.querySelector('span').textContent=T('Mostra originale');
-    trNota(host,T('Tradotto da')+' '+(trNomeLingua(r.da))+' '+T('con il traduttore di Chrome'));
-  }catch(e){ el.innerHTML=orig; if(btn) btn.querySelector('span').textContent=T('Traduci');
-    toast(T('Traduzione non riuscita')+': '+((e&&e.message)||e)); }
-  finally{ if(btn) btn.disabled=false; }
-}
 function trNota(host,t){ if(!host) return; var n=host.querySelector(':scope .tmtrn'); if(!t){ if(n) n.remove(); return; }
   if(!n){ n=document.createElement('div'); n.className='tmtrn'; var b=host.querySelector('[data-trad]'); if(b) b.after(n); else return; } n.textContent=t; }
-/* traduzione sotto l'editor (testi propri): non tocca quello che si sta scrivendo */
-async function trSotto(btn){
-  var card=btn.closest('.tmcap'), ed=card&&card.querySelector('.rted'), box=card&&card.querySelector('.tmtrs'); if(!ed||!box) return;
-  if(!trOk()){ toast(T('La traduzione funziona su Chrome o Edge per computer (versione 138 o successiva).')); return; }
-  if(!box.classList.contains('hide')){ box.classList.add('hide'); btn.querySelector('span').textContent=T('Traduci'); return; }
-  box.innerHTML='<div class="rtv no-i18n">'+rtVista(rtPulisci(ed.innerHTML))+'</div>'; box.classList.remove('hide');
-  var v=box.querySelector('.rtv'); btn.disabled=true; btn.querySelector('span').textContent=T('Traduzione…');
-  try{ var r=await trNodo(v,trLingua()); box.insertAdjacentHTML('afterbegin','<small>'+esc(r.stessa?T('Il testo è già in')+' '+(trNomeLingua(trLingua()))+'.':T('Anteprima in')+' '+(trNomeLingua(trLingua()))+' · '+T('Tradotto da')+' '+(trNomeLingua(r.da)))+'</small>');
-    btn.querySelector('span').textContent=T('Nascondi traduzione'); }
-  catch(e){ box.classList.add('hide'); btn.querySelector('span').textContent=T('Traduci'); toast(T('Traduzione non riuscita')+': '+((e&&e.message)||e)); }
-  finally{ btn.disabled=false; }
-}
 /* cambio di lingua dall'alto: i testi in sola lettura si traducono da soli (se il traduttore c'è) */
 async function trAuto(root){
-  if(!trOk() || trLingua()==='it' && !TR.auto) return;
+  var a=trLingua(); if(a==='it' && !TR.auto) return;
   var L=[].slice.call((root||document).querySelectorAll('[data-trad]:not([data-orig])')).filter(function(el){ return el.offsetParent!==null; }).slice(0,60);
-  for(var i=0;i<L.length;i++){ var host=L[i].closest('.tmcm,.tmcap,.tmrow,.tmtrhost'), btn=host&&host.querySelector('.tmtrb'); try{ await trSu(L[i],btn,host); }catch(e){} }
+  for(var i=0;i<L.length;i++){ var host=L[i].closest('.tmcm,.tmcap,.tmrow,.tmtrhost'); if(!host || host.getAttribute('data-trl')) continue;
+    if(!trOk() && !trFresca(TRS[host.getAttribute('data-cid')||''],a)) continue;
+    try{ await trMostra(host,a,host.querySelector('.tmtrb'),true); }catch(e){} }
 }
 function trDopoLingua(){
   TR.auto=true;
   /* i blocchi già tradotti tornano originali e si ritraducono nella lingua nuova */
-  document.querySelectorAll('[data-trad][data-orig]').forEach(function(el){ el.innerHTML=el.getAttribute('data-orig'); el.removeAttribute('data-orig'); var h=el.closest('.tmcm,.tmcap,.tmrow,.tmtrhost'); if(h){ trNota(h,''); var b=h.querySelector('.tmtrb span'); if(b) b.textContent=T('Traduci'); } });
+  document.querySelectorAll('[data-trl]').forEach(function(h){ trOriginale(h); });
   trAuto(document);
+}
+
+/* ================= v4.38: REPORT — Link e File nella barra, icona dei commenti nel riquadro, anteprima delle immagini,
+   traduzione con lingua a scelta (English, Türkçe, Deutsch, Italiano) salvata nell'attività =================
+   Richieste del 16/12 dopo il primo uso della v4.37. La traduzione la fa il traduttore di Chrome sul computer
+   di chi la chiede; nell'attività si salva il risultato (campo tr, patch 3p), così chi legge la vede anche da telefono.
+   Una traduzione vale finché titolo e descrizione non cambiano (impronta h); se cambiano si rifà da sola. */
+var TM_IC_LINK='<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>';
+var TH_IC='<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.2-4.6A8 8 0 1 1 21 12z"/>';
+var TR_IC='<path d="M4 5h9M8.5 3v2M6 5c1 3 3 5.5 6 7M11 5c-1 3.5-3.5 6.5-7 8M13 21l4.5-10 4.5 10M14.5 17.5h6"/>';
+/* pulsante a icona nella barra del testo (non tocca la selezione) */
+function rtTb(ic,lab,fn){ return '<button type="button" class="rtb rtx" aria-label="'+esc(T(lab))+'" title="'+esc(T(lab))+'" onmousedown="event.preventDefault()" onclick="'+fn+'">'+tmSvg(ic)+'</button>'; }
+
+/* ---- commenti: icona in fondo al riquadro del testo. Pulsa per invitare i colleghi a commentare (ferma se il sistema chiede meno animazioni) ---- */
+function thN(a,r){ var s=thStato(a,r); return s.righe?s.righe.filter(function(x){ return !x.eliminato; }).length:((TH_N[a]||{})[r]||0); }
+function thIcona(a,r,testa){
+  var s=thStato(a,r), n=thN(a,r);
+  return '<button type="button" class="rtcm'+(testa?' testa':'')+'" data-thi="'+esc(thKey(a,r))+'" aria-expanded="'+(!!s.aperto)+'" aria-label="'+esc(T('Commenti'))+(n?' · '+n:'')+'" title="'+esc(T('Commenta o chiedi un parere ai colleghi'))+'" onclick="thApri(\''+esc(a)+'\',\''+esc(r)+'\')">'+
+    tmSvg(TH_IC)+'<span class="rtcmn no-i18n">'+(n||'')+'</span></button>';
+}
+/* aggiorna le icone senza sostituirle (il fuoco resta sul pulsante) */
+function thIconeAgg(a,r){
+  var k=thKey(a,r), s=thStato(a,r), n=thN(a,r);
+  document.querySelectorAll('[data-thi="'+(window.CSS&&CSS.escape?CSS.escape(k):k)+'"]').forEach(function(b){
+    b.setAttribute('aria-expanded',s.aperto?'true':'false'); b.setAttribute('aria-label',T('Commenti')+(n?' · '+n:''));
+    var c=b.querySelector('.rtcmn'); if(c) c.textContent=n||''; });
+}
+
+/* ---- file: le immagini si vedono in anteprima; un clic le apre grandi ---- */
+var TM_IMG_RX=/\.(jpe?g|png|webp|gif)$/i;
+function tmImg(a){ return !!a && (/^image\/(jpeg|png|webp|gif)$/.test(a.tipo||'') || TM_IMG_RX.test(a.nome||a.path||'')); }
+function tmFileBtn(a,azione,tolto){
+  var x=tolto?'<button class="tmb ghost ico" type="button" onclick="'+tolto+'" aria-label="'+esc(T('Togli il file'))+'" title="'+esc(T('Togli il file'))+'">'+tmSvg(TM_IC_X)+'</button>':'';
+  if(tmImg(a)) return '<span class="tmimg"><button class="tmimgb" type="button" onclick="imgVedi(\''+esc(a.path)+'\',this)" title="'+esc(a.nome)+'">'+
+    '<span class="tmimgt"><img alt="" loading="lazy" data-sp="'+esc(a.path)+'">'+tmSvg(TM_IC.file)+'</span><span class="tmimgn no-i18n">'+esc(a.nome)+' · '+esc(tmPeso(a.size))+'</span></button>'+x+'</span>';
+  return '<span class="tmfch"><button class="tmb ghost" type="button" onclick="tmFileApriPath(\''+esc(a.path)+'\')">'+tmSvg(TM_IC.file)+'<span class="no-i18n">'+esc(a.nome)+' · '+esc(tmPeso(a.size))+'</span></button>'+x+'</span>';
+}
+var IMGV_DA=null;
+async function imgVedi(path,btn){
+  var nome=(''+path).split('/').pop(), x=SP_URL[path], u=x&&x.at>Date.now()-3000000?x.u:'';
+  if(!u){ try{ var s=await SB.storage.from('team').createSignedUrl(path,600); u=(s&&s.data&&s.data.signedUrl)||''; }catch(e){} }
+  if(!u){ toast(T('File non disponibile')); return; }
+  imgChiudi(); IMGV_DA=btn||null;
+  var d=document.createElement('div'); d.id='imgV'; d.className='imgv'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-label',nome);
+  d.innerHTML='<div class="imgvb"><div class="imgvh"><b class="no-i18n">'+esc(nome)+'</b><span class="tmgrow"></span>'+
+    '<button class="tmb ghost" type="button" onclick="tmFileApriPath(\''+esc(path)+'\')">'+esc(T('Apri originale'))+'</button>'+
+    '<button class="tmb ghost ico" type="button" onclick="imgChiudi()" aria-label="'+esc(T('Chiudi'))+'" title="'+esc(T('Chiudi'))+'">'+tmSvg(TM_IC_X)+'</button></div>'+
+    '<div class="imgvi"><img alt="'+esc(nome)+'" src="'+esc(u)+'"></div></div>';
+  d.addEventListener('click',function(e){ if(e.target===d) imgChiudi(); });
+  document.body.appendChild(d); try{ d.querySelector('.tmb.ico').focus(); }catch(e){}
+}
+function imgChiudi(){ var d=$('imgV'); if(!d) return; d.remove(); if(IMGV_DA) try{ IMGV_DA.focus(); }catch(e){} IMGV_DA=null; }
+document.addEventListener('keydown',function(e){ if(e.key==='Escape' && $('imgV')){ e.stopPropagation(); imgChiudi(); } },true);
+
+/* ---- traduzione: lingua a scelta ---- */
+var TR_LINGUE=['en','tr','de','it'], TR_ENDO={en:'English', tr:'Türkçe', de:'Deutsch', it:'Italiano'};
+var TRS={};   /* sola lettura: TRS[id attività] = {tr: traduzioni salvate, h: impronta del testo attuale} */
+/* impronta di titolo e descrizione (testo semplice: piccole differenze dell'HTML ripulito non contano) */
+function trSig(c){ var t=(c.t||'').trim()+'\u0001'+(c.xh?rtTesto(c.xh):(c.x||'')).trim(), h=2166136261;
+  for(var i=0;i<t.length;i++){ h^=t.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return h.toString(36); }
+function trRegistra(c){ if(c && c.id) TRS[c.id]={tr:(c.tr && typeof c.tr==='object')?c.tr:null, h:trSig(c)}; }
+function trFresca(S,L){ var v=S&&S.tr&&S.tr[L]; return v && v.h===S.h ? v : null; }
+function trMenuBtn(){ return '<button class="tmb ghost tmtrb" type="button" aria-haspopup="listbox" aria-expanded="false" onclick="trMenuApri(this)" aria-label="'+esc(T('Traduci'))+'" title="'+esc(T('Traduci in un\'altra lingua'))+'">'+tmSvg(TR_IC)+'<span>'+esc(T('Traduci'))+'</span>'+tmSvg(TM_IC_GIU)+'</button>'; }
+var TRP=null;
+function trMenuChiudi(fuoco){ var p=$('trP'); if(p) p.remove(); var o=TRP; TRP=null; if(o && o.btn){ o.btn.setAttribute('aria-expanded','false'); if(fuoco) try{ o.btn.focus(); }catch(e){} } }
+function trCtx(btn){
+  var host=btn.closest('.tmcap,.tmcm,.tmrow,.tmtrhost'); if(!host) return null;
+  var ed=host.querySelector('.rted.tmcaped'); if(!ed) return {host:host, btn:btn};
+  var ctx=ed.getAttribute('data-c'), i=+ed.getAttribute('data-i'); return {host:host, btn:btn, ed:true, ctx:ctx, i:i, c:tmcLista(ctx)[i]};
+}
+function trMenuApri(btn){
+  var era=TRP && TRP.btn===btn; trMenuChiudi(); if(era) return;
+  var o=trCtx(btn); if(!o) return;
+  var cur=o.ed?(o.c&&o.c._trv)||'':(o.host.getAttribute('data-trl')||''), S=o.ed?(o.c?{tr:o.c.tr, h:trSig(o.c)}:null):TRS[o.host.getAttribute('data-cid')||''];
+  var h='<div class="trp" id="trP" role="listbox" aria-label="'+esc(T('Traduci in'))+'"><div class="trph">'+esc(T('Traduci in'))+'</div>'+
+    TR_LINGUE.map(function(L){ var sv=!!trFresca(S,L);
+      return '<button type="button" role="option" class="trpo'+(cur===L?' on':'')+'" aria-selected="'+(cur===L)+'" onclick="trScegli(\''+L+'\')"><span class="no-i18n">'+TR_ENDO[L]+'</span>'+(sv?'<span class="trps">'+esc(T('Traduzione salvata'))+'</span>':'')+'</button>'; }).join('')+
+    (cur?'<button type="button" class="tmtagx" onclick="trScegli(\'\')">'+esc(T(o.ed?'Nascondi la traduzione':'Mostra originale'))+'</button>':'')+
+    (!trOk()?'<p class="trpn">'+esc(T(o.ed?'La traduzione funziona su Chrome o Edge per computer.':'Qui vedi le traduzioni salvate: le altre funzionano su Chrome o Edge per computer.'))+'</p>':'')+'</div>';
+  document.body.insertAdjacentHTML('beforeend',h);
+  var p=$('trP'), r=btn.getBoundingClientRect(), w=p.offsetWidth, hh=p.offsetHeight, top=r.bottom+4;
+  if(top+hh>window.innerHeight-8 && r.top-hh-4>8) top=r.top-hh-4;
+  p.style.top=Math.round(top)+'px'; p.style.left=Math.round(Math.max(8,Math.min(r.right-w,window.innerWidth-w-8)))+'px';
+  TRP=o; btn.setAttribute('aria-expanded','true'); var f=p.querySelector('.trpo.on')||p.querySelector('.trpo'); if(f) try{ f.focus(); }catch(e){}
+}
+document.addEventListener('click',function(e){ if($('trP') && !(e.target.closest && e.target.closest('#trP,.tmtrb'))) trMenuChiudi(); });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape' && $('trP')){ e.stopPropagation(); trMenuChiudi(true); } },true);
+window.addEventListener('scroll',function(){ if($('trP')) trMenuChiudi(); },true);
+window.addEventListener('resize',function(){ if($('trP')) trMenuChiudi(); });
+async function trScegli(L){
+  var o=TRP; trMenuChiudi(true); if(!o) return;
+  if(o.ed){ if(!L){ trBoxChiudi(o.ctx,o.i); return; } var c=o.c; if(c && trFresca({tr:c.tr, h:trSig(c)},L)){ c._trv=L; trBoxAgg(o.ctx,o.i); return; } await trSalva(o.ctx,o.i,L,o.btn); return; }
+  if(!L){ trOriginale(o.host); return; } await trMostra(o.host,L,o.btn);
+}
+function trBusy(btn,on){ if(!btn) return; btn.disabled=!!on; var s=btn.querySelector('span'); if(s) s.textContent=T(on?'Traduzione…':'Traduci'); }
+/* traduzione di titolo e descrizione di un'attività nella lingua L (stessa lingua di partenza per tutti e due) */
+async function trFai(c,L){
+  var src=(c.t||'').trim()+'. '+(c.xh?rtTesto(c.xh):(c.x||'')), da=await trRileva(src)||'it';
+  if(da===L) return {stessa:true, da:da};
+  var d=document.createElement('div'); d.innerHTML=rtVista(c.xh,c.x); await trNodo(d,L,da);
+  var tt=document.createElement('div'); tt.textContent=(c.t||'').trim(); if(tt.textContent) await trNodo(tt,L,da);
+  return {v:{t:tt.textContent.slice(0,160), xh:rtPulisci(d.innerHTML), h:trSig(c), da:da}};
+}
+/* attività propria: traduce e salva nell'attività (si salva con il report) */
+async function trSalva(ctx,i,L,btn){
+  var c=tmcLista(ctx)[i]; if(!c) return;
+  if(!trOk()){ toast(T('La traduzione funziona su Chrome o Edge per computer (versione 138 o successiva).')); return; }
+  if(!((c.t||'').trim() || (c.x||'').trim())){ toast(T('Scrivi prima il titolo o la descrizione')); return; }
+  trBusy(btn,true);
+  try{ var r=await trFai(c,L); if(r.stessa){ toast(T('Il testo è già in')+' '+TR_ENDO[L]+'.'); return; }
+    c.tr=c.tr||{}; c.tr[L]=r.v; c._trv=L; tmrSporca(); trBoxAgg(ctx,i); }
+  catch(e){ toast(T('Traduzione non riuscita')+': '+((e&&e.message)||e)); }
+  finally{ trBusy(btn,false); }
+}
+function trBoxHtml(c,ctx,i){
+  var v=c&&c._trv&&c.tr&&c.tr[c._trv]; if(!v) return '';
+  var L=TR_LINGUE.filter(function(k){ return c.tr[k]; }), vecchia=v.h!==trSig(c), q='\''+ctx+'\','+i;
+  return '<div class="trbh"><div class="trtabs" role="tablist" aria-label="'+esc(T('Traduzioni salvate'))+'">'+L.map(function(k){ return '<button type="button" role="tab" aria-selected="'+(k===c._trv)+'" class="trtab'+(k===c._trv?' on':'')+'" onclick="trBoxVedi('+q+',\''+k+'\')"><span class="no-i18n">'+TR_ENDO[k]+'</span></button>'; }).join('')+'</div><span class="tmgrow"></span>'+
+    '<button class="tmb ghost ico" type="button" onclick="trTogli('+q+',\''+c._trv+'\')" aria-label="'+esc(T('Togli questa traduzione'))+'" title="'+esc(T('Togli questa traduzione'))+'">'+tmSvg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>')+'</button>'+
+    '<button class="tmb ghost ico" type="button" onclick="trBoxChiudi('+q+')" aria-label="'+esc(T('Nascondi la traduzione'))+'" title="'+esc(T('Nascondi la traduzione'))+'">'+tmSvg(TM_IC_X)+'</button></div>'+
+    '<small>'+esc(T(vecchia?'Da aggiornare: il testo è cambiato dopo la traduzione.':(TM.l3p?'Salvata nel report: chi legge la vede anche da telefono.':'Anteprima: si salverà dopo l\'aggiornamento del database.')))+'</small>'+
+    (v.t?'<b class="trbt no-i18n">'+esc(v.t)+'</b>':'')+'<div class="rtv no-i18n">'+rtVista(v.xh)+'</div>';
+}
+function trBoxEl(ctx,i){ var ed=document.querySelector('#tmrBody .rted.tmcaped[data-c="'+ctx+'"][data-i="'+i+'"]'), card=ed&&ed.closest('.tmcap'); return card&&card.querySelector('.tmtrs'); }
+function trBoxAgg(ctx,i){ var c=tmcLista(ctx)[i], b=trBoxEl(ctx,i); if(!b) return; var h=trBoxHtml(c,ctx,i); b.innerHTML=h; b.classList.toggle('hide',!h); }
+function trBoxVedi(ctx,i,L){ var c=tmcLista(ctx)[i]; if(c){ c._trv=L; trBoxAgg(ctx,i); } }
+function trBoxChiudi(ctx,i){ var c=tmcLista(ctx)[i]; if(c){ delete c._trv; trBoxAgg(ctx,i); } }
+function trTogli(ctx,i,L){ var c=tmcLista(ctx)[i]; if(!c||!c.tr) return; delete c.tr[L]; var k=TR_LINGUE.filter(function(x){ return c.tr[x]; });
+  if(!k.length){ delete c.tr; delete c._trv; } else c._trv=k[0]; tmrSporca(); trBoxAgg(ctx,i); }
+/* testo cambiato: le traduzioni salvate si rifanno da sole dopo una pausa (se il traduttore c'è); altrimenti restano «da aggiornare» */
+function trAggiornaPresto(ctx,i){ var c=tmcLista(ctx)[i]; if(!c || !c.tr) return; trBoxAgg(ctx,i); if(!trOk()) return;
+  clearTimeout(c._trt); c._trt=setTimeout(function(){ trAggiorna(ctx,i); },2500); }
+async function trAggiorna(ctx,i){
+  var c=tmcLista(ctx)[i]; if(!c || !c.tr) return; var h=trSig(c), cambiato=false;
+  for(var k=0;k<TR_LINGUE.length;k++){ var L=TR_LINGUE[k]; if(!c.tr[L] || c.tr[L].h===h) continue;
+    try{ var r=await trFai(c,L); if(r.stessa) delete c.tr[L]; else c.tr[L]=r.v; cambiato=true; }catch(e){} }
+  if(!TR_LINGUE.some(function(x){ return c.tr[x]; })){ delete c.tr; delete c._trv; } else if(c._trv && !c.tr[c._trv]) c._trv=TR_LINGUE.filter(function(x){ return c.tr[x]; })[0];
+  if(cambiato) tmrSporca(); trBoxAgg(ctx,i);
+}
+/* sola lettura (attività dei colleghi, commenti, note): traduzione salvata se c'è e vale, altrimenti quella di Chrome */
+function trOrigSalva(host){ host.querySelectorAll('[data-trad],[data-trad-t]').forEach(function(e){ if(!e.hasAttribute('data-orig')) e.setAttribute('data-orig',e.innerHTML); }); }
+function trOriginale(host){ host.querySelectorAll('[data-orig]').forEach(function(e){ e.innerHTML=e.getAttribute('data-orig'); e.removeAttribute('data-orig'); }); host.removeAttribute('data-trl'); trNota(host,''); }
+async function trMostra(host,L,btn,auto){
+  var el=host.querySelector('[data-trad]'), tt=host.querySelector('[data-trad-t]'); if(!el && !tt) return;
+  if(host.getAttribute('data-trl')) trOriginale(host);
+  var v=trFresca(TRS[host.getAttribute('data-cid')||''],L);
+  if(v){ trOrigSalva(host); if(el) el.innerHTML=rtVista(v.xh); if(tt && v.t) tt.textContent=v.t; host.setAttribute('data-trl',L); trNota(host,T('Traduzione salvata dall\'autore')+' · '+TR_ENDO[L]); return; }
+  if(!trOk()){ if(!auto) toast(T('La traduzione funziona su Chrome o Edge per computer (versione 138 o successiva).')); return; }
+  trBusy(btn,true);
+  try{ var src=((tt&&tt.textContent)||'')+'. '+((el&&el.textContent)||''), da=await trRileva(src)||'it';
+    if(da===L){ if(!auto) trNota(host,T('Il testo è già in')+' '+TR_ENDO[L]+'.'); return; }
+    trOrigSalva(host); if(el) await trNodo(el,L,da); if(tt) await trNodo(tt,L,da);
+    host.setAttribute('data-trl',L); trNota(host,T('Tradotto da')+' '+(trNomeLingua(da))+' '+T('con il traduttore di Chrome')); }
+  catch(e){ trOriginale(host); if(!auto) toast(T('Traduzione non riuscita')+': '+((e&&e.message)||e)); }
+  finally{ trBusy(btn,false); }
 }
 
 /* ================= v4.37: GESTIONALE — RICHIESTA SU GIORNI SPARSI ================= */
