@@ -4082,7 +4082,8 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
   #doc.exporting .pgsep + .sec,body.printing #doc .pgsep + .sec{margin-top:34px}
   @media print{ #doc .pgsep{display:none !important}
     #doc .pgsep.pgnuova + .sec{break-before:page;margin-top:0}
-    #doc .pgsep:not(.off):not(.pgnuova) + .sec{break-inside:avoid} }
+    #doc .pgsep:not(.off):not(.pgnuova) + .sec{break-inside:avoid}
+    #doc .pstep,#doc .bankblock,#doc .clause,#doc .integrity{break-inside:avoid} }
   #doc .creline{display:none}
   #doc.docLocked .creator,#doc.exporting .creator,body.printing #doc .creator{border:0;background:transparent;padding:0 2px;margin:0 0 12px;gap:10px}
   #doc.docLocked .creator .cf,#doc.exporting .creator .cf,body.printing #doc .creator .cf{display:none}
@@ -7979,10 +7980,11 @@ async function pdfFette0(el, scala){
     var larghezza=el.id==='modDoc' ? 794 : Math.max(760, Math.min(1100, el.scrollWidth||980));
     el.style.width=larghezza+'px';
     void el.offsetWidth;
-    var tagli=puntiDiTaglio(el), fogli=(typeof fogliPdf==='function')?fogliPdf(el,tagli,larghezza*PDF_RAPPORTO):[];
+    var tagli=puntiDiTaglio(el), scatole=scatolePdf(el), fogli=(typeof fogliPdf==='function')?fogliPdf(el,tagli,larghezza*PDF_RAPPORTO,scatole):[];
     var canvas=await html2canvas(el,{scale:scala,backgroundColor:'#ffffff',useCORS:true,
       windowWidth:larghezza+40,width:larghezza});
-    return {canvas:canvas, tagli:tagli.map(function(y){ return Math.round(y*scala); }), fogli:fogli.map(function(y){ return Math.round(y*scala); })};
+    return {canvas:canvas, tagli:tagli.map(function(y){ return Math.round(y*scala); }), fogli:fogli.map(function(y){ return Math.round(y*scala); }),
+      scatole:scatole.map(function(b){ return [Math.round(b[0]*scala),Math.round(b[1]*scala)]; })};
   } finally { el.style.width=prevW; el.classList.remove('exporting'); unfreeze(swaps); secNum(); }
 }
 /* PDF del documento e, se attivo, del modulo di incasso su pagine proprie */
@@ -7996,7 +7998,7 @@ async function creaPdf(opts){
   for(var k=0;k<parti.length;k++){
     var r=await pdfFette(parti[k], scala);
     var pxPerMM=r.canvas.width/larghMM, utilePX=Math.floor(utileMM*pxPerMM);
-    affettaPagine(r.canvas.height, utilePX, r.tagli, r.fogli).forEach(function(f){ pagine.push({canvas:r.canvas, da:f[0], alt:f[1], pxPerMM:pxPerMM}); });
+    affettaPagine(r.canvas.height, utilePX, r.tagli, r.fogli, r.scatole).forEach(function(f){ pagine.push({canvas:r.canvas, da:f[0], alt:f[1], pxPerMM:pxPerMM}); });
   }
   var pdf=new window.jspdf.jsPDF('p','mm','a4');
   var intestazione=(isPrev()?(P.head.numero?'Preventivo n. '+P.head.numero:'Preventivo'):isPg()?(P.head.numero?'Richiesta di pagamento n. '+P.head.numero:'Richiesta di pagamento'):(P.head.numero?('Ordine n. '+P.head.numero):'Copia Commissioni'))
@@ -8049,7 +8051,7 @@ async function pdfFile(){
    firme, paragrafi). Misurate rispetto all'inizio del documento. */
 function puntiDiTaglio(doc){
   var base=doc.getBoundingClientRect().top + window.pageYOffset;
-  var sel='tr, .fld, .bf, .ff, .cf, .card, .sec, .stepbox, .sigbox, .sigdone, .clausebox, p, li, .bankblock, .alist li, .mandato, .totbox, .viewbar, .adr, .mfld, .msec, .mtipo, .mfirma';
+  var sel='tr, .fld, .bf, .ff, .cf, .card, .sec, .stepbox, .sigbox, .sigdone, .clausebox, p, li, .bankblock, .alist li, .mandato, .totbox, .viewbar, .adr, .mfld, .msec, .mtipo, .mfirma, .pstep, .pstep > *, .clause, .summary, .signrow, .integrity';   /* v4.40.4: anche riquadri e righe delle condizioni di pagamento */
   var set={};
   doc.querySelectorAll(sel).forEach(function(el){
     if(!el.offsetParent && el.offsetHeight===0) return;
@@ -8072,8 +8074,9 @@ function puntiDiTaglio(doc){
 }
 /* Divide l'altezza totale in pagine, chiudendo ciascuna sull'ultimo punto
    sicuro disponibile invece che al millimetro esatto. */
-function affettaPagine(totale, utile, tagli, fogli){
-  var fette=[], da=0, guardia=0; fogli=fogli||[];
+function affettaPagine(totale, utile, tagli, fogli, scatole){
+  var fette=[], da=0, guardia=0; fogli=fogli||[]; scatole=scatole||[];
+  var dentro=function(y){ for(var k=0;k<scatole.length;k++){ if(y>scatole[k][0]+0.5 && y<scatole[k][1]-0.5) return true; } return false; };
   while(da<totale-1 && guardia++<200){
     var resto=totale-da;
     /* v4.40.3: una sezione principale comincia sempre su una pagina nuova */
@@ -8081,11 +8084,15 @@ function affettaPagine(totale, utile, tagli, fogli){
     for(var j=0;j<fogli.length;j++){ if(fogli[j]>da+2 && fogli[j]<=da+utile && (!nuova || fogli[j]<nuova)) nuova=fogli[j]; }
     if(nuova && nuova<totale-1){ fette.push([da, nuova-da]); da=nuova; continue; }
     if(resto<=utile){ fette.push([da,resto]); break; }
-    var limite=da+utile, scelto=0;
+    var limite=da+utile, scelto=0, intero=0;
     for(var i=0;i<tagli.length;i++){
       /* almeno un quarto di pagina, altrimenti si spreca carta */
       if(tagli[i]>da+utile*0.25 && tagli[i]<=limite && tagli[i]>scelto) scelto=tagli[i];
+      /* v4.40.4: meglio chiudere la pagina tra un riquadro e l'altro che a metà di un riquadro,
+         se la pagina resta piena almeno a metà; un riquadro più alto dello spazio si taglia tra le sue righe */
+      if(tagli[i]>=da+utile*0.5 && tagli[i]<=limite && tagli[i]>intero && !dentro(tagli[i])) intero=tagli[i];
     }
+    if(intero) scelto=intero;
     if(!scelto) scelto=limite;               /* blocco più alto di una pagina: taglio netto */
     fette.push([da, scelto-da]);
     da=scelto;
@@ -24327,7 +24334,7 @@ async function sfIncLink(v,o){
   I18N_FRAG=null;
 })();
 
-var APP_VERSION='v4.40.4';
+var APP_VERSION='v4.40.5';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
@@ -27050,7 +27057,14 @@ function pgsepSync(){
    (dall'inizio del documento) a cui si va a pagina nuova. */
 var PDF_RAPPORTO=(297-9-14)/(210-2*9);   /* altezza utile / larghezza utile della pagina di creaPdf */
 var STAMPA_RAPPORTO=(297-20)/(210-20);   /* stampa di sistema: margini predefiniti di circa 10 mm */
-function fogliPdf(el, tagli, utile){
+/* riquadri che una pagina non dovrebbe tagliare a metà (in px dall'inizio dell'elemento) */
+function scatolePdf(el){
+  var base=el.getBoundingClientRect().top + window.pageYOffset, o=[];
+  el.querySelectorAll('.pstep, .bankblock, .two, .clause, .summary, .signrow, .integrity, .sfblock, .mandato, .msec').forEach(function(b){
+    if(!b.offsetHeight) return; var r=b.getBoundingClientRect(); o.push([Math.round(r.top+window.pageYOffset-base), Math.round(r.bottom+window.pageYOffset-base)]); });
+  return o;
+}
+function fogliPdf(el, tagli, utile, scatole){
   if(!el || el.id!=='doc') return [];
   var base=el.getBoundingClientRect().top + window.pageYOffset, sez=[];
   el.querySelectorAll('.pgsep:not(.off)').forEach(function(s){
@@ -27062,7 +27076,7 @@ function fogliPdf(el, tagli, utile){
   var tot=Math.round(el.getBoundingClientRect().height), forzati=[sez[0]];
   for(var i=1;i<sez.length;i++){
     var y=sez[i], alta=(i+1<sez.length?sez[i+1]:tot)-y;
-    var f=affettaPagine(y, utile, tagli||[], forzati), resto=utile-(y-f[f.length-1][0]);
+    var f=affettaPagine(y, utile, tagli||[], forzati, scatole), resto=utile-(y-f[f.length-1][0]);
     if(alta>resto) forzati.push(y);
   }
   return forzati;
@@ -27073,7 +27087,7 @@ function fogliStampa(){
   document.querySelectorAll('#doc .pgsep').forEach(function(s){ s.classList.remove('pgnuova'); });
   if(!document.body.classList.contains('printing')) return;
   var base=d.getBoundingClientRect().top + window.pageYOffset;
-  var ys=fogliPdf(d, puntiDiTaglio(d), Math.floor(d.getBoundingClientRect().width*STAMPA_RAPPORTO));
+  var ys=fogliPdf(d, puntiDiTaglio(d), Math.floor(d.getBoundingClientRect().width*STAMPA_RAPPORTO), scatolePdf(d));
   d.querySelectorAll('.pgsep:not(.off)').forEach(function(s){ var n=s.nextElementSibling; if(!n) return;
     var y=Math.round(n.getBoundingClientRect().top + window.pageYOffset - base); if(ys.indexOf(y)>=0) s.classList.add('pgnuova'); });
 }
