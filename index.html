@@ -4069,6 +4069,41 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
   .doneport.noqr .dptqr,.doneport.noqr .dptqrn{display:none}
   @media (max-width:560px){ .dptqr,.dptqrn{display:none} }
   .sharebox.doneh{margin-top:10px}
+  /* v4.40.7: finestra «Documento firmato» secondo le Regole UI v2: corpi in scala (14 testo, 16 titoli, 22 importo),
+     spazi multipli di 4, schede con raggio 16, pulsanti alti come --ctl con icona 18, su telefono larghezze uguali */
+  #doneModal .mbody{gap:16px}
+  #doneModal .donemark{width:48px;height:48px;font-size:24px}
+  #doneModal .mintro{font-size:15px;line-height:1.45;text-align:center;color:var(--ink)}
+  #doneModal .donepay,#doneModal .doneport{margin:0;border-radius:16px;padding:16px;gap:12px}
+  #doneModal .doneport{border-color:#DCE6E4}
+  #doneModal .donepay > b:first-child,#doneModal .dptt b{font-size:16px;font-weight:700;line-height:1.2;color:var(--ink)}
+  #doneModal .dpq{gap:8px 12px;align-items:center}
+  #doneModal .dpvoce{font-weight:600}
+  #doneModal .dpimp{font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+  #doneModal .donepay .note,#doneModal .doneport .note{font-size:14px;line-height:1.45;margin:0;color:var(--muted)}
+  #doneModal .donepay .note b{color:var(--ink);font-weight:600}
+  #doneModal .donepay .tb.big{min-height:var(--ctl);padding:0 24px;font-size:14px;border-radius:10px}
+  #doneModal .dpth{gap:12px}
+  #doneModal .dptb{gap:16px}
+  #doneModal .dptact{gap:12px}
+  #doneModal .dptbtn{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+  #doneModal .dptbtn .tb{flex:1 1 0;min-width:max-content}
+  #doneModal .dptbtn .tb{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--ctl);padding:0 14px;border-radius:10px;font-size:14px;font-weight:600;white-space:nowrap}
+  #doneModal .dptbtn .tb svg{width:18px;height:18px;flex:0 0 auto}
+  #doneModal .dptbtn .tb.hide{display:none}
+  #doneModal .dptact .lnk{min-height:32px}
+  #doneModal .dptw{font-size:13px;line-height:1.45;padding-top:12px;border-top:1px solid #E4ECEA}
+  #doneModal .sharebox.doneh{margin:0;gap:4px;padding:12px 16px;border-radius:12px}
+  #doneModal .sharebox.doneh .note{font-size:13px;margin:0}
+  #doneModal .mbody > p.note:last-child{font-size:14px;margin:0;text-align:center}
+  #doneModal #donePortShare{flex-basis:100%}
+  #doneModal .dptb{align-items:center}
+  #doneModal .doneport.noqr .dptb{display:block}
+  @media (max-width:560px){
+    #doneModal .dptbtn .tb{padding:0 12px}
+    #doneModal .dptb{display:block;order:1}
+    #doneModal .dptw{order:2}
+  }
   /* v4.40.4: report · schede che si leggono chiuse, apertura a fisarmonica, Traduci per la settimana */
   .tmcsum-x{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:14px;font-weight:400;line-height:1.45;color:var(--muted)}
   .tmcsum-x.hide{display:none}
@@ -5733,15 +5768,15 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
         <div class="dptb">
           <div class="dptqr" id="donePortQr"></div>
           <div class="dptact">
-            <small class="dptqrn">Inquadra il codice con la fotocamera del telefono, oppure:</small>
-            <div class="dptbtn">
-              <button class="tb solid hide" id="donePortShare" type="button" onclick="donePortInvia('condividi')">Condividi</button>
-              <button class="tb ghost dark" type="button" onclick="donePortInvia('whatsapp')">WhatsApp</button>
-              <button class="tb ghost dark" type="button" onclick="donePortInvia('email')">Email</button>
-              <button class="tb ghost dark" type="button" onclick="donePortInvia('copia')">Copia il link</button>
-            </div>
+            <small class="dptqrn">Inquadra il codice con la fotocamera del telefono: si apre la tua area clienti.</small>
             <a class="lnk" id="donePortApri" href="#" target="_blank" rel="noopener">Apri l'area clienti</a>
           </div>
+        </div>
+        <div class="dptbtn">
+          <button class="tb solid hide" id="donePortShare" type="button" onclick="donePortInvia('condividi')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>Condividi</span></button>
+          <button class="tb ghost dark" type="button" onclick="donePortInvia('whatsapp')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.6 7.3L3 20l1.3-5.2A8.4 8.4 0 1 1 21 11.5z"/></svg><span>WhatsApp</span></button>
+          <button class="tb ghost dark" type="button" onclick="donePortInvia('email')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>Email</span></button>
+          <button class="tb ghost dark" type="button" onclick="donePortInvia('copia')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copia il link</span></button>
         </div>
         <p class="dptw">Chi ha il link vede i dati della tua azienda: invialo solo a chi deve vederli. Lotus Pecas Italia può disattivarlo su tua richiesta.</p>
       </div>
@@ -24379,7 +24414,7 @@ async function sfIncLink(v,o){
   I18N_FRAG=null;
 })();
 
-var APP_VERSION='v4.40.6';
+var APP_VERSION='v4.40.7';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
@@ -27408,6 +27443,7 @@ async function donePortInvia(via){
     "Rate e pagamenti, ricevute, fatture e documenti firmati, sempre aggiornati. Aprila dal telefono o inviala a un collaboratore.":["Instalments and payments, receipts, invoices and signed documents, always up to date. Open it on your phone or send it to a colleague.","Taksitler ve ödemeler, makbuzlar, faturalar ve imzalı belgeler, her zaman güncel. Telefonunuzdan açın veya bir çalışma arkadaşınıza gönderin.","Raten und Zahlungen, Quittungen, Rechnungen und unterschriebene Dokumente, immer aktuell. Öffnen Sie ihn auf dem Telefon oder senden Sie ihn an eine Kollegin oder einen Kollegen."],
     "Inquadra il codice con la fotocamera del telefono, oppure:":["Scan the code with your phone camera, or:","Kodu telefonunuzun kamerasıyla okutun veya:","Scannen Sie den Code mit der Handykamera oder:"],
     "Apri l'area clienti":["Open the customer area","Müşteri alanını aç","Kundenbereich öffnen"],
+    "Inquadra il codice con la fotocamera del telefono: si apre la tua area clienti.":["Scan the code with your phone camera to open your customer area.","Müşteri alanınızı açmak için kodu telefon kamerasıyla okutun.","Scannen Sie den Code mit der Handykamera: Ihr Kundenbereich öffnet sich."],
     "Chi ha il link vede i dati della tua azienda: invialo solo a chi deve vederli. Lotus Pecas Italia può disattivarlo su tua richiesta.":["Anyone with the link can see your company's data: send it only to people who should see it. Lotus Pecas Italia can deactivate it at your request.","Bağlantıya sahip olan herkes şirketinizin verilerini görür: yalnızca görmesi gereken kişilere gönderin. Lotus Pecas Italia talebiniz üzerine devre dışı bırakabilir.","Wer den Link hat, sieht die Daten Ihres Unternehmens: Senden Sie ihn nur an Personen, die sie sehen sollen. Lotus Pecas Italia kann ihn auf Ihren Wunsch deaktivieren."],
     "WhatsApp":["WhatsApp","WhatsApp","WhatsApp"],
     "Subito dopo attivi l'addebito automatico":["Right after, you activate automatic debit","Hemen ardından otomatik tahsilatı etkinleştirirsiniz","Direkt danach aktivieren Sie die automatische Abbuchung"],
