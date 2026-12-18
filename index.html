@@ -4161,6 +4161,62 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
   #doc.docLocked .two .in::placeholder{color:transparent}
   #doc.docLocked .two .adr input{display:none}
   #doc.docLocked .two .adrline{display:inline;padding:1px 2px}
+  /* v4.40.8: «Da incassare» per anno e per mese (riquadro con due pulsanti, pannello sotto le schede) */
+  .inckpi .ikx .ikmain{display:flex;flex-direction:column;gap:2px;width:100%;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+  .inckpi .ikx .ikmain::before{content:"";position:absolute;inset:0;border-radius:14px}
+  .inckpi .ikx .ikmain:focus{outline:none}
+  .inckpi .ikx:has(.ikmain:focus-visible){outline:2px solid var(--teal);outline-offset:2px}
+  .inckpi .ikfoot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}
+  .inckpi .ikexp{position:relative;z-index:1;display:inline-flex;align-items:center;gap:4px;margin:-6px -8px -6px 0;padding:6px 8px;border:0;border-radius:8px;background:transparent;
+    font:inherit;font-size:13px;font-weight:600;line-height:1.2;color:var(--teal-deep);cursor:pointer;white-space:nowrap}
+  .inckpi .ikexp:hover{background:var(--tint)}
+  .inckpi .ikexp:focus-visible{outline:2px solid var(--teal);outline-offset:0}
+  .inckpi .ikexp svg{width:16px;height:16px;flex:0 0 auto;transition:transform .15s}
+  .inckpi .ikexp.on svg{transform:rotate(180deg)}
+  .ipv{background:#fff;border:1px solid #DCE6E4;border-radius:16px;padding:16px 20px;margin:0 0 12px}
+  .ipvh{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:12px}
+  .ipvh h3{margin:0;font-family:var(--font-d);font-size:16px;font-weight:600;line-height:1.2;color:var(--ink)}
+  .ipvh p{margin:4px 0 0;font-size:13px;line-height:1.4;color:var(--muted);max-width:640px}
+  .ipvx{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:var(--ctl);height:var(--ctl);border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer}
+  .ipvx:hover{border-color:var(--teal)}
+  .ipvx svg{width:18px;height:18px}
+  .ipvl{display:grid;grid-template-columns:minmax(112px,1fr) minmax(96px,2fr) max-content minmax(136px,max-content);column-gap:16px}
+  .ipr{grid-column:1 / -1;display:grid;grid-template-columns:subgrid;align-items:center;min-height:48px;margin:0;padding:8px 8px;border:0;border-top:1px solid #EEF3F2;
+    background:#fff;font:inherit;font-size:14px;line-height:1.35;color:var(--ink);text-align:left}
+  button.ipr{cursor:pointer}
+  button.ipr:hover{background:var(--tint2)}
+  button.ipr:focus-visible{outline:2px solid var(--teal);outline-offset:-2px}
+  button.ipr[disabled]{cursor:default;background:#fff}
+  .ipr.ipm{background:#F7FAFA}
+  .ipr.ipm .iprp{padding-left:28px}
+  .ipr.on{background:var(--tint);box-shadow:inset 3px 0 0 var(--teal-deep)}
+  .ipr.ipt{border-top:1px solid var(--line)}
+  .iprp{display:flex;align-items:center;gap:8px;min-width:0}
+  .iprp b{font-weight:700}
+  .iprc{width:16px;height:16px;flex:0 0 auto;color:var(--muted);transition:transform .15s}
+  .ipy.op .iprc{transform:rotate(90deg)}
+  .iprb{display:block;height:8px;border-radius:999px;background:#EAF1F0;overflow:hidden}
+  .ipt .iprb{background:transparent}
+  .iprb>i{display:block;height:100%;border-radius:999px;background:var(--teal);overflow:hidden}
+  .iprb>i>i.sc{display:block;height:100%;background:#B4462E}
+  .iprn{font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .ipra{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right}
+  .ipra b{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ipra small{font-size:12px;color:var(--muted);white-space:nowrap}
+  .ipra small.ipsc{color:#B4462E}
+  .ipr.past .ipra b{color:#B4462E}
+  .ipvn{margin:12px 0 0;font-size:13px;line-height:1.4;color:var(--muted)}
+  .ipvn b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+  @media (max-width:640px){
+    .ipv{padding:16px}
+    .ipvl{display:block}
+    .ipr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"p a" "b b" "n n";row-gap:6px;column-gap:12px;width:100%}
+    .ipr .iprp{grid-area:p} .ipr .iprb{grid-area:b} .ipr .iprn{grid-area:n}
+    .ipr .ipra{display:contents} .ipr .ipra b{grid-area:a;text-align:right} .ipr .ipra small{grid-column:1 / -1;text-align:left;white-space:normal}
+    .ipr.ipm{padding-left:32px} .ipr.ipm .iprp{padding-left:0}
+    .ipt .iprb{display:none}
+    .inckpi .ikexp{margin:-10px -8px -10px 0;padding:10px 8px}
+  }
 </style>
 </head>
 <body class="locked">
@@ -4536,11 +4592,12 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
     <div class="sez hide" id="sezRiepilogo"></div>
     <div class="sez hide" id="sezPagamenti">
       <div class="inckpi" id="incStati" role="group" aria-label="Filtra per stato">
-        <button type="button" class="ik" data-s="aperti" onclick="incStato('aperti')"><small>Da incassare</small><b id="ikDa">€ 0,00</b><em id="ikDaN"></em></button>
+        <div class="ik ikx" data-s="aperti"><button type="button" class="ikmain" onclick="incStato('aperti')"><small>Da incassare</small><b id="ikDa">€ 0,00</b></button><div class="ikfoot"><em id="ikDaN"></em><button type="button" class="ikexp" id="ikExp" onclick="incPrevApri()" aria-expanded="false" aria-controls="incPrev"><span>Per anno e mese</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div></div>
         <button type="button" class="ik warn" data-s="scaduti" onclick="incStato('scaduti')"><small>Scaduti</small><b id="ikSc">0</b><em id="ikScN"></em></button>
         <button type="button" class="ik corso" data-s="elaborazione" onclick="incStato('elaborazione')" title="Il cliente ha pagato con addebito SEPA: la banca conferma l'incasso in alcuni giorni lavorativi"><small>Addebiti in corso</small><b id="ikEl">0</b><em id="ikElN"></em></button>
         <button type="button" class="ik ok" data-s="incassati" onclick="incStato('incassati')"><small>Incassato</small><b id="ikIn">€ 0,00</b><em id="ikInN"></em></button>
       </div>
+      <section class="ipv hide" id="incPrev" aria-labelledby="ipvT"></section>
       <div class="incsel" id="incSel" aria-live="polite"></div>
       <div class="tblwrap lcard2 pagcard">
         <table class="listtbl2 inctbl">
@@ -8299,6 +8356,16 @@ function sbRow(r){ var o={ id:r.id,status:r.status,created_at:r.created_at,updat
   /* v4.40.3 (patch 3s): il numero di versione che si aveva all'apertura; se nel frattempo qualcuno ha salvato il database ferma la scrittura */
   if(RV_ON && typeof r.rev==='number') o.rev=r.rev;
   return o; }
+/* v4.40.8: scrittura con il numero di versione (patch 3s). L'upsert non va bene: in un INSERT … ON CONFLICT il trigger di inserimento
+   azzera rev prima del confronto, così dal secondo aggiornamento ogni salvataggio sembrava «Modificato nel frattempo».
+   Riga già nel database (rev noto): aggiornamento, con il controllo del rev. Nessuna riga aggiornata (eliminata o non visibile):
+   upsert senza rev, come prima. Senza rev o senza la 3s: upsert come prima. sel: colonne da restituire (facoltativo). */
+async function rvSalva(tab,row,sel){
+  if(!(RV_ON && typeof row.rev==='number' && row.id!=null)){ var q0=SB.from(tab).upsert(row); return sel?await q0.select(sel):await q0; }
+  var r=await SB.from(tab).update(row).eq('id',row.id).select(sel||'id');
+  if(r.error || (Array.isArray(r.data) && r.data.length)) return r;
+  var o=Object.assign({},row); delete o.rev; var q1=SB.from(tab).upsert(o); return sel?await q1.select(sel):await q1;
+}
 function fromSbRow(row){ return { id:row.id,status:row.status,created_at:row.created_at,updated_at:row.updated_at,numero:row.numero,data:row.data,
   cliente:row.cliente,importo:row.importo,payMode:row.pay_mode,plan:row.plan,signed:row.signed,hash:row.hash,hashVer:row.hash_ver||'',role:row.role,creator:row.creator,payload:row.payload,owner:row.owner,owner_email:row.owner_email,
   tipo:row.tipo||'ordine',validoFino:row.valido_fino||'',preventivoId:row.preventivo_id||'',ordineId:row.ordine_id||'',rev:(typeof row.rev==='number'?row.rev:undefined),
@@ -8320,8 +8387,8 @@ var Store={
     rec.pending=true; Store.putLocal(rec);
     if(!(sbConnected&&SB)) return {remote:false};
     try{ var clean=Object.assign({},rec); delete clean.pending;
-      var res=RV_ON ? await SB.from('documenti').upsert(sbRow(clean)).select('rev').maybeSingle() : await SB.from('documenti').upsert(sbRow(clean)); if(res.error) throw res.error;
-      if(RV_ON && res.data && typeof res.data.rev==='number') rec.rev=res.data.rev;
+      var res=await rvSalva('documenti',sbRow(clean),RV_ON?'rev':null); if(res.error) throw res.error;   /* v4.40.8 */
+      var rd=Array.isArray(res.data)?res.data[0]:res.data; if(RV_ON && rd && typeof rd.rev==='number') rec.rev=rd.rev;
       rec.pending=false; Store.putLocal(rec); setSync(); return {remote:true}; }
     catch(e){ console.warn('sb upsert',e);
       var msg=e.message||''+e;
@@ -8367,7 +8434,7 @@ async function syncDown(){
     var p=pending[i], remote=byId[p.id];
     if(remote && (remote.updated_at||'')>(p.updated_at||'')) continue;
     var clean=Object.assign({},p); delete clean.pending;
-    var up=await SB.from('documenti').upsert(sbRow(clean));
+    var up=await rvSalva('documenti',sbRow(clean));   /* v4.40.8 */
     if(!up.error){ byId[p.id]=clean; } else { byId[p.id]=p; }
   }
   lsSaveAll(Object.keys(byId).map(function(k){return byId[k];}));
@@ -11304,7 +11371,9 @@ function renderIncassi(){
   setText('ikIn',eurC(per.reduce(function(x,v){ return x+v.inc; },0))); setText('ikInN',pagati.length?docN(pagati.length):'nessuno');
   if(INC_STATO_T[INC_F.stato]==null) INC_F.stato='aperti';
   document.querySelectorAll('#incStati .ik').forEach(function(t){ var on=t.getAttribute('data-s')===INC_F.stato;
-    t.classList.toggle('on',on); t.setAttribute('aria-pressed',on?'true':'false'); });
+    /* v4.40.8: «Da incassare» è un riquadro con due pulsanti: lo stato premuto va su quello che filtra */
+    var bt=t.matches('button')?t:t.querySelector('.ikmain'); t.classList.toggle('on',on); if(bt) bt.setAttribute('aria-pressed',on?'true':'false'); });
+  incPrevRender(per);   /* v4.40.8 */
   var q=incCerca(), fs=INC_F.stato, dr=INC_DRILL;
   var vis=per.filter(function(v){
     if(fs==='aperti' && v.stato!=='aperto') return false;
@@ -11386,6 +11455,88 @@ function incRiga(v){
     incEsegui(v,a); });
   tr.addEventListener('change',function(ev){ if(ev.target.getAttribute('data-a')==='scad') incSalva(r.id,{scadenza:ev.target.value||null}); });
   return tr;
+}
+
+/* ===== v4.40.8: Da incassare per anno e per mese =====
+   Stesso totale della scheda «Da incassare»: il dovuto di ogni documento aperto si distribuisce sulle sue rate ancora da pagare,
+   in ordine di scadenza (rateDi in sola lettura, come la vista Rate). Le rate automatiche Stripe già programmate (fuori dal dovuto,
+   anche dei documenti con l'addebito attivo) si mostrano a parte e non entrano nel totale. Il mese è quello della scadenza della rata. */
+var INC_PREV=lsGet('lp_inc_prev','0')==='1', INC_PREV_Y={};
+var IPV_W={it:['rata','rate','documento','documenti'], en:['instalment','instalments','document','documents'], tr:['taksit','taksit','belge','belge'], de:['Rate','Raten','Dokument','Dokumente']};
+function ipvConta(n,d){ var w=IPV_W[trLingua()]||IPV_W.it; return n+' '+(n===1?w[0]:w[1])+' · '+d+' '+(d===1?w[2]:w[3]); }
+function ipvLoc(){ return {it:'it-IT',en:'en-GB',tr:'tr-TR',de:'de-DE'}[trLingua()]||'it-IT'; }
+function ipvMese(k,anno){ if(k==='nd') return T('Senza scadenza');
+  var t=new Date(+k.slice(0,4),+k.slice(5,7)-1,1).toLocaleDateString(ipvLoc(),anno?{month:'long',year:'numeric'}:{month:'long'}); return t.charAt(0).toLocaleUpperCase(ipvLoc())+t.slice(1); }
+function incPrevApri(){
+  INC_PREV=!INC_PREV; lsSet('lp_inc_prev',INC_PREV?'1':'0');
+  if(!INC_PREV && INC_DRILL && INC_DRILL.prev){ INC_DRILL=null; renderSezione(); } else renderIncassi();
+  var s=$('incPrev'); if(INC_PREV && s) try{ s.scrollIntoView({block:'nearest',behavior:'smooth'}); }catch(e){}
+}
+/* quote del documento per mese: da = parte del dovuto (scaduta o no), au = addebiti automatici Stripe fuori dal dovuto */
+function incPrevQuote(v){
+  if(v._prev) return v._prev;
+  var oggi=oggiIso(), ap=v.stato==='aperto', da=[], au=[], rest=ap?(+v.dovuto||0):0;
+  rateDi(v).filter(function(q){ return q.resC>0; }).map(function(q,i){ return {q:q,i:i}; })
+    .sort(function(a,b){ var x=isoOk(a.q.date)?a.q.date:'9999', y=isoOk(b.q.date)?b.q.date:'9999'; return x<y?-1:x>y?1:a.i-b.i; })
+    .forEach(function(e){ var q=e.q, k=isoOk(q.date)?q.date.slice(0,7):'nd';
+      if(ap){ var c=Math.min(q.resC,rest); if(c>0){ rest-=c; da.push({k:k, c:c, sc:k!=='nd' && q.date<oggi}); }
+        if(q.resC>c && q.stripe) au.push({k:k, c:q.resC-c}); }
+      else if(q.st==='automatica') au.push({k:k, c:q.resC}); });
+  if(rest>0) da.push({k:isoOk(v.scad)?v.scad.slice(0,7):'nd', c:rest, sc:!!v.scaduto});
+  return (v._prev={da:da, au:au});
+}
+function incPrevDati(per){
+  var Y={}, M={}, D={c:0, au:0, n:0, d:{}};
+  function add(map,key,v,e,auto){ var b=map[key]||(map[key]={k:key, c:0, sc:0, au:0, n:0, d:{}});
+    if(auto) b.au+=e.c; else { b.c+=e.c; b.n++; b.d[v.r.id]=1; if(e.sc) b.sc+=e.c; } }
+  per.forEach(function(v){ var p=incPrevQuote(v);
+    p.da.forEach(function(e){ D.c+=e.c; D.n++; D.d[v.r.id]=1; add(Y,e.k==='nd'?'nd':e.k.slice(0,4),v,e); add(M,e.k,v,e); });
+    p.au.forEach(function(e){ D.au+=e.c; add(Y,e.k==='nd'?'nd':e.k.slice(0,4),v,e,true); add(M,e.k,v,e,true); }); });
+  D.Y=Y; D.M=M; return D;
+}
+function ipvBar(b,max){
+  var w=max>0&&b.c>0?Math.max(1.5,Math.round(b.c/max*1000)/10):0, s=b.c>0?Math.round(b.sc/b.c*1000)/10:0;
+  return '<span class="iprb" aria-hidden="true"><i style="width:'+w+'%">'+(s>0?'<i class="sc" style="width:'+s+'%"></i>':'')+'</i></span>';
+}
+function ipvImp(b){
+  return '<span class="ipra"><b class="no-i18n">'+eurC(b.c)+'</b>'+
+    (b.sc>0?'<small class="ipsc"><span>di cui scaduti</span> <span class="no-i18n">'+eurC(b.sc)+'</span></small>':'')+
+    (b.au>0?'<small><span class="no-i18n">+ '+eurC(b.au)+'</span> <span>con addebito automatico</span></small>':'')+'</span>';
+}
+function ipvN(b){ var d=Object.keys(b.d).length; return '<span class="iprn no-i18n">'+(b.n?esc(ipvConta(b.n,d)):'—')+'</span>'; }
+function incPrevRender(per){
+  var box=$('incPrev'), bt=$('ikExp'); if(!box) return;
+  if(bt){ bt.setAttribute('aria-expanded',INC_PREV?'true':'false'); bt.classList.toggle('on',INC_PREV); }
+  box.classList.toggle('hide',!INC_PREV); if(!INC_PREV){ box.innerHTML=''; return; }
+  var D=incPrevDati(per), dr=(INC_DRILL&&INC_DRILL.prev)||'', oggi=oggiIso().slice(0,7);
+  var anni=Object.keys(D.Y).filter(function(y){ return y!=='nd'; }).sort(), nd=D.Y.nd;
+  var maxY=0, maxM=0; anni.forEach(function(y){ maxY=Math.max(maxY,D.Y[y].c); }); Object.keys(D.M).forEach(function(k){ if(k!=='nd') maxM=Math.max(maxM,D.M[k].c); });
+  var h='<div class="ipvh"><div><h3 id="ipvT">Da incassare per anno e mese</h3><p>Le rate ancora da pagare, nel mese della scadenza. Apri un anno per vedere i mesi; scegli un mese per vedere i suoi documenti.</p></div>'+
+    '<button type="button" class="ipvx" onclick="incPrevApri()" aria-label="Chiudi" title="Chiudi">'+svgI('<path d="M18 6 6 18M6 6l12 12"/>')+'</button></div>';
+  if(!anni.length && !nd){ box.innerHTML=h+'<p class="ipvn">Nessuna rata da incassare con questi filtri.</p>'; return; }
+  h+='<div class="ipvl">';
+  anni.forEach(function(y){ var b=D.Y[y], op=!!INC_PREV_Y[y];
+    h+='<button type="button" class="ipr ipy'+(op?' op':'')+'" data-y="'+y+'" aria-expanded="'+op+'" onclick="incPrevAnno(\''+y+'\')">'+
+      '<span class="iprp">'+svgI('<path d="m9 6 6 6-6 6"/>','iprc')+'<b class="no-i18n">'+y+'</b></span>'+ipvBar(b,maxY)+ipvN(b)+ipvImp(b)+'</button>';
+    if(op) Object.keys(D.M).filter(function(k){ return k.slice(0,4)===y; }).sort().forEach(function(k){ var m=D.M[k], on=dr===k;
+      h+='<button type="button" class="ipr ipm'+(on?' on':'')+(k<oggi&&m.c>0?' past':'')+'" data-k="'+k+'" aria-pressed="'+on+'" onclick="incPrevMese(\''+k+'\')"'+(m.n?' title="'+esc(T('Vedi i documenti di questo mese'))+'"':' disabled')+'>'+
+        '<span class="iprp"><span class="no-i18n">'+esc(ipvMese(k))+'</span></span>'+ipvBar(m,maxM)+ipvN(m)+ipvImp(m)+'</button>'; });
+  });
+  if(nd){ var on=dr==='nd';
+    h+='<button type="button" class="ipr ipy ipnd'+(on?' on':'')+'" data-k="nd" aria-pressed="'+on+'" onclick="incPrevMese(\'nd\')"'+(nd.n?'':' disabled')+'><span class="iprp"><b>Senza scadenza</b></span>'+ipvBar(nd,maxY)+ipvN(nd)+ipvImp(nd)+'</button>'; }
+  h+='<div class="ipr ipt"><span class="iprp"><b>Totale</b></span><span class="iprb" aria-hidden="true"></span>'+ipvN(D)+'<span class="ipra"><b class="no-i18n">'+eurC(D.c)+'</b></span></div></div>';
+  if(D.au>0) h+='<p class="ipvn"><span>Gli addebiti automatici Stripe già programmati non sono compresi nel totale:</span> <b class="no-i18n">'+eurC(D.au)+'</b></p>';
+  box.innerHTML=h;
+}
+function incPrevAnno(y){
+  INC_PREV_Y[y]=!INC_PREV_Y[y]; renderIncassi();
+  var b=document.querySelector('#incPrev .ipy[data-y="'+y+'"]'); if(b) try{ b.focus({preventScroll:true}); }catch(e){}
+}
+function incPrevMese(k){
+  if(INC_DRILL && INC_DRILL.prev===k){ INC_DRILL=null; renderSezione(); return; }
+  INC_DRILL={prev:k, t:ipvMese(k,true), fn:function(v){ return incPrevQuote(v).da.some(function(e){ return e.k===k; }); }};
+  INC_F.stato='aperti'; renderSezione();
+  var s=$('incSel'); if(s) try{ s.scrollIntoView({block:'start',behavior:'smooth'}); }catch(e){}
 }
 
 /* ===== v4.8: dettaglio del pagamento e fattura ===== */
@@ -15636,7 +15787,7 @@ async function saveListinoItem0(it,quiet){
   if(L.hasCodice) row.codice=(it.codice||'').trim();
   if(L.hasSc){ row.sc_std=pctNum(it.sc_std); row.sc_pro=pctNum(it.sc_pro); row.sc_prem=pctNum(it.sc_prem); }
   if(RV_ON && typeof it.rev==='number') row.rev=it.rev;   /* v4.40.3 */
-  var r=await SB.from('listino_items').upsert(row).select();
+  var r=await rvSalva('listino_items',row,'*');   /* v4.40.8 */
   /* v4.40.3: prodotto salvato da un collega dopo l'apertura */
   var cf=r.error && rvInfo(r.error);
   if(cf){ var sc=await rvChiedi(cf,'prodotto');
@@ -24414,11 +24565,11 @@ async function sfIncLink(v,o){
   I18N_FRAG=null;
 })();
 
-var APP_VERSION='v4.40.7';
+var APP_VERSION='v4.40.8';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
-var APP_BUILD='2026-12-17';
+var APP_BUILD='2026-12-18';
 var APP_PUBBLICATA='';
 /* Regole di calcolo con cui viene sigillato il documento. Si incrementa
    ogni volta che cambiano struttura o calcoli: i documenti emessi con una
@@ -24799,15 +24950,15 @@ async function upsertCliente(rec){
   /* v4.40.3: dalla scheda si manda la versione aperta; i salvataggi automatici dai documenti non la mandano (come prima) */
   delete row.rev; delete row.mod_da; delete row.mod_at; delete row._rv;
   if(RV_ON && rec._rv && typeof rec.rev==='number') row.rev=rec.rev;
-  var r=await SB.from('clienti').upsert(row);
+  var r=await rvSalva('clienti',row);   /* v4.40.8 */
   if(r.error && /fisc_forzato/.test(r.error.message||'')){   /* patch 2u non ancora applicata */
-    CLI.hasForz=false; delete row.fisc_forzato; r=await SB.from('clienti').upsert(row);
+    CLI.hasForz=false; delete row.fisc_forzato; r=await rvSalva('clienti',row);
   }
   if(r.error && /emails|telefoni/.test(r.error.message||'')){
-    CLI.hasMulti=false; delete row.emails; delete row.telefoni; r=await SB.from('clienti').upsert(row);
+    CLI.hasMulti=false; delete row.emails; delete row.telefoni; r=await rvSalva('clienti',row);
   }
   if(r.error && /'(soggetto|forma|cod_fisc|nome|cognome)' column/.test(r.error.message||'')){   /* patch 2y non ancora applicata */
-    CLI.has2y=false; CLI_2Y.forEach(function(k){ delete row[k]; }); r=await SB.from('clienti').upsert(row);
+    CLI.has2y=false; CLI_2Y.forEach(function(k){ delete row[k]; }); r=await rvSalva('clienti',row);
     if(!r.error) toast('Salvato senza tipo di soggetto e forma giuridica: sul database manca la patch 2y');
   }
   return r;
@@ -26949,7 +27100,9 @@ function rvChiedi(cf,tipo){
       rvOpt('sua', tipo==='doc'?'Apri la sua versione':tipo==='cliente'?'Ricarica la scheda':'Ricarica il listino', 'Le tue modifiche non salvate si perdono.')+
       (tipo==='doc'?rvOpt('copia','Salva la mia come copia','Nuova bozza con le tue modifiche; la sua resta com\'è.'):'')+
       rvOpt('sovrascrivi','Sovrascrivi con la mia','Le modifiche del collega si perdono.',true)+'</div>';
-    $('rvModal').classList.remove('hide');
+    /* v4.40.8: in fondo al body, così sta sopra la finestra da cui nasce (la scheda cliente la copriva) */
+    var rm=$('rvModal'); if(rm && rm.parentNode===document.body && document.body.lastElementChild!==rm) document.body.appendChild(rm);
+    rm.classList.remove('hide');
     setTimeout(function(){ var b=document.querySelector('#rvModal .rvopt'); if(b) try{ b.focus(); }catch(e){} },30);
   });
 }
@@ -27476,6 +27629,21 @@ async function donePortInvia(via){
     "traduttore di Chrome":["Chrome translator","Chrome çevirmeni","Chrome-Übersetzer"]
   };
   for(var k in N){ var a=I18N[k]; if(!a) I18N[k]=N[k]; else { if(a[0]==null) a[0]=N[k][0]; if(a[1]==null) a[1]=N[k][1]; if(a[2]==null) a[2]=N[k][2]; } }
+  I18N_FRAG=null;
+})();
+/* v4.40.8: traduzioni (EN, TR, DE) di «Da incassare per anno e mese» */
+(function(){
+  var N={
+    "Per anno e mese":["By year and month","Yıl ve aya göre","Nach Jahr und Monat"],
+    "Da incassare per anno e mese":["To collect by year and month","Yıl ve aya göre tahsil edilecek","Offen nach Jahr und Monat"],
+    "Le rate ancora da pagare, nel mese della scadenza. Apri un anno per vedere i mesi; scegli un mese per vedere i suoi documenti.":["Instalments still to be paid, in the month they fall due. Open a year to see the months; choose a month to see its documents.","Henüz ödenmemiş taksitler, vade tarihinin olduğu ayda. Ayları görmek için bir yılı açın; belgelerini görmek için bir ay seçin.","Noch offene Raten im Monat ihrer Fälligkeit. Öffnen Sie ein Jahr, um die Monate zu sehen; wählen Sie einen Monat, um seine Dokumente zu sehen."],
+    "Nessuna rata da incassare con questi filtri.":["No instalments to collect with these filters.","Bu filtrelerle tahsil edilecek taksit yok.","Keine offenen Raten mit diesen Filtern."],
+    "di cui scaduti":["of which overdue","vadesi geçmiş","davon überfällig"],
+    "con addebito automatico":["by automatic debit","otomatik tahsilatla","per automatischer Abbuchung"],
+    "Vedi i documenti di questo mese":["See this month's documents","Bu ayın belgelerini gör","Dokumente dieses Monats anzeigen"],
+    "Gli addebiti automatici Stripe già programmati non sono compresi nel totale:":["Automatic Stripe debits already scheduled are not included in the total:","Zaten planlanmış otomatik Stripe tahsilatları toplama dahil değildir:","Bereits geplante automatische Stripe-Abbuchungen sind in der Summe nicht enthalten:"]
+  };
+  for(var k in N){ var a=I18N[k]; if(!a) I18N[k]=N[k]; else { for(var i=0;i<3;i++) if(a[i]==null) a[i]=N[k][i]; } }
   I18N_FRAG=null;
 })();
 </script>
