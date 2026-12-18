@@ -9984,7 +9984,7 @@ function stripeVociUguali(a,b){
    (stesso giorno del mese della prima rata: es. partenza il 29, 30 o 31) il documento resta con un link per rata. */
 var STRIPE_RATE_DAL='2026-12-14T00:00:00+01:00';
 /* v4.42: anticipo a rate con le rate automatiche solo nei documenti creati da questa data (prima: un link per quota) */
-var STRIPE_ANTRATE_DAL='2026-12-18T00:00:00Z';
+var STRIPE_ANTRATE_DAL='2026-12-19T00:00:00+01:00';
 function docAntRateAuto(creato){ if(creato===null) return true; var t=Date.parse(creato||''); return isFinite(t) && t>=Date.parse(STRIPE_ANTRATE_DAL); }
 function docRateAuto(creato){ if(creato===null) return true; var t=Date.parse(creato||''); return isFinite(t) && t>=Date.parse(STRIPE_RATE_DAL); }
 /* data di creazione del documento aperto (null = nuovo, non ancora salvato) */
