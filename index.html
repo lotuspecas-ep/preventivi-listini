@@ -4046,6 +4046,29 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
   .tmcap.tmcfold.chiusa{padding-top:12px;padding-bottom:12px}
   @media (max-width:600px){ .tmcsum{grid-template-columns:minmax(0,1fr)} .tmcsum-r{justify-content:space-between} }
 
+  /* v4.40.6: firma completata · che cosa si paga, area clienti con codice QR */
+  .donepay .dpq{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px}
+  .dpvoce{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:999px;background:#DFF3E8;color:#0F5C3A;font-weight:700;font-size:14px}
+  .dpimp{font-size:20px;font-weight:700;color:var(--ink)}
+  .doneport{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;background:#fff;display:flex;flex-direction:column;gap:8px}
+  .doneport.hide{display:none}
+  .doneport .note{margin:0}
+  .dpth{display:flex;align-items:center;gap:10px}
+  .dptic{width:36px;height:36px;border-radius:10px;background:var(--tint);color:var(--teal-deep);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .dptic svg{width:20px;height:20px}
+  .dptt{display:flex;flex-direction:column;min-width:0}
+  .dptt small{color:var(--muted);font-size:14px}
+  .dptb{display:flex;gap:14px;align-items:center}
+  .dptqr{flex:0 0 140px;width:140px;height:140px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+  .dptqr svg{width:100%;height:100%;display:block}
+  .dptact{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;flex:1 1 auto}
+  .dptbtn{display:flex;flex-wrap:wrap;gap:6px}
+  .dptqrn{color:var(--muted);font-size:14px;line-height:1.35}
+  .dptact .lnk{font-size:14px;min-height:32px;display:inline-flex;align-items:center}
+  .dptw{margin:0;font-size:14px;line-height:1.4;color:var(--muted)}
+  .doneport.noqr .dptqr,.doneport.noqr .dptqrn{display:none}
+  @media (max-width:560px){ .dptqr,.dptqrn{display:none} }
+  .sharebox.doneh{margin-top:10px}
   /* v4.40.4: report · schede che si leggono chiuse, apertura a fisarmonica, Traduci per la settimana */
   .tmcsum-x{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:14px;font-weight:400;line-height:1.45;color:var(--muted)}
   .tmcsum-x.hide{display:none}
@@ -5697,14 +5720,34 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
     <div class="mbody">
       <div class="donemark" aria-hidden="true">✓</div>
       <p class="mintro">Grazie. Le tue firme sono state registrate e il documento firmato è depositato nell'archivio di Lotus Pecas Italia.</p>
-      <div class="sharebox">
-        <div class="note">Impronta SHA-256 del contenuto: <b class="mono" id="doneHash">—</b></div>
-        <div class="note">Registrato il: <b id="doneTs">—</b> (ora del server)</div>
-      </div>
       <div class="donepay hide" id="donePay">
         <b>Ora puoi pagare online</b>
+        <div class="dpq"><span class="dpvoce" id="donePayVoce"></span><b class="dpimp no-i18n" id="donePayImp"></b></div>
         <p class="note" id="donePayTxt"></p>
         <button class="tb solid big" type="button" onclick="pagaOra()">Paga ora</button>
+      </div>
+      <div class="doneport hide" id="donePort" role="group" aria-labelledby="dnPortT">
+        <div class="dpth"><span class="dptic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span>
+          <span class="dptt"><b id="dnPortT">La tua area clienti</b><small class="no-i18n" id="donePortCli"></small></span></div>
+        <p class="note">Rate e pagamenti, ricevute, fatture e documenti firmati, sempre aggiornati. Aprila dal telefono o inviala a un collaboratore.</p>
+        <div class="dptb">
+          <div class="dptqr" id="donePortQr"></div>
+          <div class="dptact">
+            <small class="dptqrn">Inquadra il codice con la fotocamera del telefono, oppure:</small>
+            <div class="dptbtn">
+              <button class="tb solid hide" id="donePortShare" type="button" onclick="donePortInvia('condividi')">Condividi</button>
+              <button class="tb ghost dark" type="button" onclick="donePortInvia('whatsapp')">WhatsApp</button>
+              <button class="tb ghost dark" type="button" onclick="donePortInvia('email')">Email</button>
+              <button class="tb ghost dark" type="button" onclick="donePortInvia('copia')">Copia il link</button>
+            </div>
+            <a class="lnk" id="donePortApri" href="#" target="_blank" rel="noopener">Apri l'area clienti</a>
+          </div>
+        </div>
+        <p class="dptw">Chi ha il link vede i dati della tua azienda: invialo solo a chi deve vederli. Lotus Pecas Italia può disattivarlo su tua richiesta.</p>
+      </div>
+      <div class="sharebox doneh">
+        <div class="note">Impronta SHA-256 del contenuto: <b class="mono" id="doneHash">—</b></div>
+        <div class="note">Registrato il: <b id="doneTs">—</b> (ora del server)</div>
       </div>
       <p class="note">Conserva una copia: scaricala ora in PDF.</p>
     </div>
@@ -9924,7 +9967,7 @@ async function sharePayLoad(){
      v4.26: con le rate automatiche si paga prima l'anticipo (rata 0), se è ancora da pagare */
   var abb=SHARE.pay && SHARE.pay.modello==='abbonamento';
   if(!SHARE.pay || (abb && +SHARE.pay.anticipo_c>0)){ try{ var rq=await SB.rpc('pagamento_quota_link',{p_token:SHARE.token,p_pin:SHARE.pin});
-    if(!rq.error && rq.data && rq.data.token) SHARE.pay={token:rq.data.token, stato:rq.data.stato, primo_c:rq.data.importo_c, totale_c:rq.data.totale_c, ricorrenti:[], voce:rq.data.voce||'', rata:true,
+    if(!rq.error && rq.data && rq.data.token) SHARE.pay={token:rq.data.token, stato:rq.data.stato, primo_c:rq.data.importo_c, totale_c:rq.data.totale_c, ricorrenti:[], voce:rq.data.voce||'', rata:true, scad:rq.data.scadenza||'',
       rate:abb?SHARE.pay:null}; }catch(e){} }
   sharePayUi();
 }
@@ -9936,6 +9979,7 @@ function sharePayUi(){
     : ('Importo alla firma: '+eurC(pay.primo_c)+((pay.ricorrenti||[]).length?' · poi canoni addebitati automaticamente':'')+'. Addebito SEPA o carta, su Stripe.');
   $('donePay').classList.toggle('hide',!aperto); setText('donePayTxt',testo);
   $('payBar').classList.toggle('hide',!(aperto && DOC.status==='firmato')); setText('payBarTxt','Documento firmato · '+testo);
+  if(typeof sharePayVoce==='function') sharePayVoce(pay);
 }
 /* v4.26: "delle 6 rate da 853,33 € ogni 2 mesi, dal 14/02/2027" */
 function sharePayRate(x){ var r0=(x.ricorrenti||[])[0]||{}, can=(r0.nome==='Canoni');
@@ -12973,7 +13017,7 @@ async function shareSign(slot,d){
   if(r.data.error){ showErrors('Firma non registrata',shareErr(r.data.error,r.data.left),[{k:'tot',sec:'Firma',msg:shareErr(r.data.error,r.data.left)}]); return false; }
   sig.channel='link+pin'; P.sign[slot]=sig; DOC.status=r.data.status; applyLock();
   if(DOC.status==='firmato'){
-    sharePayUi();
+    sharePayUi(); if(typeof sharePortale==='function') sharePortale();
     setText('doneHash',DOC.hash.slice(0,16)+'…');
     setText('doneTs',new Date().toLocaleString('it-IT'));
     $('doneModal').classList.remove('hide'); document.documentElement.classList.add('modal-open');
@@ -23168,7 +23212,8 @@ async function portPanel(c){
 var PT_AZ={aperto:'Ha aperto il portale', paga:'Ha aperto il pagamento', ricevuta:'Ha scaricato la ricevuta', documento:'Ha aperto il documento',
   copia_firmata:'Ha scaricato la copia firmata', guida:'Ha aperto la guida', contatto:'Ha usato il contatto', legale:'Ha aperto', sezione:'Ha aperto la sezione',
   link_creato:'Link creato', link_rigenerato:'Link rigenerato: il precedente non funziona più', link_riattivato:'Link riattivato (nuovo)',
-  link_disattivato:'Link disattivato', link_inviato:'Link inviato'};
+  link_disattivato:'Link disattivato', link_inviato:'Link inviato',
+  link_creato_firma:'Link creato dopo la firma online', link_dopo_firma:'Ha ricevuto il link dopo la firma online'};
 function ptDispositivo(ua){ ua=ua||''; return /iPhone|iPad/.test(ua)?'iPhone/iPad':/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows':/Mac OS/.test(ua)?'Mac':ua?'browser':''; }
 function portPanelRender(){
   var el=$('cePortale'), x=PORT_CE; if(!el||!x) return;
@@ -24334,7 +24379,7 @@ async function sfIncLink(v,o){
   I18N_FRAG=null;
 })();
 
-var APP_VERSION='v4.40.5';
+var APP_VERSION='v4.40.6';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
@@ -27173,6 +27218,126 @@ function tmcEstrattoAgg(host){ if(!host || !host.querySelector) return; var x=ho
     document.querySelectorAll('[data-thsum="'+(window.CSS&&CSS.escape?CSS.escape(k):k)+'"]').forEach(function(e){ var b=e.querySelector('b'); if(b) b.textContent=n||''; e.classList.toggle('hide',!n); }); }catch(e){} };
 })();
 
+/* v4.40.6: codice QR (byte, correzione M, versioni 1-10) per aprire un link dal telefono.
+   Scritto qui per non dipendere da librerie esterne. qrSvg(testo) → <svg> o '' se il testo è troppo lungo. */
+var QR_M=[null,[10,1,16,0,0],[16,1,28,0,0],[26,1,44,0,0],[18,2,32,0,0],[24,2,43,0,0],[16,4,27,0,0],[18,4,31,0,0],
+  [22,2,38,2,39],[22,3,36,2,37],[26,4,43,1,44]];   /* per versione: EC per blocco, blocchi g1, dati g1, blocchi g2, dati g2 */
+var QR_AL=[null,[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
+function qrMul(x,y){ var z=0; for(var i=7;i>=0;i--){ z=((z<<1)^((z>>>7)*0x11D))&255; z^=((y>>>i)&1)*x; } return z; }
+function qrRsDiv(n){ var r=[]; for(var i=0;i<n-1;i++) r.push(0); r.push(1); var root=1;
+  for(var k=0;k<n;k++){ for(var j=0;j<r.length;j++){ r[j]=qrMul(r[j],root); if(j+1<r.length) r[j]^=r[j+1]; } root=qrMul(root,2); } return r; }
+function qrRsRem(data,div){ var r=div.map(function(){ return 0; });
+  data.forEach(function(b){ var f=b^r.shift(); r.push(0); div.forEach(function(c,i){ r[i]^=qrMul(c,f); }); }); return r; }
+function qrMatrice(testo){
+  var by=Array.from(new TextEncoder().encode(testo)), v=0;
+  for(var t=1;t<=10;t++){ var e=QR_M[t], cap=e[1]*e[2]+e[3]*e[4], hb=4+(t<10?8:16); if(hb+by.length*8<=cap*8){ v=t; break; } }
+  if(!v) return null;
+  var E=QR_M[v], cap=E[1]*E[2]+E[3]*E[4], bits=[], put=function(x,n){ for(var i=n-1;i>=0;i--) bits.push((x>>>i)&1); };
+  put(4,4); put(by.length, v<10?8:16); by.forEach(function(b){ put(b,8); });
+  put(0, Math.min(4, cap*8-bits.length)); while(bits.length%8) bits.push(0);
+  var dati=[]; for(var i=0;i<bits.length;i+=8){ var b=0; for(var j=0;j<8;j++) b=(b<<1)|bits[i+j]; dati.push(b); }
+  for(var p=0xEC; dati.length<cap; p^=0xEC^0x11) dati.push(p);
+  var div=qrRsDiv(E[0]), bl=[], k=0;
+  for(var g=0; g<E[1]+E[3]; g++){ var n=g<E[1]?E[2]:E[4], d=dati.slice(k,k+n); k+=n; bl.push({d:d, e:qrRsRem(d,div)}); }
+  var out=[], maxd=Math.max(E[2],E[4]);
+  for(var i=0;i<maxd;i++) bl.forEach(function(b){ if(i<b.d.length) out.push(b.d[i]); });
+  for(var i=0;i<E[0];i++) bl.forEach(function(b){ out.push(b.e[i]); });
+  var s=17+4*v, M=[], F=[];
+  for(var y=0;y<s;y++){ M.push(new Array(s).fill(false)); F.push(new Array(s).fill(false)); }
+  var set=function(x,y,d){ M[y][x]=d; F[y][x]=true; };
+  for(var i=0;i<s;i++){ set(6,i,i%2===0); set(i,6,i%2===0); }
+  [[3,3],[s-4,3],[3,s-4]].forEach(function(c){ for(var dy=-4;dy<=4;dy++) for(var dx=-4;dx<=4;dx++){
+    var x=c[0]+dx, y=c[1]+dy, d=Math.max(Math.abs(dx),Math.abs(dy)); if(x>=0&&x<s&&y>=0&&y<s) set(x,y,d!==2&&d!==4); } });
+  var al=QR_AL[v];
+  al.forEach(function(a,i){ al.forEach(function(b,j){ if((i===0&&j===0)||(i===0&&j===al.length-1)||(i===al.length-1&&j===0)) return;
+    for(var dy=-2;dy<=2;dy++) for(var dx=-2;dx<=2;dx++) set(a+dx,b+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1); }); });
+  var formato=function(mask){ var d=(0<<3)|mask, r=d; for(var i=0;i<10;i++) r=(r<<1)^((r>>>9)*0x537); var b=((d<<10)|r)^0x5412;
+    var bit=function(i){ return ((b>>>i)&1)!==0; };
+    for(var i=0;i<=5;i++) set(8,i,bit(i)); set(8,7,bit(6)); set(8,8,bit(7)); set(7,8,bit(8));
+    for(var i=9;i<15;i++) set(14-i,8,bit(i));
+    for(var i=0;i<8;i++) set(s-1-i,8,bit(i));
+    for(var i=8;i<15;i++) set(8,s-15+i,bit(i));
+    set(8,s-8,true); };
+  formato(0);
+  if(v>=7){ var r=v; for(var i=0;i<12;i++) r=(r<<1)^((r>>>11)*0x1F25); var b=(v<<12)|r;
+    for(var i=0;i<18;i++){ var d=((b>>>i)&1)!==0, a=s-11+i%3, c=Math.floor(i/3); set(a,c,d); set(c,a,d); } }
+  var i=0;
+  for(var right=s-1; right>=1; right-=2){ if(right===6) right=5;
+    for(var vert=0; vert<s; vert++) for(var j=0;j<2;j++){ var x=right-j, up=((right+1)&2)===0, y=up?s-1-vert:vert;
+      if(!F[y][x] && i<out.length*8){ M[y][x]=((out[i>>>3]>>>(7-(i&7)))&1)!==0; i++; } } }
+  var MK=[function(x,y){ return (x+y)%2===0; },function(x,y){ return y%2===0; },function(x){ return x%3===0; },function(x,y){ return (x+y)%3===0; },
+    function(x,y){ return (Math.floor(x/3)+Math.floor(y/2))%2===0; },function(x,y){ return x*y%2+x*y%3===0; },
+    function(x,y){ return (x*y%2+x*y%3)%2===0; },function(x,y){ return ((x+y)%2+x*y%3)%2===0; }];
+  var applica=function(m){ for(var y=0;y<s;y++) for(var x=0;x<s;x++) if(!F[y][x] && MK[m](x,y)) M[y][x]=!M[y][x]; };
+  var penale=function(){ var p=0, scuri=0;
+    for(var a=0;a<2;a++) for(var y=0;y<s;y++){ var run=0, prev=null, riga=[];
+      for(var x=0;x<s;x++){ var d=a?M[x][y]:M[y][x]; riga.push(d?1:0); if(d===prev){ run++; if(run===5) p+=3; else if(run>5) p++; } else { run=1; prev=d; } }
+      var str=riga.join(''), q=0; while((q=str.indexOf('1011101',q))>=0){ if(str.substr(q-4,4)==='0000'||str.substr(q+7,4)==='0000'||q<4||q+11>s) p+=40; q++; } }
+    for(var y=0;y<s-1;y++) for(var x=0;x<s-1;x++){ var c=M[y][x]; if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1]) p+=3; }
+    for(var y=0;y<s;y++) for(var x=0;x<s;x++) if(M[y][x]) scuri++;
+    return p+10*Math.floor(Math.abs(scuri*20-s*s*10)/(s*s)); };
+  var best=0, min=Infinity;
+  for(var m=0;m<8;m++){ applica(m); formato(m); var pn=penale(); if(pn<min){ min=pn; best=m; } applica(m); }
+  applica(best); formato(best);
+  return M;
+}
+function qrSvg(testo){
+  var M=qrMatrice(testo); if(!M) return '';
+  var s=M.length, q=4, d='';
+  for(var y=0;y<s;y++) for(var x=0;x<s;x++) if(M[y][x]) d+='M'+(x+q)+' '+(y+q)+'h1v1h-1z';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(s+2*q)+' '+(s+2*q)+'" shape-rendering="crispEdges" role="img" aria-label="Codice QR">'+
+    '<rect width="100%" height="100%" fill="#fff"/><path fill="#16221F" d="'+d+'"/></svg>';
+}
+
+/* v4.40.6: dopo la firma online il riquadro del pagamento dice che cosa si paga (anticipo, rata 1 di 3, saldo…)
+   e, con la patch 3t, compare il link dell'area clienti da aprire sul telefono o da mandare ai collaboratori. */
+function sharePayInfo(pay){
+  if(!pay) return null;
+  var imp=eurC(pay.primo_c);
+  if(pay.rata && pay.rate) return {voce:'Anticipo', imp:imp, txt:[{t:'Subito dopo attivi l\'addebito automatico'},{r:sharePayRate(pay.rate)+'.'}]};
+  if(pay.rata){ var altre=(+pay.totale_c||0)>(+pay.primo_c||0);
+    return {voce:(''+(pay.voce||'')).trim()||'Prima rata', imp:imp, scad:isoOk(pay.scad)?pay.scad:'',
+      txt:altre?[{t:DONE_PORT?'Le altre scadenze si pagano con il loro link, anche dall\'area clienti.':'Le altre scadenze si pagano con il loro link.'}]:[]}; }
+  if(pay.modello==='abbonamento') return {voce:'Rate automatiche', imp:'', txt:[{t:'Attiva l\'addebito automatico'},{r:sharePayRate(pay)+'.'}]};
+  if((pay.ricorrenti||[]).length) return {voce:'Alla firma: voci una tantum e primo canone', imp:imp, txt:[{t:'Poi i canoni si addebitano in automatico.'}]};
+  return {voce:(+pay.primo_c||0)>=(+pay.totale_c||0)?'Saldo dell\'ordine':'Alla firma', imp:imp, txt:[]};
+}
+function sharePayVoce(pay){
+  var i=sharePayInfo(pay), V=$('donePayVoce'); if(!V || !i) return;
+  V.textContent=i.voce; setText('donePayImp',i.imp);
+  var h=(i.scad?'<span>Scadenza</span> <b class="no-i18n">'+esc(isoFmt(i.scad))+'</b>. ':'')+
+    i.txt.map(function(x){ return x.r?'<span class="no-i18n">'+esc(x.r)+'</span>':'<span>'+esc(x.t)+'</span>'; }).join(' ')+
+    ' <span>Addebito SEPA o carta, su Stripe.</span>';
+  $('donePayTxt').innerHTML=h.trim();
+  var b=$('payBarTxt'); if(b) b.innerHTML='<span>Documento firmato</span> · <span>'+esc(i.voce)+'</span>'+(i.imp?' <b class="no-i18n">'+esc(i.imp)+'</b>':'');
+}
+var DONE_PORT=null;
+async function sharePortale(){
+  DONE_PORT=null; var b=$('donePort'); if(b) b.classList.add('hide');
+  if(!SHARE || !SHARE.token || !SB) return;
+  var r; try{ r=await SB.rpc('portale_link_firma',{p_token:SHARE.token, p_pin:SHARE.pin}); }catch(e){ return; }
+  if(!r || r.error || !r.data || r.data.portale!==true || !/^[0-9a-f]{48}$/.test(r.data.token||'')) return;   /* senza la patch 3t: nessun riquadro */
+  DONE_PORT={url:portaleUrl(r.data.token), cliente:(''+(r.data.cliente||(P&&P.cli&&P.cli.ragione)||'')).trim()};
+  donePortUi();
+}
+function donePortUi(){
+  var x=DONE_PORT, b=$('donePort'); if(!b) return; b.classList.toggle('hide',!x); if(!x) return;
+  setText('donePortCli', x.cliente);
+  var q=$('donePortQr'), svg=qrSvg(x.url); if(q) q.innerHTML=svg; b.classList.toggle('noqr',!svg);
+  var a=$('donePortApri'); if(a) a.href=x.url;
+  var sh=$('donePortShare'); if(sh) sh.classList.toggle('hide',!(navigator.share));
+  if(SHARE && SHARE.pay) sharePayVoce(SHARE.pay);
+}
+function donePortTesto(x){ return 'Area clienti'+(x.cliente?' di '+x.cliente:'')+' · Lotus Pecas Italia: rate e pagamenti, ricevute, fatture e documenti firmati.'; }
+async function donePortInvia(via){
+  var x=DONE_PORT; if(!x) return;
+  var t=donePortTesto(x), ogg='Area clienti Lotus Pecas Italia'+(x.cliente?' · '+x.cliente:'');
+  if(via==='condividi' && navigator.share){ try{ await navigator.share({title:ogg, text:t, url:x.url}); }catch(e){} return; }
+  if(via==='whatsapp'){ window.open('https://wa.me/?text='+encodeURIComponent(t+'\n'+x.url),'_blank','noopener'); return; }
+  if(via==='email'){ location.href='mailto:?subject='+encodeURIComponent(ogg)+'&body='+encodeURIComponent(t+'\n\n'+x.url); return; }
+  copiaTesto(x.url);
+}
+
 /* v4.40.2: traduzioni (EN, TR, DE) dei testi nuovi: «Documento emesso · come vuoi procedere?» e icona dei commenti negli elenchi.
    Il portale del cliente resta solo in italiano. */
 (function(){
@@ -27234,6 +27399,36 @@ function tmcEstrattoAgg(host){ if(!host || !host.querySelector) return; var x=ho
   N["Ha salvato questo prodotto del listino dopo che l'hai aperto."+C]=N["Ha salvato questo prodotto del listino dopo che l'hai aperto."].map(function(x,i){ return x+[CE,CT,CD][i]; });
   for(var k in N){ var a=I18N[k]; if(!a) I18N[k]=N[k]; else { if(a[0]==null) a[0]=N[k][0]; if(a[1]==null) a[1]=N[k][1]; if(a[2]==null) a[2]=N[k][2]; } }
   I18N_CTX.pres={'aggiornata':['up to date','güncel','aktuell'],'da aggiornare con Ctrl+F5':['update with Ctrl+F5','Ctrl+F5 ile güncelleyin','mit Strg+F5 aktualisieren']};
+  I18N_FRAG=null;
+})();
+/* v4.40.6: traduzioni (EN, TR, DE) della firma completata: che cosa si paga e area clienti */
+(function(){
+  var N={
+    "La tua area clienti":["Your customer area","Müşteri alanınız","Ihr Kundenbereich"],
+    "Rate e pagamenti, ricevute, fatture e documenti firmati, sempre aggiornati. Aprila dal telefono o inviala a un collaboratore.":["Instalments and payments, receipts, invoices and signed documents, always up to date. Open it on your phone or send it to a colleague.","Taksitler ve ödemeler, makbuzlar, faturalar ve imzalı belgeler, her zaman güncel. Telefonunuzdan açın veya bir çalışma arkadaşınıza gönderin.","Raten und Zahlungen, Quittungen, Rechnungen und unterschriebene Dokumente, immer aktuell. Öffnen Sie ihn auf dem Telefon oder senden Sie ihn an eine Kollegin oder einen Kollegen."],
+    "Inquadra il codice con la fotocamera del telefono, oppure:":["Scan the code with your phone camera, or:","Kodu telefonunuzun kamerasıyla okutun veya:","Scannen Sie den Code mit der Handykamera oder:"],
+    "Apri l'area clienti":["Open the customer area","Müşteri alanını aç","Kundenbereich öffnen"],
+    "Chi ha il link vede i dati della tua azienda: invialo solo a chi deve vederli. Lotus Pecas Italia può disattivarlo su tua richiesta.":["Anyone with the link can see your company's data: send it only to people who should see it. Lotus Pecas Italia can deactivate it at your request.","Bağlantıya sahip olan herkes şirketinizin verilerini görür: yalnızca görmesi gereken kişilere gönderin. Lotus Pecas Italia talebiniz üzerine devre dışı bırakabilir.","Wer den Link hat, sieht die Daten Ihres Unternehmens: Senden Sie ihn nur an Personen, die sie sehen sollen. Lotus Pecas Italia kann ihn auf Ihren Wunsch deaktivieren."],
+    "WhatsApp":["WhatsApp","WhatsApp","WhatsApp"],
+    "Subito dopo attivi l'addebito automatico":["Right after, you activate automatic debit","Hemen ardından otomatik tahsilatı etkinleştirirsiniz","Direkt danach aktivieren Sie die automatische Abbuchung"],
+    "Attiva l'addebito automatico":["Activate automatic debit","Otomatik tahsilatı etkinleştirin","Automatische Abbuchung aktivieren"],
+    "Le altre scadenze si pagano con il loro link, anche dall'area clienti.":["The other instalments are paid with their own link, also from the customer area.","Diğer vadeler kendi bağlantılarıyla, müşteri alanından da ödenir.","Die übrigen Fälligkeiten werden über ihren eigenen Link bezahlt, auch im Kundenbereich."],
+    "Le altre scadenze si pagano con il loro link.":["The other instalments are paid with their own link.","Diğer vadeler kendi bağlantılarıyla ödenir.","Die übrigen Fälligkeiten werden über ihren eigenen Link bezahlt."],
+    "Rate automatiche":["Automatic instalments","Otomatik taksitler","Automatische Raten"],
+    "Alla firma: voci una tantum e primo canone":["At signing: one-off items and first fee","İmzada: tek seferlik kalemler ve ilk ücret","Bei Unterschrift: einmalige Posten und erste Gebühr"],
+    "Poi i canoni si addebitano in automatico.":["Then the fees are charged automatically.","Ardından ücretler otomatik olarak tahsil edilir.","Danach werden die Gebühren automatisch abgebucht."],
+    "Saldo dell'ordine":["Full payment of the order","Siparişin tamamı","Gesamtbetrag der Bestellung"],
+    "Alla firma":["At signing","İmzada","Bei Unterschrift"],
+    "Prima rata":["First instalment","İlk taksit","Erste Rate"],
+    "Addebito SEPA o carta, su Stripe.":["SEPA direct debit or card, on Stripe.","SEPA otomatik ödeme veya kart, Stripe üzerinden.","SEPA-Lastschrift oder Karte, über Stripe."],
+    "Link creato dopo la firma online":["Link created after the online signature","Çevrimiçi imzadan sonra bağlantı oluşturuldu","Link nach der Online-Unterschrift erstellt"],
+    "Ha ricevuto il link dopo la firma online":["Received the link after the online signature","Çevrimiçi imzadan sonra bağlantıyı aldı","Hat den Link nach der Online-Unterschrift erhalten"]
+  };
+  for(var k in N){ var a=I18N[k]; if(!a) I18N[k]=N[k]; else { for(var i=0;i<3;i++) if(a[i]==null) a[i]=N[k][i]; } }
+  I18N_RX.push(
+    [/^Rata (\d+) di (\d+)$/,'Instalment $1 of $2','Taksit $1 / $2','Rate $1 von $2'],
+    [/^Canone (\d+) di (\d+)$/,'Fee $1 of $2','Ücret $1 / $2','Gebühr $1 von $2']
+  );
   I18N_FRAG=null;
 })();
 /* v4.40.4: traduzioni (EN, TR, DE) di «Traduci la settimana» e del suo avviso */
