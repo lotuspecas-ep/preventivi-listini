@@ -13203,7 +13203,9 @@ async function shareSign(slot,d){
   if(r.data.error){ showErrors('Firma non registrata',shareErr(r.data.error,r.data.left),[{k:'tot',sec:'Firma',msg:shareErr(r.data.error,r.data.left)}]); return false; }
   sig.channel='link+pin'; P.sign[slot]=sig; DOC.status=r.data.status; applyLock();
   if(DOC.status==='firmato'){
-    sharePayUi(); if(typeof sharePortale==='function') sharePortale();
+    /* v4.41 (patch 3u): il link dell'area clienti arriva con la firma, prima che il database chiuda il link con PIN;
+       senza la 3u si chiede come prima */
+    sharePayUi(); if(r.data.portale && typeof sharePortaleDa==='function') sharePortaleDa(r.data.portale); else if(typeof sharePortale==='function') sharePortale();
     setText('doneHash',DOC.hash.slice(0,16)+'…');
     setText('doneTs',new Date().toLocaleString('it-IT'));
     $('doneModal').classList.remove('hide'); document.documentElement.classList.add('modal-open');
@@ -27504,8 +27506,14 @@ async function sharePortale(){
   DONE_PORT=null; var b=$('donePort'); if(b) b.classList.add('hide');
   if(!SHARE || !SHARE.token || !SB) return;
   var r; try{ r=await SB.rpc('portale_link_firma',{p_token:SHARE.token, p_pin:SHARE.pin}); }catch(e){ return; }
-  if(!r || r.error || !r.data || r.data.portale!==true || !/^[0-9a-f]{48}$/.test(r.data.token||'')) return;   /* senza la patch 3t: nessun riquadro */
-  DONE_PORT={url:portaleUrl(r.data.token), cliente:(''+(r.data.cliente||(P&&P.cli&&P.cli.ragione)||'')).trim()};
+  if(!r || r.error) return;   /* senza la patch 3t: nessun riquadro */
+  sharePortaleDa(r.data);
+}
+/* v4.41: risposta di portale_link_firma (da sola o dentro quella della firma, patch 3u) → riquadro dell'area clienti */
+function sharePortaleDa(d){
+  DONE_PORT=null; var b=$('donePort'); if(b) b.classList.add('hide');
+  if(!d || d.portale!==true || !/^[0-9a-f]{48}$/.test(d.token||'')) return;
+  DONE_PORT={url:portaleUrl(d.token), cliente:(''+(d.cliente||(P&&P.cli&&P.cli.ragione)||'')).trim()};
   donePortUi();
 }
 function donePortUi(){
