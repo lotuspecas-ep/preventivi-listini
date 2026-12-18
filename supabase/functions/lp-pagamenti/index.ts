@@ -80,6 +80,20 @@
 // v4.36.1 (prova in sandbox con test clock): il primo canone annuale, emesso dalla schedule al cambio di fase, ha
 //   billing_reason 'subscription_update' (non 'subscription_cycle'): per gli abbonamenti senza scadenza conta come canone.
 //
+// v4.42 (patch 3p): adeguamento ISTAT del canone, registrato a mano nel database (rinnovo_istat: rinnovi.canoni, decorrenza
+// all'inizio di un periodo di rinnovo, almeno 60 giorni dopo l'avviso al cliente).
+// - Azione 'istat' (team): porta su Stripe i canoni adeguati. Il prezzo cambia dal periodo della decorrenza, senza conguagli:
+//   fasi della subscription schedule (una per ogni prezzo futuro, price_data sullo stesso prodotto). Senza cambi futuri la
+//   schedule si rilascia e l'abbonamento tiene l'ultimo prezzo.
+// - Un solo calcolo (programma) per passaggio all'annuale, adeguamenti e disdetta: la disdetta non cancella più un cambio di
+//   prezzo già programmato. Disdetta arrivata fra l'avviso ISTAT e la decorrenza: fine alla decorrenza (art. 4, come l'app).
+// - 'stato' risponde istat: true.
+//
+// v4.42 (patch 3w): link Stripe delle scadenze dei servizi pagati a parte (pagamenti_quote con quota 900–999): Checkout
+//   una tantum, incassi nei servizi (pagamento_quota_incassa della 3w), mai nel link dell'ordine. Anticipo a rate con le rate
+//   automatiche: piano.antN quote dell'anticipo, ognuna con il suo link; dopo la prima si apre il link delle rate.
+//   'stato' risponde anche servizi: true e antRate: true.
+//
 // Le chiamate a Stripe usano l'API REST con fetch (nessuna libreria): più semplice da testare.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -114,6 +128,7 @@ type Db = {
   quote(doc: string): Promise<any[]>;
   aggiornaQuota(doc: string, quota: number, patch: Record<string, unknown>): Promise<void>;
   incassato(doc: string): Promise<number>;
+  incassatoSpa(doc: string): Promise<number>;   // v4.42: incassi dei servizi pagati a parte (incassi.spa)
   quotaIncassa(doc: string, quota: number, importo: number, data: string, riferimento: string, metodo: string): Promise<void>;
   documento(id: string): Promise<any | null>;
   impostazioni(chiave: string): Promise<any | null>;
@@ -262,15 +277,23 @@ export function testoRata(c: Ctx, voce: string, scad: string, importoC: number, 
   return `${c.intro} Questo pagamento: ${voce || 'rata'}${scad ? ', scadenza ' + scad : ''}, ${eur(importoC)} IVA inclusa${resto}. Nessun addebito automatico: ogni altra scadenza si paga dal suo link.`.slice(0, 1200);
 }
 // v4.26: piano delle rate con addebito automatico (piano.modello = 'abbonamento')
-export type Rate = { n: number; ogni: number; rataC: number; centC: number; accontoC: number; prima: string; quota: number; canoni: boolean };
+export type Rate = { n: number; ogni: number; rataC: number; centC: number; accontoC: number; prima: string; quota: number; canoni: boolean; antN: number };
 export function rateDi(piano: any): Rate | null {
   if (piano?.modello !== 'abbonamento') return null;
   const r = (Array.isArray(piano.ricorrenti) ? piano.ricorrenti : [])[0] || {};
   const n = Number(r.periodi || 0), ogni = Number(r.ogni || 1), rataC = Number(r.importoC || 0);
   if (!(n >= 2) || ![1, 2, 3].includes(ogni) || !(rataC > 0) || !isFinite(unixGiorno(piano.prima))) return null;
   return { n, ogni, rataC, centC: Math.max(0, Number(piano.unaTantumC || 0)), accontoC: Math.max(0, Number(piano.accontoC || 0)),
-    prima: String(piano.prima), quota: Number(piano.quota ?? 0), canoni: piano.parola === 'canoni' };
+    prima: String(piano.prima), quota: Number(piano.quota ?? 0), canoni: piano.parola === 'canoni',
+    antN: Math.max(1, Math.min(6, Math.floor(Number(piano.antN || 1)) || 1)) };
 }
+// v4.42: quota dell'anticipo (anche a rate: da piano.quota per antN quote) del piano con rate automatiche
+export function quotaAnticipo(r: Rate | null, quota: number): boolean {
+  return !!(r && r.accontoC > 0 && quota >= r.quota && quota < r.quota + r.antN);
+}
+// v4.42: scadenze dei servizi pagati a parte (indici 900–999, come SPA_Q0 nell'app): incassi propri, mai quelli dell'ordine
+export const SPA_Q0 = 900;
+export const quotaServizi = (quota: number) => Number(quota) >= SPA_Q0 && Number(quota) <= 999;
 export const ogniTesto = (ogni: number) => ogni === 1 ? 'ogni mese' : `ogni ${ogni} mesi`;
 // link delle rate: cosa si paga oggi e cosa viene addebitato dopo (le stesse parole nell'app)
 // rate (vendita, femminile) o canoni (noleggio, maschile)
@@ -280,7 +303,7 @@ export const parole = (canoni: boolean) => canoni
 export function testoRate(c: Ctx, r: Rate, modo: string): string {
   const ogni = ogniTesto(r.ogni), giro = r.ogni === 1 ? 'un mese' : `${r.ogni} mesi`, w = parole(r.canoni);
   const cent = r.centC > 0 ? ` (con ${eur(r.centC)} di arrotondamento del piano)` : '';
-  const acc = r.accontoC > 0 ? ` L'anticipo di ${eur(r.accontoC)} si paga con il suo link.` : '';
+  const acc = r.accontoC > 0 ? (r.antN > 1 ? ` L'anticipo di ${eur(r.accontoC)} si paga in ${r.antN} quote, ognuna con il suo link.` : ` L'anticipo di ${eur(r.accontoC)} si paga con il suo link.`) : '';
   if (modo === 'subito') {
     return `${c.intro} Oggi: ${w.sg} 1 di ${r.n}, ${eur(r.rataC + r.centC)}${cent}. Poi: ${w.pl} ${w.dal(2, r.n)}, ${eur(r.rataC)} ${w.ciascuno}, ${w.add} in automatico con lo stesso metodo ${ogni} a partire da ${giro} dopo questo pagamento; ${w.dopo(r.n)} gli addebiti si fermano da soli.${acc} Importi IVA inclusa.`.slice(0, 1200);
   }
@@ -322,6 +345,43 @@ export function fineDisdettaUnix(ancora: number, vincolo: number, ogni: number, 
   for (let k = 0; k < 600; k++) { const b = aggiungi(ancora, 'month', vincolo + k * ogni); if (b >= minimo) return b; }
   return NaN;
 }
+// v4.42: canoni adeguati (rinnovi.canoni) in ordine di decorrenza; solo quelli validi
+export type Canone = { dal: string; importo: number; avviso: string };
+export function canoniDi(rin: any): Canone[] {
+  const L = Array.isArray(rin?.canoni) ? rin.canoni : [];
+  return L.map((e: any) => ({ dal: String(e?.dal || '').slice(0, 10), importo: Number(e?.importo_c), avviso: String(e?.avviso_il || '').slice(0, 10) }))
+    .filter((e: Canone) => /^\d{4}-\d{2}-\d{2}$/.test(e.dal) && e.importo > 0).sort((a: Canone, b: Canone) => a.dal.localeCompare(b.dal));
+}
+// inizio del periodo di rinnovo che cade nel giorno «dal» (aaaa-mm-gg), contato dall'ancora; NaN se non è un confine
+export function confineUnix(ancora: number, vincolo: number, ogni: number, dal: string): number {
+  for (let k = 0; k < 600; k++) { const b = aggiungi(ancora, 'month', vincolo + k * ogni), d = isoDi(b); if (d === dal) return b; if (d > dal) break; }
+  return NaN;
+}
+// fine dopo una disdetta, con l'eccezione ISTAT dell'art. 4: disdetta fra l'avviso e la decorrenza → fine alla decorrenza
+export function fineContinuoUnix(ancora: number, co: Continuo, richiesta: string, canoni: Canone[]): number {
+  let fine = fineDisdettaUnix(ancora, co.vincolo, co.ogniR, co.preavviso, richiesta);
+  for (const e of canoni) {
+    if (!e.avviso || e.avviso > richiesta || richiesta > e.dal) continue;
+    const b = confineUnix(ancora, co.vincolo, co.ogniR, e.dal);
+    if (isFinite(b) && (!isFinite(fine) || b < fine)) fine = b;
+  }
+  return fine;
+}
+// cambi di prezzo futuri: passaggio all'annuale alla fine del vincolo e adeguamenti ISTAT. Importo = canone in vigore in quel
+// momento. Niente dopo la fine (disdetta). Un cambio per data, in ordine.
+export type Cambio = { t: number; importo: number; annuale: boolean; passaggio: boolean };
+export function cambiContinuo(ancora: number, co: Continuo, canoni: Canone[], ora: number, fineU: number | null): Cambio[] {
+  const fineV = aggiungi(ancora, 'month', co.vincolo), annuale = co.ogniR !== co.ogniV, out: Cambio[] = [];
+  const inVigore = (d: string) => { let c = co.importoR; for (const e of canoni) if (e.dal <= d) c = e.importo; return c; };
+  if (annuale && ora < fineV) out.push({ t: fineV, importo: inVigore(isoDi(fineV)), annuale: true, passaggio: true });
+  for (const e of canoni) {
+    const t = confineUnix(ancora, co.vincolo, co.ogniR, e.dal);
+    if (!isFinite(t) || t <= ora) continue;
+    const g = out.find((x) => x.t === t);
+    if (g) g.importo = inVigore(e.dal); else out.push({ t, importo: inVigore(e.dal), annuale, passaggio: false });
+  }
+  return out.filter((x) => !(fineU && x.t >= fineU)).sort((a, b) => a.t - b.t);
+}
 export function testoCondizioni(app: string, c: Ctx): string {
   return `Accetto le [condizioni generali di fornitura](${app}termini.html) di Lotus Pecas Italia S.r.l. per la ${c.rif.charAt(0).toLowerCase()}${c.rif.slice(1)}.`;
 }
@@ -354,7 +414,8 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
     // v4.19: con rate già pagate o in pagamento con il loro link, il link unico non si paga più
     // v4.26: nel piano con rate automatiche il link dell'anticipo (rata 0) convive con quello delle rate
     const rr = rateDi(p.piano);
-    if ((await db.quote(p.doc_id)).some((q) => !(rr && rr.accontoC > 0 && Number(q.quota) === rr.quota) && ['link_aperto', 'in_elaborazione', 'pagato'].includes(q.stato))) return torna('errore', token, 'rate');
+    // v4.42: anche le quote dell'anticipo a rate e i link dei servizi pagati a parte (incassi propri)
+    if ((await db.quote(p.doc_id)).some((q) => !quotaAnticipo(rr, Number(q.quota)) && !quotaServizi(Number(q.quota)) && ['link_aperto', 'in_elaborazione', 'pagato'].includes(q.stato))) return torna('errore', token, 'rate');
     const imp = (await db.impostazioni('stripe')) || {};
     if (!imp.on) return torna('errore', token, 'modulo');
     const d = await db.documento(p.doc_id);
@@ -553,14 +614,17 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
     if (!d || (richiesta ? d.status !== 'inviato' : d.status !== 'firmato')) return torna('errore', token, richiesta ? 'richiesta' : 'firma');
     // il link unico del documento è chiuso dalla patch 3b quando nasce il primo link per rata: se è ancora attivo, ci si ferma
     // v4.26: salvo l'anticipo del piano con rate automatiche, che convive con il link delle rate
-    const x = await db.pagamento({ doc: q.doc_id });
+    // v4.42: le scadenze dei servizi pagati a parte non dipendono dal link dell'ordine e contano i loro incassi
+    const spa = quotaServizi(Number(q.quota));
+    if (spa && ((d.tipo || 'ordine') !== 'ordine' || d.payload?.spa?.met !== 'stripe')) return torna('errore', token, 'link');
+    const x = spa ? null : await db.pagamento({ doc: q.doc_id });
     const rr = x ? rateDi(x.piano) : null;
-    const anticipo = !!(rr && rr.accontoC > 0 && Number(q.quota) === rr.quota);
+    const anticipo = !spa && quotaAnticipo(rr, Number(q.quota));
     if (x && x.stato !== 'annullato' && !anticipo) return torna('errore', token, 'link');
-    // pagato l'anticipo, la pagina di ritorno apre il link delle rate (se non è già avviato)
-    const poi = anticipo && x && ['da_pagare', 'link_aperto', 'fallito'].includes(x.stato) ? '&poi=' + x.token : '';
-    // quanto resta della rata: incassi del documento (anche registrati a mano) contro le rate fino a questa
-    const gia = await db.incassato(q.doc_id);
+    // pagato l'anticipo, la pagina di ritorno apre il link delle rate (se non è già avviato); anticipo a rate: dopo la prima quota (decisione del 18/12)
+    const poi = anticipo && rr && Number(q.quota) === rr.quota && x && ['da_pagare', 'link_aperto', 'fallito'].includes(x.stato) ? '&poi=' + x.token : '';
+    // quanto resta della rata: incassi del documento (anche registrati a mano) contro le rate fino a questa; servizi: i loro incassi
+    const gia = spa ? await db.incassatoSpa(q.doc_id) : await db.incassato(q.doc_id);
     const importo = Math.min(Number(q.importo_c), Number(q.coperto_c) - gia);
     if (importo <= 0) {
       await db.aggiornaQuota(q.doc_id, q.quota, { stato: 'annullato', sessione_url: null, sessione_scade: null });
@@ -568,7 +632,7 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
     }
     const numero = d.numero || d.payload?.head?.numero || q.doc_id;
     const c = contesto(d, numero, richiesta);
-    const voce = String(q.voce || ('Rata ' + (Number(q.quota) + 1))).slice(0, 80);
+    const voce = String(q.voce || (spa ? 'Servizi pagati a parte' : 'Rata ' + (Number(q.quota) + 1))).slice(0, 80);
     const metodi: string[] = [];
     if (imp.sepa !== false) metodi.push('sepa_debit');
     if (imp.carta !== false && importo <= Number(imp.carta_max || 0) * 100) metodi.push('card');
@@ -592,7 +656,12 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
       wallet_options: { link: { display: imp.link === true ? 'auto' : 'never' } },
     };
     let msg = testoRata(c, voce, scad, importo, Number(q.importo_c));
-    if (anticipo && rr) msg = (msg.replace(/ Nessun addebito automatico: ogni altra scadenza si paga dal suo link\.$/, '') + ' ' + testoDopoAcconto(rr, Number(x?.piano?.arrotondamentoC || 0))).slice(0, 1200);
+    if (anticipo && rr) {
+      const resto = msg.replace(/ Nessun addebito automatico: ogni altra scadenza si paga dal suo link\.$/, '');
+      // v4.42: le quote dopo la prima non riattivano niente: le rate sono già (o si attivano) dal link della prima
+      msg = (Number(q.quota) === rr.quota ? resto + ' ' + testoDopoAcconto(rr, Number(x?.piano?.arrotondamentoC || 0))
+        : resto + ` Le ${parole(rr.canoni).pl} si pagano con l'addebito automatico attivato dopo la prima quota dell'anticipo.`).slice(0, 1200);
+    }
     const testi: Record<string, unknown> = { submit: { message: msg }, after_submit: { message: LP_DATI } };
     if (richiesta) {
       params.consent_collection = { terms_of_service: 'required' };
@@ -881,15 +950,18 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
   // ---- v4.19: rate coperte da pagamenti registrati a mano: le sessioni aperte scadono ----
   async function chiudiQuote(doc: string): Promise<Response> {
     const gia = await db.incassato(doc);
-    let chiuse = 0;
+    let chiuse = 0, giaS: number | null = null;
     for (const q of await db.quote(doc)) {
-      if (!['da_pagare', 'link_aperto', 'fallito'].includes(q.stato) || gia < Number(q.coperto_c)) continue;
+      // v4.42: i link dei servizi pagati a parte si confrontano con gli incassi dei servizi
+      const qs = quotaServizi(Number(q.quota));
+      if (qs && giaS === null) giaS = await db.incassatoSpa(doc);
+      if (!['da_pagare', 'link_aperto', 'fallito'].includes(q.stato) || (qs ? giaS! : gia) < Number(q.coperto_c)) continue;
       if (q.sessione && KEY) {
         try { await stripeApi(KEY, 'checkout/sessions/' + encodeURIComponent(q.sessione) + '/expire', {}, 'POST', f); }
         catch (e) { const m = String((e as Error).message || e); if (!/expire|status|complete/i.test(m)) throw e; }
       }
       await db.aggiornaQuota(doc, Number(q.quota), { stato: 'annullato', sessione_url: null, sessione_scade: null });
-      await db.evento(doc, 'pagamento_link_chiuso', { quota: q.quota, voce: q.voce, motivo: 'rata pagata fuori da Stripe' });
+      await db.evento(doc, 'pagamento_link_chiuso', { quota: q.quota, voce: q.voce, motivo: 'rata pagata fuori da Stripe', ...(qs ? { parte: 'servizi' } : {}) });
       chiuse++;
     }
     return json({ ok: true, chiuse });
@@ -964,35 +1036,71 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
       metadata: { modello: 'continuo', vincolo_fine: isoDi(fineV) } }, 'POST', f);
     return String(sch.id);
   }
-  // disdetta registrata (o annullata) nel database → data di chiusura su Stripe
-  async function applicaDisdetta(p: any, chi: string): Promise<Response> {
+  // v4.42: stato voluto su Stripe dopo disdetta, passaggio all'annuale e adeguamenti ISTAT. Senza cambi futuri: niente schedule,
+  // la chiusura è cancel_at. Con cambi futuri: fasi della schedule (la prima è quella in corso), l'ultima finisce alla disdetta
+  // ('cancel') oppure dura un periodo e poi la schedule si rilascia ('release'). Stessi parametri della v4.36 senza ISTAT.
+  async function programma(subId: string, sub: any, co: Continuo, ancora: number, fineU: number | null, canoni: Canone[]): Promise<{ modo: string; schedule?: string }> {
+    const ora = Math.floor(Date.now() / 1000), fineV = aggiungi(ancora, 'month', co.vincolo);
+    const cambi = cambiContinuo(ancora, co, canoni, ora, fineU);
+    const sid = typeof sub?.schedule === 'string' ? sub.schedule : (sub?.schedule?.id || '');
+    // annuale ancora nel vincolo (come la v4.36): la fase mensile resta nella schedule fino alla fine del vincolo
+    const annualeNelVincolo = co.ogniR !== co.ogniV && ora < fineV;
+    if (!cambi.length && !annualeNelVincolo) {
+      if (sid) { try { await stripeApi(KEY, 'subscription_schedules/' + sid + '/release', {}, 'POST', f); } catch (_) { /* già rilasciata */ } }
+      await stripeApi(KEY, 'subscriptions/' + encodeURIComponent(subId), { cancel_at: fineU ?? '', proration_behavior: 'none' }, 'POST', f);
+      return { modo: 'cancel_at' };
+    }
+    // la chiusura passa alla schedule: una data di chiusura già impostata sull'abbonamento si toglie prima
+    if (!sid && sub?.cancel_at) await stripeApi(KEY, 'subscriptions/' + encodeURIComponent(subId), { cancel_at: '', proration_behavior: 'none' }, 'POST', f);
+    let sch: any = sid ? await stripeApi(KEY, 'subscription_schedules/' + sid, undefined, 'GET', f) : null;
+    if (!sch || !['active', 'not_started'].includes(String(sch.status))) sch = await stripeApi(KEY, 'subscription_schedules', { from_subscription: subId }, 'POST', f, `sched-${subId}-${cambi.map((x) => x.t + ':' + x.importo).join('-')}-${fineU || 0}`);
+    const ph: any[] = Array.isArray(sch.phases) ? sch.phases : [];
+    const cur = ph.find((x: any) => Number(x.start_date) <= ora && ora < Number(x.end_date)) || ph[0];
+    if (!cur) throw new Error('fase corrente non trovata');
+    const voce = (x: any) => ({ price: typeof x.price === 'string' ? x.price : x.price?.id, quantity: Number(x.quantity || 1) });
+    const it = sub?.items?.data?.[0] || {}, prodotto = typeof it.price?.product === 'string' ? it.price.product : it.price?.product?.id;
+    const phases: Record<string, unknown>[] = [{ items: (cur.items || []).map(voce), start_date: Number(cur.start_date), end_date: cambi.length ? cambi[0].t : fineV, proration_behavior: 'none' }];
+    cambi.forEach((c, i) => {
+      const fase: Record<string, unknown> = { items: [{ price_data: { currency: 'eur', product: prodotto, unit_amount: c.importo,
+        recurring: c.annuale ? { interval: 'year' } : { interval: 'month', interval_count: co.ogniR } }, quantity: 1 }], proration_behavior: 'none' };
+      if (c.passaggio) fase.billing_cycle_anchor = 'phase_start';
+      if (i < cambi.length - 1) fase.end_date = cambi[i + 1].t;
+      else if (fineU) fase.end_date = fineU;
+      else fase.duration = c.annuale ? { interval: 'year', interval_count: 1 } : { interval: 'month', interval_count: co.ogniR };
+      phases.push(fase);
+    });
+    await stripeApi(KEY, 'subscription_schedules/' + sch.id, { phases, end_behavior: fineU ? 'cancel' : 'release', proration_behavior: 'none',
+      metadata: { modello: 'continuo', vincolo_fine: isoDi(fineV) } }, 'POST', f);
+    return { modo: 'fasi', schedule: String(sch.id) };
+  }
+  // disdetta o adeguamento registrati (o annullati) nel database → Stripe (azioni 'disdetta' e 'istat')
+  async function applicaDisdetta(p: any, chi: string, azione = 'disdetta'): Promise<Response> {
     if (!KEY) return json({ error: 'CONFIG' }, 400);
     if (!p || p.piano?.modello !== 'continuo' || !p.stripe_sub) return json({ error: 'NESSUN_ABBONAMENTO' }, 409);
     const co = continuoDi(p.piano, await db.documento(p.doc_id));
     if (!co) return json({ error: 'PIANO' }, 409);
-    const rin = await db.rinnovo(p.doc_id);
+    const rin = await db.rinnovo(p.doc_id), canoni = canoniDi(rin);
     const sub = await stripeApi(KEY, 'subscriptions/' + encodeURIComponent(p.stripe_sub), undefined, 'GET', f);
     if (['canceled', 'incomplete_expired'].includes(String(sub?.status))) return json({ error: 'ABBONAMENTO_CHIUSO' }, 409);
     const ab = { ...(p.abbonamento || {}) };
-    const ancora = Number(ab.ancora || 0) || Number(sub?.start_date || 0);
-    const fineV = aggiungi(ancora, 'month', co.vincolo), ora = Math.floor(Date.now() / 1000);
+    const ancora = Number(ab.ancora || 0) || Number(sub?.start_date || 0), ora = Math.floor(Date.now() / 1000);
     const richiesta = rin && rin.disdetta_il && rin.fine ? String(rin.disdetta_il).slice(0, 10) : '';
-    const fineU = richiesta ? fineDisdettaUnix(ancora, co.vincolo, co.ogniR, co.preavviso, richiesta) : null;
+    const fineU = richiesta ? fineContinuoUnix(ancora, co, richiesta, canoni) : null;
     if (fineU !== null && !(fineU > ora + 300)) return json({ error: 'FINE_PASSATA' }, 409);
-    let modo = 'cancel_at';
-    const sid = typeof sub?.schedule === 'string' ? sub.schedule : (sub?.schedule?.id || '');
-    if (co.ogniR !== co.ogniV && ora < fineV) { ab.schedule = await fasiAnnuali(p.stripe_sub, fineV, co, fineU); modo = 'fasi'; }
-    else {
-      if (sid) { try { await stripeApi(KEY, 'subscription_schedules/' + sid + '/release', {}, 'POST', f); } catch (_) { /* già rilasciata */ } }
-      await stripeApi(KEY, 'subscriptions/' + encodeURIComponent(p.stripe_sub), { cancel_at: fineU ?? '', proration_behavior: 'none' }, 'POST', f);
-    }
-    const fine = fineU ? isoDi(fineU) : null;
-    const patchR: Record<string, unknown> = { stripe: { ok: true, at: new Date().toISOString(), da: chi, modo, cancel_at: fineU ? new Date(fineU * 1000).toISOString() : null } };
+    const pr = await programma(p.stripe_sub, sub, co, ancora, fineU, canoni);
+    if (pr.schedule) ab.schedule = pr.schedule;
+    const modo = pr.modo, fine = fineU ? isoDi(fineU) : null, adesso = new Date().toISOString();
+    const st: Record<string, unknown> = { ...(rin?.stripe || {}) };
+    if (azione === 'istat') st.istat = { ok: true, at: adesso, da: chi, modo, canoni: canoni.map((e) => e.dal + ':' + e.importo) };
+    else Object.assign(st, { ok: true, at: adesso, da: chi, modo, cancel_at: fineU ? new Date(fineU * 1000).toISOString() : null });
+    const patchR: Record<string, unknown> = { stripe: st };
     if (fine && rin && String(rin.fine || '').slice(0, 10) !== fine) patchR.fine = fine;
     if (rin) await db.aggiornaRinnovo(p.doc_id, patchR);
     if (fine) ab.disdetta = { il: richiesta, fine }; else delete ab.disdetta;
+    if (canoni.length) ab.canoni = canoni.map((e) => ({ dal: e.dal, importo_c: e.importo })); else delete ab.canoni;
     await db.aggiorna(p.doc_id, { abbonamento: ab });
-    await db.evento(p.doc_id, fine ? 'stripe_disdetta_applicata' : 'stripe_disdetta_tolta', { abbonamento: p.stripe_sub, fine, modo }, chi);
+    await db.evento(p.doc_id, azione === 'istat' ? 'stripe_istat_applicato' : fine ? 'stripe_disdetta_applicata' : 'stripe_disdetta_tolta',
+      azione === 'istat' ? { abbonamento: p.stripe_sub, canoni: canoni.map((e) => ({ dal: e.dal, importo_c: e.importo })), modo } : { abbonamento: p.stripe_sub, fine, modo }, chi);
     return json({ ok: true, fine, modo });
   }
   // ---- v4.11: canone non riuscito pagato in altro modo ----
@@ -1040,16 +1148,17 @@ export function creaHandler(env: Env, db: Db, f: typeof fetch = fetch) {
         return await canoneFuoriStripe(p, b, emailDi(authz));
       }
       // v4.36: disdetta registrata nel database (rinnovo_disdetta) → chiusura su Stripe
-      if (b?.azione === 'disdetta') {
+      // v4.42: adeguamento ISTAT registrato nel database (rinnovo_istat) → prezzo dal periodo della decorrenza
+      if (b?.azione === 'disdetta' || b?.azione === 'istat') {
         const authz = req.headers.get('Authorization') || '';
         if (!(await db.team(authz))) return json({ error: 'NON_AUTORIZZATO' }, 403);
         const p = await db.pagamento({ doc: String(b.doc || '') });
-        return await applicaDisdetta(p, emailDi(authz));
+        return await applicaDisdetta(p, emailDi(authz), b.azione);
       }
       if (b?.azione === 'stato') {
         if (!(await db.team(req.headers.get('Authorization') || ''))) return json({ error: 'NON_AUTORIZZATO' }, 403);
         return json({ configurata: !!KEY, modalita: LIVE ? 'live' : KEY ? 'test' : '', webhook: !!WHS,
-          endpoint: (env.get('SUPABASE_URL') || '') + '/functions/v1/lp-pagamenti', rate: true, continuo: true, versione: '4.36.1' });
+          endpoint: (env.get('SUPABASE_URL') || '') + '/functions/v1/lp-pagamenti', rate: true, continuo: true, istat: true, servizi: true, antRate: true, versione: '4.42.0' });
       }
       if (b?.azione === 'dettaglio') {
         if (!(await db.team(req.headers.get('Authorization') || ''))) return json({ error: 'NON_AUTORIZZATO' }, 403);
@@ -1106,6 +1215,7 @@ function dbSupabase(env: Env): Db {
       if (r.error) throw r.error;
     },
     async incassato(doc) { const r = await sb.from('incassi').select('incassato_c').eq('doc_id', doc).maybeSingle(); if (r.error) throw r.error; return Number(r.data?.incassato_c || 0); },
+    async incassatoSpa(doc) { const r = await sb.from('incassi').select('spa').eq('doc_id', doc).maybeSingle(); if (r.error) throw r.error; return Number(r.data?.spa?.incassato_c || 0); },
     async quotaIncassa(doc, quota, importo, data, riferimento, metodo) {
       const r = await sb.rpc('pagamento_quota_incassa', { p_doc: doc, p_quota: quota, p_importo_c: importo, p_data: data, p_riferimento: riferimento, p_metodo: metodo });
       if (r.error) throw r.error;
