@@ -5175,7 +5175,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
       <p class="prevpaynote">Anteprima delle condizioni di pagamento: diventano definitive con l'ordine. Eventuali link di pagamento e mandato SEPA arrivano con l'ordine da firmare.</p>
 
       <div class="pstep" id="stepMode">
-        <div class="ph"><span class="pn">1</span><span class="pt">Formula</span><span class="pv" id="pvMode"></span></div>
+        <div class="ph"><span class="pn">A</span><span class="pt">Formula</span><span class="pv" id="pvMode"></span></div>
         <div class="pb">
           <div class="pseg">
             <label><input class="sr" type="radio" name="pmode" value="classica" data-k="pay.mode">Vendita classica <small>importi IVA inclusa</small></label>
@@ -5211,7 +5211,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
       </div>
 
       <div class="pstep" id="stepAnt">
-        <div class="ph"><span class="pn">2</span><span class="pt"><label class="switch"><input type="checkbox" id="antOn" data-k="pay.ant.on"> Anticipo alla firma</label></span><span class="pv" id="pvAnt"></span></div>
+        <div class="ph"><span class="pn">B</span><span class="pt"><label class="switch"><input type="checkbox" id="antOn" data-k="pay.ant.on"> Anticipo alla firma</label></span><span class="pv" id="pvAnt"></span></div>
         <div class="pb">
           <p class="phelp">L'anticipo si sottrae dal totale: il piano di pagamento ripartisce solo il residuo.</p>
           <div class="fgrid">
@@ -5241,7 +5241,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
       </div>
 
       <div class="pstep" id="stepPlan">
-        <div class="ph"><span class="pn">3</span><span class="pt">Piano pagamenti residui</span><span class="pv" id="pvPlan"></span></div>
+        <div class="ph"><span class="pn">C</span><span class="pt">Piano pagamenti residui</span><span class="pv" id="pvPlan"></span></div>
         <div class="pb">
           <div class="pseg">
             <label><input class="sr" type="radio" name="pplan" value="unico" data-k="pay.plan">Saldo unico</label>
@@ -5292,7 +5292,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
       </div>
 
       <div class="pstep" id="stepMethod">
-        <div class="ph"><span class="pn">4</span><span class="pt">Metodo di incasso del residuo</span><span class="pv" id="pvMethod"></span></div>
+        <div class="ph"><span class="pn">D</span><span class="pt">Metodo di incasso del residuo</span><span class="pv" id="pvMethod"></span></div>
         <div class="pb">
           <div class="pseg">
             <label><input class="sr" type="radio" name="pmeth" value="bonifico" data-k="pay.method">Bonifico</label>
@@ -5375,7 +5375,7 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
       </div>
 
       <div class="pstep" id="stepDeliv">
-        <div class="ph"><span class="pn">5</span><span class="pt">Consegna e spese</span><span class="pv" id="pvDeliv"></span></div>
+        <div class="ph"><span class="pn">E</span><span class="pt">Consegna e spese</span><span class="pv" id="pvDeliv"></span></div>
         <div class="pb">
           <div class="subblock">
             <div class="sublab">Attivazione e configurazione software</div>
@@ -24824,7 +24824,7 @@ async function sfIncLink(v,o){
   I18N_FRAG=null;
 })();
 
-var APP_VERSION='v4.41';
+var APP_VERSION='v4.41.0.1';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
