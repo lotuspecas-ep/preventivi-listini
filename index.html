@@ -4217,6 +4217,35 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
     .ipt .iprb{display:none}
     .inckpi .ikexp{margin:-10px -8px -10px 0;padding:10px 8px}
   }
+  /* ===== v4.41: Servizi pagati a parte ===== */
+  .spahelp{font-size:13px;line-height:1.45;color:var(--muted);margin:4px 0 12px;max-width:72ch}
+  .spachip{display:inline-block;margin:0 0 4px;padding:2px 8px;border-radius:999px;background:#FFF4D6;color:#7A4E00;font-size:12px;font-weight:600;line-height:1.35;white-space:nowrap}
+  .spadup{margin:12px 0 0;padding:12px 16px;border-radius:12px;background:#FFF8E6;border:1px solid #E8C77A;color:#5C3B00;font-size:13px;line-height:1.45}
+  .spadup b{font-weight:600;color:#5C3B00}
+  .spagrid{margin-top:16px}
+  .spapay .fgrid{margin-top:0}
+  .spaq{margin-top:12px}
+  #spaQTbl{table-layout:fixed}
+  #spaQTbl td .box{width:100%}
+  #doc.docLocked #spaQW .balance,#doc.exporting #spaQW .balance{display:none}
+  .spasum{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:end;margin-top:16px}
+  .spanote{font-size:13px;line-height:1.45;color:var(--muted);margin:0}
+  .totbox .l.grand.spag{background:var(--tint);color:var(--teal-deep);font-size:15px}
+  .totbox .l.spanf span:first-child{color:var(--muted)}
+  .spatot .l{gap:12px}
+  .spatot .l span:last-child{white-space:nowrap}
+  .totbox.spatot .l.head2 span:last-child,.spatot .netto{opacity:1}
+  .spatot .netto{color:var(--muted)}
+  #doc.docLocked .spahelp,#doc.exporting .spahelp{color:var(--ink)}
+  @media (max-width:760px){ .spasum{grid-template-columns:minmax(0,1fr)} }
+  @media (max-width:640px){
+    #tblSpa{min-width:0 !important;width:100%}
+    #tblSpa thead{display:none}
+    #tblSpa tbody{display:block}
+    #tblSpa tr.lrow2{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 8px;padding:10px 4px;border-bottom:1px solid var(--line)}
+    #tblSpa tr.lrow2 td{display:block;border:0;padding:0;min-width:0}
+    .spapay .fgrid{grid-template-columns:1fr}
+  }
 </style>
 </head>
 <body class="locked">
@@ -5417,6 +5446,41 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
     <div class="summary">
       <div class="deliv" id="deliveryNote"></div>
       <div class="totbox" id="totBox"></div>
+    </div>
+
+    <!-- v4.41: servizi pagati a parte (fuori dal totale e dal canone, fattura separata) -->
+    <div class="sec spasec vuota" id="spaSec">
+      <div class="h"><span class="num">5</span> Servizi pagati a parte<small class="vuotanote">Vuota: non comparirà nell'offerta</small></div>
+      <p class="spahelp" id="spaHelp">Prodotti e servizi attivati e pagati fuori da questa offerta: non entrano nel totale né nel canone, si pagano con il metodo e le scadenze indicati qui e hanno una fattura separata.</p>
+      <div class="tblwrap spatw" id="spaTblW"><table id="tblSpa">
+        <thead><tr>
+          <th style="width:22%">Codice / modello</th><th>Descrizione</th>
+          <th class="num" style="width:8%">Q.tà</th><th class="num price-col" style="width:14%">Prezzo unit.</th><th class="num price-col" style="width:18%">Totale (IVA esc.)</th><th class="act"></th>
+        </tr></thead><tbody id="spaBody"></tbody>
+      </table></div>
+      <div class="addrow"><button class="add fromlist" type="button" onclick="openPicker('spa')">&#9776; Scegli dal listino</button><button class="add" type="button" onclick="spaAdd()">+ Aggiungi servizio</button></div>
+      <div class="spadup hide" id="spaDup" role="status"></div>
+      <div class="spagrid hide" id="spaGrid">
+        <div class="spapay" id="spaPay">
+          <div class="fgrid">
+            <label class="ff"><span>Metodo di pagamento</span><select class="box" id="spaMet" data-spa="met" data-k2="spa.met" aria-label="Metodo di pagamento dei servizi pagati a parte"></select></label>
+            <label class="ff"><span>Pagamento</span><select class="box" id="spaN" data-spa="n" data-k2="spa.n" aria-label="Numero di quote dei servizi pagati a parte">
+              <option value="1">In un'unica soluzione</option><option value="2">In 2 quote</option><option value="3">In 3 quote</option>
+              <option value="4">In 4 quote</option><option value="5">In 5 quote</option><option value="6">In 6 quote</option></select></label>
+            <label class="ff"><span id="spaDateL">Scadenza</span><input class="box" type="date" id="spaDate" data-spa="date" data-k2="spa.date"></label>
+          </div>
+          <div class="spaq hide" id="spaQW">
+            <div class="tblwrap"><table class="sched" id="spaQTbl">
+              <thead><tr><th style="width:16%">Quota</th><th style="width:30%">Scadenza</th><th class="num" style="width:22%">Imponibile</th><th class="num" style="width:32%">Totale (IVA incl.)</th></tr></thead>
+              <tbody id="spaQBody"></tbody>
+            </table></div>
+            <div class="balance"><span id="spaQBal" class="bv ok">—</span>
+              <button class="lnk" type="button" onclick="spaRipristina(false)">Ripristina quote uguali</button>
+              <button class="lnk" type="button" onclick="spaRipristina(true)">Ripristina date automatiche</button></div>
+          </div>
+        </div>
+        <div class="spasum"><p class="spanote" id="spaMetNote"></p><div class="totbox spatot" id="spaTot"></div></div>
+      </div>
     </div>
 
     <div class="signrow">
@@ -6749,6 +6813,8 @@ function validateDoc(p,c){
   /* un documento a totale zero è quasi sempre una dimenticanza, ma a volte
      è voluto: tutte le voci incluse, con il corrispettivo già altrove.
      Si segnala, e dopo tre tentativi si procede lo stesso. */
+  /* v4.41: servizi pagati a parte */
+  spaErrori(p).forEach(function(x){ if(x.forcible) push(x.k,x.msg,x.sec); else e.push(x); });
   if(!(c.totC>0)) push('sw.0.price','Il totale del documento è zero: controlla i prezzi, oppure procedi se le voci sono tutte incluse','Righe');
   var cc=calcCheck(p,c), ccs=cc.filter(function(x){ return x.scad; });
   cc.forEach(function(x){ if(!x.scad) e.push({k:x.k,msg:x.msg,sec:'Calcoli'}); });
@@ -6956,7 +7022,7 @@ function applyValues(){
   document.querySelectorAll('#doc .ibanin').forEach(function(x){ dot(x,ibanValid(x.value),!x.value.trim()); });
   document.querySelectorAll('#doc .bicin').forEach(function(x){ dot(x,bicValid(x.value),!x.value.trim()); });
 }
-function renderStructure(){ renderLines(); renderCustom(); renderAllegati(); applyValues(); refresh(); }
+function renderStructure(){ renderLines(); spaRenderRows(); renderCustom(); renderAllegati(); applyValues(); refresh(); }
 
 /* ---- ricalcolo e rendering ---- */
 /* v4.20: importi predefiniti uguali per tutti i metodi (3,00 € a scadenza, 5,00 € a insoluto).
@@ -7051,6 +7117,7 @@ function refresh(){
   sfNormalizza();
   sfSync();
   stripeSync();
+  spaSync();   /* v4.41 */
   var c=computeAll(P); LAST.c=c;
   secVuote(); cliDocSoggRender(); if(typeof docParti==='function') docParti();
   var pay=P.pay, nol=pay.mode==='noleggio';
@@ -7160,6 +7227,7 @@ function refresh(){
   setText('pvDeliv', dp.join(' · '));
   setText('adrSede', cliLoc(P.cli,false));
   setText('adrDest', cliLoc(P.cli,true));
+  spaUi();   /* v4.41: dopo il riquadro del bonifico, che i servizi possono riaprire */
   renderTotals(c);
   renderForced();
   renderDock(c);
@@ -7331,6 +7399,181 @@ function antCambia(t){
   refresh();
 }
 function antRipristina(date){ if(isLocked()) return; (P.pay.ant.rate||[]).forEach(function(r){ if(date) r.mDate=false; else r.mAmt=false; }); refresh(); }
+
+/* ================= v4.41: SERVIZI PAGATI A PARTE =================
+   P.spa esiste solo se il documento ne ha: {righe:[{codice,descr,qty,price,cat,lid}], met, n, date, rate}. I campi met, n, date e rate
+   ci sono solo se scelti (n e rate solo con le quote). Fuori dal totale dell'ordine e dal canone: computeAll non li vede, il calcolo è
+   spaCalc. Una sola firma: P.spa è contenuto del documento ed entra nell'impronta così com'è; i documenti senza restano identici.
+   Metodo: bonifico, oppure SDD o Ri.Ba. se il residuo usa lo stesso metodo (un solo mandato o modulo); Stripe dalla v4.42.
+   Senza scelta segue il residuo quando è SDD o Ri.Ba., altrimenti bonifico.
+   Piano: unica scadenza (date, se manca la data del documento) o da 2 a 6 quote mensili, come l'anticipo a rate (antRighe).
+   Spese di gestione e incasso: con l'interruttore dell'ordine acceso, una per scadenza dei servizi, comprese nel loro totale. */
+var SPA_MAX=6;
+function spaRighe(p){ return (p&&p.spa&&Array.isArray(p.spa.righe))?p.spa.righe:[]; }
+function spaUsato(p){ return spaRighe(p).some(rigaPiena); }
+function spaMetScelte(pay){ var o=['bonifico']; if(pay&&(pay.method==='sdd'||pay.method==='riba')) o.push(pay.method); return o; }
+function spaMetDef(pay){ return pay&&(pay.method==='sdd'||pay.method==='riba')?pay.method:'bonifico'; }
+function spaMet(p){ var m=p&&p.spa&&p.spa.met; return m && spaMetScelte(p.pay).indexOf(m)>=0 ? m : spaMetDef(p&&p.pay); }
+function spaN(s){ var n=s?parseInt(s.n,10):0; return n>=2?Math.min(SPA_MAX,n):1; }
+function spaSpeseOn(p,met){ var pay=p&&p.pay; return !!(pay && pay.incasso && pay.incasso.on && (speseTutti(p) || met==='sdd' || met==='riba')); }
+/* righe, spese, IVA, totale e piano dei servizi. scrivi=true (editor) aggiorna spa.rate; altrimenti lavora su una copia */
+function spaCalc(p, scrivi){
+  var s=p&&p.spa; if(!s) return null;
+  if(!scrivi) s=JSON.parse(JSON.stringify(s));
+  var c={righe:[], righeC:0, met:spaMet(p), n:spaN(s)};
+  (s.righe||[]).forEach(function(r,i){ var t=Math.round(num(r.qty)*cents(r.price)); c.righe.push({i:i, totC:t}); c.righeC+=t; });
+  c.incUnit=spaSpeseOn(p,c.met)?cents(p.pay.incasso.amt):0; c.incN=c.incUnit?c.n:0; c.incC=c.incN*c.incUnit;
+  c.impC=c.righeC+c.incC; c.ivaC=Math.round(c.impC*IVA_RATE); c.totC=c.impC+c.ivaC;
+  c.docDate=isoOk(p.head&&p.head.data)?p.head.data:isoToday();
+  c.d0=isoOk(s.date)?s.date:c.docDate;
+  var fp={ant:{on:true, n:c.n, rate:s.rate||[]}}, q=antRighe(fp, c.totC, c.d0);
+  if(c.n>1) s.rate=fp.ant.rate; else delete s.rate;
+  c.sched=q.map(function(r,k){ return {label:c.n>1?'Servizi · quota '+(k+1)+' di '+c.n:'Servizi pagati a parte', date:r.date, amtC:r.amtC, manual:!!r.manual, spa:true}; });
+  c.schedSumC=c.sched.reduce(function(a,r){ return a+(r.amtC||0); },0);
+  return c;
+}
+/* scadenze dei servizi con lo stesso metodo del residuo: entrano nel modulo SDD o Ri.Ba. da firmare */
+function spaModRighe(p){ if(!spaUsato(p) || spaMet(p)!==(p.pay&&p.pay.method)) return []; var sc=spaCalc(p,false); return sc?sc.sched:[]; }
+function spaNorm(t){ return (''+(t==null?'':t)).toLowerCase().replace(/\s+/g,' ').trim(); }
+/* voci dei servizi che sono anche in Software o Hardware: il cliente le pagherebbe due volte */
+function spaDoppi(p){
+  var out=[], sw=(p.sw||[]).filter(rigaPiena), hw=(p.hw||[]).filter(rigaPiena);
+  spaRighe(p).forEach(function(r,i){ if(!rigaPiena(r)) return;
+    var d=spaNorm(r.descr), cod=spaNorm(r.codice);
+    function ug(x,nome){ return (!!r.lid && r.lid===x.lid) || (!!d && spaNorm(nome)===d) || (!!cod && spaNorm(x.codice)===cod); }
+    var dove=sw.some(function(x){ return ug(x,x.nome); })?'sw':hw.some(function(x){ return ug(x,x.descr); })?'hw':'';
+    if(dove) out.push({i:i, dove:dove, nome:(''+(r.descr||r.codice||'')).trim()}); });
+  return out;
+}
+var SPA_DOVE={sw:'Software', hw:'Hardware'}, SPA_MET_BREVE={bonifico:'Bonifico', sdd:'SDD', riba:'Ri.Ba.'};
+function spaErrori(p){
+  var e=[]; if(!spaUsato(p)) return e;
+  var sec='Servizi pagati a parte';
+  spaRighe(p).forEach(function(r,i){ if(!rigaPiena(r)) return; var k='spa.righe.'+i+'.';
+    if(!(''+(r.descr||r.codice||'')).trim()) e.push({k:k+'descr', msg:'Servizio '+(i+1)+': descrizione', sec:sec, forcible:true});
+    if(!(num(r.qty)>0)) e.push({k:k+'qty', msg:'Servizio '+(i+1)+': quantità', sec:sec, forcible:true});
+    if(!(cents(r.price)>0)) e.push({k:k+'price', msg:'Servizio '+(i+1)+': prezzo unitario', sec:sec, forcible:true}); });
+  spaDoppi(p).forEach(function(x){ e.push({k:'spa.doppi.'+x.i, msg:'«'+x.nome+'» è anche in '+SPA_DOVE[x.dove]+': il cliente lo pagherebbe due volte', sec:sec, forcible:true}); });
+  var sc=spaCalc(p,false);
+  if(sc.n>1 && sc.sched.some(function(q){ return !(q.amtC>0); })) e.push({k:'spa.n', msg:'Servizi pagati a parte: le quote scritte a mano superano il totale e l\'ultima resterebbe a zero', sec:sec});
+  var prev='', fuori=sc.sched.some(function(q){ var ko=q.date<sc.docDate || (prev && q.date<prev); prev=q.date; return ko; });
+  if(fuori) e.push({k:'spa.date', msg:'Servizi pagati a parte: scadenza prima della data del documento o fuori ordine', sec:sec, forcible:true});
+  return e;
+}
+/* editor: metodo non più valido → regola di sempre; niente quote con una sola scadenza; righe sparite → niente sezione */
+function spaSync(){
+  if(!P || !P.spa || isLocked()) return;
+  var s=P.spa; if(!Array.isArray(s.righe) || !s.righe.length){ delete P.spa; return; }
+  if(s.met && spaMetScelte(P.pay).indexOf(s.met)<0) delete s.met;
+  if(spaN(s)<2){ delete s.n; delete s.rate; }
+  if(s.date!=null && !isoOk(s.date)) delete s.date;
+}
+/* prima dell'emissione: via le righe vuote; senza righe compilate la sezione non c'è */
+function spaPulisci(){
+  if(!P || !P.spa || isLocked()) return false;
+  var s=P.spa, n0=spaRighe(P).length;
+  if(!spaUsato(P)){ delete P.spa; return true; }
+  s.righe=s.righe.filter(rigaPiena); return s.righe.length!==n0;
+}
+function spaAdd(){ if(isLocked()) return; collect(); if(!P.spa) P.spa={righe:[]}; P.spa.righe.push({qty:'1'}); spaRenderRows(); refresh();
+  var b=$('spaBody'), el=b&&b.querySelector('tr:last-child [data-f="descr"]'); if(el) try{ el.focus({preventScroll:false}); }catch(e){} }
+function spaDel(i){ if(isLocked() || !P.spa) return; collect(); P.spa.righe.splice(i,1); if(!P.spa.righe.length) delete P.spa; spaRenderRows(); refresh(); }
+function spaRenderRows(){
+  var b=$('spaBody'); if(!b) return;
+  var rows=spaRighe(P), lk=isLocked();
+  b.innerHTML=rows.map(function(r,i){ var k='spa.righe.'+i+'.';
+    return '<tr class="lrow2 spar">'+
+      '<td class="c-cod" data-lab="Codice"><input class="in" data-spa="r" data-f="codice" data-i="'+i+'" data-k2="'+k+'codice" aria-label="Codice o modello"></td>'+
+      '<td class="c-nome"><span class="spachip hide" data-spadup="'+i+'"></span><input class="in" data-spa="r" data-f="descr" data-i="'+i+'" data-k2="'+k+'descr" aria-label="Descrizione del servizio"></td>'+
+      '<td class="cellnum c-qty" data-lab="Q.tà"><input class="in cellnum" inputmode="decimal" data-spa="r" data-f="qty" data-i="'+i+'" data-k2="'+k+'qty"></td>'+
+      '<td class="cellnum price-col c-price" data-lab="Prezzo"><input class="in cellnum" inputmode="decimal" data-spa="r" data-f="price" data-i="'+i+'" data-k2="'+k+'price"></td>'+
+      '<td class="tot price-col c-tot" data-spatot="'+i+'">€ 0,00</td>'+
+      '<td class="act"><button class="rowdel" type="button" title="Rimuovi" aria-label="Rimuovi riga" onclick="spaDel('+i+')">×</button></td></tr>'; }).join('');
+  rows.forEach(function(r,i){ ['codice','descr','qty','price'].forEach(function(f){ var el=b.querySelector('[data-i="'+i+'"][data-f="'+f+'"]'); if(el){ el.value=r[f]==null?'':r[f]; if(lk) el.setAttribute('disabled',''); } }); });
+}
+var SPA_MET_NOTA={bonifico:'Servizi pagati con bonifico sulle coordinate del fornitore.',
+  sdd:'Servizi addebitati con SDD sul conto del mandato, come le rate.',
+  riba:'Servizi incassati con Ri.Ba. presso la banca d\'appoggio del cliente, come le rate.'};
+function spaUi(){
+  var sec=$('spaSec'); if(!sec) return;
+  var pg=isPg(); sec.classList.toggle('hide', pg);
+  var usato=!pg && spaUsato(P), s=P.spa, lk=isLocked(), act=document.activeElement;
+  sec.classList.toggle('vuota', !usato);
+  $('spaTblW').classList.toggle('hide', !spaRighe(P).length);
+  $('spaGrid').classList.toggle('hide', !usato);
+  var dup=$('spaDup');
+  if(!usato){ dup.classList.add('hide'); dup.innerHTML=''; $('spaTot').innerHTML=''; LAST.spa=null; secNum(); return; }
+  var sc=spaCalc(P,!lk); LAST.spa=sc;
+  sc.righe.forEach(function(l){ var td=document.querySelector('[data-spatot="'+l.i+'"]'); if(td) td.textContent=eurC(l.totC); });
+  /* doppioni: etichetta sulla riga e avviso sopra il piano */
+  var dd=spaDoppi(P), per={}; dd.forEach(function(x){ per[x.i]=x; });
+  document.querySelectorAll('#spaBody [data-spadup]').forEach(function(ch){ var x=per[+ch.getAttribute('data-spadup')];
+    ch.classList.toggle('hide', !x || lk); ch.textContent=x?'Anche in '+SPA_DOVE[x.dove]:''; });
+  dup.classList.toggle('hide', !dd.length || lk);
+  dup.innerHTML=dd.length?'<b>'+(dd.length===1?'Una voce è':dd.length+' voci sono')+' anche in Software o Hardware.</b> <span>'+esc('Il cliente pagherebbe due volte: togli il doppione oppure lascialo se è voluto.')+'</span>':'';
+  /* metodo, quote, scadenza */
+  var pv=!(isPrev() && !prevPayOn()), sel=$('spaMet'), qn=$('spaN'), dt=$('spaDate');
+  $('spaPay').classList.toggle('hide', !pv);
+  var scelte=spaMetScelte(P.pay), sig=scelte.join(',');
+  if(sel.getAttribute('data-sig')!==sig){ sel.innerHTML=scelte.map(function(m){ return '<option value="'+m+'">'+esc(MET_NOME[m])+'</option>'; }).join(''); sel.setAttribute('data-sig',sig); }
+  if(sel!==act) sel.value=sc.met; if(qn!==act) qn.value=String(sc.n); if(dt!==act) dt.value=sc.d0;
+  sel.disabled=lk || scelte.length<2; qn.disabled=lk; dt.disabled=lk;
+  setText('spaDateL', sc.n>1?'Prima quota':'Scadenza');
+  if(sc.met==='bonifico') $('blkBonifico').classList.remove('hide');
+  $('spaMetNote').innerHTML=!pv?'':'<span>'+esc(SPA_MET_NOTA[sc.met])+'</span>'+(sc.incC?' <span>'+esc('Comprese le spese di gestione e incasso ('+sc.incN+' × '+eurC(sc.incUnit)+' + IVA).')+'</span>':'');
+  $('spaQW').classList.toggle('hide', sc.n<2);
+  if(sc.n>1) spaRenderQuote(sc, lk);
+  $('spaTot').innerHTML=spaTotHtml(sc, pv);
+  secNum();
+}
+function spaRenderQuote(sc, lk){
+  var b=$('spaQBody'), act=document.activeElement, sr=(P.spa&&P.spa.rate)||[], n=sc.sched.length;
+  if(b.getAttribute('data-n')!==String(n)){
+    b.setAttribute('data-n',n);
+    b.innerHTML=sc.sched.map(function(r,i){ return '<tr><td class="lab">Quota '+(i+1)+'</td>'+
+      '<td><input class="box" type="date" data-spa="q" data-f="date" data-i="'+i+'"'+(i===0?' data-fixed title="La prima quota scade alla data indicata sopra"':'')+'></td>'+
+      '<td class="num netcell" data-spanet="'+i+'">—</td>'+
+      '<td><input class="box amt" inputmode="decimal" data-spa="q" data-f="amt" data-i="'+i+'"'+(i===n-1?' data-fixed title="L\'ultima quota prende la differenza"':'')+'></td></tr>'; }).join('');
+  }
+  sc.sched.forEach(function(r,i){
+    var d=b.querySelector('[data-spa="q"][data-f="date"][data-i="'+i+'"]'), m=b.querySelector('[data-spa="q"][data-f="amt"][data-i="'+i+'"]');
+    if(d){ if(d!==act) d.value=r.date||''; d.classList.toggle('mand8', !!(sr[i]&&sr[i].mDate)); d.disabled=lk || d.hasAttribute('data-fixed'); }
+    if(m){ if(m!==act) m.value=fmtAmtC(r.amtC); m.closest('tr').classList.toggle('man', !!r.manual); m.disabled=lk || m.hasAttribute('data-fixed'); }
+    var nc=b.querySelector('[data-spanet="'+i+'"]'); if(nc) nc.textContent=eurC(netC(r.amtC));
+  });
+  var ok=sc.sched.every(function(r){ return r.amtC>0; }), bal=$('spaQBal');
+  bal.className='bv '+(ok?'ok':'ko'); bal.textContent=ok?'Le quote coprono il totale dei servizi':'Quote da sistemare: l\'ultima resterebbe a zero';
+}
+function spaTotHtml(sc, pv){
+  var h='<div class="l sub"><span>Servizi pagati a parte</span><span>'+eurC(sc.righeC)+'</span></div>';
+  if(sc.incC) h+='<div class="l sub"><span>Spese di gestione e incasso ('+sc.incN+' × '+eurC(sc.incUnit)+')</span><span>'+eurC(sc.incC)+'</span></div>';
+  h+='<div class="l"><span>Totale imponibile</span><span>'+eurC(sc.impC)+'</span></div>';
+  h+='<div class="l"><span>IVA (22%)</span><span>'+eurC(sc.ivaC)+'</span></div>';
+  h+='<div class="l grand spag"><span>Totale servizi (IVA incl.)</span><span>'+eurC(sc.totC)+'</span></div>';
+  if(pv){
+    h+='<div class="l head2"><span>Pagamento · '+esc(SPA_MET_BREVE[sc.met])+'</span><span>imponibile · IVA inclusa</span></div>';
+    sc.sched.forEach(function(r){ h+='<div class="l sub"><span>'+esc(sc.n>1?r.label.replace('Servizi · quota','Quota'):'Scadenza')+' · '+isoFmt(r.date)+'</span><span>'+eurC(netC(r.amtC))+' <small class="netto">IVA incl. '+eurC(r.amtC)+'</small></span></div>'; });
+  }
+  h+='<div class="l sub spanf"><span>Fattura separata · non compresi nel totale dell\'ordine</span><span></span></div>';
+  return h;
+}
+/* input e change dei campi della sezione (fuori da collect: P.spa nasce solo con la prima riga) */
+function spaCampo(t, change){
+  var s=P.spa; if(!s) return;
+  var tipo=t.getAttribute('data-spa'), i=+t.getAttribute('data-i'), f=t.getAttribute('data-f');
+  if(tipo==='r'){ var r=s.righe[i]; if(!r) return;
+    if(change && (f==='price') && (''+t.value).trim()) t.value=fmtAmtC(cents(t.value));
+    r[f]=t.value;
+    refresh(); return; }
+  if(!change) return;
+  if(tipo==='met'){ if(t.value===spaMetDef(P.pay)) delete s.met; else s.met=t.value; }
+  else if(tipo==='n'){ var n=parseInt(t.value,10)||1; if(n<2){ delete s.n; delete s.rate; } else { s.n=n; s.rate=[]; } }
+  else if(tipo==='date'){ if(isoOk(t.value)) s.date=t.value; else delete s.date; (s.rate||[]).forEach(function(q){ q.mDate=false; }); }
+  else if(tipo==='q'){ var q=(s.rate||[])[i]; if(!q) return;
+    if(f==='amt'){ q.amt=t.value; q.mAmt=true; } else { q.date=t.value; q.mDate=isoOk(t.value); } }
+  refresh();
+}
+function spaRipristina(date){ if(isLocked() || !P.spa) return; (P.spa.rate||[]).forEach(function(r){ if(date) r.mDate=false; else r.mAmt=false; }); refresh(); }
 /* v4.16: voci opzionali sotto il totale, con il segno: non entrano nel totale né nel piano */
 function opzTotHtml(c){
   if(!c.opz || !c.opz.length) return '';
@@ -7390,6 +7633,7 @@ function onDocInput(e){
   if(t.classList.contains('ibanin')) dot(t,ibanValid(t.value),!t.value.trim());
   if(t.classList.contains('bicin')) dot(t,bicValid(t.value),!t.value.trim());
   if(isLocked()) return;
+  if(t.hasAttribute && t.hasAttribute('data-spa')){ spaCampo(t,false); return; }   /* v4.41 */
   if(t.hasAttribute && t.hasAttribute('data-sf')){ sfCampo(t); refresh(); return; }
   var mk=(t.getAttribute&&t.getAttribute('data-k'))||'';
   var mm=/^sw\.(\d+)\.(mesi|tipo|price|qty)$/.exec(mk);
@@ -7426,6 +7670,7 @@ function onDocInput(e){
 function onDocChange(e){
   var t=e.target;
   if(isLocked()) return;
+  if(t.hasAttribute('data-spa')){ spaCampo(t,true); return; }   /* v4.41 */
   if(t.id==='antMet' || t.id==='antN' || t.hasAttribute('data-antq')){ collect(); antCambia(t); return; }   /* v4.39 */
   if(t.hasAttribute('data-rate')){
     collect();
@@ -7860,7 +8105,8 @@ async function emitDoc(){
       [{k:'tot',sec:'Versione',msg:'Versione in uso non aggiornata'}]);
     return;
   }
-  collect(); var c=computeAll(P); LAST.c=c;
+  collect(); if(spaPulisci()) renderStructure();   /* v4.41: righe vuote dei servizi fuori dal documento */
+  var c=computeAll(P); LAST.c=c;
   var errs=validateDoc(P,c);
   /* v4.15: senza numero va bene, si assegna all'emissione */
   if(!(''+(P.head.numero||'')).trim()) errs=errs.filter(function(x){ return x.k!=='head.numero'; });
@@ -7993,8 +8239,10 @@ function modPianoTxt(c){
   var r=c.rows||[]; if(!r.length) return '';
   var tot=r.reduce(function(s,x){ return s+(x.amtC||0); },0);
   var tipo=P.pay.mode==='noleggio'?'Noleggio operativo':'Fornitura';
+  var sp=spaModRighe(P), spT=sp.reduce(function(s,x){ return s+(x.amtC||0); },0);   /* v4.41 */
   return tipo+' — '+r.length+(r.length===1?' scadenza':' scadenze')+(r.length>1?' dal '+isoFmt(r[0].date)+' al '+isoFmt(r[r.length-1].date):' il '+isoFmt(r[0].date))+
-    ', importo complessivo '+eurC(tot)+' IVA inclusa';
+    ', importo complessivo '+eurC(tot)+' IVA inclusa'+
+    (sp.length?'; servizi pagati a parte: '+sp.length+(sp.length===1?' scadenza il '+isoFmt(sp[0].date):' scadenze dal '+isoFmt(sp[0].date)+' al '+isoFmt(sp[sp.length-1].date))+', '+eurC(spT)+' IVA inclusa':'');
 }
 function modFirmaData(s){ return s ? ((s.ts||'').split(',')[0]||'') : ''; }
 function htmlMandatoSdd(c){
@@ -8033,7 +8281,7 @@ function htmlMandatoSdd(c){
 }
 function htmlModuloRiba(c){
   var rb=P.pay.riba||{}, cli=P.cli||{}, s=P.sign&&P.sign.mand, ip=ibanParts(rb.iban);
-  var rows=c.rows||[];
+  var rows=(c.rows||[]).concat(spaModRighe(P)).sort(function(a,b){ return (a.date||'')<(b.date||'')?-1:(a.date||'')>(b.date||'')?1:0; });   /* v4.41: anche i servizi pagati a parte con Ri.Ba. */
   var h='<div class="mtop"><div class="mtt">Autorizzazione al pagamento tramite Ri.Ba.<small>Ricevuta Bancaria elettronica</small></div><div class="mtc">'+LP_SEPA.rag+'</div></div>';
   h+='<div class="mref"><b>Copia Commissioni n. '+esc(P.head.numero||'—')+' del '+isoFmt(c.docDate)+'</b><span>Documento di riferimento</span></div>';
   h+='<div class="msec">Dati del Cliente (debitore)</div><div class="mgrid2">'+
@@ -15987,14 +16235,14 @@ async function openListinoToken(token){
 var PICK={kind:'sw',liv:'cliente',q:'',cat:'',added:{}};
 async function openPicker(kind){
   if(isLocked()) return;
-  PICK.kind=kind; PICK.q=''; PICK.added={}; PICK.cat = kind==='hw' ? 'hardware' : (PICK.cat && PICK.cat!=='hardware' ? PICK.cat : 'software');
+  PICK.kind=kind; PICK.q=''; PICK.added={}; PICK.cat = kind==='hw' ? 'hardware' : kind==='spa' ? 'servizi' : (PICK.cat && PICK.cat!=='hardware' ? PICK.cat : 'software');
   if(!L.items.length && sbConnected && SB){
     if(isTeam()){ var r=await SB.from('listino_items').select('*'); if(!r.error) L.items=r.data||[]; }
     else if(ME.partner) await loadListinoPartner(); }
   if(!L.items.length){ toast(roleOf(USER)==='team'?'Listino non disponibile':'Il listino è riservato al team'); return; }
   /* v4.1: il partner sceglie solo fra i livelli che vede */
   if(livVisibili().indexOf(PICK.liv)<0) PICK.liv='cliente';
-  setText('pkSub', kind==='hw'?'Le voci vanno nella tabella Hardware o Software in base alla categoria':'Le voci vanno nella tabella Software o Hardware in base alla categoria');
+  setText('pkSub', kind==='spa'?'Le voci vanno nei Servizi pagati a parte, fuori dal totale dell\'offerta':kind==='hw'?'Le voci vanno nella tabella Hardware o Software in base alla categoria':'Le voci vanno nella tabella Software o Hardware in base alla categoria');
   $('pkQ').value=''; $('pkModal').classList.remove('hide'); document.documentElement.classList.add('modal-open');
   renderPicker();
   setTimeout(function(){ try{ $('pkQ').focus({preventScroll:true}); }catch(e){} },40);
@@ -16070,6 +16318,15 @@ function addFromListino(id){
   var it=L.items.filter(function(x){return x.id===id;})[0]; if(!it) return;
   var pr=itemPrice(it,PICK.liv); if(pr==null) pr=num(it.prezzo);
   collect();
+  /* v4.41: dai Servizi pagati a parte la voce resta lì, qualunque sia la categoria */
+  if(PICK.kind==='spa'){
+    if(!P.spa) P.spa={righe:[]};
+    P.spa.righe=P.spa.righe.filter(rigaPiena);
+    P.spa.righe.push({codice:(it.codice||'').trim(), descr:it.nome+(it.contenuto?' — '+it.contenuto:''), qty:'1', price:fmtAmtC(Math.round(pr*100)), cat:it.cat, lid:it.id});
+    PICK.added[id]=(PICK.added[id]||0)+1;
+    renderStructure(); var pl0=$('pkList'), top0=pl0?pl0.scrollTop:0; renderPicker(); if(pl0) pl0.scrollTop=top0;
+    toast(it.nome+' aggiunto ai Servizi pagati a parte'); return;
+  }
   var kind = catKindItem(it);
   var row = kind==='sw'
     ? {nome:it.nome, tipo:(it.unita==='una tantum'?'Perpetua':it.unita==='annuo'?'Annuale':'Abbonamento'), mesi:(it.unita==='mensile'?'1':it.unita==='annuo'?'12':''), qty:'1', price:fmtAmtC(Math.round(pr*100)), cat:it.cat, lid:it.id}
@@ -24567,7 +24824,7 @@ async function sfIncLink(v,o){
   I18N_FRAG=null;
 })();
 
-var APP_VERSION='v4.40.9';
+var APP_VERSION='v4.41';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
@@ -27652,6 +27909,53 @@ async function donePortInvia(via){
     "Gli addebiti automatici Stripe già programmati non sono compresi nel totale:":["Automatic Stripe debits already scheduled are not included in the total:","Zaten planlanmış otomatik Stripe tahsilatları toplama dahil değildir:","Bereits geplante automatische Stripe-Abbuchungen sind in der Summe nicht enthalten:"]
   };
   for(var k in N){ var a=I18N[k]; if(!a) I18N[k]=N[k]; else { for(var i=0;i<3;i++) if(a[i]==null) a[i]=N[k][i]; } }
+  I18N_FRAG=null;
+})();
+/* v4.41: traduzioni (EN, TR, DE) dei Servizi pagati a parte */
+(function(){
+  var N={
+    "Servizi pagati a parte":["Services paid separately","Ayrıca ödenen hizmetler","Separat bezahlte Leistungen"],
+    "Prodotti e servizi attivati e pagati fuori da questa offerta: non entrano nel totale né nel canone, si pagano con il metodo e le scadenze indicati qui e hanno una fattura separata.":["Products and services activated and paid outside this offer: they are not included in the total or in the monthly fee, are paid with the method and due dates shown here and are invoiced separately.","Bu teklifin dışında etkinleştirilen ve ödenen ürün ve hizmetler: toplama ve aylık ücrete dahil edilmez, burada belirtilen yöntem ve vadelerle ödenir ve ayrı faturalanır.","Außerhalb dieses Angebots aktivierte und bezahlte Produkte und Leistungen: Sie sind weder in der Summe noch in der Monatsrate enthalten, werden mit der hier angegebenen Zahlungsart und zu den hier angegebenen Terminen bezahlt und separat in Rechnung gestellt."],
+    "+ Aggiungi servizio":["+ Add service","+ Hizmet ekle","+ Leistung hinzufügen"],
+    "Metodo di pagamento":["Payment method","Ödeme yöntemi","Zahlungsart"],
+    "Prima quota":["First instalment","İlk taksit","Erste Rate"],
+    "Metodo di pagamento dei servizi pagati a parte":["Payment method for services paid separately","Ayrıca ödenen hizmetlerin ödeme yöntemi","Zahlungsart der separat bezahlten Leistungen"],
+    "Numero di quote dei servizi pagati a parte":["Number of instalments for services paid separately","Ayrıca ödenen hizmetlerin taksit sayısı","Anzahl der Raten der separat bezahlten Leistungen"],
+    "Descrizione del servizio":["Service description","Hizmet açıklaması","Beschreibung der Leistung"],
+    "Le quote coprono il totale dei servizi":["The instalments cover the services total","Taksitler hizmet toplamını karşılıyor","Die Raten decken die Summe der Leistungen"],
+    "La prima quota scade alla data indicata sopra":["The first instalment is due on the date above","İlk taksidin vadesi yukarıdaki tarihtir","Die erste Rate ist am oben angegebenen Datum fällig"],
+    "Servizi pagati con bonifico sulle coordinate del fornitore.":["Services paid by bank transfer to the supplier's account.","Hizmetler tedarikçinin hesabına havale ile ödenir.","Leistungen per Überweisung auf das Konto des Lieferanten bezahlt."],
+    "Servizi addebitati con SDD sul conto del mandato, come le rate.":["Services debited by SDD to the mandate account, like the instalments.","Hizmetler, taksitler gibi, talimat hesabından SDD ile tahsil edilir.","Leistungen per SDD vom Mandatskonto eingezogen, wie die Raten."],
+    "Servizi incassati con Ri.Ba. presso la banca d'appoggio del cliente, come le rate.":["Services collected by Ri.Ba. through the customer's bank, like the instalments.","Hizmetler, taksitler gibi, müşterinin bankası üzerinden Ri.Ba. ile tahsil edilir.","Leistungen per Ri.Ba. über die Bank des Kunden eingezogen, wie die Raten."],
+    "Anche in Software":["Also in Software","Yazılım'da da var","Auch unter Software"],
+    "Anche in Hardware":["Also in Hardware","Donanım'da da var","Auch unter Hardware"],
+    "Una voce è anche in Software o Hardware.":["One item is also in Software or Hardware.","Bir kalem Yazılım veya Donanım'da da var.","Ein Posten steht auch unter Software oder Hardware."],
+    "Il cliente pagherebbe due volte: togli il doppione oppure lascialo se è voluto.":["The customer would pay twice: remove the duplicate or keep it if intended.","Müşteri iki kez öder: tekrarlanan kalemi kaldırın veya bilerek eklendiyse bırakın.","Der Kunde würde doppelt zahlen: Entfernen Sie das Duplikat oder lassen Sie es, wenn es gewollt ist."],
+    "Totale servizi (IVA incl.)":["Services total (incl. VAT)","Hizmet toplamı (KDV dahil)","Summe Leistungen (inkl. MwSt.)"],
+    "Pagamento · Bonifico":["Payment · Bank transfer","Ödeme · Havale","Zahlung · Überweisung"],
+    "Pagamento · SDD":["Payment · SDD","Ödeme · SDD","Zahlung · SDD"],
+    "Pagamento · Ri.Ba.":["Payment · Ri.Ba.","Ödeme · Ri.Ba.","Zahlung · Ri.Ba."],
+    "Fattura separata · non compresi nel totale dell'ordine":["Separate invoice · not included in the order total","Ayrı fatura · sipariş toplamına dahil değil","Separate Rechnung · nicht in der Auftragssumme enthalten"],
+    "Servizi pagati a parte: le quote scritte a mano superano il totale e l'ultima resterebbe a zero":["Services paid separately: the instalments typed by hand exceed the total and the last one would be zero","Ayrıca ödenen hizmetler: elle yazılan taksitler toplamı aşıyor ve sonuncusu sıfır kalır","Separat bezahlte Leistungen: Die von Hand eingegebenen Raten übersteigen die Summe, die letzte wäre null"],
+    "Servizi pagati a parte: scadenza prima della data del documento o fuori ordine":["Services paid separately: due date before the document date or out of order","Ayrıca ödenen hizmetler: vade belge tarihinden önce veya sırasız","Separat bezahlte Leistungen: Fälligkeit vor dem Dokumentdatum oder nicht in der Reihenfolge"],
+    "Le voci vanno nei Servizi pagati a parte, fuori dal totale dell'offerta":["Items go to Services paid separately, outside the offer total","Kalemler teklif toplamının dışında, Ayrıca ödenen hizmetler'e eklenir","Die Posten kommen zu den separat bezahlten Leistungen, außerhalb der Angebotssumme"]
+  };
+  for(var k in N){ var a=I18N[k]; if(!a) I18N[k]=N[k]; else { for(var i=0;i<3;i++) if(a[i]==null) a[i]=N[k][i]; } }
+  I18N_RX.push(
+    [new RegExp("^(\\d+) voci sono anche in Software o Hardware\\.$"), "$1 items are also in Software or Hardware.", "$1 kalem Yazılım veya Donanım'da da var.", "$1 Posten stehen auch unter Software oder Hardware."],
+    [new RegExp("^Quota (\\d+) di (\\d+)$"), "Instalment $1 of $2", "Taksit $1/$2", "Rate $1 von $2"],
+    [new RegExp("^Comprese le spese di gestione e incasso \\((.+) \\+ IVA\\)\\.$"), "Including handling and collection fees ($1 + VAT).", "İşlem ve tahsilat masrafları dahil ($1 + KDV).", "Inklusive Bearbeitungs- und Inkassogebühren ($1 + MwSt.)."],
+    [new RegExp("^Spese di gestione e incasso \\((\\d+) × (.+)\\)$"), "Handling and collection fees ($1 × $2)", "İşlem ve tahsilat masrafları ($1 × $2)", "Bearbeitungs- und Inkassogebühren ($1 × $2)"],
+    [new RegExp("^Servizio (\\d+): (descrizione|quantità|prezzo unitario)$"),
+      function(m){ return 'Service '+m[1]+': '+{descrizione:'description','quantità':'quantity','prezzo unitario':'unit price'}[m[2]]; },
+      function(m){ return 'Hizmet '+m[1]+': '+{descrizione:'açıklama','quantità':'adet','prezzo unitario':'birim fiyat'}[m[2]]; },
+      function(m){ return 'Leistung '+m[1]+': '+{descrizione:'Beschreibung','quantità':'Menge','prezzo unitario':'Einzelpreis'}[m[2]]; }],
+    [new RegExp("^«(.+)» è anche in (Software|Hardware): il cliente lo pagherebbe due volte$"),
+      function(m){ return '«'+m[1]+'» is also in '+m[2]+': the customer would pay for it twice'; },
+      function(m){ return '«'+m[1]+'» '+(m[2]==='Software'?'Yazılım':'Donanım')+"'da da var: müşteri iki kez öder"; },
+      function(m){ return '«'+m[1]+'» steht auch unter '+m[2]+': Der Kunde würde doppelt zahlen'; }],
+    [new RegExp("^(.+) aggiunto ai Servizi pagati a parte$"), "$1 added to Services paid separately", "$1 Ayrıca ödenen hizmetler'e eklendi", "$1 zu den separat bezahlten Leistungen hinzugefügt"]
+  );
   I18N_FRAG=null;
 })();
 </script>
