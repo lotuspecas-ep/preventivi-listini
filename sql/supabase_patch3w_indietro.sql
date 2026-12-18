@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Copia Commissioni · ritorno indietro della patch 3w (app v4.42) · 18/12/2026
--- Rimette pagamento_quota_prepara (3e), pagamento_quota_incassa e pagamento_quota_link (3b) e lp_db_versione (3v) dalle copie
+-- Rimette pagamento_quota_prepara (3e), pagamento_quota_incassa e pagamento_quota_link (3b), _notifica_vede (3q) e lp_db_versione (3v) dalle copie
 -- in backup.funzioni_20261218_3w e toglie pagamento_spa_quota_prepara. Il vincolo di pagamenti_quote torna a 0–199 solo se
 -- non ci sono link dei servizi (quote 900–999): altrimenti resta, con un avviso, per non perdere dati.
 -- Con l'app v4.42 i link Stripe dei servizi e l'anticipo a rate con le rate automatiche tornano non disponibili.
@@ -12,7 +12,7 @@ begin;
 do $chk$ begin
   if to_regclass('backup.funzioni_20261218_3w') is null then
     raise exception 'Ritorno 3w: manca la copia delle funzioni (backup.funzioni_20261218_3w). Niente modificato.'; end if;
-  if (select count(*) from backup.funzioni_20261218_3w) <> 4 then
+  if (select count(*) from backup.funzioni_20261218_3w) <> 5 then
     raise exception 'Ritorno 3w: la copia delle funzioni non è completa (backup.funzioni_20261218_3w). Niente modificato.'; end if;
 end $chk$;
 
@@ -42,5 +42,6 @@ select
   (select (public.lp_db_versione() ->> 'patch')) = '3v'                                                                         as versione_3v,
   pg_get_functiondef('public.pagamento_quota_prepara(text, integer, text, date, bigint, bigint, bigint, bigint)'::regprocedure) not like '%(3w)%'
     and pg_get_functiondef('public.pagamento_quota_incassa(text, integer, bigint, date, text, text)'::regprocedure) not like '%(3w)%'
-    and pg_get_functiondef('public.pagamento_quota_link(text, text)'::regprocedure) not like '%(3w)%'                           as funzioni_come_prima,
+    and pg_get_functiondef('public.pagamento_quota_link(text, text)'::regprocedure) not like '%(3w)%'
+    and pg_get_functiondef('public._notifica_vede(public.notifiche)'::regprocedure) not like '%(3w)%'                          as funzioni_come_prima,
   to_regprocedure('public.pagamento_spa_quota_prepara(text, integer, text, date, bigint, bigint, bigint)') is null               as link_servizi_tolto;

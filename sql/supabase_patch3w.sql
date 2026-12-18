@@ -14,7 +14,10 @@
 --   4) pagamento_quota_link (pagina del cliente dopo la firma): solo le quote dell'ordine, come prima.
 --   5) pagamento_quota_prepara: l'anticipo del piano con rate automatiche può essere in più quote (piano.antN, 2–6):
 --      ogni quota dell'anticipo convive con il link delle rate; senza antN tutto come la 3e.
---   6) lp_db_versione: 3w. Copia delle 4 funzioni sostituite in backup.funzioni_20261218_3w.
+--   6) _notifica_vede: ordine firmato, preventivo accettato o rifiutato si vedono anche da chi era collegato quando è successo
+--      (es. cliente che firma con link e PIN su un dispositivo dove un collega ha l'accesso: oggi l'avviso finiva a lui e non lo vedeva).
+--      Il resto come la 3q. Vale anche per gli avvisi già registrati.
+--   7) lp_db_versione: 3w. Copia delle 5 funzioni sostituite in backup.funzioni_20261218_3w.
 -- Niente cambia per documenti, impronte, firme, incassi dell'ordine e link già creati.
 -- Si ferma se manca la 3v o se le funzioni in uso non sono quelle attese (3b, 3e): niente viene modificato.
 -- =====================================================================
@@ -39,6 +42,9 @@ begin
   select p.prosrc into src from pg_proc p where p.oid = to_regprocedure('public.pagamento_quota_link(text, text)');
   if src is null or position('v4.19 (3b)' in src) = 0 then
     raise exception 'Patch 3w: pagamento_quota_link non è quella attesa (3b). Niente modificato.'; end if;
+  select p.prosrc into src from pg_proc p where p.oid = to_regprocedure('public._notifica_vede(public.notifiche)');
+  if src is null or (position('(3q)' in src) = 0 and position('(3w)' in src) = 0) then
+    raise exception 'Patch 3w: _notifica_vede non è quella attesa (3q). Niente modificato.'; end if;
 end $chk$;
 
 create schema if not exists backup;
@@ -49,7 +55,8 @@ select p.oid::regprocedure::text, pg_get_functiondef(p.oid) from pg_proc p
  where p.oid in ('public.lp_db_versione()'::regprocedure,
                  'public.pagamento_quota_prepara(text, integer, text, date, bigint, bigint, bigint, bigint)'::regprocedure,
                  'public.pagamento_quota_incassa(text, integer, bigint, date, text, text)'::regprocedure,
-                 'public.pagamento_quota_link(text, text)'::regprocedure)
+                 'public.pagamento_quota_link(text, text)'::regprocedure,
+                 'public._notifica_vede(public.notifiche)'::regprocedure)
    and position('(3w)' in p.prosrc) = 0
 on conflict (nome) do nothing;
 
@@ -264,14 +271,26 @@ begin
   return jsonb_build_object('token', tok, 'sessione_da_chiudere', chiusa);
 end $function$;
 
--- 6) versione ---------------------------------------------------------------------------------------------
+-- 6) avvisi dei documenti firmati, accettati o rifiutati: li vede anche chi era collegato ---------------------
+create or replace function public._notifica_vede(n public.notifiche) returns boolean
+language sql stable security definer set search_path = public as $$
+  /* (3q) · (3w): firmato, accettato e rifiutato anche per chi era collegato quando è successo */
+  select (n.autore is distinct from auth.uid() or n.tipo in ('firmato', 'accettato', 'rifiutato')) and case
+    when n.tipo in ('menzione', 'commento', 'richiesta', 'richiesta_fatta') then coalesce(n.per = auth.uid(), false) and public.is_staff()
+    when n.tipo in ('pagamento', 'sepa', 'pagamento_ko') then public.is_team()
+    when n.tipo = 'sospensione' then public.is_admin() or exists (select 1 from public.documenti d where d.id = n.doc_id and d.owner = auth.uid())
+    else public.is_team() or exists (select 1 from public.documenti d where d.id = n.doc_id and d.owner = auth.uid())
+         or (n.doc_id is not null and public.is_member(n.doc_id)) end
+$$;
+
+-- 7) versione ---------------------------------------------------------------------------------------------
 create or replace function public.lp_db_versione() returns jsonb
 language sql stable set search_path = public as $$
   /* (3w) ultima patch applicata: l'app attiva le funzioni nuove solo quando ci sono */
   select jsonb_build_object('patch', '3w')
 $$;
 
--- 7) permessi -----------------------------------------------------------------------------------------------
+-- 8) permessi -----------------------------------------------------------------------------------------------
 revoke all on function public.pagamento_spa_quota_prepara(text, integer, text, date, bigint, bigint, bigint) from public, anon;
 grant execute on function public.pagamento_spa_quota_prepara(text, integer, text, date, bigint, bigint, bigint) to authenticated;
 revoke all on function public.pagamento_quota_prepara(text, integer, text, date, bigint, bigint, bigint, bigint) from public, anon;
@@ -295,4 +314,5 @@ select
     and not has_function_privilege('authenticated', 'public.pagamento_quota_incassa(text, integer, bigint, date, text, text)', 'execute') as incassa_3w,
   pg_get_functiondef('public.pagamento_quota_link(text, text)'::regprocedure) like '%(3w)%'                                 as link_cliente_3w,
   pg_get_functiondef('public.pagamento_quota_prepara(text, integer, text, date, bigint, bigint, bigint, bigint)'::regprocedure) like '%(3w)%' as prepara_3w,
-  (select count(*) from backup.funzioni_20261218_3w) = 4                                                                    as copia_4_funzioni;
+  pg_get_functiondef('public._notifica_vede(public.notifiche)'::regprocedure) like '%(3w)%'                                 as avvisi_firma_3w,
+  (select count(*) from backup.funzioni_20261218_3w) = 5                                                                    as copia_5_funzioni;
