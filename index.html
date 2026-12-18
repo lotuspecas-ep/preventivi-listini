@@ -4246,6 +4246,17 @@ body.prev-err #doc, body.prev-err .page, body.prev-err #dock, body.prev-err .too
     #tblSpa tr.lrow2 td{display:block;border:0;padding:0;min-width:0}
     .spapay .fgrid{grid-template-columns:1fr}
   }
+  /* v4.41.1: descrizione lunga a capo (Hardware e Servizi), servizi pagati a parte negli incassi */
+  textarea.in.ta1{display:block;border:0;border-radius:0;resize:none;min-height:0;overflow:hidden;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;box-sizing:border-box}
+  td.c-amt small.spainc{display:block;color:var(--muted);font-size:12px}
+  .c-fat .fatchip.spafat{display:flex;width:max-content;max-width:100%;margin-top:4px}
+  .listtbl2 td .fatchip.spafat b,.listtbl2 td .fatchip.spafat small{font-size:12px}
+  #pgSpa .pgr span,#pgSpa .pgr b{font-size:14px}
+  #pgSpa .pgest>small{font-size:11px}
+  #pgSpa .pgest li,#pgSpa .pgest li small,#pgSpa .pgest li span{font-size:12px}
+  #pgSpa .pgest li b{font-size:14px}
+  #pgSpa .pgfl small{font-size:12px}
+  .spapg .spaact{justify-content:flex-end;flex-wrap:wrap;gap:8px}
 </style>
 </head>
 <body class="locked">
@@ -6496,7 +6507,8 @@ function antRighe(pay, antC, d0){
 /* metodo di una voce del piano (indice in c.sched): l'acconto ha il suo, il resto quello del residuo */
 function metVoce(p, c, i){ var pay=(p&&p.pay)||{}, r=((c&&c.sched)||[])[i]; return r && r.ant ? antMet(pay) : (pay.method||''); }
 /* metodo di una rata delle viste Rate e portale (q.i = indice nel piano del documento) */
-function metRata(q){ var v=q&&q.v; if(!v || !v.r) return ''; var c=rateTot(v.r); return c ? metVoce(v.p||v.r.payload||{}, c, q.i) : ''; }
+function metRata(q){ if(q && q.spa) return q.spaMet||'';   /* v4.41.1: servizi pagati a parte */
+  var v=q&&q.v; if(!v || !v.r) return ''; var c=rateTot(v.r); return c ? metVoce(v.p||v.r.payload||{}, c, q.i) : ''; }
 var ANT_SOLO_STRIPE={bonifico:'Online solo l\'anticipo: il residuo si paga con bonifico.', sdd:'Online solo l\'anticipo: il residuo si addebita con SDD.', riba:'Online solo l\'anticipo: il residuo si incassa con Ri.Ba.'};
 /* il documento usa il pagamento digitale (residuo, oppure solo l'acconto) */
 function usaStripe(p){ var pay=(p&&p.pay)||{}; return pay.method==='stripe' || !!(pay.ant && pay.ant.on && antManuale(pay) && antMet(pay)==='stripe'); }
@@ -6914,7 +6926,7 @@ function lineRow(kind,i,scOn){
     '<td class="tot price-col c-tot" data-tot="sw.'+i+'">€ 0,00</td>'+opzCell+del;
   else tr.innerHTML=
     '<td class="c-cod" data-lab="Codice"><input class="in" data-k="hw.'+i+'.codice" aria-label="Codice o modello"></td>'+
-    '<td class="c-nome">'+chip+'<input class="in" data-k="hw.'+i+'.descr" aria-label="Descrizione"></td>'+
+    '<td class="c-nome">'+chip+'<textarea class="in ta1" rows="1" data-k="hw.'+i+'.descr" aria-label="Descrizione"></textarea></td>'+
     '<td class="cellnum c-qty" data-lab="Q.tà"><input class="in cellnum" inputmode="decimal" data-k="hw.'+i+'.qty"></td>'+
     '<td class="cellnum price-col c-price" data-lab="Prezzo"><input class="in cellnum" inputmode="decimal" data-k="hw.'+i+'.price"></td>'+sc+
     '<td class="tot price-col c-tot" data-tot="hw.'+i+'">€ 0,00</td>'+opzCell+del;
@@ -7228,6 +7240,7 @@ function refresh(){
   setText('adrSede', cliLoc(P.cli,false));
   setText('adrDest', cliLoc(P.cli,true));
   spaUi();   /* v4.41: dopo il riquadro del bonifico, che i servizi possono riaprire */
+  taCresci($('doc'));   /* v4.41.1: descrizioni lunghe a capo */
   renderTotals(c);
   renderForced();
   renderDock(c);
@@ -7484,7 +7497,7 @@ function spaRenderRows(){
   b.innerHTML=rows.map(function(r,i){ var k='spa.righe.'+i+'.';
     return '<tr class="lrow2 spar">'+
       '<td class="c-cod" data-lab="Codice"><input class="in" data-spa="r" data-f="codice" data-i="'+i+'" data-k2="'+k+'codice" aria-label="Codice o modello"></td>'+
-      '<td class="c-nome"><span class="spachip hide" data-spadup="'+i+'"></span><input class="in" data-spa="r" data-f="descr" data-i="'+i+'" data-k2="'+k+'descr" aria-label="Descrizione del servizio"></td>'+
+      '<td class="c-nome"><span class="spachip hide" data-spadup="'+i+'"></span><textarea class="in ta1" rows="1" data-spa="r" data-f="descr" data-i="'+i+'" data-k2="'+k+'descr" aria-label="Descrizione del servizio"></textarea></td>'+
       '<td class="cellnum c-qty" data-lab="Q.tà"><input class="in cellnum" inputmode="decimal" data-spa="r" data-f="qty" data-i="'+i+'" data-k2="'+k+'qty"></td>'+
       '<td class="cellnum price-col c-price" data-lab="Prezzo"><input class="in cellnum" inputmode="decimal" data-spa="r" data-f="price" data-i="'+i+'" data-k2="'+k+'price"></td>'+
       '<td class="tot price-col c-tot" data-spatot="'+i+'">€ 0,00</td>'+
@@ -8497,6 +8510,7 @@ function toast(msg){ var t=$('toast'); if(!t)return; t.textContent=msg; t.classL
 function showView(name){
   var prima=vistaAttiva(); if(!NAV_SKIP && prima && prima!==name) navPush(prima);
   if(prima==='report' && name!=='report' && typeof TMR!=='undefined' && TMR.sporco) tmrSalva(true);   /* v4.32: uscendo dal report la bozza si salva */
+  if(name==='editor') setTimeout(function(){ taCresci($('doc')); },0);   /* v4.41.1: descrizioni lunghe a capo anche aprendo un documento */
   ['viewHub','viewList','viewEditor','viewShare','viewListino','viewClienti','viewProfilo','viewUtenti','viewImpostazioni','viewPagamento','viewIncassi','viewPortale','viewNotifiche','viewReport','viewTeam','viewTec'].forEach(function(v){ var el=$(v); if(el) el.classList.toggle('active', v==='view'+name.charAt(0).toUpperCase()+name.slice(1)); });
   try{ window.scrollTo(0,0); }catch(e){}
   navEtichette();
@@ -10632,6 +10646,7 @@ RAZ.invr={t:'Invia link', tit:'Invia al cliente il link di pagamento di questa r
 /* v4.19: link Stripe per rata */
 function rataLinkAttivo(q){ return !!(q && q.ql && q.ql.token && ['da_pagare','link_aperto','fallito'].indexOf(q.ql.stato)>=0); }
 function rataPuoLink(q){
+  if(q.spa) return false;   /* v4.41.1: Stripe per i servizi dalla v4.42 */
   var v=q.v, y=v.y||{};
   if(q.stripe || !(q.resC>0) || rataLinkAttivo(q) || (q.ql && q.ql.stato==='in_elaborazione')) return false;
   if(!stripeOn() || v.v.ind || PAGQ_OK===false) return false;
@@ -10663,7 +10678,8 @@ function rataBtn(k){ var a=RAZ[k]; if(!a) return ''; return '<button type="butto
 /* v4.22.1: rata del link Stripe unico non ancora pagato (senza canoni): si registra come "Pagato fuori da Stripe…",
    solo il team (regPuo); il link si chiude. Esclusi i link con canoni: chiuderli impedirebbe di avviare l'abbonamento */
 function rataFuoriStripe(q){ var x=q.v.x; return !!(q.stripe && x && !((x.piano||{}).ricorrenti||[]).length && !x.stripe_sub); }
-function rataPuoPagare(q){ var v=q.v; return (!q.stripe || rataFuoriStripe(q)) && q.resC>0 && INC_OK && v.stato==='aperto' && regPuo(v); }
+function rataPuoPagare(q){ var v=q.v; if(q.spa) return q.resC>0 && !!INC_OK;   /* v4.41.1 */
+  return (!q.stripe || rataFuoriStripe(q)) && q.resC>0 && INC_OK && v.stato==='aperto' && regPuo(v); }
 function rataMenu(q){
   var m=[], v=q.v, aperta=q.resC>0 && q.st!=='automatica' && q.st!=='elaborazione';
   if(aperta){ m.push(['avvisa','Avviso di scadenza']); m.push(['sollecita','Sollecito di pagamento']); }
@@ -10683,6 +10699,7 @@ function rataMenu(q){
   /* v4.40: contabile sostituibile (la vecchia resta nello storico) o da allegare a una rata già pagata */
   if(contPuo()){ cont.forEach(function(a,k){ m.push(['csost'+k, cont.length>1?'Sostituisci la contabile '+(k+1):'Sostituisci la contabile']); });
     if(!cont.length && q.pagC>0) m.push(['call','Allega la contabile']); }
+  if(q.spa && q.pagC>0) m.push(['spariapri','Riapri i servizi (insoluto)…']);   /* v4.41.1 */
   m.push(['det','Dettagli del pagamento']); m.push(['open','Apri documento']);
   return m;
 }
@@ -10706,6 +10723,7 @@ function rataEsegui(q,az){
   else if(/^cont\d+$/.test(az)){ var a=rataContabili(v,q.i)[+az.slice(4)]; if(a) apriContabile(a.path); }
   else if(/^csost\d+$/.test(az)){ var a2=rataContabili(v,q.i)[+az.slice(5)]; if(a2) contSostituisci(v.r.id,a2.path); }   /* v4.40 */
   else if(az==='call') contAllegaRata(q);
+  else if(az==='spariapri') spaRiapri(v);   /* v4.41.1 */
 }
 /* v4.26: recesso: lp-pagamenti chiude l'abbonamento delle rate su Stripe (nessun altro addebito) */
 async function rateRecesso(v){
@@ -10846,7 +10864,7 @@ function rateScaduteDaSegnare(v,rate){
   var m=((v.p&&v.p.pay)||{}).method;
   if(v.x || !INC_OK || v.stato!=='aperto' || !regPuo(v) || ['sdd','riba'].indexOf(m)<0) return [];
   var pay=(v.p&&v.p.pay)||{};
-  return rate.filter(function(q){ return !q.stripe && q.resC>0 && q.st==='scaduta' && (!antManuale(pay) || metRata(q)===m); });   /* v4.39: solo le voci con questo metodo */
+  return rate.filter(function(q){ return !q.stripe && q.resC>0 && q.st==='scaduta' && (!antManuale(pay) || metRata(q)===m) && (!q.spa || q.spaMet===m); });   /* v4.41.1: servizi solo con lo stesso metodo */   /* v4.39: solo le voci con questo metodo */
 }
 async function rateSegnaScadute(id){
   var v=incVoci().filter(function(x){ return x.r.id===id; })[0]; if(!v) return;
@@ -10859,7 +10877,8 @@ async function rateSegnaScadute(id){
   if(!(await plChiedi(html,{titolo:'Segna pagate le rate scadute', ok:'Segna pagate'}))) return;
   var fatte=0, err='';
   for(var i=0;i<lista.length;i++){ var q=lista[i];
-    var r=await SB.rpc('pagamento_registra',{p_doc:id, p_data:q.date, p_importo_c:q.resC, p_metodo:met, p_riferimento:'', p_note:q.label, p_totale_c:v.tot});
+    var r=q.spa ? await SB.rpc('pagamento_registra_spa',{p_doc:id, p_data:q.date, p_importo_c:q.resC, p_metodo:met, p_riferimento:'', p_note:q.label, p_totale_c:v.spa.tot})   /* v4.41.1 */
+                : await SB.rpc('pagamento_registra',{p_doc:id, p_data:q.date, p_importo_c:q.resC, p_metodo:met, p_riferimento:'', p_note:q.label, p_totale_c:v.tot});
     if(r.error){ err=r.error.message||'errore'; break; } fatte++; if(r.data && r.data.incasso) INC[id]=r.data.incasso; }
   try{ await loadIncassi(); }catch(e){}
   PAY_AT=Date.now(); renderSezione(); renderPayKpi();
@@ -11484,6 +11503,7 @@ function fatPag(v){
 /* righe della sezione Fatture: le fatture registrate e, per ogni incasso senza fattura, una riga "da emettere" */
 function fatRighe(voci){
   var out=[];
+  voci=voci.concat(voci.filter(function(v){ return v.spaV; }).map(function(v){ return v.spaV; }));   /* v4.41.1: fattura separata dei servizi */
   voci.forEach(function(v){ var pg=fatPag(v);
     (v.fatture||[]).forEach(function(f){ out.push({t:'f', f:f, v:v, p:pg[f.id]||{stato:'na',imp:0,cop:0,res:0}}); });
     if(daFatturare(v)) out.push({t:'de', v:v, f:null, imp:daFatturareC(v), p:{stato:'de',imp:daFatturareC(v),cop:0,res:0}}); });
@@ -11501,6 +11521,13 @@ function fatCella(v){
     (u.link?'<a class="fatvedi" href="'+esc(u.link)+'" target="_blank" rel="noopener">Vedi ↗</a>':'');
   return '<button type="button" class="fatchip fs-'+(ko?'scartata':esc(u.stato))+'" data-a="fatt" title="Fatture del documento">'+IC_FAT_S+
     '<span><b>'+fl.length+' fatture</b><small>'+(ko?(ko===1?'una scartata dallo SDI':ko+' scartate dallo SDI'):de?'altre da emettere':esc(FAT_T[u.stato]||u.stato))+'</small></span></button>';
+}
+/* v4.41.1: cella Fattura con in più la fattura dei servizi pagati a parte */
+function fatCellaTutte(v){
+  var h=fatCella(v), s=v.spaV; if(!s) return h;
+  var fl=(s.fatture||[]).filter(function(f){ return f.stato!=='annullata'; }), u=fl[fl.length-1];
+  return h+'<button type="button" class="fatchip spafat '+(u?'fs-'+esc(u.stato):daFatturare(s)?'fc-de':'fc-none')+'" data-a="fattspa" title="Fattura dei servizi pagati a parte">'+IC_FAT_S+
+    '<span><b>'+esc(T('Servizi'))+'</b><small>'+(u?'<span class="no-i18n">'+esc('N. '+u.numero)+'</span>':daFatturare(s)?'Da emettere':'Non emessa')+'</small></span></button>';
 }
 function incFattura(v){
   var fl=(v.fatture||[]).filter(function(f){ return f.stato!=='annullata'; });
@@ -11671,9 +11698,10 @@ function incRiga(v){
   var r=v.r, tr=document.createElement('tr'); tr.className='lrow'+(v.scaduto?' late':'');
   /* v4.16: ogni recapito resta intero; va a capo fra un recapito e l'altro (l'email lunga si spezza) */
   var ref=[v.cli.referente, v.cli.contatti, v.cli.email].filter(Boolean).map(function(x,i,a){ return '<span class="'+(x===v.cli.email?'rem':'rnw')+'">'+esc(x)+'</span>'; }).join(' · ');
+  var tV=v.spa?v.totV:v.tot, iV=v.spa?v.incV:v.inc;   /* v4.41.1: una sola voce con i servizi pagati a parte */
   var amt = v.stato==='aperto' || v.elabQ
-    ? '<b>'+eurC(v.dovuto)+'</b>'+(v.dovuto!==v.tot?'<small><span>su</span> '+eurC(v.tot)+'</small>':'')+(v.inc?'<small><span>Incassato</span> '+eurC(v.inc)+'</small>':'')
-    : '<b class="'+(v.stato==='incassato'?'paid':'')+'">'+eurC(v.stato==='incassato'?v.inc||v.tot:v.tot)+'</b>'+(v.stato==='incassato'&&v.inc&&v.inc!==v.tot?'<small><span>su</span> '+eurC(v.tot)+'</small>':'');
+    ? '<b>'+eurC(v.dovuto)+'</b>'+(v.dovuto!==tV?'<small><span>su</span> '+eurC(tV)+'</small>':'')+(iV?'<small><span>Incassato</span> '+eurC(iV)+'</small>':'')
+    : '<b class="'+(v.stato==='incassato'?'paid':'')+'">'+eurC(v.stato==='incassato'?iV||tV:tV)+'</b>'+(v.stato==='incassato'&&iV&&iV!==tV?'<small><span>su</span> '+eurC(tV)+'</small>':'');
   /* quando: scadenza modificabile finché è da incassare, poi la data reale dell'incasso */
   var quando = v.stato==='incassato' || (v.inc>0 && v.stato!=='aperto')
     ? '<span class="incil"><small>Incassato il</small><b class="no-i18n">'+esc(dtFmt(v.incIl, !!v.x))+'</b></span>'
@@ -11685,8 +11713,8 @@ function incRiga(v){
   tr.innerHTML=
     '<td class="c-doc"><button type="button" class="doclink" data-a="open" title="Apri il documento"><b>'+esc(r.numero||'—')+'</b></button><small>'+esc(r.data?isoFmt(r.data):'—')+'</small>'+(tipoRec(r)==='pagamento'?'<span class="pgtag">Richiesta diretta</span>':'')+'</td>'+
     '<td class="c-cli"><b class="no-i18n">'+esc(r.cliente||'—')+'</b><small class="no-i18n">'+(ref||'—')+'</small>'+portBtnDi(v)+'</td>'+
-    '<td class="c-fat">'+fatCella(v)+'</td>'+
-    '<td class="c-amt">'+amt+'<small class="met">'+esc(v.metodo)+'</small></td>'+
+    '<td class="c-fat">'+fatCellaTutte(v)+'</td>'+
+    '<td class="c-amt">'+amt+'<small class="met">'+esc(v.metodo)+'</small>'+(v.spa?'<small class="spainc">'+esc(T('di cui servizi'))+' <span class="no-i18n">'+eurC(v.spa.tot)+'</span></small>':'')+'</td>'+
     '<td class="c-st"><span class="paybadge ps-'+esc(v.k)+'">'+esc(v.lab)+'</span>'+(v.scaduto?' <span class="paybadge ps-scaduto">Scaduto</span>':'')+(v.elabQ?' <span class="paybadge ps-in_elaborazione">'+esc(T('Addebito in corso'))+'</span>':'')+sol+'</td>'+
     '<td class="c-when">'+quando+'</td>'+
     '<td class="c-act"><div class="incact">'+incAzioni(v).map(azBtn).join('')+
@@ -11817,12 +11845,13 @@ function pianoTesto(pz){
 }
 function pgRiga(l,v,cls){ return v ? '<div class="pgr'+(cls?' '+cls:'')+'"><span>'+l+'</span><b class="no-i18n">'+v+'</b></div>' : ''; }
 async function pagApri(v,focus){
+  if(v && v.spaDi) v=v.spaDi;   /* v4.41.1: dalla riga della fattura dei servizi */
   PAG_CUR=v;
   var r=v.r, x=v.x, y=v.y||{}, p=v.p||{}, pay=p.pay||{};
   setText('pgTitle','Dettaglio pagamento · '+(r.numero||''));
   var h='<div class="pghead"><div><b class="no-i18n">'+esc(r.cliente||'—')+'</b><small class="no-i18n">'+esc([r.numero, r.data?isoFmt(r.data):'', v.v.t].filter(Boolean).join(' · '))+'</small></div>'+
     '<span class="paybadge ps-'+esc(v.k)+'">'+esc(v.lab)+'</span></div>';
-  h+='<div class="pgkpi"><div><small>Totale documento</small><b>'+eurC(v.tot)+'</b></div><div class="ok"><small>Incassato</small><b>'+eurC(v.inc)+'</b></div>'+
+  h+='<div class="pgkpi"><div><small>'+(v.spa?'Ordine e servizi':'Totale documento')+'</small><b>'+eurC(v.spa?v.totV:v.tot)+'</b></div><div class="ok"><small>Incassato</small><b>'+eurC(v.spa?v.incV:v.inc)+'</b></div>'+
      '<div class="'+(v.dovuto?'warn':'')+'"><small>Da incassare</small><b>'+eurC(v.dovuto)+'</b></div></div>';
   /* pagamento */
   h+='<section class="pgsec"><h4>Pagamento</h4>';
@@ -11844,6 +11873,7 @@ async function pagApri(v,focus){
     if(!(v.inc>0) && v.stato==='aperto') h+='<p class="note">Nessun incasso registrato. Quando arriva il pagamento usa "Registra pagamento ricevuto"'+(incPuoLink(v)?', oppure crea un link di pagamento Stripe':'')+'.</p>';
   }
   h+='</section>';
+  h+=spaPagHtml(v);   /* v4.41.1: servizi pagati a parte */
   h+=contPagHtml(v);   /* v4.40: contabili, con Sostituisci e Allega */
   if(x) h+='<section class="pgsec"><h4>Movimenti su Stripe</h4><div id="pgMov"><p class="pgload">Carico i dati da Stripe…</p></div></section>';
   /* fatture del documento (v4.10): riferimenti; al cliente arrivano dallo SDI (cassetto fiscale o PEC) */
@@ -11862,6 +11892,7 @@ async function pagApri(v,focus){
   var cr=[];
   (x&&x.eventi||v.xc&&v.xc.eventi||[]).forEach(function(e){ cr.push({at:e.at, t:EV_T[e.tipo]||e.tipo}); });
   (y.estremi||[]).forEach(function(e){ cr.push({at:e.at, t:'Pagamento registrato: '+eurC(e.importo_c)+' · '+metEst(e.metodo)+(e.riferimento?' · '+e.riferimento:'')+(e.da?' · '+e.da:'')}); });
+  ((v.spa&&v.spa.y.estremi)||[]).forEach(function(e){ cr.push({at:e.at, t:'Servizi · pagamento registrato: '+eurC(e.importo_c)+' · '+metEst(e.metodo)+(e.riferimento?' · '+e.riferimento:'')+(e.da?' · '+e.da:'')}); });   /* v4.41.1 */
   if(x&&x.created_at) cr.push({at:x.created_at, t:'Link di pagamento creato'+(x.creato_da?' da '+x.creato_da:'')});
   (y.solleciti||[]).forEach(function(q){ cr.push({at:q.at, t:COM_TIPO_T[solTipo(q,x)]+' · '+({whatsapp:'WhatsApp',email:'email',altro:'altro canale'}[q.canale]||q.canale)+(q.a?' a '+q.a:'')+(q.da?' · '+q.da:'')}); });
   if(y.incassato_il && !x && !(y.estremi||[]).length) cr.push({at:y.incassato_il, t:'Segnato come incassato'+(y.updated_by?' da '+y.updated_by:'')});
@@ -11901,7 +11932,9 @@ function pagChiudi(){ $('pagModal').classList.add('hide'); PAG_CUR=null; }
 function pgAzione(){ var v=PAG_CUR, az=$('pgAct').getAttribute('data-az'); if(!v||!az) return; pagChiudi(); incEsegui(v,az); }
 function pagApriDoc(){ var v=PAG_CUR; pagChiudi(); if(v) openDoc(v.r.id); }
 var FAT_CUR=null;
-function fatApriDa(id,fid){ var v=incVoci().filter(function(q){ return q.r.id===id; })[0]; if(!v) return;
+function fatApriDa(id,fid,spa){ var v=incVoci().filter(function(q){ return q.r.id===id; })[0]; if(!v) return;
+  /* v4.41.1: fattura dei servizi pagati a parte */
+  if(v.spaV && (spa || (fid && (v.spaV.fatture||[]).some(function(x){ return x.id===fid; })))) v=v.spaV;
   var f=fid?(v.fatture||[]).filter(function(x){ return x.id===fid; })[0]:null; fatApri(v,f||null,'pag'); }
 function fatPagTesto(p,f){
   if(p.stato==='pagata') return '<span>Coperta dagli incassi del documento</span>'+(p.il?' · <span>incassato il</span> '+esc(dtFmt(p.il)):'');
@@ -11917,7 +11950,7 @@ function fatApri(v,f,da){
   FAT_CUR={v:v, f:f||null, da:da||'fat'};
   var nuovo=!f, sola=!!(f && (f.sola || f.fonte==='sibill')), oggi=oggiIso(), fatt=fatturatoC(v), daf=daFatturareC(v), pg=fatPag(v), p=f?pg[f.id]:null;
   var nol=((v.p&&v.p.pay)||{}).mode==='noleggio';
-  setText('fmTitle', nuovo ? 'Nuova fattura · '+(v.r.numero||'') : 'Fattura n. '+(f.numero||'—'));
+  setText('fmTitle', (nuovo ? 'Nuova fattura · '+(v.r.numero||'') : 'Fattura n. '+(f.numero||'—'))+(v.spaParte?' · '+T('Servizi pagati a parte'):''));   /* v4.41.1 */
   $('fmCtx').innerHTML=
     '<div><small>Cliente</small><b class="no-i18n">'+esc(v.r.cliente||'—')+'</b><span class="no-i18n">'+esc([v.cli.referente,v.cli.email].filter(Boolean).join(' · ')||'—')+'</span></div>'+
     '<div><small>Documento</small><b class="no-i18n">'+esc((v.r.numero||'')+(v.r.data?' · '+isoFmt(v.r.data):''))+'</b><span><span>Totale</span> '+eurC(v.tot)+' · <span>'+esc(v.metodo)+'</span></span></div>'+
@@ -11929,7 +11962,7 @@ function fatApri(v,f,da){
   $('fmNum').value=f?(f.numero||''):''; $('fmData').value=f?(f.data||''):oggi; $('fmImp').value=centEuro(impDef);
   $('fmScad').value=f?(f.scadenza||''):(v.stato==='aperto' && v.scad && v.scad>=oggi ? v.scad : '');
   $('fmStato').value=f?f.stato:'emessa'; $('fmInv').value=f?(f.inviata_il||''):'';
-  $('fmDesc').value=f?(f.descrizione||''):(nol?'Canone '+new Date().toLocaleDateString('it-IT',{month:'long',year:'numeric'}):(fatt>0?'Saldo':''));
+  $('fmDesc').value=f?(f.descrizione||''):v.spaParte?'Servizi pagati a parte':(nol?'Canone '+new Date().toLocaleDateString('it-IT',{month:'long',year:'numeric'}):(fatt>0?'Saldo':''));
   $('fmLink').value=f?(f.link||''):''; $('fmNote').value=f?(f.note||''):'';
   ['fmNum','fmData','fmImp','fmScad','fmStato','fmInv','fmDesc','fmLink','fmNote'].forEach(function(id){ $(id).disabled=sola; });
   $('fmSalva').classList.toggle('hide',sola); $('fmDel').classList.toggle('hide',nuovo||sola);
@@ -11961,9 +11994,10 @@ async function fatSalva(){
   var inv=$('fmInv').value||null;
   var row={doc_id:v.r.id, numero:num||null, data:data, scadenza:$('fmScad').value||null, importo_c:cents(imp), stato:st,
     inviata_il:(st==='inviata'||st==='consegnata')?(inv||oggiIso()):inv, descrizione:$('fmDesc').value.trim()||null, link:link||null, note:$('fmNote').value.trim()||null};
+  if(v.spaParte && !f) row.parte='servizi';   /* v4.41.1: fattura separata dei servizi (patch 3v) */
   var b=$('fmSalva'); b.disabled=true;
   try{ var r = f ? await SB.from('fatture').update(row).eq('id',f.id).select().maybeSingle() : await SB.from('fatture').insert(row).select().maybeSingle();
-    if(r.error){ toast('Fattura non salvata: '+r.error.message); return; }
+    if(r.error){ toast(/parte/.test(r.error.message||'')?'Serve la patch 3v sul database':'Fattura non salvata: '+r.error.message); return; }
     await loadFatture(); fatChiudi(); renderSezione(); renderPayKpi(); toast(f?'Fattura aggiornata':'Fattura registrata');
   } finally { b.disabled=false; }
 }
@@ -12378,6 +12412,7 @@ function incAzioni(v){
   return a;
 }
 function incEsegui(v,az){
+  if(az==='fattspa'){ if(v.spaV) incFattura(v.spaV); return; }   /* v4.41.1 */
   if(az==='sollecita'||az==='canone') comApri(v,'sollecito');
   else if(az==='crear'){ var qr=linkRataDi(v); if(qr) rataLink(qr); }   /* v4.40: link della prossima rata */
   else if(az==='inviar'){ var qa=rataLinkDi(v); if(qa) comApri(v,'link',null,null,qa); }
@@ -12667,6 +12702,7 @@ function fatRiga(rg){
   var c1 = de ? '<span class="fatchip fc-de static">'+IC_FAT_S+'<span><b>Da emettere</b><small>incasso senza fattura</small></span></span>'
     : '<button type="button" class="fnum" data-a="fdet" title="Dettagli della fattura"><b class="no-i18n">'+esc('N. '+(f.numero||'—'))+'</b><small class="no-i18n">'+esc(f.data?isoFmt(f.data):'—')+'</small></button>';
   var c3='<button type="button" class="doclink" data-a="det" title="Dettagli del pagamento"><b>'+esc(v.r.numero||'—')+'</b></button><small>'+esc(v.metodo)+'</small>'+
+    (v.spaParte?'<span class="pgtag">Servizi pagati a parte</span>':'')+   /* v4.41.1 */
     (!de && f.descrizione?'<small class="no-i18n fdesc">'+esc(f.descrizione)+'</small>':'');
   var c4 = de ? '<b>'+eurC(rg.imp)+'</b><small>da fatturare</small>'
     : '<b>'+eurC(p.imp||0)+'</b>'+(p.cop>0 && p.res>0?'<small><span>pagati</span> '+eurC(p.cop)+'</small>':'');
@@ -17376,8 +17412,8 @@ function euroC(s){
 function centEuro(c){ return nfIt((+c||0)/100,2); }
 function regHtml(v,o,val,err){
   var can=!!o.canone, res=can?v.dovuto:Math.max(0,v.tot-(v.inc||0));
-  var h='<p class="pltxt"><b class="no-i18n">'+esc((v.r.numero||'')+' · '+(v.r.cliente||''))+'</b><span>'+(can?'Canone non riuscito su Stripe':o.rata?'<span class="no-i18n">'+esc(o.rata.label)+'</span> · scadenza <span class="no-i18n">'+esc(isoFmt(o.rata.date))+'</span>':o.fattura?'Fattura n. '+esc(o.fattura.numero):'Documento firmato')+'</span></p>';
-  h+='<div class="plrows"><div><span>'+(can?'Canone da registrare':'Da incassare')+'</span><b>'+eurC(res)+'</b><small><span>Totale documento</span> '+eurC(v.tot)+(v.inc?' · <span>già incassati</span> '+eurC(v.inc):'')+'</small></div></div>';
+  var h='<p class="pltxt"><b class="no-i18n">'+esc((v.r.numero||'')+' · '+(v.r.cliente||''))+'</b><span>'+(can?'Canone non riuscito su Stripe':o.rata?'<span class="no-i18n">'+esc(o.rata.label)+'</span> · scadenza <span class="no-i18n">'+esc(isoFmt(o.rata.date))+'</span>':o.fattura?'Fattura n. '+esc(o.fattura.numero):v.spaParte?'Servizi pagati a parte':'Documento firmato')+'</span></p>';
+  h+='<div class="plrows"><div><span>'+(can?'Canone da registrare':'Da incassare')+'</span><b>'+eurC(res)+'</b><small><span>'+(v.spaParte?'Totale servizi pagati a parte':'Totale documento')+'</span> '+eurC(v.tot)+(v.inc?' · <span>già incassati</span> '+eurC(v.inc):'')+'</small></div></div>';
   if(v.x && !can) h+='<p class="note">Il link di pagamento Stripe si chiude: il cliente non potrà più pagare online questo documento.</p>';
   if(can) h+='<p class="note">Su Stripe la fattura del canone risulterà pagata fuori da Stripe e gli addebiti successivi continuano normalmente.</p>';
   h+='<div class="regf">'+
@@ -17443,6 +17479,7 @@ async function apriContabile(path){
 }
 async function incRegistra(v,o){
   o=o||{}; var can=!!o.canone; REG_FILE=null;
+  if(!can && spaRegQui(v,o)) return spaRegistra(v,o);   /* v4.41.1: servizi pagati a parte */
   if(!can && !regPuo(v)){ toast('Pagamento già gestito da Stripe'); return; }
   var res=can?v.dovuto:Math.max(0,v.tot-(v.inc||0)), val={met:o.met||'bonifico', data:o.data||''}, err='';
   for(;;){
@@ -23451,7 +23488,7 @@ function portaleFattureHtml(){
   var doc={}; PORT.docs.forEach(function(r){ doc[r.id]=r; });
   return h+'<div class="ptlist">'+fl.map(function(f){ var r=doc[f.doc_id];
     return '<div class="ptli"><div class="ptmain"><div class="ptt">Fattura n. '+esc(f.numero||'—')+'</div>'+
-      '<div class="ptd">'+(f.data?'del '+esc(isoFmt(f.data)):'')+(r?' · '+esc((tipoRec(r)==='pagamento'?'Richiesta di pagamento ':'Ordine ')+(r.numero||'')):'')+(f.scadenza?' · scadenza '+esc(isoFmt(f.scadenza)):'')+'</div></div>'+
+      '<div class="ptd">'+(f.data?'del '+esc(isoFmt(f.data)):'')+(r?' · '+esc((tipoRec(r)==='pagamento'?'Richiesta di pagamento ':'Ordine ')+(r.numero||'')):'')+(f.parte==='servizi'?' · Servizi pagati a parte':'')+(f.scadenza?' · scadenza '+esc(isoFmt(f.scadenza)):'')+'</div></div>'+
       '<div class="ptend">'+(f.importo_c!=null?'<span class="ptamt">'+esc(eurC(+f.importo_c||0))+'</span>':'')+'<span class="ptchip f-'+esc(f.stato)+'">'+esc(PT_FAT_T[f.stato]||f.stato)+'</span></div></div>'; }).join('')+'</div>';
 }
 function portaleDocumentiHtml(){
@@ -24334,8 +24371,132 @@ function incVoceX(r){
   try{ v.cli=cliAggiornato(v.cli); }catch(e){}
   /* v4.40: la quota da incassare ha il suo link Stripe in addebito (SEPA in corso): come in Rate non è scaduta e non si sollecita */
   if(!v.x && v.stato==='aperto' && v.quota){ var lq=(PAGQ[r.id]||{})[v.quota.i]; if(lq && lq.stato==='in_elaborazione'){ v.elabQ=lq; v.scaduto=false; } }
+  try{ spaVoce(v); }catch(e){ console.warn('servizi',r.numero,e); }   /* v4.41.1: servizi pagati a parte nella stessa voce */
   return v;
 }
+/* ================= v4.41.1: INCASSI DEI SERVIZI PAGATI A PARTE =================
+   Una sola voce per cliente: le scadenze dei servizi (spaCalc, contenuto firmato) si aggiungono alle rate del documento in Pagamenti,
+   Rate, anno e mese e nel portale. Gli incassi dei servizi stanno in incassi.spa (patch 3v): totale e residuo propri, mai mescolati con
+   quelli dell'ordine (pagamento_registra resta com'è). Fattura separata: fatture.parte = 'servizi'.
+   incVoce e rateDi (funzioni protette) non cambiano: la voce si completa qui, come per i rinnovi. Le scadenze dei servizi hanno indice
+   da SPA_Q0 in su (messaggi, contabili e ricevute per scadenza). Stripe per i servizi dalla v4.42. */
+var SPA_Q0=900;
+function spaPagateIl(s,rate){
+  var es=(s.estremi||[]).slice().sort(function(a,b){ return ((a.data||'')+(a.at||'')).localeCompare((b.data||'')+(b.at||'')); });
+  var k=0, resto=es.length?(+es[0].importo_c||0):0;
+  rate.forEach(function(q){
+    var serve=q.pagC;
+    while(serve>0 && k<es.length){ var u=Math.min(serve,resto); serve-=u; resto-=u;
+      q.il=es[k].data; q.met=metEst(es[k].metodo); q.rif=es[k].riferimento||'';
+      if(resto<=0){ k++; resto=k<es.length?(+es[k].importo_c||0):0; } }
+    if(q.pagC>0 && !q.il){ q.il=(''+(s.incassato_il||'')).slice(0,10)||q.date; q.met=q.met||''; }
+  });
+}
+function spaVoce(v){
+  var r=v.r, p=v.p||{};
+  if(!r || r.status!=='firmato' || !spaUsato(p)) return;
+  var sc=spaCalc(p,false); if(!sc || !(sc.totC>0)) return;
+  var y=v.y||{}, s=(y.spa && typeof y.spa==='object')?y.spa:{}, tot=sc.totC, inc=Math.min(tot,Math.max(0,+s.incassato_c||0));
+  var base=rateDi(v), oggi=oggiIso(), cum=0, sol=y.solleciti||[], n=sc.sched.length;
+  var rate=sc.sched.map(function(q,k){
+    var a=+q.amtC||0, pg=Math.max(0,Math.min(a,inc-cum)), res=a-pg, i=SPA_Q0+k; cum+=a;
+    return {i:i, n:n, label:q.label, nota:'', date:q.date, amtC:a, pagC:pg, resC:res, st:res<=0?'pagata':rateStatoData(q.date,oggi),
+      stripe:false, spa:true, spaMet:sc.met, copC:cum, ql:null, v:v, msg:sol.filter(function(m){ return m.quota===i; })}; });
+  spaPagateIl(s,rate);
+  rate.forEach(function(q){ q.j=base.length; base.push(q); });
+  var res=tot-inc, pross=rate.filter(function(q){ return q.resC>0; })[0]||null;
+  var tutte=v.fatture||[], fs=tutte.filter(function(f){ return f.parte==='servizi'; });
+  v.fatture=tutte.filter(function(f){ return f.parte!=='servizi'; }); v.fat=v.fatture.filter(fatValida).slice(-1)[0]||null;
+  v.spa={tot:tot, inc:inc, res:res, met:sc.met, rate:rate, y:s, n:n, pross:pross,
+    stato:inc>=tot?'incassato':inc>0?'parziale':'da_incassare'};
+  v.totV=v.tot+tot; v.incV=(v.inc||0)+inc;
+  /* voce dei servizi per le fatture (stato del pagamento dagli incassi dei servizi) */
+  v.spaV=Object.assign({}, v, {tot:tot, inc:inc, dovuto:res, stato:res>0?'aperto':'incassato', k:v.spa.stato, lab:INC_STATI[v.spa.stato],
+    fatture:fs, fat:fs.filter(fatValida).slice(-1)[0]||null, scad:pross?pross.date:'', incIl:s.incassato_il||null, x:null, xc:null, quota:null,
+    metodo:METODI_T[sc.met]||sc.met, spaParte:true, spaDi:v, _rate:rate, spa:null, spaV:null});
+  if(res>0){
+    v.dovuto=(+v.dovuto||0)+res;
+    if(v.stato==='incassato' || v.stato==='chiuso'){ v.stato='aperto'; v.k='parziale'; v.lab='Servizi da incassare'; v.quota=null; v.scad=pross?pross.date:v.scad; }
+    if(pross && pross.st==='scaduta' && v.stato==='aperto') v.scaduto=true;
+  }
+}
+/* chi paga cosa: la scadenza o la fattura dei servizi, oppure il documento con l'ordine già saldato */
+function spaRegQui(v,o){
+  if(!v.spa) return false;
+  if(o.rata) return !!o.rata.spa;
+  if(o.fattura) return o.fattura.parte==='servizi';
+  if(o.spa) return true;
+  return v.spa.res>0 && !(Math.max(0,v.tot-(v.inc||0))>0);
+}
+async function spaRegistra(v,o){
+  var s=v.spaV, res=v.spa.res, val={met:o.met||v.spa.met||'bonifico', data:o.data||''}, err='', imp=0;
+  if(!(res>0)){ toast('Servizi già saldati'); return; }
+  for(;;){
+    if(!(await plChiedi(regHtml(s,o,val,err),{titolo:'Pagamento dei servizi ricevuto', ok:'Registra'}))){ REG_FILE=null; return; }
+    val={met:($('rgMet')||{}).value||'bonifico', data:($('rgData')||{}).value||'', imp:($('rgImp')||{}).value, rif:(($('rgRif')||{}).value||'').trim(), note:(($('rgNote')||{}).value||'').trim()};
+    imp=euroC(val.imp);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(val.data) || val.data>oggiIso()){ err='Indica una data valida, non futura.'; continue; }
+    if(!(imp>0)){ err='Indica l\'importo ricevuto.'; continue; }
+    if(imp>res){ err='L\'importo supera quanto resta da incassare ('+eurC(res)+').'; continue; }
+    if(val.met==='bonifico' && !val.rif && !confirm(T('Nessun CRO o TRN indicato: registrare comunque il bonifico?'))) { err=''; continue; }
+    break;
+  }
+  var r=await SB.rpc('pagamento_registra_spa',{p_doc:v.r.id, p_data:val.data, p_importo_c:imp, p_metodo:val.met, p_riferimento:val.rif, p_note:val.note, p_totale_c:v.spa.tot});
+  if(r.error){ toast(/pagamento_registra_spa|schema cache|does not exist/i.test(r.error.message||'')?'Serve la patch 3v sul database':'Non registrato: '+r.error.message); return; }
+  if(r.data && r.data.incasso) INC[v.r.id]=r.data.incasso;
+  toast(imp>=res?'Servizi saldati':o.rata?'Quota dei servizi registrata':'Pagamento parziale dei servizi registrato');
+  if(REG_FILE) await contabileAllega(v,o,val,imp);
+  try{ await loadIncassi(); }catch(e){}
+  PAY_AT=Date.now(); renderSezione(); renderPayKpi();
+  return true;
+}
+function spaRegDa(id){ var v=vocePerId(id); pagChiudi(); if(v) incRegistra(v,{spa:true}); }
+async function spaRiapri(v){
+  if(!v || !v.spa) return;
+  var h='<p class="pltxt"><b class="no-i18n">'+esc((v.r.numero||'')+' · '+(v.r.cliente||''))+'</b><span>Servizi pagati a parte</span></p>'+
+    '<p class="note">I servizi tornano da incassare. I pagamenti registrati restano nella cronologia. Usalo per un insoluto.</p>';
+  if(!(await plChiedi(h,{titolo:'Riaprire i servizi?', ok:'Riapri'}))) return;
+  var r=await SB.rpc('pagamento_spa_riapri',{p_doc:v.r.id});
+  if(r.error){ toast(/pagamento_spa_riapri|schema cache|does not exist/i.test(r.error.message||'')?'Serve la patch 3v sul database':'Non riaperto: '+r.error.message); return; }
+  if(r.data && r.data.incasso) INC[v.r.id]=r.data.incasso;
+  try{ await loadIncassi(); }catch(e){}
+  PAY_AT=Date.now(); renderSezione(); renderPayKpi(); toast('Servizi di nuovo da incassare');
+}
+/* dettaglio del pagamento: sezione dei servizi (importi, pagamenti registrati, fattura separata) */
+function spaPagHtml(v){
+  var S=v.spa; if(!S) return '';
+  var id=esc(v.r.id), s=v.spaV, fl=s.fatture||[], pg=fatPag(s);
+  var h='<section class="pgsec spapg" id="pgSpa"><h4>Servizi pagati a parte <small>fattura separata</small></h4>';
+  h+=pgRiga('Metodo', esc(METODI_T[S.met]||S.met));
+  h+=pgRiga('Totale', eurC(S.tot));
+  if(S.n>1) h+=pgRiga('Quote', String(S.n));
+  h+=pgRiga('Incassato', eurC(S.inc)+(S.y.incassato_il && S.inc>0?' · '+esc(isoFmt(S.y.incassato_il)):''));
+  if(S.res>0) h+=pgRiga('Da incassare', eurC(S.res));
+  if(S.pross) h+=pgRiga('Prossima scadenza', esc(isoFmt(S.pross.date)));
+  h+=estremiHtml(S.y);
+  h+= fl.length ? '<ul class="pgfl">'+fl.map(function(f){ var p=pg[f.id]||{stato:'na'};
+      return '<li><button type="button" onclick="fatApriDa(\''+id+'\',\''+esc(f.id)+'\',1)">'+IC_FAT_S+
+        '<span class="pfn"><b class="no-i18n">'+esc('N. '+f.numero)+'</b><small class="no-i18n">'+esc([f.data?isoFmt(f.data):'',f.descrizione||''].filter(Boolean).join(' · ')||'—')+'</small></span>'+
+        '<span class="pfi">'+eurC(fatImp(f,s))+'</span><span class="sdi sd-'+esc(f.stato)+'">'+esc(FAT_T[f.stato]||f.stato)+'</span>'+
+        '<span class="paybadge fp-'+esc(p.stato)+'">'+esc(FAT_PAG_T[p.stato]||'')+'</span></button></li>'; }).join('')+'</ul>'
+    : '<p class="note">Nessuna fattura dei servizi registrata.</p>';
+  h+='<div class="pgfact spaact">'+
+    (S.res>0 && INC_OK?'<button type="button" class="tb ghost dark" onclick="spaRegDa(\''+id+'\')">Registra pagamento dei servizi</button>':'')+
+    (FAT_OK===false?'':'<button type="button" class="tb solid fatsolid" onclick="fatApriDa(\''+id+'\',\'\',1)">Aggiungi fattura dei servizi</button>')+'</div></section>';
+  return h;
+}
+/* v4.41.1: descrizione lunga di Hardware e Servizi a capo su più righe (textarea di una riga che cresce). Il testo resta su una riga:
+   Invio non va a capo e gli a capo incollati diventano spazi, così contenuto e impronta restano quelli di un campo di una riga. */
+function taCresci(root){
+  (root||document).querySelectorAll('textarea.ta1').forEach(function(el){ if(!el.offsetParent) return; el.style.height='auto'; el.style.height=el.scrollHeight+'px'; });
+}
+document.addEventListener('keydown',function(e){ var t=e.target; if(e.key==='Enter' && t && t.matches && t.matches('textarea.ta1')) e.preventDefault(); },true);
+document.addEventListener('input',function(e){
+  var t=e.target; if(!(t && t.matches && t.matches('textarea.ta1'))) return;
+  if(/[\r\n]/.test(t.value)){ var c=t.selectionStart; t.value=t.value.replace(/[\r\n]+/g,' '); try{ t.setSelectionRange(c,c); }catch(x){} }
+  t.style.height='auto'; t.style.height=t.scrollHeight+'px';
+},true);
+window.addEventListener('resize',function(){ if(document.querySelector('textarea.ta1')) taCresci(); });
 /* v4.40: scheda d'anagrafica del cliente di un documento; recapiti per i messaggi sui pagamenti (prima l'anagrafica, poi il documento) */
 function cliAna(cd){ cd=cd||{}; try{ return (typeof CLI!=='undefined' && CLI.rows && CLI.rows.length) ? cliFind(cd.ragione,cd.piva) : null; }catch(e){ return null; } }
 function cliAnaEmail(cd){ var c=cliAna(cd); return c ? (''+(c.email||multiList(c.emails)[0]||'')).trim() : ''; }
@@ -24824,7 +24985,7 @@ async function sfIncLink(v,o){
   I18N_FRAG=null;
 })();
 
-var APP_VERSION='v4.41.0.1';
+var APP_VERSION='v4.41.1';
 /* Data di riserva: vale solo se la pagina non espone la data di
    pubblicazione. Quella vera la prende il server, così non può più
    restare indietro rispetto alla versione. */
@@ -27955,6 +28116,40 @@ async function donePortInvia(via){
       function(m){ return '«'+m[1]+'» '+(m[2]==='Software'?'Yazılım':'Donanım')+"'da da var: müşteri iki kez öder"; },
       function(m){ return '«'+m[1]+'» steht auch unter '+m[2]+': Der Kunde würde doppelt zahlen'; }],
     [new RegExp("^(.+) aggiunto ai Servizi pagati a parte$"), "$1 added to Services paid separately", "$1 Ayrıca ödenen hizmetler'e eklendi", "$1 zu den separat bezahlten Leistungen hinzugefügt"]
+  );
+  I18N_FRAG=null;
+})();
+/* v4.41.1: traduzioni (EN, TR, DE) degli incassi dei Servizi pagati a parte */
+(function(){
+  var N={
+    "Servizi da incassare":["Services to collect","Tahsil edilecek hizmetler","Offene Leistungen"],
+    "di cui servizi":["of which services","bunun hizmetleri","davon Leistungen"],
+    "Servizi":["Services","Hizmetler","Leistungen"],
+    "Totale servizi pagati a parte":["Total of services paid separately","Ayrıca ödenen hizmetlerin toplamı","Summe der separat bezahlten Leistungen"],
+    "Riapri i servizi (insoluto)…":["Reopen the services (unpaid)…","Hizmetleri yeniden aç (ödenmedi)…","Leistungen wieder öffnen (unbezahlt)…"],
+    "Pagamento dei servizi ricevuto":["Payment for services received","Hizmet ödemesi alındı","Zahlung für Leistungen erhalten"],
+    "Servizi già saldati":["Services already paid in full","Hizmetler zaten tamamen ödendi","Leistungen bereits vollständig bezahlt"],
+    "Servizi saldati":["Services paid in full","Hizmetler tamamen ödendi","Leistungen vollständig bezahlt"],
+    "Quota dei servizi registrata":["Services instalment recorded","Hizmet taksiti kaydedildi","Rate der Leistungen erfasst"],
+    "Pagamento parziale dei servizi registrato":["Partial payment for services recorded","Hizmetler için kısmi ödeme kaydedildi","Teilzahlung für Leistungen erfasst"],
+    "Serve la patch 3v sul database":["The database needs patch 3v","Veritabanında 3v yaması gerekli","Die Datenbank braucht Patch 3v"],
+    "Riaprire i servizi?":["Reopen the services?","Hizmetler yeniden açılsın mı?","Leistungen wieder öffnen?"],
+    "I servizi tornano da incassare. I pagamenti registrati restano nella cronologia. Usalo per un insoluto.":["The services go back to be collected. Recorded payments stay in the history. Use it for an unpaid debit.","Hizmetler yeniden tahsil edilecek duruma döner. Kaydedilen ödemeler geçmişte kalır. Ödenmeyen bir tahsilat için kullanın.","Die Leistungen sind wieder offen. Erfasste Zahlungen bleiben im Verlauf. Für eine nicht eingelöste Zahlung verwenden."],
+    "Servizi di nuovo da incassare":["Services to collect again","Hizmetler yeniden tahsil edilecek","Leistungen wieder offen"],
+    "fattura separata":["separate invoice","ayrı fatura","separate Rechnung"],
+    "Quote":["Instalments","Taksitler","Raten"],
+    "Prossima scadenza":["Next due date","Sonraki vade","Nächste Fälligkeit"],
+    "Nessuna fattura dei servizi registrata.":["No invoice for the services recorded.","Hizmetler için kayıtlı fatura yok.","Keine Rechnung für die Leistungen erfasst."],
+    "Registra pagamento dei servizi":["Record payment for services","Hizmet ödemesini kaydet","Zahlung für Leistungen erfassen"],
+    "Aggiungi fattura dei servizi":["Add invoice for services","Hizmet faturası ekle","Rechnung für Leistungen hinzufügen"],
+    "Fattura dei servizi pagati a parte":["Invoice for services paid separately","Ayrıca ödenen hizmetlerin faturası","Rechnung für separat bezahlte Leistungen"],
+    "Ordine e servizi":["Order and services","Sipariş ve hizmetler","Auftrag und Leistungen"]
+  };
+  for(var k in N){ var a=I18N[k]; if(!a) I18N[k]=N[k]; else { for(var i=0;i<3;i++) if(a[i]==null) a[i]=N[k][i]; } }
+  I18N_RX.push(
+    [new RegExp("^Servizi · quota (\\d+) di (\\d+)$"), "Services · instalment $1 of $2", "Hizmetler · taksit $1/$2", "Leistungen · Rate $1 von $2"],
+    [new RegExp("^Servizi · pagamento registrato: (.+)$"), "Services · payment recorded: $1", "Hizmetler · ödeme kaydedildi: $1", "Leistungen · Zahlung erfasst: $1"],
+    [new RegExp("^Non riaperto: (.+)$"), "Not reopened: $1", "Yeniden açılmadı: $1", "Nicht wieder geöffnet: $1"]
   );
   I18N_FRAG=null;
 })();
